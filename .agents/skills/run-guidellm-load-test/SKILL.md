@@ -2,115 +2,114 @@
 name: run-guidellm-load-test
 metadata:
   author: rhoai3-coding-demo
-  version: 1.1.0
+  version: 2.0.0
   platform-family: "rhoai"
   platform-baseline: "repo"
   ocp-baseline: "repo"
   skill-group: "Demo Environment"
 description: >
-  Run an on-demand GuideLLM load test against a Stage 040 MaaS-published
-  model endpoint. Use when the user asks to benchmark a private model,
-  generate MaaS traffic, compare model latency or throughput, rerun a
-  GuideLLM test with different prompt/rate/token settings, or collect
-  short load evidence for Grafana and MaaS observability. Do NOT use for
-  Stage 020/030 GPU recovery (use resume-gpu-demo), broad cluster
-  troubleshooting (use rhoai-troubleshoot), or generic stage validation
-  unless the user explicitly wants the GuideLLM load path exercised.
+  Run an on-demand GuideLLM latency or throughput test against a
+  MaaS-published model through the Stage 050 EvalHub `guidellm` provider.
+  Use when the user asks to benchmark a private model, generate MaaS
+  traffic, compare model latency or throughput, find a model's capacity
+  knee, or rerun a GuideLLM test with different rate, profile or token
+  settings. Do NOT use for Stage 020/030 GPU recovery (use
+  resume-gpu-demo), qualifying a candidate model end to end (use
+  rhoai-model-evaluation), quality benchmarks such as LiveCodeBench (use
+  rhoai-evaluation), or broad cluster troubleshooting (use
+  rhoai-troubleshoot).
 ---
 
 # Run GuideLLM Load Test
 
-> **Historical (2026-10-14):** `stages/040-governed-models-as-a-service/run-guidellm-load-test.sh` no longer exists, and the model ids below (`qwen3-6-35b-a3b`, `nemotron-3-nano-30b-a3b`) are retired. Run GuideLLM through the Stage 050 EvalHub `guidellm` provider instead (dashboard **Develop & train → Evaluations** or the EvalHub REST API, bounded by `max_seconds` or `max_requests`; see the Stage 050 README and docs/TROUBLESHOOTING.md "GuideLLM Load Test Does Not Run"). The steps below describe the former wrapper.
-
-Use the Stage 040 wrapper script as the source of truth. Do not recreate the Kubernetes `Job` manually unless the script itself is being debugged.
+GuideLLM runs as an EvalHub job in the **Evaluated Models** tenant
+(`evaluated-models`), submitted with
+`stages/050-model-evaluation/evaluation/submit.sh` or from **Develop & train →
+Evaluations**. The job reaches the model through the MaaS gateway with the
+`model-qualification` subscription key in Secret `evalhub-model-auth-maas`, so
+the load is metered and shows in MaaS usage like any other consumer. The former
+Stage 040 wrapper script was removed on 2026-10-14.
 
 ## Preconditions
 
-- Confirm `oc whoami` succeeds against the intended OpenShift cluster.
-- Confirm Stage 040 is deployed and the MaaS Gateway hostname is not a placeholder.
-- Confirm the target model is ready through MaaS.
-- Confirm a MaaS API key is available through `GUIDELLM_API_KEY`, `MAAS_API_KEY`, or the `kai-api-keys` Secret created by Stage 130.
+- Load the environment and pass the cluster guard (`load_env`,
+  `check_oc_logged_in` from `scripts/lib.sh`); `submit.sh` runs the guard itself.
+- Run as the installation administrator: `submit.sh` reads the EvalHub Route
+  and the model's pods, which `rhods-admins` members cannot read.
+- Stage 050 is deployed: `oc get secret evalhub-model-auth-maas -n evaluated-models`.
+- The target model is running. The production model `qwen3-8-27b` is often
+  parked; resume it with `stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 1`
+  and wait for Stage 030 validation before a large run.
 
-Never print, summarize, or store API key values. The wrapper creates a temporary in-cluster Secret, deletes it on exit, and stores only a safe console summary in a labeled `ConfigMap`.
+## Fixed shapes: the qualification collections
 
-## Default Command
+Two native collections carry reviewed GuideLLM definitions (Git:
+`gitops/stages/050-model-evaluation/050-evaluation-content/edd/`):
 
-Run the default short test against the default model:
-
-```bash
-./stages/040-governed-models-as-a-service/run-guidellm-load-test.sh
-```
-
-The default is intentionally small for demo environments:
-
-- Model: `nemotron-3-nano-30b-a3b`
-- Profile: `constant`
-- Rate: `1`
-- Maximum duration: `20` seconds
-- Prompt samples: `5`
-- Output tokens: `64`
-
-## Common Variants
-
-Compare both local models:
+| Collection | Shape | Gate |
+|---|---|---|
+| `agentic-coding-latency-v1` | `concurrent`, rate 1, 120 s, 8,000 prompt / 256 output tokens | mean TTFT ≤ 2,000 ms |
+| `agentic-coding-throughput-v2` | `throughput`, 8 in flight, 64 requests, same shape | output tokens/s ≥ 60 |
 
 ```bash
-./stages/040-governed-models-as-a-service/run-guidellm-load-test.sh qwen3-6-35b-a3b
-./stages/040-governed-models-as-a-service/run-guidellm-load-test.sh nemotron-3-nano-30b-a3b
+stages/050-model-evaluation/evaluation/submit.sh \
+  --model-name publishers/internal-models/models/qwen3-8-27b \
+  --collection agentic-coding-latency-v1 --wait
 ```
 
-Run a small custom prompt:
+## Custom shapes: one `guidellm` benchmark
+
+Write the benchmark parameters to a JSON file outside the repo, with the same
+fields the collections use, and submit the single benchmark. Always bound the
+run with `max_seconds` or `max_requests`: catalog entries such as
+`quick_perf_test` carry no bound and run until stopped.
+
+```json
+{
+  "profile": "concurrent",
+  "rate": 8,
+  "max_seconds": 120,
+  "data": "prompt_tokens=8000,output_tokens=256",
+  "processor": "RedHatAI/Qwen3.8-27B-INT4",
+  "request_type": "chat_completions"
+}
+```
 
 ```bash
-GUIDELLM_REQUESTS=3 \
-GUIDELLM_OUTPUT_TOKENS=32 \
-GUIDELLM_PROMPT="Explain governed model access for enterprise AI teams." \
-./stages/040-governed-models-as-a-service/run-guidellm-load-test.sh
+stages/050-model-evaluation/evaluation/submit.sh \
+  --model-name publishers/internal-models/models/qwen3-8-27b \
+  --model-url "https://$(oc get gateway maas-default-gateway -n openshift-ingress \
+      -o jsonpath='{.spec.listeners[?(@.name=="api")].hostname}')/v1" \
+  --provider guidellm --benchmark concurrent \
+  --parameters /path/to/guidellm.parameters.json --dry-run
 ```
 
-Increase load carefully:
+Drop `--dry-run` to submit. GuideLLM needs the `/v1` base URL (collections add
+it automatically; a single benchmark does not). `rate` is required for the
+`concurrent` and `constant` profiles. To find a capacity knee, repeat with
+rising `rate` (for example 6, 12, 16, 24) and compare total tokens/s and mean
+TTFT; the knee sits where TTFT jumps while tokens/s flattens.
 
-```bash
-GUIDELLM_PROFILE=constant \
-GUIDELLM_RATE=2 \
-GUIDELLM_MAX_SECONDS=60 \
-GUIDELLM_REQUESTS=30 \
-GUIDELLM_OUTPUT_TOKENS=128 \
-./stages/040-governed-models-as-a-service/run-guidellm-load-test.sh nemotron-3-nano-30b-a3b
-```
+## Evidence to capture
 
-Use a file or dataset supported by GuideLLM:
+- `submit.sh --status JOB_ID --wait` prints each benchmark's verdict on its
+  primary metric and threshold.
+- The job run in MLflow experiment `models-onboarding`: GuideLLM logs no
+  adapter run, so compare runs by selecting their job runs.
+- Report the model, profile, rate, bound and token shape, the accelerator
+  (`submit.sh` tags the run with the GPU node), mean TTFT, inter-token latency
+  and total and output tokens/s. Never print the API key.
+- To keep a result on the model, link it from the registry version with
+  `stages/050-model-evaluation/evaluation/record.sh`.
 
-```bash
-GUIDELLM_DATA=/path/to/prompts.jsonl \
-./stages/040-governed-models-as-a-service/run-guidellm-load-test.sh qwen3-6-35b-a3b
-```
+## Safety notes
 
-## Evidence To Capture
+- Start small (one short run) and raise rate or duration only when the user
+  asks. The load counts against the `model-qualification` subscription's
+  token budget and competes with developer traffic on the same GPU.
+- Each submission creates a new EvalHub job; `--status` and `--dry-run`
+  change nothing.
 
-After the run, report:
-
-- Target model and endpoint path, without secrets.
-- Profile, rate, max duration, prompt sample count, and output token setting.
-- Completed request count, incomplete request count, and error count from the GuideLLM console summary.
-- Median or p95 request latency and token throughput if present in the console summary.
-- Result `ConfigMap` name.
-
-Useful retrieval command:
-
-```bash
-oc get configmap -n maas -l app.kubernetes.io/name=guidellm-load-test
-```
-
-Inspect one result without exposing secrets:
-
-```bash
-oc get configmap <result-name> -n maas -o jsonpath='{.data.summary\.log}'
-```
-
-## Safety Notes
-
-- Keep the first run small. Increase `GUIDELLM_RATE`, `GUIDELLM_REQUESTS`, or `GUIDELLM_MAX_SECONDS` only when the user asks for more load.
-- Do not use raw GuideLLM JSON/CSV result files from inside the pod as shared artifacts; they can include backend arguments. Use the wrapper's stored console summary.
-- If prerequisites are missing, the wrapper exits with code `2` and should be treated as a skipped load test, not a model failure.
-- If the model is cold-starting after GPU resume, wait for Stage 030 validation before running larger tests.
+Run sizing limits (the sidecar's 30 s per request, the adapter's one hour)
+are in the Stage 050 README; failure modes are in docs/TROUBLESHOOTING.md
+"GuideLLM Load Test Does Not Run".

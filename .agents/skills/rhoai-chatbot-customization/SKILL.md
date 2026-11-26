@@ -19,8 +19,8 @@ description: >
 # Chatbot Customization
 
 Repo-specific skill. **Not deployed in this demo.** The vendored Llama Stack UI
-chatbot (`stage-230-private-data-rag/chatbot/`, `gitops/stage-230-private-data-rag/`)
-belonged to the predecessor repository. None of those paths exist here, and
+chatbot (its `stage-230-private-data-rag` stage and GitOps directory) belonged
+to the predecessor repository. None of those paths exist here, and
 the Llama Stack operator it depended on is kept `Removed`
 (`gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml`).
 

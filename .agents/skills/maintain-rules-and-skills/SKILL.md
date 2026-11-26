@@ -2,7 +2,7 @@
 name: maintain-rules-and-skills
 metadata:
   author: rhoai3-coding-demo
-  version: 3.2.0
+  version: 3.3.0
   platform-family: "rhoai"
   platform-baseline: "repo"
   ocp-baseline: "repo"
@@ -141,16 +141,26 @@ For skills backed by official Red Hat documentation (every product family in
 
 ### Auditing All Components
 
-Run this audit periodically or after major changes:
+Run this audit periodically or after major changes. Mechanical checks come
+first, so reading effort goes where they point:
 
-1. Read every rule and skill file
-2. Check for content duplication between rules and skills
-3. Check for stale references (removed steps, renamed files)
-4. Verify skill `name` fields match folder names
-5. Verify always-apply budget hasn't crept up
-6. Run `python3 .agents/tools/check-doc-links.py --report` (static) and,
+1. Run `python3 .agents/tools/skill-inventory.py --budget`. It fails on
+   skills missing from (or named but absent in) the AGENTS.md Shared Skills
+   table, rules AGENTS.md never names, `name` differing from the folder,
+   missing `skill-group` or description, and repo paths in skills or rules
+   that no longer exist; it reports descriptions without a "Do NOT use"
+   clause and skills nothing but the table names (orphans). `--csv PATH`
+   writes one row per skill for sorting by group, size or reference count;
+   generate it on demand, do not commit it.
+2. Run `python3 .agents/tools/check-doc-links.py --report` (static) and,
    from an egress docs.redhat.com accepts, `--live --family <family>`
-7. Update `AGENTS.md`, `.agents/rules/*.md`, and this skill when inventory or taxonomy changes
+3. Review one skill group at a time: trigger overlap between siblings,
+   thinness, stale stage numbers or model names, whether it should be a
+   rule, a skill, documentation or nothing
+4. Check content duplication between rules and skills
+5. For product skills, sample "Repo decisions" rows against Git and the
+   pinned official section (Red Hat Documentation MCP `redhat_docs_fetch`)
+6. Update `AGENTS.md`, `.agents/rules/*.md`, and this skill when inventory or taxonomy changes
 
 For detailed conventions and patterns, read `references/conventions.md`.
 

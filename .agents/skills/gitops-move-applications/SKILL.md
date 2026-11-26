@@ -18,7 +18,7 @@ description: >
 
 # Move Objects Between Argo CD Applications
 
-The Applications have no `resources-finalizer`, and tracking is by annotation: an Application takes an object over by rewriting its `argocd.argoproj.io/tracking-id`. Nothing is created or deleted when this is done in the right order. The steps below do it with `scripts/stage-apps.sh` and plain `oc`. The former helper `scripts/platform/move-applications.py` that automated them was retired; its last version is in git history at `82092e01`.
+The Applications have no `resources-finalizer`, and tracking is by annotation: an Application takes an object over by rewriting its `argocd.argoproj.io/tracking-id`. Nothing is created or deleted when this is done in the right order. The steps below do it with `scripts/stage-apps.sh` and plain `oc`. The former Python helper that automated them (`move-applications.py`) was retired; its last version is in git history at `82092e01`.
 
 ## When to invoke
 
