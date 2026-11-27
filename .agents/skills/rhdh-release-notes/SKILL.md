@@ -2,7 +2,7 @@
 name: rhdh-release-notes
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhdh
   docs-version: "1.10"
   skill-group: "Developer Hub"
@@ -36,7 +36,7 @@ The 1.10 release notes had no 1.10.7 section when it was adopted (2026-11-12).
 | Tekton and Argo CD plugins are loaded as digest-pinned `oci://` packages, because their embedded wrappers were removed and support moved to Community | `gitops/stages/070-advanced-app-platform/070-rhdh/rhdh-instance/dynamic-plugins-configmap.yaml` | [Removed features][removed] |
 | The global header (not the deprecated floating action button) carries the demo tiles | `gitops/stages/070-advanced-app-platform/070-rhdh/rhdh-instance/app-config-configmap.yaml` | [Deprecated features][deprecated] |
 | OIDC against Red Hat build of Keycloak is a supported provider (not on the deprecated community provider list) | same app-config | [Deprecated features][deprecated] |
-| Developer Lightspeed is installed by default and needs a configured LLM; the repo neither configures nor disables it (Gap in the component README) | `gitops/stages/070-advanced-app-platform/070-rhdh/README.md` | see `rhdh-developer-lightspeed` |
+| Developer Lightspeed is installed by default and needs a configured LLM; the repo disables it with the `lightspeed` flavour (component README: Aligned) | `gitops/stages/070-advanced-app-platform/070-rhdh/README.md` | see `rhdh-developer-lightspeed` |
 
 ## Procedure
 

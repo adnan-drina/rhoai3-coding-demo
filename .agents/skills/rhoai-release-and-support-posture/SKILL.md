@@ -2,7 +2,7 @@
 name: rhoai-release-and-support-posture
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhoai
   docs-version: "3.5"
   skill-group: "RHOAI Platform"
@@ -40,7 +40,7 @@ official guidance" table.
 | The demo follows `stable-3.5` with `Automatic` approval, bounded by a minimum installed version `3.5.1` | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-operator/subscription.yaml`, `check_operator_policy` in `scripts/lib.sh` | [Lifecycle][lifecycle]; see `rhoai-update-channels` |
 | TP and DP features may be shown, labelled as such where they are used; posture lives in the component README Alignment table, not in this skill | component READMEs under `gitops/stages/` | [Technology Preview features][tp], [Developer Preview features][dp] |
 | Dashboard flags that enable preview UI: `connectionTest` (TP), `disableKueue: false` (DP), `modelAsService` (TP, Stage 040) | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/README.md` (OdhDashboardConfig) | [3.5 GA TP features][tp35] |
-| MaaS and external models are labelled TP | `gitops/stages/040-governed-models-as-a-service/040-local-models/README.md` | [3.5 GA TP features][tp35] |
+| Core MaaS governance is GA; external models, vLLM deployment on MaaS, multi-tenancy, multi-provider passthrough and the MaaS observability dashboard are labelled TP | `gitops/stages/040-governed-models-as-a-service/040-local-models/README.md` | [3.5 GA TP features][tp35] |
 | Stage 060 MCP Lifecycle Operator is labelled TP; the MCP Catalog and AgentOps view DP | `stages/060-agent-runtime-and-agentops/README.md` | [3.5 GA TP features][tp35], [3.5 GA DP features][dp35] |
 | `llamastackoperator` stays `Removed`; OGX is used instead (Llama Stack is renamed OGX from 3.5 EA1; the 3.5 docs do not list the old DSC field as deprecated) | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml` | [Technology Preview features][tp] (3.5 EA1: Renaming of Llama Stack to OGX) |
 | AutoRAG and AutoML are out of scope | `docs/OPERATIONS.md` (Ownership and stage boundaries) | [Product features][features] |

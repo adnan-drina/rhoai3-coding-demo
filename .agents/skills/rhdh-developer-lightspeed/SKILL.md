@@ -2,30 +2,29 @@
 name: rhdh-developer-lightspeed
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhdh
   docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when deciding or reviewing Developer Lightspeed for RHDH in this demo:
-  it is enabled by default in 1.10, but the repo neither configures an LLM
-  for it nor disables it (a recorded Gap), so the Operator still injects the
-  unconfigured sidecar. Use it to close the Gap either by disabling the
-  lightspeed flavour on the Backstage CR or by pointing it at the governed
+  it is enabled by default in 1.10, and the repo disables it with the
+  `lightspeed` flavour on the Backstage CR, which also stops the unconfigured
+  sidecar. Use it to review that choice or to enable it against the governed
   MaaS gateway. Do NOT use for Developer Lightspeed for MTA (use
   mta-lightspeed), MCP tools (use rhdh-mcp-tools), or OpenShift Lightspeed.
 ---
 
 # RHDH Developer Lightspeed
 
-Thin skill: the repo's open decision and its constraints; configuration
+Thin skill: the repo's decision and its constraints; configuration
 procedures are in the linked Developer Hub 1.10 sections. Detailed record:
 `gitops/stages/070-advanced-app-platform/070-rhdh/README.md` (Alignment row
 "Developer Lightspeed").
 
 ## When to use
 
-- Closing the Developer Lightspeed Gap of `070-rhdh`.
+- Someone proposes enabling Developer Lightspeed.
 - Someone asks why the portal shows (or should show) an AI chat.
 - Reviewing extra containers in the `backstage-developer-hub` pod.
 
@@ -33,16 +32,14 @@ procedures are in the linked Developer Hub 1.10 sections. Detailed record:
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| Current state: Backstage `developer-hub` declares no `spec.flavours`, no Lightspeed Secret, no `lightspeed-core` config; the product default (enabled) applies (Gap) | `gitops/stages/070-advanced-app-platform/070-rhdh/rhdh-instance/backstage.yaml` | [Configure to initialize the assistant][configure] |
-| Option A, disable: `spec.flavours` entry `name: lightspeed`, `enabled: false`, which also stops the unconfigured sidecar injection | would change `backstage.yaml` | [Disable by using the Operator][disable] |
-| Option B, configure: any model must be reached through the governed MaaS gateway with an owner-bound MaaS subscription and key, never a direct provider key (platform rule) | would add a Secret writer like the other Stage 070 hooks; see `rhoai-maas-governance` | [Configure by using the Operator][operator], [vLLM integration][vllm], [OpenAI integration][openai] |
-| No decision recorded yet; the component README lists it as a Gap | `070-rhdh/README.md` | — |
+| Disabled: `spec.flavours` entry `name: lightspeed`, `enabled: false`, which also stops the unconfigured sidecar injection (component README: Aligned) | `gitops/stages/070-advanced-app-platform/070-rhdh/rhdh-instance/backstage.yaml` | [Disable by using the Operator][disable] |
+| To enable it: any model must be reached through the governed MaaS gateway with an owner-bound MaaS subscription and key, never a direct provider key (platform rule) | would add a Secret writer like the other Stage 070 hooks; see `rhoai-maas-governance` | [Configure by using the Operator][operator], [Configure to initialize the assistant][configure], [vLLM integration][vllm], [OpenAI integration][openai] |
 
 ## Procedure
 
-1. Decide A or B with the architect; record the choice in the component
-   README Alignment table in the same change.
-2. Option A: add the flavour entry to `backstage.yaml`; Option B: add the
+1. To enable it, record the decision in the component README Alignment
+   table in the same change.
+2. Set the `lightspeed` flavour to `enabled: true` in `backstage.yaml`, add the
    Secret (env names per the 1.10 Operator section, values written at runtime,
    never in Git) and a MaaS subscription/auth policy pair for a dedicated
    owner, following the MTA pattern in `gitops/stages/070-advanced-app-platform/070-mta/jobs/configure-ai.yaml`.
@@ -60,7 +57,7 @@ procedures are in the linked Developer Hub 1.10 sections. Detailed record:
 - The 1.10 guide does not state a support level for the chat assistant; its
   Notebooks feature is Developer Preview. Do not present it as GA.
 - Any `Backstage` change restarts the portal; keep `maxSurge: 0`.
-- Option B adds model traffic and a credential: treat it as security
+- Enabling it adds model traffic and a credential: treat it as security
   sensitive (MaaS auth, API key handling) per `AGENTS.md`.
 - Custom `lightspeed-stack.yaml` belongs in a ConfigMap mounted for the
   `lightspeed-core` container, or later changes (for example MCP servers) are

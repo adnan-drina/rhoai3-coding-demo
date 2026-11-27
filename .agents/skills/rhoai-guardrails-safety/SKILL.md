@@ -2,15 +2,16 @@
 name: rhoai-guardrails-safety
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhoai
   docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when changing or reviewing runtime guardrails in this repo: the Stage 040
-  dashboard flag `guardrails`, the optional dashboard initialization that
-  creates the `NemoGuardrails` resource `nemoguardrails` in `demo-sandbox`, the TrustyAI
-  component it depends on (Stage 050), or a proposal to add NeMo or FMS
+  dashboard flag `guardrails`, the Git-managed `NemoGuardrails` resources
+  (`nemoguardrails` in `demo-sandbox`, `candidate-guardrails` in
+  `evaluated-models`), the TrustyAI component they depend on (Stage 050), or
+  a proposal to add NeMo or FMS
   Guardrails, detectors, PII masking or prompt-injection rails. Do NOT use for
   playground guardrail toggles (use rhoai-gen-ai-playground), Garak risk scans
   and EvalHub (use rhoai-evaluation), TrustyAI bias and drift (use
@@ -22,7 +23,9 @@ description: >
 Thin skill: repo decisions and pitfalls here, product behavior in the linked
 OpenShift AI 3.5 sections. Both `NemoGuardrails` resources (playground and
 qualification candidate) are declared in Git; see Repo decisions. Detailed record:
-`gitops/stages/040-governed-models-as-a-service/040-maas-platform/README.md`.
+`gitops/stages/040-governed-models-as-a-service/040-genai-studio/README.md`
+(playground) and `gitops/stages/050-model-evaluation/050-model-qualification/README.md`
+(candidate).
 
 ## When to use
 
@@ -39,7 +42,7 @@ qualification candidate) are declared in Git; see Repo decisions. Detailed recor
 | Playground: `NemoGuardrails` `nemoguardrails` in `demo-sandbox` is Git-managed (2026-10-28). The dashboard creates one with this name only when absent, with a placeholder judge (`http://placeholder.invalid/v1`); its checks then fail and the playground lets the message through. Ours keeps the dashboard's self-check rails and prompts (template `playground-guardrails-template`, rendered with the MaaS gateway URL into `playground-guardrails-rendered` by Job `provision-playground-endpoint`, because NeMo reads `base_url` only from its config) and authenticates with the `playground-sandbox` subscription key (`OPENAI_API_KEY`) | `gitops/stages/040-governed-models-as-a-service/040-genai-studio/nemoguardrails.yaml`, `playground-guardrails-config.yaml` | [CR configuration reference][crref] |
 | NeMo Guardrails only; no FMS `GuardrailsOrchestrator` (3.5 documents migrating from FMS to NeMo) | not in Git | [Migrate from FMS to NeMo][migrate] |
 | Playground guardrail toggles fail open on 3.5.2 by themselves: the playground backend sends an inline `guardrails.config`, the 0.24 server refuses it with `status: error` (deliberate 3.5 hardening, RHOAIENG-83465; `rhoai-3.6` accepts it on `/v1/guardrail/checks`), and the backend treats an error as not flagged. The demo adapter `nemoguardrails-playground-adapter` (Git owns Service `nemoguardrails`, which the operator only creates when absent) rewrites those checks to `config_id: playground-guardrails` with the Qwen 3.8 judge; any check error, such as a paused judge past kube-rbac-proxy's 30 s, still passes the message. The server config is judged through MaaS on subscription `playground-sandbox`, which covers `qwen3-8-27b` and `nemotron-3-ultra-550b-a55b`. Use Qwen 3.8. Mistral Small 4 has its own gateway listener, GPT-6 Luna rejects the rails' `max_tokens`, and Claude needs Temperature 1, so none of them can judge | `gitops/stages/040-governed-models-as-a-service/040-model-access/playground-sandbox-access.yaml` | [Separate self-check model][selfcheck] |
-| Qualification candidate guardrail `candidate-guardrails` (`evaluated-models`, Git-managed, 2026-10-23): self-check input and output rails judged by the candidate model itself through its internal predictor Service (the guide's basic configuration; an external Nemotron 3 Ultra judge was rate-limited by NVIDIA's API under a scan), main output capped at 512 tokens; `config.yaml` written by the Stage 050 hook from the guarded-model annotation | `gitops/stages/050-model-evaluation/050-model-qualification/guardrails/`, `.../maas-key-provisioner.yaml` | [Self-check rails][selfcheckrails], [Jailbreak detection][withllm] |
+| Qualification candidate guardrail `candidate-guardrails` (`evaluated-models`, Git-managed, 2026-10-23): self-check input and output rails judged by the separate guard model `gpt-oss-safeguard-20b` (guide 1.2.5), so every candidate stands behind the same guard and none checks itself; main output capped at 512 tokens; `config.yaml` written by the Stage 050 hook from the guarded-model annotation | `gitops/stages/050-model-evaluation/050-model-qualification/guardrails/`, `.../maas-key-provisioner.yaml` | [Self-check rails][selfcheckrails], [Jailbreak detection][withllm] |
 | The qualification pipeline scans the guarded endpoint with the same Context-aware vulnerability scan as the bare model; the guarded attack success rate is the risk gate, the bare model's is reported | `stages/050-model-evaluation/qualification/pipeline.py` | not product guidance |
 
 ## Procedure
@@ -51,23 +54,26 @@ qualification candidate) are declared in Git; see Repo decisions. Detailed recor
    ./stages/040-governed-models-as-a-service/validate.sh
    ```
 
-2. Optional initialization (no model calls) runs from the dashboard; check
-   the result after the OpenShift safety guard in `AGENTS.md`:
+2. Change a rail set in its component (playground:
+   `040-genai-studio/`; candidate: `050-model-qualification/guardrails/`),
+   never in the live CR, and validate the owning stage (Stage 040 checks the
+   playground adapter routing, Stage 050 the candidate's tracing).
+   Read the live resources after the OpenShift safety guard in `AGENTS.md`:
 
    ```bash
    oc get nemoguardrails.trustyai.opendatahub.io -n demo-sandbox
+   oc get nemoguardrails.trustyai.opendatahub.io -n evaluated-models
    ```
 
-3. A Git-managed rail set (ConfigMap with `config.yaml` and rails, auth to a
-   MaaS model, Secrets from `.env` helpers) needs a new GitOps component with a
-   README and a validate check that sends one allowed and one blocked request.
+3. A new guardrail resource needs its own GitOps component with a README and
+   a validate check that sends one allowed and one blocked request; neither
+   existing resource has that request check today.
 
 ## Pitfalls
 
-- Initialization proves only that the resource exists; model-backed input and
-  output checks are separate and not automated (the helper says so).
-- A second, differently named guardrail resource in `demo-sandbox` makes the
-  helper refuse; remove it or adopt it deliberately.
+- The dashboard creates `nemoguardrails` in `demo-sandbox` with a placeholder
+  judge only when it is absent; if Argo CD has not synced the Git resource yet,
+  the playground's checks fail and messages pass through.
 - NeMo authentication to a model needs a token or ServiceAccount; MaaS keys
   are minted per subscription (`rhoai-maas-governance`). See
   [Configure authentication][auth].

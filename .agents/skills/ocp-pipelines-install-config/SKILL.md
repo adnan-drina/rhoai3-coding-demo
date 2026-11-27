@@ -2,7 +2,7 @@
 name: ocp-pipelines-install-config
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: ocp_pipelines
   docs-version: "1.24"
   skill-group: "OpenShift Platform"
@@ -35,7 +35,7 @@ OpenShift Pipelines 1.24 sections. Detailed record:
 | Decision | Where in Git | Official section |
 |---|---|---|
 | Subscription `openshift-pipelines-operator-rh` in `openshift-operators`, channel `pipelines-1.24`, Automatic; no `startingCSV`, so OLM installs the channel head (a floor below the head upgraded mid-install and OLM lost the operator webhook Service) | `070-pipelines/operators/pipelines-subscription.yaml` | [Install by using the CLI][install-cli] |
-| Automatic approval because `openshift-operators` is shared (RHTAS too); Dev Spaces, RHDH and MTA use Manual approval with their own approver hooks | same; `stages/070-advanced-app-platform/validate.sh` (minor check) | [Install by using the CLI][install-cli] |
+| Automatic approval because `openshift-operators` is shared (RHTAS too); Dev Spaces is Automatic too, while RHDH and MTA use Manual approval with their own approver hooks | same; `070-devspaces/subscription.yaml`, `070-rhdh/rhdh-operator/subscription.yaml`, `070-mta/mta-operator/subscription.yaml`; `stages/070-advanced-app-platform/validate.sh` (minor check) | [Install by using the CLI][install-cli] |
 | `TektonConfig` `config` is operator-owned: Sync-hook Jobs patch single fields, never declare the CR | `070-pipelines/operators/configure-tekton-pruner.yaml`, `070-pipelines/build/tektonconfig-affinity.yaml` | [Customizing TektonConfig][tektonconfig] |
 | Pruner: PipelineRuns only, keep 10, hourly (product default keep 100, daily at 08:00) | `070-pipelines/operators/configure-tekton-pruner.yaml` | [Configuring the pruner][pruner] |
 | `createRbacResource=false`: no per-namespace `pipeline` SA grants or `pipelines-scc-rolebinding`; one named SA gets one SCC | `070-pipelines/build/tektonconfig-affinity.yaml`, `070-pipelines/operators/image-builder-scc.yaml` | [Disabling automatic RBAC creation][rbac], [RBAC and Trusted CA flags][rbac-flags] |
@@ -68,13 +68,12 @@ OpenShift Pipelines 1.24 sections. Detailed record:
 - An operator update can drop an operand ConfigMap: Triggers crash-loops and
   webhooks never start provisioning
   (`docs/TROUBLESHOOTING.md#pipelines-1226-template-publishes-but-provisioning-never-starts`).
-  On 1.24.1 the ConfigMap is owned by the operator's `TektonInstallerSet`
-  again; the Git copy is a recorded Gap. Remove it only after the checks in
-  the manifest comment pass.
+  On 1.24 the ConfigMap is owned by the operator's `TektonInstallerSet`
+  again and the Git copy was removed on 2026-10-15.
 - Declaring `TektonConfig` in Git fights the operator; patch fields from a hook.
 - With `createRbacResource=false` new namespaces get no `pipeline` SA: each
   project's ServiceAccounts come from `070-pipelines/project-pipeline/serviceaccounts.yaml`.
-- `startingCSV` is ignored after install (`ignoreDifferences`); the validator
+- The Subscription sets no `startingCSV` (see Repo decisions); the validator
   enforces the minor, not the patch.
 
 ## Official documentation (OpenShift Pipelines 1.24)

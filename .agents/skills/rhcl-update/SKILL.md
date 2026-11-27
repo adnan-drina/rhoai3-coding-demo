@@ -2,7 +2,7 @@
 name: rhcl-update
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhcl
   docs-version: "1.4"
   skill-group: "Connectivity Link"
@@ -52,14 +52,12 @@ Connectivity Link 1.4 sections.
    `deploy.sh`: `check_operator_policy` refuses a live Subscription whose
    channel differs from Git (`Existing selected operator has incompatible
    source/channel scope`), and patching the live Subscription does not help:
-   Argo CD self-heal restores the pinned revision's channel. After the change
-   is on `main`, merge-patch `spec.source.targetRevision` of
-   `040-maas-operators` to that commit, wait for the CSVs, move the other
-   Stage 040 Applications to the same commit (`stage-apps.sh status 040`
-   needs one revision and a sync operation at it; start syncs with
-   `operation.sync` carrying each app's own syncOptions), then run
-   `deploy.sh` and `validate.sh` (done for `stable` → `stable-1.4` on
-   2026-11-10).
+   Argo CD self-heal restores the Git channel. The Stage 040 Applications
+   track `main`, so merge the change first, then start the sync with
+   `scripts/stage-apps.sh sync 040` (it carries each Application's own
+   `syncOptions`; never a hand-written `operation.sync`), wait for the CSVs,
+   and run `deploy.sh` and `validate.sh` (the `stable` → `stable-1.4` move
+   was done on 2026-11-10, when Applications were still pinned to commits).
 5. Check live after the OpenShift safety guard in `AGENTS.md`:
 
    ```bash

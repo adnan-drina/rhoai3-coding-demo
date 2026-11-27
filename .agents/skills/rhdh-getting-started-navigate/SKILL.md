@@ -2,7 +2,7 @@
 name: rhdh-getting-started-navigate
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhdh
   docs-version: "1.10"
   skill-group: "Developer Hub"
@@ -11,7 +11,7 @@ description: >
   Hub on day one: signing in through the Keycloak platform realm as
   ai-developer or ai-admin, the global header and its application links,
   finding coolstore-inventory-service, running the "New Quarkus app" or
-  "Application migration" template, reading TechDocs, and what the portal does
+  "Migrate with MTA" template, reading TechDocs, and what the portal does
   not offer here (Developer Lightspeed chat, Extensions installs). Do NOT use
   for installing or configuring the instance (use
   rhdh-getting-started-setup).
@@ -35,11 +35,11 @@ README `stages/070-advanced-app-platform/README.md`.
 | Decision | Where in Git | Official section |
 |---|---|---|
 | Sign-in only through OIDC (`signInPage: oidc`) to Keycloak realm `platform`; no guest | `gitops/stages/070-advanced-app-platform/070-rhdh/rhdh-instance/app-config-configmap.yaml` | [Log in to RHDH][login] |
-| Two personas: `ai-admin` (RBAC policy admin) and `ai-developer` (`role:default/developer`) | `070-rhdh/catalog/all.yaml`, `070-rhdh/rhdh-instance/rbac-policy.yaml` | [Log in and verify your profile][profile] |
+| Two personas, `ai-admin` (RBAC policy admin) and `ai-developer` (`role:default/developer`), plus the cluster administrator `admin` (policy admin, no persona) | `070-rhdh/catalog/all.yaml`, `070-rhdh/rhdh-instance/rbac-policy.yaml` | [Log in and verify your profile][profile] |
 | Portal title "RHOAI Coding Demo Portal"; the global header is declared explicitly (full default header kept) | `app-config-configmap.yaml` (`app.title`, `dynamicPlugins.frontend` global header) | [Using the global header][header] |
 | Catalog scope: one Component `coolstore-inventory-service`, API `inventory-api`, System `coolstore`, Resource `maas-private-code-model-qwen`, two templates | `070-rhdh/catalog/all.yaml` | [Find software components][find] |
-| Templates: `agentic-quarkus-scaffold` ("New Quarkus app") and `app-migration` ("Application migration") | `070-rhdh/templates/` | [Create a component from a template][template] |
-| Developer Lightspeed chat is not configured (recorded Gap); the AI help chapters do not apply | `070-rhdh/README.md` (Alignment) | [AI-assisted help][ai] |
+| Templates: `agentic-quarkus-scaffold` ("New Quarkus app") and `migrate-with-mta` ("Migrate with MTA"); `app-migration` is parked | `070-rhdh/templates/` | [Create a component from a template][template] |
+| Developer Lightspeed is disabled (`lightspeed` flavour off in the Backstage CR); the AI help chapters do not apply | `070-rhdh/README.md` (Alignment) | [AI-assisted help][ai] |
 | The portal is reached from the OpenShift application menu (ConsoleLink `rhdh`) | `070-rhdh/rhdh-instance/consolelink.yaml` | — |
 
 ## Procedure
@@ -50,7 +50,7 @@ README `stages/070-advanced-app-platform/README.md`.
    Docs, Topology, CI and Argo CD tabs come from the plugins
    (`rhdh-dynamic-plugins-usage`).
 3. Create: choose a template; inputs, refusals and the created workspace are
-   described in the template files and `070-rhdh/templates/app-migration/delivery-path.md`.
+   described in the template files (`070-rhdh/templates/<name>/template.yaml`).
 4. If something is missing, check read-only after the OpenShift safety guard
    in `AGENTS.md`:
 

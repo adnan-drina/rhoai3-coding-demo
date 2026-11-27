@@ -2,15 +2,15 @@
 name: rhdh-develop
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhdh
   docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when working with this demo's Developer Hub software catalog and
-  Software Templates: the generated runtime catalog, the two golden-path
-  templates (agentic-quarkus-scaffold "New Quarkus app", app-migration
-  "Application migration"), GitLab discovery of catalog-info.yaml, why
+  Software Templates: the generated runtime catalog, the registered
+  golden-path templates (agentic-quarkus-scaffold "New Quarkus app",
+  migrate-with-mta "Migrate with MTA"; app-migration is parked), GitLab discovery of catalog-info.yaml, why
   developers cannot register components, and why Bulk Import is not used. Do
   NOT use for TechDocs (use rhdh-techdocs-manage), plugin tabs (use
   rhdh-dynamic-plugins-usage), GitLab integration settings (use
@@ -40,7 +40,7 @@ sections. Detailed record: `gitops/stages/070-advanced-app-platform/070-rhdh/REA
 | The runtime catalog is generated: bundle ConfigMap (content-hashed) → `render_catalog.py verify` against the GitLab mirror at the synced revision → `catalog-runtime-rhdh`, stamped with `rhoai3.redhat.com/catalog-revision` | `gitops/stages/070-advanced-app-platform/070-rhdh/jobs/catalog/`, `070-rhdh/jobs/generate-rhdh-catalog.yaml`, `070-rhdh/catalog/all.yaml` | [Centralize components in the catalog][catalog] |
 | Only the file location may introduce `Template` entities; template Locations point at the same pinned revision and older ones are pruned | `070-rhdh/rhdh-instance/app-config-configmap.yaml` (`catalog.locations`, `catalog.rules`), `render_catalog.py` | [Import an existing Software Template][import-tpl] |
 | GitLab discovery reads `catalog-info.yaml` on `main` in group `rhoai-workloads` every minute and may not ingest templates; `orphanStrategy: delete` | `app-config-configmap.yaml` (`catalog.providers.gitlab.workloads`) | [Update existing components][update] |
-| Templates publish private GitLab repositories (`publish:gitlab`) and open an enrollment issue (`gitlab:issues:create`); they never call `catalog:register` | `070-rhdh/templates/agentic-quarkus-scaffold/template.yaml`, `070-rhdh/templates/app-migration/template.yaml` | [Create a component from a template][create-tpl] |
+| Templates publish private GitLab repositories (`publish:gitlab`) and open an enrollment issue (`gitlab:issues:create`); they never call `catalog:register` | `070-rhdh/templates/agentic-quarkus-scaffold/template.yaml`, `070-rhdh/templates/migrate-with-mta/template.yaml` | [Create a component from a template][create-tpl] |
 | `ai-developer` may read the catalog and run templates; `catalog.location.create`, `catalog.entity.create`, `catalog.entity.delete` are denied | `070-rhdh/rhdh-instance/rbac-policy.yaml` | [Register components manually][register] |
 | No Bulk Import: projects enter only through templates and the enrollment coordinator | — | [Import your team's codebase][bulk] |
 
@@ -71,7 +71,7 @@ sections. Detailed record: `gitops/stages/070-advanced-app-platform/070-rhdh/REA
 - A template flapping 200/404 means more than one Location for it:
   `docs/TROUBLESHOOTING.md#rhdh-template-entity-returns-200-then-404-after-a-catalog-re-stamp`;
   re-run the generator, do not restart RHDH as the fix.
-- `app-migration` refuses without the MaaS route annotations on the platform
+- The parked `app-migration` template refuses without the MaaS route annotations on the platform
   entity: `docs/TROUBLESHOOTING.md#migration-workspace-creation-fails-with-factory_maas_route_missing`.
 - Template GitLab inputs must match the installed scaffolder action schemas
   (check the action list in Developer Hub); the GitLab scaffolder module is Technology

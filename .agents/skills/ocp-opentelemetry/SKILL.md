@@ -2,7 +2,7 @@
 name: ocp-opentelemetry
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: ocp
   docs-version: "4.22"
   skill-group: "OpenShift Platform"
@@ -49,10 +49,9 @@ Paths are relative to `gitops/stages/010-openshift-ai-platform-foundation/` unle
    the generated collector (the RHOAI operator reconciles it).
 2. Deploy and validate:
    `./stages/010-openshift-ai-platform-foundation/deploy.sh`,
-   `./stages/010-openshift-ai-platform-foundation/validate.sh` (CSV
-   `Succeeded`, `check_operator_policy --verify`) and
-   `./stages/010-openshift-ai-platform-foundation/validate.sh`
-   (writer SubjectAccessReview, one OTLP span read back from Tempo).
+   then `./stages/010-openshift-ai-platform-foundation/validate.sh` (CSV
+   `Succeeded`, `check_operator_policy --verify`, writer SubjectAccessReview,
+   one OTLP span read back from Tempo).
 3. By hand, after the OpenShift safety guard in `AGENTS.md`:
 
    ```bash

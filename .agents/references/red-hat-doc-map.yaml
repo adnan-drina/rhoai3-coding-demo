@@ -1352,7 +1352,7 @@ products:
             status: active
             skill: ocp-distributed-tracing
             sections: [distr-tracing-tempo-configuring, distr-tracing-tempo-configuring-query-rbac_distr-tracing-tempo-configuring]
-            reviewed: { version: "3.11", date: 2026-10-15, note: "the trace writer ClusterRole is a repo deviation, not documented" }
+            reviewed: { version: "3.11", date: 2026-10-15, note: "the trace writer ClusterRole follows the documented tenant write permissions (corrected 2026-11-27 after an MCP check; the 2026-10-15 note called it undocumented)" }
       ai_workloads:
         routes:
           - book: ai_workloads

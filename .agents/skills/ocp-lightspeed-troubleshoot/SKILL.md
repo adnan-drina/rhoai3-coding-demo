@@ -2,7 +2,7 @@
 name: ocp-lightspeed-troubleshoot
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 3.0.1
   product: ocp_lightspeed
   docs-version: "2.0"
   skill-group: "OpenShift Platform"
@@ -28,7 +28,7 @@ sections. Repo records: `docs/TROUBLESHOOTING.md` and `docs/OPERATIONS.md`.
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| Lightspeed faults are routed to the provisioner (owner of the operator, OLSConfig and provider Secret); the repo does not mutate them | `docs/TROUBLESHOOTING.md` ("A fresh cluster is available but the baseline has exceptions") | [Troubleshooting][troubleshoot] |
+| Ownership decides where a fix goes: the OLSConfig and the MaaS provider Secrets (`qwen-maas-api-keys`, `nemotron-maas-api-keys`) are Git's (Stage 040 `040-openshift-lightspeed`, since 2026-10-27); the operator and the Azure Secret `azure-api-keys` are the provisioner's, so their faults are routed to it | `gitops/stages/040-governed-models-as-a-service/040-openshift-lightspeed/`; `docs/TROUBLESHOOTING.md` ("A fresh cluster is available but the baseline has exceptions") | [Troubleshooting][troubleshoot] |
 | Recorded finding (2026-10-05, 1.1.4): API unready, readiness 503, Azure OpenAI provider failing Entra authentication with `AADSTS700016` | `docs/TROUBLESHOOTING.md` ("Lightspeed API unready: Azure application identity not found") | [API authentication failures][apiauth] |
 
 ## Procedure
@@ -36,9 +36,10 @@ sections. Repo records: `docs/TROUBLESHOOTING.md` and `docs/OPERATIONS.md`.
 1. Pass the OpenShift safety guard in `AGENTS.md`, then read status only:
    the OLSConfig conditions and the API deployment, using the read-only
    commands in `docs/TROUBLESHOOTING.md`. Do not read Secret values.
-2. Match the symptom to a section below; for provider identity errors, follow
-   the repo record and hand the owner the finding.
-3. After the owner's fix, verify `ApiReady=True`, an available API deployment
+2. Match the symptom to a section below. Fix a Git-owned setting in
+   `040-openshift-lightspeed`; for a provisioner-owned fault (operator, Azure
+   identity), follow the repo record and hand the provisioner the finding.
+3. After the fix, verify `ApiReady=True`, an available API deployment
    and one bounded authenticated question.
 
 ## Pitfalls
@@ -47,8 +48,10 @@ sections. Repo records: `docs/TROUBLESHOOTING.md` and `docs/OPERATIONS.md`.
   nor service health.
 - 502 errors right after a configuration change can be a pod still starting;
   see [502 Bad Gateway][502] before changing anything.
-- Do not switch providers, bypass readiness or patch the operator-generated
-  deployment to hide a failure.
+- Do not bypass readiness or patch the operator-generated deployment to hide
+  a failure. Moving the default provider is a sanctioned change only through
+  `stages/040-governed-models-as-a-service/lightspeed/select-model.sh`
+  (`ocp-lightspeed-configure`), not a fix for a failing provider.
 
 ## Official documentation (OpenShift Lightspeed, "2.0" set)
 

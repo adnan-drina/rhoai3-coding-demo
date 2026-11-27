@@ -2,7 +2,7 @@
 name: rhdh-dynamic-plugins-reference
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhdh
   docs-version: "1.10"
   skill-group: "Developer Hub"
@@ -37,7 +37,7 @@ plugin tables in the linked Developer Hub 1.10 reference. Detailed record:
 | GitLab catalog backend module, RBAC, Kubernetes backend, Topology (GA) | embedded `./dynamic-plugins/dist/...` | [GA plugins][ga] |
 | GitLab scaffolder backend module, Kubernetes frontend (Technology Preview) | embedded `./dynamic-plugins/dist/...` | [Technology Preview plugins][tp] |
 | Tekton (community) | `oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-community-plugin-tekton@sha256:...` | [Community plugins][community] |
-| Argo CD frontend (Community) and Roadie Argo CD backend (community) | OCI from the same registry, digest-pinned | [Community plugins][community] |
+| Argo CD frontend and backend (both Community) | OCI from the same registry, digest-pinned | [Community plugins][community] |
 
 All entries live in
 `gitops/stages/070-advanced-app-platform/070-rhdh/rhdh-instance/dynamic-plugins-configmap.yaml`;
@@ -63,9 +63,8 @@ the digest rule was tested by the former offline test
 - Embedded is not the same as preinstalled: none of the repo's embedded
   plugins is in the 1.10 "Preinstalled" chapter; keep each enabled explicitly
   with `disabled: false`.
-- The Roadie Argo CD backend paired with the Community frontend mixes two
-  plugin families, which the configuration guide does not recommend; it is a
-  recorded Gap in the component README.
+- Pair the Argo CD frontend and backend from one family (Community here);
+  the configuration guide does not recommend mixing Community and Roadie.
 - Embedded package paths change between RHDH releases; re-check
   [Preinstalled plugins][pre] and [Deprecated plugins][deprecated] on every
   RHDH minor upgrade (`rhdh-upgrade`).

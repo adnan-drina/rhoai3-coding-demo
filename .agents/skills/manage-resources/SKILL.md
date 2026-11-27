@@ -2,7 +2,7 @@
 name: manage-resources
 metadata:
   author: rhoai3-coding-demo
-  version: 1.1.0
+  version: 1.1.1
   platform-family: "rhoai"
   platform-baseline: "repo"
   ocp-baseline: "repo"
@@ -86,12 +86,13 @@ stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 1
 To bring everything back to the Git-declared state, sync via ArgoCD:
 
 ```bash
-# Sync a specific app
-oc patch application <STAGE_APP_NAME> -n openshift-gitops \
-  --type merge -p '{"operation":{"sync":{}}}'
+# Sync one stage's Applications (or one of them with --app NAME); this carries
+# each Application's own syncOptions, which a bare operation.sync patch drops
+scripts/stage-apps.sh sync NNN [--app <STAGE_APP_NAME>]
 ```
 
-Or click **Sync** in the ArgoCD UI on the OutOfSync application.
+Do not hand-write an `operation.sync` patch (`gitops-move-applications`). A
+manual sync can also reset parked replicas: check them afterwards.
 
 ## Verification
 

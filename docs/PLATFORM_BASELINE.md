@@ -15,7 +15,9 @@ python3 .agents/tools/check-doc-links.py --versions
 `.agents/tools/check-doc-links.py` fails when a pin and the map disagree, and when a converted skill or a
 component README links to another documentation version. Upgrade a product by changing its pin, its
 `docs_version` and its skills in one change, then run the checker. Products with no Git pin (for example
-OpenShift itself, which is installed outside Git) carry the reason in the map.
+OpenShift Lightspeed, which the environment provisioner installs) carry the reason in the map. OpenShift itself is
+installed outside Git; the map ties its documentation version to the Node Feature Discovery operator policy in
+`scripts/lib.sh`, because NFD ships one minor per OpenShift minor.
 
 The live cluster inventory and the fresh-environment contract are in
 [OPERATIONS](OPERATIONS.md#fresh-environment-baseline-2026-10-05).

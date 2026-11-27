@@ -2,7 +2,7 @@
 name: inspect-cluster
 metadata:
   author: rhoai3-coding-demo
-  version: 1.0.0
+  version: 1.0.1
   platform-family: "rhoai"
   platform-baseline: "repo"
   ocp-baseline: "repo"
@@ -80,7 +80,9 @@ oc get csv -n <namespace> | grep -i <operator>
 | redhat-ods-applications | RHOAI Dashboard, DSC, GenAI Studio |
 | redhat-ods-operator | RHOAI Operator |
 | openshift-gitops | ArgoCD |
-| openshift-operators | Subscriptions (NFD, GPU, Service Mesh) |
+| openshift-operators | Shared Subscriptions (Service Mesh, Connectivity Link, Authorino, Limitador, DNS operator, Pipelines) |
+| openshift-nfd | Node Feature Discovery |
+| nvidia-gpu-operator | NVIDIA GPU Operator |
 
 Additional namespaces are created as stages are deployed. Check Argo CD Applications for the target namespace of each stage.
 

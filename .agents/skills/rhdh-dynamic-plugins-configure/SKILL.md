@@ -2,7 +2,7 @@
 name: rhdh-dynamic-plugins-configure
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhdh
   docs-version: "1.10"
   skill-group: "Developer Hub"
@@ -37,12 +37,12 @@ Developer Hub 1.10 sections. Detailed record:
 | Decision | Where in Git | Official section |
 |---|---|---|
 | Kubernetes plugin: one `config` cluster `local-cluster`, `authProvider: serviceAccount`, token from `rhdh-secrets`, `caFile` from the mounted `kube-root-ca.crt` | `gitops/stages/070-advanced-app-platform/070-rhdh/rhdh-instance/app-config-configmap.yaml` | [Kubernetes plugin annotations][topo-annot] |
-| Plugin identity `rhdh-kubernetes-reader` bound to the built-in ClusterRole `view` (Gap: broader than the documented read-only ClusterRole) | `070-rhdh/rhdh-instance/kubernetes-reader.yaml` | [Enable the Tekton plugin][tekton] |
+| Plugin identity `rhdh-kubernetes-reader` bound to its own read-only ClusterRole `rhdh-kubernetes-reader` (the Kubernetes plugin's documented read rules plus Tekton runs and Routes; it replaced `view`) | `070-rhdh/rhdh-instance/kubernetes-reader.yaml` | [Enable the Tekton plugin][tekton] |
 | `customResources`: Tekton `pipelineruns`, `taskruns` (`tekton.dev/v1`) and OpenShift `routes` | `app-config-configmap.yaml` | [View OpenShift routes][topo-routes], [View Tekton PipelineRuns][topo-tekton] |
 | Tekton frontend mounted at `entity.page.ci/cards` (`TektonCI`, guarded by `isTektonCIAvailable`) | `070-rhdh/rhdh-instance/dynamic-plugins-configmap.yaml` | [Enable the Tekton plugin][tekton] |
-| Argo CD: Community frontend with the Roadie backend, one `config` instance `main` with a reader token (Gap: the guide recommends Community with Community) | `dynamic-plugins-configmap.yaml`, `app-config-configmap.yaml` | [Enable the Argo CD plugin][argocd] |
+| Argo CD: Community frontend with the Community backend, as the guide recommends, one `config` instance `main` with a reader token | `dynamic-plugins-configmap.yaml`, `app-config-configmap.yaml` | [Enable the Argo CD plugin][argocd] |
 | Entities link to cluster objects with `backstage.io/kubernetes-id`, `janus-idp.io/tekton` and `argocd/app-name` | `070-rhdh/catalog/all.yaml`, `070-rhdh/templates/*/skeleton/catalog-info.yaml` | [Enable the Tekton plugin][tekton], [Kubernetes plugin annotations][topo-annot] |
-| `kubernetes` listed in `permission.rbac.pluginsWithPermission`; developers get only `kubernetes.clusters.read` and `kubernetes.resources.read` | `app-config-configmap.yaml`, `070-rhdh/rhdh-instance/rbac-policy.yaml` | see `rhdh-authorization` |
+| `kubernetes` and `argocd` listed in `permission.rbac.pluginsWithPermission`; developers get `kubernetes.clusters.read`, `kubernetes.resources.read`, `kubernetes.proxy` and `argocd.view.read` | `app-config-configmap.yaml`, `070-rhdh/rhdh-instance/rbac-policy.yaml` | see `rhdh-authorization` |
 | Argo CD reader token and Kubernetes token are written into `rhdh-secrets` by the configure hook, never in Git | `070-rhdh/jobs/configure-rhdh.yaml` | — (repo pattern) |
 
 ## Procedure
@@ -75,7 +75,7 @@ Developer Hub 1.10 sections. Detailed record:
   `argocd/instance-name`; the repo's `argocd/app-name` is not in that
   section (unverified against 1.10).
 - Mixing Community and Roadie Argo CD plugins is "not recommended"
-  ([Install and configure Argo CD][argocd-ch]); the current mix is a recorded Gap.
+  ([Install and configure Argo CD][argocd-ch]); keep both halves Community.
 - Operator defaults and hook-patched fields can make `070-rhdh` OutOfSync while
   healthy: `docs/TROUBLESHOOTING.md#red-hat-developer-hub-is-healthy-but-stage-070-is-outofsync`.
 

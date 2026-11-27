@@ -2,7 +2,7 @@
 name: rhoai-distributed-workload-operations
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhoai
   docs-version: "3.5"
   skill-group: "RHOAI Platform"
@@ -44,8 +44,8 @@ no RDMA, no quota reserved for them.
 2. Add quota for training in Git under
    `gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-quotas/queues/`
    (a ClusterQueue or more nominal quota) or in the new stage, and a
-   LocalQueue in each training project. The two GPUs per ClusterQueue are
-   used by model servers today; adding training without new GPU nodes
+   LocalQueue in each training project. The GPU quota of each ClusterQueue
+   (`nominalQuota` in those files) is used by model servers today; adding training without new GPU nodes
    starves them.
 3. Treat RDMA as out of scope unless the nodes and network support it; the
    official prerequisites decide.

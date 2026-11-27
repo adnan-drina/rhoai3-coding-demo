@@ -2,7 +2,7 @@
 name: mta-ui
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: mta
   docs-version: "8.3"
   skill-group: "Application Modernization"
@@ -49,7 +49,7 @@ MTA 8.3 UI guide. Native Agents are Developer Preview. Detailed record:
 
    ```bash
    ./stages/070-advanced-app-platform/validate.sh          # "MTA 8.3 native Agents" rows
-   ./stages/070-advanced-app-platform/validate.sh --static # product-schemas, stage070-upgrade tests
+   ./stages/070-advanced-app-platform/validate.sh --static # renders the stage, checks component disjointness, parses scripts
    ```
 
 3. Read-only checks:

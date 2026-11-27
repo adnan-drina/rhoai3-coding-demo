@@ -2,7 +2,7 @@
 name: rhoai-distributed-workload-workflows
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhoai
   docs-version: "3.5"
   skill-group: "RHOAI Platform"
@@ -60,8 +60,8 @@ run here.
 
 ## Pitfalls
 
-- GPU jobs share the two GPUs per ClusterQueue with model servers and
-  workbenches; a training job can hold them for hours.
+- GPU jobs share each ClusterQueue's GPU quota (`gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-quotas/queues/`) with model servers
+  and workbenches; a training job can hold them for hours.
 - Running Ray from an AI pipeline (Stage 050 has a pipeline server) still
   needs the Ray component and quota.
 - Checkpoint storage must fit the local and shared storage needs in the

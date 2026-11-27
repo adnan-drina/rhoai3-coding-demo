@@ -2,13 +2,13 @@
 name: rhdh-about
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhdh
   docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when explaining what Red Hat Developer Hub does in this demo and how the
-  portal is built: role in Stage 070 (catalog, two software templates,
+  portal is built: role in Stage 070 (catalog, golden-path software templates,
   TechDocs, Kubernetes/Topology/Tekton/Argo CD views), architecture and
   external dependencies, Operator vs Helm choice, single-replica sizing and
   local database posture, and supported platforms. Do NOT use for installing
@@ -33,7 +33,7 @@ product concepts in the linked Developer Hub 1.10 sections. Detailed record:
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| One self-service entry point: catalog, templates `agentic-quarkus-scaffold` and `app-migration`, TechDocs, delivery views for each project | `gitops/stages/070-advanced-app-platform/070-rhdh/templates/`, `070-rhdh/catalog/all.yaml` | [Key features][features] |
+| One self-service entry point: catalog, templates `agentic-quarkus-scaffold` (Stage 120) and `migrate-with-mta` (Stage 140; `app-migration` is parked), TechDocs, delivery views for each project | `gitops/stages/070-advanced-app-platform/070-rhdh/templates/`, `070-rhdh/catalog/all.yaml` | [Key features][features] |
 | Operator deployment, not the Helm chart | `gitops/stages/070-advanced-app-platform/070-rhdh/rhdh-operator/` | [Compare Helm and Operator][compare] |
 | One backend replica with the Operator-managed local PostgreSQL (Deviation, justified for a single-cluster demo) | `gitops/stages/070-advanced-app-platform/070-rhdh/rhdh-instance/backstage.yaml` | [Database high availability][db-ha], [Sizing][sizing] |
 | External dependencies are in-cluster: Keycloak `platform` realm, private GitLab mirror, Argo CD, Kubernetes API | `gitops/stages/070-advanced-app-platform/070-rhdh/README.md` (Depends on) | [External data dependencies][deps] |

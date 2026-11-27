@@ -2,7 +2,7 @@
 name: rhoai-observability
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhoai
   docs-version: "3.5"
   skill-group: "RHOAI Platform"
@@ -42,7 +42,7 @@ and the DSCInitialization part of
 | Prerequisite operators installed first: COO, Red Hat build of OpenTelemetry, Tempo; rolling `stable`, Automatic, bounded by the operator policy (minimums 1.5.3, 0.158.0-2, 0.22.0-2) | `010-observability-operators/*/subscription.yaml`, `check_operator_policy` in `scripts/lib.sh` | [Enable the observability stack][enable] |
 | Stack enabled in the DSCI: `managementState: Managed`, namespace `redhat-ods-monitoring` (pre-created with the cluster-monitoring label), 1 Prometheus replica, `5Gi`/`90d`, traces `pv`/`2160h0m0s`, `sampleRatio: '0.1'`, default `alerting` | `010-rhoai-platform/dsc-init.yaml`, `010-rhoai-platform/monitoring-namespace.yaml` | [Enable the observability stack][enable] |
 | `observabilityDashboard: true` written down (product default) so `validate.sh` can check it | `010-rhoai-platform/odhdashboardconfig.yaml` | [Enable the observability dashboards][enable-dash] |
-| Trace tenant RBAC added by the repo: writer role for the generated collector SA, reader role for `rhods-admins` only | `010-observability-operators/trace-roles/` | [View traces in external tracing platforms][traces] (write grant not documented; README records the deviation) |
+| Trace tenant RBAC added by the repo: writer role for the generated collector SA, reader role for `rhods-admins` only | `010-observability-operators/trace-roles/` | [View traces in external tracing platforms][traces], [Tempo tenant permissions][tempoperms] (the write grant follows the documented tenant write ClusterRole) |
 | Scrape label only on a demo-owned ServiceMonitor for the operator-managed DCGM exporter, never on operator pods | `gitops/stages/020-gpu-infrastructure-private-ai/020-nvidia-gpu-operator/rhoai-monitoring/` | [Collect metrics from user workloads][user-workloads] |
 | No external metrics or trace exporters configured | `010-rhoai-platform/dsc-init.yaml` | [Export metrics][export] |
 
@@ -109,4 +109,5 @@ Paths are relative to `gitops/stages/010-openshift-ai-platform-foundation/` unle
 [user-workloads]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#collecting-metrics-from-user-workloads_managing-rhoai
 [export]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#exporting-metrics-to-external-observability-tools_managing-rhoai
 [traces]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#viewing-traces-in-external-tracing-platforms_managing-rhoai
+[tempoperms]: https://docs.redhat.com/en/documentation/red_hat_openshift_distributed_tracing_platform/3.11/html-single/installing_distributed_tracing/index#configuring-permissions-and-tenants_distr-tracing-tempo-installing
 [alerts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#accessing-built-in-alerts_managing-rhoai

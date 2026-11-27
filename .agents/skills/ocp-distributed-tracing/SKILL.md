@@ -2,7 +2,7 @@
 name: ocp-distributed-tracing
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: ocp
   docs-version: "4.22"
   skill-group: "OpenShift Platform"
@@ -49,8 +49,7 @@ Paths are relative to `gitops/stages/010-openshift-ai-platform-foundation/010-ob
    patch the generated `TempoMonolithic`.
 2. Deploy and validate:
    `./stages/010-openshift-ai-platform-foundation/deploy.sh`,
-   `./stages/010-openshift-ai-platform-foundation/validate.sh` and
-   `./stages/010-openshift-ai-platform-foundation/validate.sh`
+   then `./stages/010-openshift-ai-platform-foundation/validate.sh`
    (SubjectAccessReview for `create` as the collector SA, then one span
    written and read back by trace ID through the `tempo-datasource`).
 3. By hand, after the OpenShift safety guard in `AGENTS.md`:

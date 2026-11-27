@@ -2,15 +2,15 @@
 name: rhdh-customize
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhdh
   docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when changing what developers see in this demo's Red Hat Developer Hub:
   the portal title, the global header (application launcher tiles for
-  SonarQube and Dev Spaces), and the two software templates
-  agentic-quarkus-scaffold and app-migration (steps publish:gitlab and
+  SonarQube and Dev Spaces), and the registered software templates
+  agentic-quarkus-scaffold and migrate-with-mta (steps publish:gitlab and
   gitlab:issues:create, skeletons, catalog registration through the pinned
   runtime catalog). Do NOT use for app-config plumbing, secrets and the
   Backstage CR (use rhdh-configure), plugin enablement (use
@@ -37,7 +37,7 @@ Developer Hub 1.10 sections. Detailed record:
 | Title `RHOAI Coding Demo Portal`; base URL from `${RHDH_BASE_URL}` written by the configure hook | `070-rhdh/rhdh-instance/app-config-configmap.yaml` | [Title][title], [Base URL][baseurl] |
 | Global header `mountPoints` restate the full default composition and append the demo launcher tiles (`${SONARQUBE_URL}`, `${DEVSPACES_URL}`) | same file (`dynamicPlugins.frontend`) | [Customize the global header][header], [Mount points][mounts] |
 | Floating action button, home page, learning paths, Tech Radar, theme and branding are not customized | — | [Floating action button][fab], [Theme and branding][theme] |
-| Two templates, `agentic-quarkus-scaffold` and `app-migration`; they publish private GitLab repositories (`publish:gitlab`) and open an enrollment issue (`gitlab:issues:create`), never `catalog:register` | `070-rhdh/templates/*/template.yaml` | [Software templates][templates], [Create a template][create] |
+| Two registered templates, `agentic-quarkus-scaffold` (Stage 120) and `migrate-with-mta` (Stage 140); `app-migration` (Stage 130) is parked: its files stay in the bundle, its Location is out of `catalog/all.yaml`. They publish private GitLab repositories (`publish:gitlab`) and open an enrollment issue (`gitlab:issues:create`), never `catalog:register` | `070-rhdh/templates/*/template.yaml` | [Software templates][templates], [Create a template][create] |
 | Templates enter the catalog only from the generated runtime catalog pinned to one platform commit; GitLab discovery may not ingest `Template` | `070-rhdh/catalog/all.yaml`, `070-rhdh/jobs/catalog/render_catalog.py` | [Share templates][share] |
 | Template versioning and automated template sync are not used; the pinned bundle is the version | `070-rhdh/jobs/catalog/generate.sh` | [Version a template][version], [Automated template updates][autoupdate] |
 
@@ -53,7 +53,7 @@ Paths are under `gitops/stages/070-advanced-app-platform/`.
 3. Validate statically, then after the safety guard in `AGENTS.md`:
 
    ```bash
-   ./stages/070-advanced-app-platform/validate.sh --static   # render_catalog and app-migration template tests
+   ./stages/070-advanced-app-platform/validate.sh --static   # renders and parses; the template tests beside their sources run by hand
    ./stages/070-advanced-app-platform/validate.sh
    oc get configmap catalog-runtime-rhdh -n rhdh -o jsonpath='{.metadata.annotations.rhoai3\.redhat\.com/catalog-revision}{"\n"}'
    ```
@@ -69,7 +69,7 @@ Paths are under `gitops/stages/070-advanced-app-platform/`.
   test was retired and is in git history at `82092e01`).
 - Template flaps 200/404 after a re-stamp:
   `docs/TROUBLESHOOTING.md#rhdh-template-entity-returns-200-then-404-after-a-catalog-re-stamp`.
-- `FACTORY_MAAS_ROUTE_MISSING` from `app-migration`:
+- `FACTORY_MAAS_ROUTE_MISSING` from the parked `app-migration` template:
   `docs/TROUBLESHOOTING.md#migration-workspace-creation-fails-with-factory_maas_route_missing`.
 
 ## Official documentation (Developer Hub 1.10)

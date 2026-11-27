@@ -2,7 +2,7 @@
 name: workaround-review
 metadata:
   author: rhoai3-coding-demo
-  version: 1.1.0
+  version: 1.1.1
   platform-family: "rhoai"
   platform-baseline: "repo"
   ocp-baseline: "repo"
@@ -83,7 +83,7 @@ If keeping the workaround:
 - Update the removal condition if the timeline changed
 
 If removing the workaround:
-- Move the `BACKLOG.md` entry to the Completed section with date and evidence
+- Remove the `BACKLOG.md` entry and put the date and evidence in the commit message (completed narratives remain in Git history; BACKLOG.md has no Completed section)
 - Remove the implementing code
 - Update `docs/TROUBLESHOOTING.md` if it references the workaround
 - Update any stage README that mentions the workaround behavior
@@ -145,6 +145,6 @@ These workarounds are currently implemented and required:
 ## What this skill must never do
 
 - Remove a workaround without live cluster verification
-- Delete BACKLOG.md history (move to Completed, don't delete)
+- Remove a BACKLOG.md entry without the evidence in the commit message
 - Assume a platform gap is fixed based on release notes alone
 - Modify workaround code without checking downstream impact

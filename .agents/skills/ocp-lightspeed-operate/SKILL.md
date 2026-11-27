@@ -2,7 +2,7 @@
 name: ocp-lightspeed-operate
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 3.0.1
   product: ocp_lightspeed
   docs-version: "2.0"
   skill-group: "OpenShift Platform"
@@ -28,7 +28,7 @@ Thin skill: repo posture here, usage and API details in the linked sections.
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| Lightspeed is not part of any workshop stage path; demo flows use the governed MaaS models, not Lightspeed | `README.md` (stages); `docs/OPERATIONS.md` | [Using the chat window][chat] |
+| Lightspeed is deployed by Stage 040 (`040-openshift-lightspeed`) but is not a workshop exercise; demo flows use the governed MaaS models directly | `README.md` (stages); `docs/OPERATIONS.md` | [Using the chat window][chat] |
 | No repo script or tool calls the Lightspeed REST API | — | [Interacting with the API][api] |
 
 ## Procedure

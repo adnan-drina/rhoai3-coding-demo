@@ -2,7 +2,7 @@
 name: rhdh-authentication
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhdh
   docs-version: "1.10"
   skill-group: "Developer Hub"
@@ -38,7 +38,8 @@ Credentials) and `gitops/stages/070-advanced-app-platform/070-identity/README.md
 | OIDC provider `oidc` (`production` environment) against `https://<keycloak-host>/realms/platform`, client `rhdh`, `signInPage: oidc`, `prompt: auto` | `070-rhdh/rhdh-instance/app-config-configmap.yaml` | [Enable authentication with RHBK][rhbk] |
 | `auth.environment: production`: guest login disabled | same file | [Disable the Guest login][guest] |
 | Resolver `preferredUsernameMatchingUserEntityName` (documented alternative to the default `oidcSubClaimMatchingKeycloakUserId`) | same file | [Enable authentication with RHBK][rhbk] |
-| Users are two static `User` entities `ai-admin`, `ai-developer` (group `ai-modernization-team`), not imported from Keycloak (Deviation: two fixed personas) | `070-rhdh/catalog/all.yaml` | [Import users from RHBK][import] |
+| Users are three static `User` entities: the cluster administrator `admin` (no team) and the personas `ai-admin`, `ai-developer` (group `ai-modernization-team`), not imported from Keycloak (Deviation: the administrator and two fixed personas) | `070-rhdh/catalog/all.yaml` | [Import users from RHBK][import] |
+| The backend starts after Keycloak: init container `wait-for-sso` waits until the `platform` realm's discovery document answers 200 three times in a row, because the OIDC provider keeps a startup discovery failure | `070-rhdh/rhdh-instance/backstage.yaml`, `070-rhdh/README.md` (Start after Keycloak) | [Enable authentication with RHBK][rhbk] |
 | The `platform` realm brokers to the base `sso` realm, so users sign in with their OpenShift account | `070-identity/` (README How 4) | [Authentication overview][authn] |
 | Hook `job-configure-rhdh` gets a token for `stage070-rhdh-provisioner` (only `manage-clients`), creates or updates client `rhdh` with redirect `<rhdh-url>/api/auth/oidc/handler/frame`, keeps an existing client and session secret, writes `rhdh-secrets` | `070-rhdh/jobs/configure-rhdh.yaml`, `070-identity/jobs/` | [Share a secret with RHBK][share] |
 

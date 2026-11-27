@@ -2,7 +2,7 @@
 name: manage-devspaces
 metadata:
   author: rhoai3-coding-demo
-  version: 1.3.1
+  version: 1.3.2
   platform-family: "rhoai"
   platform-baseline: "repo"
   ocp-baseline: "repo"
@@ -21,16 +21,16 @@ description: >-
 
 ## Environment
 
-- **CheCluster**: `devspaces` in `openshift-devspaces` (open-vsx.org, 1200s timeout, no-idle, `pvcStrategy: per-user`)
+- **CheCluster**: `devspaces` in `openshift-devspaces` (open-vsx.org, 1200s timeout, no-idle, `pvcStrategy: per-workspace`, 20Gi `gp3-csi`; see `070-devspaces/checluster.yaml`)
 - **GitOps DevWorkspaces**: `coolstore-inventory-service` in `wksp-ai-developer` and `wksp-ai-admin` only (Stage 070 catalog seat). Persona namespaces `wksp-kubeadmin`, `wksp-ai-admin`, and `wksp-ai-developer` stay GitOps-owned.
-- **Factory workspaces**: Stages 070 and 080 create per-run DevWorkspaces from RHDH templates (`agentic-quarkus-scaffold`, `app-migration`). Those destfiles live in the cloned repo; GitOps does not pre-create the CRs. Both destfiles set `controller.devfile.io/storage-type: per-workspace` so they can run beside `coolstore-inventory-service` without multi-attaching the per-user RWO `claim-devworkspace`.
+- **Factory workspaces**: Stages 120 and 140 create per-run DevWorkspaces from RHDH templates (`agentic-quarkus-scaffold`, `migrate-with-mta`; the Stage 130 `app-migration` template is parked). Those destfiles live in the cloned repo; GitOps does not pre-create the CRs. Both destfiles set `controller.devfile.io/storage-type: per-workspace` so they can run beside `coolstore-inventory-service` without multi-attaching the per-user RWO `claim-devworkspace`.
 - **Retired standing seats** (do not recreate): `getting-started-ai-coding`, `agentic-coolstore` (renamed `coolstore-inventory-service` on 2026-10-19), `mca-coolstore`.
 - **Cloned repos**:
   - `https://github.com/adnan-drina/coolstore-inventory-service.git` — Stage 070 `coolstore-inventory-service` project
-  - Stage 120/080 factory repos are published per run; Stage 130 also clones the legacy URL as `/projects/legacy`
-- **Extensions**: Kilo Code 7.4.8 via `DEFAULT_EXTENSIONS` on `coolstore-inventory-service`. MTA 8.2.0 (pack + core + java + redhat.java) via the Stage 130 factory destfile.
+  - Stage 120 and 140 factory repos are published per run; the parked Stage 130 template also clones the legacy URL as `/projects/legacy`
+- **Extensions**: Kilo Code 7.4.8 via `DEFAULT_EXTENSIONS` on `coolstore-inventory-service`. MTA Core and Java 8.3.3 plus Language Support for Java are baked into the Stage 140 workspace image (`stages/140-mta-assisted-migration/workspace-image/`, named by the `migrate-with-mta` devfile).
 - **GitOps**: Managed by Argo CD `070-devspaces` with a repair hook (no Replace on DevWorkspaces)
-- **AI tool selection**: Stage 070 `coolstore-inventory-service` is Kilo Code. Factory 070/080 destfiles select the agentic/harness tooling for that stage.
+- **AI tool selection**: Stage 070 `coolstore-inventory-service` is Kilo Code. Factory destfiles (Stages 120 and 140) select the tooling for that stage.
 - **Manifests**: `gitops/stages/070-advanced-app-platform/070-devspaces/workspaces.yaml` (namespaces + RBAC), `agentic-workspace.yaml` (Stage 070 seats)
 
 ## Key Behaviors Learned
@@ -64,10 +64,9 @@ VSIX downloads from OpenVSX use CDN redirects that can time out silently. Always
 
 ```bash
 curl -fsSL --max-time 120 -o /tmp/kilo.vsix "https://open-vsx.org/api/kilocode/kilo-code/linux-x64/7.4.8/file/kilocode.kilo-code-7.4.8@linux-x64.vsix" 2>/dev/null || true
-curl -fsSL --max-time 120 -o /tmp/mta.vsix "https://open-vsx.org/api/redhat/mta-vscode-extension/8.2.0/file/redhat.mta-vscode-extension-8.2.0.vsix" 2>/dev/null || true
 ```
 
-The MTA extension pack (`mta-vscode-extension`) does not reliably resolve its dependencies (`mta-core`, `mta-java`) from a local VSIX in Dev Spaces. Pin and download all three plus `redhat.java`.
+The MTA extension pack (`mta-vscode-extension`) does not reliably resolve its dependencies (`mta-core`, `mta-java`) from a local VSIX in Dev Spaces, which is one reason Stage 140 bakes the extensions into its workspace image instead of downloading them at start.
 
 ### Project Order Matters for MTA
 
@@ -180,8 +179,8 @@ oc get devworkspace coolstore-inventory-service -n $NS -o jsonpath='{.status.mes
 oc get events -n $NS --sort-by='.lastTimestamp' | tail -15
 
 # Common failures:
-# - "FailedMount" on claim-devworkspace → second workspace inherited
-#   CheCluster per-user RWO storage; factory destfiles must set
+# - "FailedMount" on claim-devworkspace → a second workspace landed on the
+#   shared per-user RWO claim; factory destfiles must set
 #   controller.devfile.io/storage-type: per-workspace. Do not delete
 #   the shared claim while coolstore-inventory-service still needs it.
 # - OOMKilled → increase memoryLimit in CR

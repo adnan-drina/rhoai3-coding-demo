@@ -2,7 +2,7 @@
 name: ocp-lightspeed-configure
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 3.0.1
   product: ocp_lightspeed
   docs-version: "2.0"
   skill-group: "OpenShift Platform"
@@ -36,9 +36,10 @@ sections. Take field names from the OLSConfig API reference, never from memory.
 
 ## Procedure
 
-1. Confirm who owns the change: anything in the OLSConfig is the
-   provisioner's unless a decision moves Lightspeed into Git
-   (`ocp-lightspeed-install`).
+1. Confirm who owns the change: the OLSConfig is Git's (Stage 040
+   `040-openshift-lightspeed`; change it there, self-heal reverts a live
+   edit); the operator and the Azure Secret `azure-api-keys` stay the
+   provisioner's (`ocp-lightspeed-install`).
 2. For a sanctioned change, follow the linked section and the API reference;
    then verify per [Verifying the deployment][verify].
 3. Treat provider credentials, RBAC and MCP server settings as sensitive

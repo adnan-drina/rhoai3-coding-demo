@@ -2,14 +2,14 @@
 name: ocp-lightspeed-about
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 3.0.1
   product: ocp_lightspeed
   docs-version: "2.0"
   skill-group: "OpenShift Platform"
 description: >
   Use when explaining what OpenShift Lightspeed is on this demo cluster: the
-  console AI assistant preinstalled by the environment provisioner (not managed
-  in Git), its relation to the demo's private models and MaaS (Qwen by
+  console AI assistant whose operator the environment provisioner installs
+  and whose OLSConfig Stage 040 manages in Git, its relation to the demo's private models and MaaS (Qwen by
   default, Nemotron 3 Ultra as the manual fallback), LLM provider and
   data-handling questions, and which documentation set covers the installed
   2.0.x operator. Do NOT use for installing (use

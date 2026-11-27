@@ -2,7 +2,7 @@
 name: review-gitops-change
 metadata:
   author: rhoai3-coding-demo
-  version: 1.1.0
+  version: 1.1.1
   platform-family: "rhoai"
   platform-baseline: "repo"
   ocp-baseline: "repo"
@@ -41,7 +41,7 @@ Use this skill when reviewing changes to files under `gitops/`, Argo CD applicat
 
 - Application uses `project: rhoai-demo`
 - Required labels present: `app.kubernetes.io/part-of`, `demo.rhoai.io/stage`
-- `manifest-generate-paths` annotation matches the source directory
+- `manifest-generate-paths` annotation points at the stage directory (`gitops/stages/NNN-name`, per `.agents/rules/gitops.md`)
 - Sync waves are ordered correctly relative to other stages
 - No destructive `resources-finalizer.argocd.argoproj.io` finalizer
 

@@ -2,7 +2,7 @@
 name: rhoai-distributed-workloads
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhoai
   docs-version: "3.5"
   skill-group: "RHOAI Platform"
@@ -68,8 +68,9 @@ To introduce distributed workloads in a future stage:
   (`Removed`) for any field that is not delegated, which uninstalls it.
 - Removing a delegated pointer from `ignoreDifferences` also reverts the field
   to `Removed`.
-- GPU-backed distributed jobs would compete with the model servers for the two
-  exclusive GPUs per ClusterQueue; plan quota before enabling them.
+- GPU-backed distributed jobs would compete with the model servers for the
+  exclusive GPU quota of each ClusterQueue (`gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-quotas/queues/`); plan quota before
+  enabling them.
 - The live `Kueue` CR already lists Ray and training frameworks; that does not
   mean the operators behind them are installed.
 - DSC field name for Spark is `sparkoperator` (served CRD, `oc explain`,
