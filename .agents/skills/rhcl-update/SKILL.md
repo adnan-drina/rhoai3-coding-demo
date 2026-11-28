@@ -2,7 +2,7 @@
 name: rhcl-update
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.1
+  version: 2.0.2
   product: rhcl
   docs-version: "1.4"
   skill-group: "Connectivity Link"
@@ -31,7 +31,7 @@ Connectivity Link 1.4 sections.
 | Decision | Where in Git | Official section |
 |---|---|---|
 | Channel `stable-1.4`, Automatic approval, no `startingCSV`: 1.4 z-streams arrive without a Git change | `gitops/stages/040-governed-models-as-a-service/040-maas-operators/rhcl/rhcl-operator-subscription.yaml` | [Update with the web console][update-console] |
-| The qualified minor line and minimum (rhcl 1.4.4) live in the operator policy, which refuses other channels and older or other-minor releases | `check_operator_policy` in `scripts/lib.sh` (`minimum`, `channels`) | [Release notes][relnotes] |
+| The qualified channel and minimum live in the operator policy, which refuses other channels and older or other-minor releases | `OPERATOR_POLICY["rhcl-operator"]` and `check_operator_policy` in `scripts/lib.sh` | [Release notes][relnotes] |
 | The doc map's `products.rhcl.docs_version` must equal that minor; the checker enforces it | `.agents/references/red-hat-doc-map.yaml` | — |
 | The 1.3.4 pin with Manual approval (2026-07) is retired; its rollback is historical only | `docs/TROUBLESHOOTING.md#maas-gateway-times-out-on-every-path-rhcl-14x-drift` | [Release notes][relnotes] (1.4.0 deprecated; install or upgrade to 1.4.1+) |
 

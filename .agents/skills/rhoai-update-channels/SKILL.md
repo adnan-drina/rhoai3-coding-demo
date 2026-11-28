@@ -2,7 +2,7 @@
 name: rhoai-update-channels
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhoai
   docs-version: "3.5"
   skill-group: "RHOAI Platform"
@@ -38,7 +38,7 @@ OpenShift AI 3.5 sections. Detailed record:
 |---|---|---|
 | Version-pinned `stable-3.5` channel (not rolling `stable` or `fast`), so a minor upgrade is a reviewed Git change | `010-rhoai-operator/subscription.yaml` | [Update channels][channels] |
 | `installPlanApproval: Automatic`: z-streams within 3.5 install without review; the CLI example sets no approval mode (recorded as a justified deviation) | `010-rhoai-operator/subscription.yaml` | [Install the Operator by using the CLI][op-cli] |
-| Fail-closed policy: channel must be `stable-3.5`, installed version at least `3.5.1` and inside the 3.5 minor; no `startingCSV` | `check_operator_policy` in `scripts/lib.sh` (`channels`, `minimum`) | [Update channels][channels] |
+| Fail-closed policy: channel must be `stable-3.5`, installed version at least the policy minimum and inside the 3.5 minor; no `startingCSV` | `OPERATOR_POLICY["rhods-operator"]` and `check_operator_policy` in `scripts/lib.sh` | [Update channels][channels] |
 | Product docs version for every `rhoai-*` skill follows the channel's minor | `.agents/references/red-hat-doc-map.yaml` (`products.rhoai.docs_version`) | n/a (repo convention) |
 
 ## Procedure

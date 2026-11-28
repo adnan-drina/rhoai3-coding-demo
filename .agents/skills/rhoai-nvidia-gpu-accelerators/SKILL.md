@@ -2,7 +2,7 @@
 name: rhoai-nvidia-gpu-accelerators
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhoai
   docs-version: "3.5"
   skill-group: "RHOAI Platform"
@@ -37,7 +37,7 @@ OpenShift AI 3.5 sections. Detailed record:
 | Decision | Where in Git | Official section |
 |---|---|---|
 | NVIDIA only; NFD Operator and `NodeFeatureDiscovery` instance first (deploy-order 1), then the GPU Operator (deploy-order 2) | `020-node-feature-discovery/`, `020-nvidia-gpu-operator/` | [Enable NVIDIA GPUs][nvidia] |
-| `gpu-operator-certified` from `certified-operators`, channel `v26.7`, Automatic, no `startingCSV`; minimum 26.7.1 enforced | `020-nvidia-gpu-operator/subscription.yaml`, `check_operator_policy` in `scripts/lib.sh` | [Enable NVIDIA GPUs][nvidia] (operator is a prerequisite) |
+| `gpu-operator-certified` from `certified-operators`, channel `v26.7`, Automatic, no `startingCSV`; minimum in `OPERATOR_POLICY["gpu-operator-certified"]` enforced | `020-nvidia-gpu-operator/subscription.yaml`, `check_operator_policy` in `scripts/lib.sh` | [Enable NVIDIA GPUs][nvidia] (operator is a prerequisite) |
 | `ClusterPolicy` `gpu-cluster-policy` from the operator's default example plus a `nvidia-gpu-only` toleration; Driver Toolkit build; DCGM ServiceMonitor on; sandbox workloads off | `020-nvidia-gpu-operator/cluster-policy.yaml` | [Enable NVIDIA GPUs][nvidia]; field detail is NVIDIA's (upstream, see component README) |
 | No time-slicing or MIG partitioning: `mig.strategy: single`, no device-plugin config, one card = one `nvidia.com/gpu` (one model per card) | `020-nvidia-gpu-operator/cluster-policy.yaml` | [GPU time slicing][timeslice] (not used) |
 | Default pool `g7e.2xlarge` (one RTX PRO 6000 Blackwell, 96 GB), one MachineSet per `us-east-2` zone; L40S pool `g6e.2xlarge` kept at zero; all 0 replicas in Git, 200 GB gp3 root disk | `020-gpu-machinesets/machineset-rtxpro6000.yaml`, `020-gpu-machinesets/machineset-gpu.yaml` | OCP: see `ocp-machine-management` |

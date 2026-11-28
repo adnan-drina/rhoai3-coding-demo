@@ -13,6 +13,11 @@ AGENTS.md, and reports:
   RULE-UNLISTED   rule file that AGENTS.md never names
   RULE-GHOST      rule path in AGENTS.md with no file
   DEAD-PATH       repo path in a SKILL.md or rule that does not exist
+  OPERATOR-MIN    operator version on a policy line in a SKILL.md that is in
+                  the minor of a scripts/lib.sh OPERATOR_POLICY entry but is
+                  not its minimum (a stale copy)
+  COPIED-MIN      the same, but the copy is current (report only: name
+                  OPERATOR_POLICY instead of copying the value)
   NO-ROUTING      description without a "Do NOT use" clause (report only)
   ORPHAN          skill that no rule, skill, doc map, README or doc names;
                   the AGENTS.md table alone does not count (report only)
@@ -29,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -37,7 +43,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SKILLS = Path(".agents/skills")
 RULES = Path(".agents/rules")
 AGENTS = Path("AGENTS.md")
-REPORT_ONLY = {"NO-ROUTING", "ORPHAN"}
+REPORT_ONLY = {"NO-ROUTING", "ORPHAN", "COPIED-MIN"}
 # (file, path) pairs that name a path in some other repository, not this one.
 DEAD_PATH_IGNORE = {
     # TechDocs layout of a catalog component repository (mkdocs.yml + docs/).
@@ -49,6 +55,81 @@ PATH_RE = re.compile(
     r"|(?:README|BACKLOG|AGENTS)\.md|env\.example)")
 BACKTICK_RE = re.compile(r"`([a-z0-9]+(?:-[a-z0-9]+)+)`")
 RULE_PATH_RE = re.compile(r"\.agents/rules/[A-Za-z0-9_.-]+\.md")
+LIB_SH = Path("scripts/lib.sh")
+POLICY_RE = re.compile(r"^OPERATOR_POLICY='(\{.*?\})'", re.S | re.M)
+# A version written within KEYWORD_WINDOW characters after one of these words,
+# before the next "|", ";" or ")", is a copied minimum ("minimum `3.5.1`", "minima: rhcl 1.4.4, authorino ...").
+MIN_KEYWORD_RE = re.compile(r"\bminim(?:um|ums|a)\b|\bat least\b", re.I)
+KEYWORD_WINDOW = 60
+VERSION_RE = re.compile(r"(?<![\w.-])(\d+)\.(\d+)\.\d+(?:-\d+)?(?![\w.])")
+# Paths and Markdown links are not package names or versions (`gitops/stages/...`).
+NOT_PROSE_RE = re.compile(r"`[^`]*/[^`]*`|\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])")
+# How a line names an OPERATOR_POLICY package; a skill's metadata.product is
+# the fallback when the line names none.
+PACKAGE_ALIASES = {
+    "rhods-operator": r"rhods|RHOAI|OpenShift AI",
+    "openshift-gitops-operator": r"gitops",
+    "odf-operator": r"\bODF\b|odf-operator|Data Foundation",
+    "cluster-observability-operator": r"\bCOO\b|cluster-observability|Cluster Observability",
+    "opentelemetry-product": r"opentelemetry|OpenTelemetry",
+    "tempo-product": r"tempo|Tempo",
+    "nfd": r"\bnfd\b|Node Feature Discovery",
+    "gpu-operator-certified": r"gpu-operator|GPU Operator",
+    "kueue-operator": r"kueue|Kueue",
+    "leader-worker-set": r"leader-worker-set|Leader Worker Set|\bLWS\b",
+    "rhcl-operator": r"\brhcl\b|rhcl-operator|Connectivity Link",
+    "authorino-operator": r"authorino|Authorino",
+    "dns-operator": r"dns-operator|DNS Operator",
+    "limitador-operator": r"limitador|Limitador",
+    "servicemeshoperator3": r"servicemesh|Service Mesh",
+    "agent-sandbox-operator": r"agent-sandbox|Agent Sandbox",
+    "devspaces": r"devspaces|Dev Spaces",
+}
+PRODUCT_PACKAGE = {"rhoai": "rhods-operator", "rhcl": "rhcl-operator",
+                   "odf": "odf-operator", "ocp_devspaces": "devspaces"}
+
+
+def policy_minimums(lib_text: str) -> dict[str, str]:
+    """Package -> minimum version from OPERATOR_POLICY in scripts/lib.sh."""
+    m = POLICY_RE.search(lib_text)
+    return {k: v[1] for k, v in json.loads(m.group(1)).items()} if m else {}
+
+
+def operator_copies(text: str, product: str, minimums: dict[str, str]) -> list[tuple[str, str, str, bool]]:
+    """(package, copied, policy, current) for each minimum version copied into text.
+
+    The package is the nearest one the line names before the version whose
+    minor matches, else the only policy package in that minor, else the
+    skill's product.
+    """
+    out = []
+    for line in text.splitlines():
+        line = NOT_PROSE_RE.sub(lambda m: " " * len(m.group(0)), line)
+        seen: set[int] = set()
+        for kw in MIN_KEYWORD_RE.finditer(line):
+            stop = re.compile(r"[|;)]").search(line, kw.end())
+            end = min(kw.end() + KEYWORD_WINDOW, stop.start() if stop else len(line))
+            for vm in VERSION_RE.finditer(line, kw.end(), end):
+                if vm.start() in seen:
+                    continue
+                seen.add(vm.start())
+                ver, minor = vm.group(0), [vm.group(1), vm.group(2)]
+                def fits(k: str) -> bool:
+                    return k in minimums and minimums[k].split(".")[:2] == minor
+                named = sorted(((m.end(), k) for k, rx in PACKAGE_ALIASES.items()
+                                for m in re.finditer(rx, line[:vm.start()])), reverse=True)
+                in_minor = [k for k in minimums if fits(k)]
+                pkg = next((k for _, k in named if fits(k)), "")
+                if not pkg and len(in_minor) == 1:
+                    pkg = in_minor[0]
+                if not pkg and fits(PRODUCT_PACKAGE.get(product, "")):
+                    pkg = PRODUCT_PACKAGE[product]
+                if not pkg:
+                    continue
+                out.append((pkg, ver, minimums[pkg], minimums[pkg] == ver))
+    return out
+
+
 # Files whose mention of a skill makes it "reachable".
 REFERENCE_GLOBS = [
     ".agents/skills/*/SKILL.md", ".agents/skills/*/references/*.md",
@@ -163,6 +244,8 @@ class Inventory:
         table = self.agents_table_skills(agents)
         refs = self.reference_text()
         skills_dir = self.root / SKILLS
+        lib = self.root / LIB_SH
+        minimums = policy_minimums(lib.read_text(encoding="utf-8")) if lib.exists() else {}
         on_disk = sorted(p.name for p in skills_dir.iterdir() if p.is_dir()) if skills_dir.is_dir() else []
 
         for name in on_disk:
@@ -188,6 +271,12 @@ class Inventory:
             dead = self.dead_paths(folder / "SKILL.md", text)
             for path in dead:
                 self.add("DEAD-PATH", where, path)
+            product = fm.get("metadata.product", "")
+            for pkg, ver, want, current in operator_copies(text, product, minimums):
+                if current:
+                    self.add("COPIED-MIN", where, f"{pkg} {ver}: name OPERATOR_POLICY in {LIB_SH} instead")
+                else:
+                    self.add("OPERATOR-MIN", where, f"{pkg} {ver} but {LIB_SH} OPERATOR_POLICY says {want}")
             needle = re.compile(rf"(?<![a-z0-9-]){re.escape(name)}(?![a-z0-9-])")
             referenced_by = [str(p) for p, body in refs.items()
                              if not str(p).startswith(f"{folder}/") and needle.search(body)]

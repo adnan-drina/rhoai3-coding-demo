@@ -2,7 +2,7 @@
 name: maintain-rules-and-skills
 metadata:
   author: rhoai3-coding-demo
-  version: 3.3.0
+  version: 3.4.0
   platform-family: "rhoai"
   platform-baseline: "repo"
   ocp-baseline: "repo"
@@ -147,8 +147,12 @@ first, so reading effort goes where they point:
 1. Run `python3 .agents/tools/skill-inventory.py --budget`. It fails on
    skills missing from (or named but absent in) the AGENTS.md Shared Skills
    table, rules AGENTS.md never names, `name` differing from the folder,
-   missing `skill-group` or description, and repo paths in skills or rules
-   that no longer exist; it reports descriptions without a "Do NOT use"
+   missing `skill-group` or description, repo paths in skills or rules
+   that no longer exist, and operator minimums in a skill that disagree
+   with `OPERATOR_POLICY` in `scripts/lib.sh` (`OPERATOR-MIN`); it reports
+   current copies of those minimums (`COPIED-MIN`: replace them with a
+   pointer, per "Name the Git Source of a Repo Value" in
+   `.agents/rules/project.md`), descriptions without a "Do NOT use"
    clause and skills nothing but the table names (orphans). `--csv PATH`
    writes one row per skill for sorting by group, size or reference count;
    generate it on demand, do not commit it.

@@ -188,6 +188,21 @@ procedures and pitfalls, and link to versioned official sections. Do not add
 copied documentation, `official-doc-extraction.md` or `source-capture.md`.
 Follow `project-red-hat-doc-skill-authoring`.
 
+### Name the Git Source of a Repo Value, Do Not Copy It
+
+A value that Git or a script already holds is written once, there. Skills,
+rules and docs name the file (and the key) instead of repeating the value,
+because a copy drifts without any check noticing. This covers operator
+minimum versions (`OPERATOR_POLICY` in `scripts/lib.sh`), GPU and
+queue quotas, console plugin, model and template lists, timeouts and other
+operator settings. State the decision and why; let the file give the number.
+A value may still appear as history ("raised to 1.4.4 on 2026-11-10") or in
+a worked example marked as one.
+
+`python3 .agents/tools/skill-inventory.py` fails on an operator minimum in a
+SKILL.md that disagrees with `OPERATOR_POLICY` (`OPERATOR-MIN`) and reports a
+current copy (`COPIED-MIN`). No other copied value is checked.
+
 ## Plan Documents (PLAN.md)
 
 When creating or updating `PLAN.md` files:

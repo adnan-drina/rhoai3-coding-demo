@@ -2,7 +2,7 @@
 name: ocp-devspaces-release-notes
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: ocp_devspaces
   docs-version: "3.31"
   skill-group: "OpenShift Platform"
@@ -31,7 +31,7 @@ Dev Spaces 3.31 topics.
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| Operator on `stable` with Automatic approval; the operator policy holds the 3.31 line from 3.31.0 (the release notes name DWO 1.0.0) | `gitops/stages/070-advanced-app-platform/070-devspaces/subscription.yaml`, `check_operator_policy` in `scripts/lib.sh` | [Release notes][rn] |
+| Operator on `stable` with Automatic approval; the operator policy holds the 3.31 line (`OPERATOR_POLICY["devspaces"]` in `scripts/lib.sh`; the release notes name DWO 1.0.0) | `gitops/stages/070-advanced-app-platform/070-devspaces/subscription.yaml`, `check_operator_policy` in `scripts/lib.sh` | [Release notes][rn] |
 | Doc map pin: the `OPERATOR_POLICY["devspaces"]` minor equals `docs_version` | `.agents/references/red-hat-doc-map.yaml` | — |
 | Workspace UDI image stays `udi-rhel9:3.29.1` (two minors behind; recorded Gap) | `gitops/stages/070-advanced-app-platform/070-devspaces/agentic-workspace.yaml` | — (README Alignment table) |
 | Internal Open VSX registry (`spec.components.openVSXRegistry`, the default for new installations from 3.32) not used; `open-vsx.org` URL instead | `070-devspaces/checluster.yaml` | [Deprecated][deprecated] |

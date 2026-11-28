@@ -2,7 +2,7 @@
 name: rhoai-platform-planning
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: rhoai
   docs-version: "3.5"
   skill-group: "RHOAI Platform"
@@ -40,7 +40,7 @@ configurations in the linked Red Hat sources. Detailed record:
 |---|---|---|
 | Target OCP 4.22 on AWS (multinode); RHOAI 3.5 on x86_64. The supported-configurations article lists OCP 4.19.9+ to 4.22 for 3.5; the 3.5 install page lists fewer, so the article is the compatibility source | `docs/OPERATIONS.md` (Provisioning contract) | [Supported configurations 3.x][supcfg]; [Platform requirements][platreq] |
 | Project sizing rule: every non-GPU control-plane and CPU worker node has at least 16 vCPU / 60 GiB capacity; stricter than the documented minimum and a project rule, not a Red Hat one | `require_node_sizing` in `scripts/lib.sh`, `docs/OPERATIONS.md` | [Platform requirements][platreq] |
-| Operator versions are bounded by a minimum-version and channel policy (`rhods-operator` `stable-3.5`, minimum `3.5.1`) | `check_operator_policy` in `scripts/lib.sh`, `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-operator/subscription.yaml` | [Component requirements][compreq] |
+| Operator versions are bounded by a minimum-version and channel policy (`rhods-operator` `stable-3.5`) | `OPERATOR_POLICY` and `check_operator_policy` in `scripts/lib.sh`, `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-operator/subscription.yaml` | [Component requirements][compreq] |
 | Default dynamic storage is the cluster's `gp3-csi`; ODF adds standalone MCG (object storage) only, no Ceph block/file | `gitops/stages/010-openshift-ai-platform-foundation/010-odf/`, `docs/PLATFORM_BASELINE.md` (ODF demo storage intent) | [Platform requirements][platreq] |
 | Identity provider is the environment's Keycloak (OpenID provider `rhbk`), not managed in Git; Stage 010 validate checks it | `stages/010-openshift-ai-platform-foundation/validate.sh`, `docs/OPERATIONS.md` (Ownership and stage boundaries) | [Platform requirements][platreq] |
 | GPU workers: NVIDIA RTX PRO 6000 on `g7e.2xlarge` (default) and L40S on `g6e.2xlarge`, one GPU per worker, no time-slicing | `gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-machinesets/`, `gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-quotas/README.md` | [RHOAI supported accelerators][accel] |

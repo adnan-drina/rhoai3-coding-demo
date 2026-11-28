@@ -67,6 +67,45 @@ class CleanPathTest(unittest.TestCase):
         self.assertEqual(inv.clean_path("docs/OPERATIONS.md#deploy)."), "docs/OPERATIONS.md")
 
 
+POLICY = """OPERATOR_POLICY='{
+  "rhods-operator": ["stable-3.5", "3.5.1"], "rhcl-operator": ["stable-1.4", "1.4.4"],
+  "authorino-operator": ["stable", "1.4.3"], "kueue-operator": ["stable-v1.4", "1.4.2"],
+  "tempo-product": ["stable", "0.22.0-2"]}'
+"""
+
+
+class OperatorCopiesTest(unittest.TestCase):
+    def setUp(self):
+        self.minimums = inv.policy_minimums(POLICY)
+
+    def copies(self, line, product=""):
+        return inv.operator_copies(line, product, self.minimums)
+
+    def test_policy_parsed(self):
+        self.assertEqual(self.minimums["rhcl-operator"], "1.4.4")
+
+    def test_nearest_named_package_and_list(self):
+        self.assertEqual(self.copies("Qualified minima: rhcl 1.4.3, authorino 1.4.3"),
+                         [("rhcl-operator", "1.4.3", "1.4.4", False),
+                          ("authorino-operator", "1.4.3", "1.4.3", True)])
+
+    def test_unique_minor_then_product_fallback(self):
+        self.assertEqual(self.copies("| fail-closed: minimum `0.22.0-1` |"),
+                         [("tempo-product", "0.22.0-1", "0.22.0-2", False)])
+        # 1.4 is ambiguous (rhcl, authorino, kueue): the skill's product decides.
+        self.assertEqual(self.copies("(qualified minimum 1.4.4)", "rhcl"),
+                         [("rhcl-operator", "1.4.4", "1.4.4", True)])
+        self.assertEqual(self.copies("(qualified minimum 1.4.4)", "ocp"), [])
+
+    def test_history_paths_and_links_are_not_copies(self):
+        for line in ("| 1.4.3 | fixes | superseded by 1.4.4 | [1.4.3][z143] |",
+                     "Native Messages responses hang on Connectivity Link 1.4.3",
+                     "minimum in `OPERATOR_POLICY` | [1.4.4][z144] |",
+                     "minimum installed (`gitops/stages/x/subscription.yaml`) 3.5.1 |",
+                     "The policy minimum is in `lib.sh`; never qualify 1.4.0"):
+            self.assertEqual(self.copies(line, "rhcl"), [], line)
+
+
 class InventoryTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -76,11 +115,13 @@ class InventoryTest(unittest.TestCase):
         self.write(".agents/rules/orphan-rule.md", "Nothing.\n")
         self.write(".agents/rules/README.md", "Index.\n")
         self.write("docs/REAL.md", "x\n")
+        self.write("scripts/lib.sh", POLICY)
         self.write(".agents/skills/project-good/SKILL.md", skill("project-good", body="See `docs/REAL.md`.\n"))
         self.write(".agents/skills/project-unlisted/SKILL.md",
                    skill("project-unlisted", group="", description="Use when x.",
                          body="Run `scripts/gone.sh` and `stages/NNN-name/deploy.sh`.\n"))
-        self.write(".agents/skills/wrong-folder/SKILL.md", skill("other-name"))
+        self.write(".agents/skills/wrong-folder/SKILL.md",
+                   skill("other-name", body="| Channel `stable-3.5`, minimum `3.5.0` |\n"))
         (self.root / ".agents/skills/empty").mkdir(parents=True)
 
     def tearDown(self):
@@ -106,6 +147,8 @@ class InventoryTest(unittest.TestCase):
                          {"UNLISTED", "NO-GROUP", "NO-ROUTING", "DEAD-PATH", "ORPHAN"})
         self.assertIn(("DEAD-PATH", "project-unlisted", "scripts/gone.sh"), findings)
         self.assertIn("NAME-MISMATCH", self.codes_for(findings, "wrong-folder"))
+        self.assertIn(("OPERATOR-MIN", "wrong-folder",
+                       "rhods-operator 3.5.0 but scripts/lib.sh OPERATOR_POLICY says 3.5.1"), findings)
         self.assertIn(("NO-SKILL-MD", ".agents/skills/empty", "folder has no SKILL.md"), findings)
         self.assertIn(("GHOST", "AGENTS.md", "skill 'project-gone' has no folder"), findings)
         self.assertIn(("RULE-GHOST", "AGENTS.md", ".agents/rules/missing.md does not exist"), findings)

@@ -2,7 +2,7 @@
 name: rhcl-install
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.1
+  version: 2.0.2
   product: rhcl
   docs-version: "1.4"
   skill-group: "Connectivity Link"
@@ -33,7 +33,7 @@ Connectivity Link 1.4 sections. Detailed record:
 |---|---|---|
 | `rhcl-operator` from `redhat-operators`, channel `stable-1.4`, Automatic, no `startingCSV`, in `openshift-operators` (global OperatorGroup) | `040-maas-operators/rhcl/rhcl-operator-subscription.yaml` | [Install from the CLI][install-cli] |
 | Authorino, Limitador and DNS operators declared as explicit Subscriptions on `stable` so their channel is reviewed | `040-maas-operators/rhcl/*-subscription.yaml` | [Install from the CLI][install-cli] (verification lists all four operators) |
-| Qualified minima: rhcl 1.4.4, authorino 1.4.3, limitador 1.4.2, dns 1.4.2; other channels refused | `check_operator_policy` in `scripts/lib.sh` | [Release notes][relnotes] (1.4.0 deprecated; use 1.4.1+) |
+| Qualified channel and minimum for each of `rhcl-operator`, `authorino-operator`, `limitador-operator` and `dns-operator`; other channels refused | `OPERATOR_POLICY` and `check_operator_policy` in `scripts/lib.sh` | [Release notes][relnotes] (1.4.0 deprecated; use 1.4.1+) |
 | `servicemeshoperator3` on `stable-3.4`, kept for the Istio CRDs (ServiceEntry, DestinationRule, WasmPlugin, EnvoyFilter, Telemetry); no `Istio` CR | `040-maas-operators/rhcl/servicemeshoperator3-subscription.yaml` | [Supported configurations][install-req] |
 | Kuadrant operator override: `AUTH_SERVICE_TIMEOUT=10s` (the value the RHOAI MaaS guide sets; RHOAIENG-71638), requests 500m/512Mi, limits 2 CPU/1Gi via Subscription `config` | `040-maas-operators/rhcl/rhcl-operator-subscription.yaml` | not documented in the install guide (recorded as a Gap in the README) |
 | `Kuadrant` in `kuadrant-system` with `spec.observability.enable: true`; Authorino with a TLS listener using a service serving certificate | `040-gateway-governance/governance/kuadrant.yaml`, `authorino.yaml` | [Install from the CLI][install-cli]; see `rhoai-maas-governance` for the Authorino TLS requirement |

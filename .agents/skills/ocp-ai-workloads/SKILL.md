@@ -2,7 +2,7 @@
 name: ocp-ai-workloads
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: ocp
   docs-version: "4.22"
   skill-group: "OpenShift Platform"
@@ -39,11 +39,11 @@ OpenShift Container Platform 4.22 sections. Detailed records:
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| Red Hat build of Kueue Operator: namespace `openshift-kueue-operator` with cluster-monitoring label, all-namespaces OperatorGroup, Subscription `kueue-operator` on `stable-v1.4`, Automatic; policy minimum `1.4.2` | `020-kueue/namespace.yaml`, `020-kueue/operatorgroup.yaml`, `020-kueue/subscription.yaml`, `check_operator_policy` in `scripts/lib.sh` | [Red Hat build of Kueue][kueue] |
+| Red Hat build of Kueue Operator: namespace `openshift-kueue-operator` with cluster-monitoring label, all-namespaces OperatorGroup, Subscription `kueue-operator` on `stable-v1.4`, Automatic; minimum in `OPERATOR_POLICY["kueue-operator"]` | `020-kueue/namespace.yaml`, `020-kueue/operatorgroup.yaml`, `020-kueue/subscription.yaml`, `check_operator_policy` in `scripts/lib.sh` | [Red Hat build of Kueue][kueue] |
 | cert-manager Operator is a prerequisite but not declared here; `deploy.sh` refuses to continue without a `Succeeded` `cert-manager-operator.v1.20.*` CSV | `stages/020-gpu-infrastructure-private-ai/deploy.sh` | [Red Hat build of Kueue][kueue] |
 | `Kueue` CR (`cluster`) is not in Git: OpenShift AI creates it when the DSC sets kueue `Unmanaged` | (operator-created) | [Red Hat build of Kueue][kueue] |
 | DSC kueue subtree set to `Unmanaged`, `autoCreateQueues: false` by an Argo CD Sync hook Job with scoped RBAC, because Stage 010 owns `default-dsc` and delegates `/spec/components/kueue` | `020-kueue/dsc-enablement/` | [Red Hat build of Kueue][kueue] |
-| Leader Worker Set Operator: namespace `openshift-lws-operator`, own-namespace OperatorGroup, Subscription `leader-worker-set` on `stable-v1.0`, Automatic, `LeaderWorkerSetOperator` `cluster` `Managed`; policy minimum `1.0.1` | `gitops/stages/040-governed-models-as-a-service/040-maas-operators/lws/` | [Leader Worker Set Operator][lws] |
+| Leader Worker Set Operator: namespace `openshift-lws-operator`, own-namespace OperatorGroup, Subscription `leader-worker-set` on `stable-v1.0`, Automatic, `LeaderWorkerSetOperator` `cluster` `Managed`; minimum in `OPERATOR_POLICY["leader-worker-set"]` | `gitops/stages/040-governed-models-as-a-service/040-maas-operators/lws/` | [Leader Worker Set Operator][lws] |
 | LWS is installed only as the llm-d multi-node prerequisite; current models are single-node, no `LeaderWorkerSet` objects | `gitops/stages/040-governed-models-as-a-service/040-maas-operators/README.md` | [Leader Worker Set Operator][lws] |
 | JobSet Operator not installed | (none declared) | [JobSet Operator][jobset] |
 

@@ -2,7 +2,7 @@
 name: ocp-observability
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: ocp
   docs-version: "4.22"
   skill-group: "OpenShift Platform"
@@ -41,7 +41,7 @@ and `gitops/stages/010-openshift-ai-platform-foundation/010-console-observabilit
 | Platform Prometheus persisted: 7d / 8GB on a 40Gi `gp3-csi` PVC (emptyDir TSDBs caused disk-pressure evictions) | same file | [Storing and recording data (core)][core-storage] |
 | UWM Prometheus persisted: 7d / 5GB on a 20Gi `gp3-csi` PVC | `010-observability-operators/cluster-monitoring/user-workload-monitoring-config.yaml` | [Storing and recording data (UWM)][uwm-storage] |
 | Both ConfigMaps carry `Prune=false,Delete=false`: removing them from Git never deletes the cluster config | same files | — |
-| COO from `stable`, Automatic, namespace `openshift-cluster-observability-operator`, bounded by `check_operator_policy` (minimum 1.5.3) | `010-observability-operators/cluster-observability-operator/`, `check_operator_policy` in `scripts/lib.sh` | [Installing COO][coo-install] |
+| COO from `stable`, Automatic, namespace `openshift-cluster-observability-operator`, bounded by `check_operator_policy` (minimum in `OPERATOR_POLICY["cluster-observability-operator"]`) | `010-observability-operators/cluster-observability-operator/`, `check_operator_policy` in `scripts/lib.sh` | [Installing COO][coo-install] |
 | Perses dashboards through the `UIPlugin` `monitoring` (`type: Monitoring`, `perses.enabled: true`) | `010-console-observability/monitoring-uiplugin.yaml` | [COO UI plugins][coo-ui] |
 | Demo-owned scrape and rule objects only: DCGM ServiceMonitor (Stage 020), vLLM serving PrometheusRule (Stage 040) | `gitops/stages/020-gpu-infrastructure-private-ai/020-nvidia-gpu-operator/rhoai-monitoring/`, `gitops/stages/040-governed-models-as-a-service/040-local-models/monitoring/` | [Monitoring overview][overview] |
 | Custom dashboards: GPU dashboard as a console dashboard ConfigMap (`console.openshift.io/dashboard: "true"`, `openshift-config-managed`); MaaS cost tabs as `PersesDashboard` (`perses.dev/v1alpha2`), maintained directly as YAML | `gitops/stages/020-gpu-infrastructure-private-ai/020-nvidia-gpu-operator/console-dashboard/`, `gitops/stages/040-governed-models-as-a-service/040-maas-platform/observability/` | [Perses dashboards][perses] |

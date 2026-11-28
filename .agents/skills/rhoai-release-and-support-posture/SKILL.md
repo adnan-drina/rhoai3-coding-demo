@@ -2,7 +2,7 @@
 name: rhoai-release-and-support-posture
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.1
+  version: 2.0.2
   product: rhoai
   docs-version: "3.5"
   skill-group: "RHOAI Platform"
@@ -37,7 +37,7 @@ official guidance" table.
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| The demo follows `stable-3.5` with `Automatic` approval, bounded by a minimum installed version `3.5.1` | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-operator/subscription.yaml`, `check_operator_policy` in `scripts/lib.sh` | [Lifecycle][lifecycle]; see `rhoai-update-channels` |
+| The demo follows `stable-3.5` with `Automatic` approval, bounded by a minimum installed version (`OPERATOR_POLICY["rhods-operator"]`) | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-operator/subscription.yaml`, `check_operator_policy` in `scripts/lib.sh` | [Lifecycle][lifecycle]; see `rhoai-update-channels` |
 | TP and DP features may be shown, labelled as such where they are used; posture lives in the component README Alignment table, not in this skill | component READMEs under `gitops/stages/` | [Technology Preview features][tp], [Developer Preview features][dp] |
 | Dashboard flags that enable preview UI: `connectionTest` (TP), `disableKueue: false` (DP), `modelAsService` (TP, Stage 040) | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/README.md` (OdhDashboardConfig) | [3.5 GA TP features][tp35] |
 | Core MaaS governance is GA; external models, vLLM deployment on MaaS, multi-tenancy, multi-provider passthrough and the MaaS observability dashboard are labelled TP | `gitops/stages/040-governed-models-as-a-service/040-local-models/README.md` | [3.5 GA TP features][tp35] |

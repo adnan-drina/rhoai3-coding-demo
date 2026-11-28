@@ -2,7 +2,7 @@
 name: ocp-distributed-tracing
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.1
+  version: 2.0.2
   product: ocp
   docs-version: "4.22"
   skill-group: "OpenShift Platform"
@@ -35,7 +35,7 @@ Red Hat OpenShift distributed tracing platform 3.11 sections. Detailed record:
 | Decision | Where in Git | Official section |
 |---|---|---|
 | Operator only: namespace `openshift-tempo-operator` (cluster-monitoring label), AllNamespaces OperatorGroup, Subscription `tempo-product`, `stable`, Automatic | `010-observability-operators/tempo/` | [Installing the Tempo Operator][install] |
-| Rolling `stable` bounded fail-closed: minimum `0.22.0-2` (operator 0.22 = product 3.11) | `check_operator_policy` in `scripts/lib.sh` | [Installing the Tempo Operator][install] |
+| Rolling `stable` bounded fail-closed by the `tempo-product` minimum (operator 0.22 = product 3.11) | `OPERATOR_POLICY` and `check_operator_policy` in `scripts/lib.sh` | [Installing the Tempo Operator][install] |
 | No `TempoStack`/`TempoMonolithic` in Git: RHOAI generates a `TempoMonolithic` in `redhat-ods-monitoring` (multitenancy `openshift`, tenant `redhat-ods-monitoring`), PV storage, retention `2160h0m0s` | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/dsc-init.yaml` | [Configuring Tempo][configure] |
 | Read access: ClusterRole `rhoai-monitoring-traces-reader` (`get` on `tempo.grafana.com` / tenant / `traces`) bound to group `rhods-admins` only | `trace-roles/tempo-traces-reader-*.yaml` | [Configuring the permissions and tenants][perms] (read permissions for tenants) |
 | Write access: ClusterRole `rhoai-monitoring-traces-writer` (`create`) bound to SA `redhat-ods-monitoring/data-science-collector-collector`; same shape as the documented write ClusterRole, with the repo's tenant name | `trace-roles/tempo-traces-writer-*.yaml` | [Configuring the permissions and tenants][perms] (write permissions for tenants) |

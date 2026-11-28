@@ -2,7 +2,7 @@
 name: ocp-opentelemetry
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.1
+  version: 2.0.2
   product: ocp
   docs-version: "4.22"
   skill-group: "OpenShift Platform"
@@ -36,7 +36,7 @@ Red Hat build of OpenTelemetry 3.11 sections. Detailed record:
 | Decision | Where in Git | Official section |
 |---|---|---|
 | Operator only: namespace `openshift-opentelemetry-operator` (cluster-monitoring label), AllNamespaces OperatorGroup `opentelemetry-product`, Subscription `opentelemetry-product`, `stable`, Automatic | `010-observability-operators/opentelemetry/` | [Installing (CLI)][install] |
-| Rolling `stable` bounded fail-closed: minimum `0.158.0-2` (operator 0.158 = product 3.11) | `check_operator_policy` in `scripts/lib.sh` | [Installing (CLI)][install] |
+| Rolling `stable` bounded fail-closed by the `opentelemetry-product` minimum (operator 0.158 = product 3.11) | `OPERATOR_POLICY` and `check_operator_policy` in `scripts/lib.sh` | [Installing (CLI)][install] |
 | No collector or `Instrumentation` in Git: RHOAI generates `OpenTelemetryCollector` `data-science-collector` in `redhat-ods-monitoring` from the DSCI | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/dsc-init.yaml` | [Installing (CLI)][install] |
 | Collector SA gets Tempo write access from a repo ClusterRole (not in the generated RBAC) | `010-observability-operators/trace-roles/` | see `ocp-distributed-tracing` |
 | No external telemetry sinks or exporters | — | — |

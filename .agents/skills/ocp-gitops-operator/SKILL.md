@@ -2,7 +2,7 @@
 name: ocp-gitops-operator
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: ocp
   docs-version: "4.22"
   skill-group: "OpenShift Platform"
@@ -37,7 +37,7 @@ in `.agents/rules/gitops.md`; the bootstrap is run by
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| Operator from `redhat-operators`, `installPlanApproval: Automatic`, channel `gitops-1.21` set by an overlay patch (the base holds a placeholder channel and is never applied alone); minimum `1.21.5` in the operator policy | `gitops/bootstrap/base/subscription.yaml`, `gitops/bootstrap/overlays/operator/patch-channel.yaml`, `check_operator_policy` in `scripts/lib.sh` | [Installing the GitOps Operator using CLI][install-cli] |
+| Operator from `redhat-operators`, `installPlanApproval: Automatic`, channel `gitops-1.21` set by an overlay patch (the base holds a placeholder channel and is never applied alone); minimum in `OPERATOR_POLICY["openshift-gitops-operator"]` | `gitops/bootstrap/base/subscription.yaml`, `gitops/bootstrap/overlays/operator/patch-channel.yaml`, `check_operator_policy` in `scripts/lib.sh` | [Installing the GitOps Operator using CLI][install-cli] |
 | Two-phase bootstrap: overlay `operator`, wait for the CSV, then overlay `demo` (needs the Argo CD CRDs) | `stages/010-openshift-ai-platform-foundation/deploy.sh`, `gitops/bootstrap/overlays/demo/kustomization.yaml` | [Installing OLM Operators using GitOps][olm] |
 | Default `openshift-gitops` instance reused; `resourceTrackingMethod: annotation` (the guide's default is `label` and its example uses `annotation+label`; `annotation` is the repo's choice) | `gitops/bootstrap/overlays/demo/argocd-instance.yaml` | [Annotation-based resource tracking][tracking] |
 | Controller sized 4Gi request / 8Gi limit after a Stage 070 OOMKill | `gitops/bootstrap/overlays/demo/argocd-instance.yaml` | [Argo CD CR properties][cr-props] |
