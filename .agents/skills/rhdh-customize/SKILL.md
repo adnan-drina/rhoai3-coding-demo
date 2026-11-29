@@ -2,7 +2,7 @@
 name: rhdh-customize
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.1
+  version: 2.1.0
   product: rhdh
   docs-version: "1.10"
   skill-group: "Developer Hub"
@@ -14,7 +14,7 @@ description: >
   gitlab:issues:create, skeletons, catalog registration through the pinned
   runtime catalog). Do NOT use for app-config plumbing, secrets and the
   Backstage CR (use rhdh-configure), plugin enablement (use
-  rhdh-dynamic-plugins-configure), TechDocs (use rhdh-techdocs-config), or
+  rhdh-dynamic-plugins-configure), TechDocs (use rhdh-techdocs), or
   sign-in (use rhdh-authentication).
 ---
 
@@ -84,7 +84,7 @@ Paths are under `gitops/stages/070-advanced-app-platform/`.
 ## Related skills
 
 `rhdh-configure`, `rhdh-dynamic-plugins-configure`, `rhdh-git-integration`,
-`rhdh-techdocs-config`, `rhdh-getting-started-navigate`.
+`rhdh-techdocs`, `rhdh-getting-started-navigate`.
 
 [title]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/customizing_red_hat_developer_hub/index#customize-your-rhdh-title_customizing-rhdh
 [baseurl]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/customizing_red_hat_developer_hub/index#customize-your-rhdh-base-url_customizing-rhdh

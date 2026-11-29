@@ -2,7 +2,7 @@
 name: rhdh-develop
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.1
+  version: 2.1.0
   product: rhdh
   docs-version: "1.10"
   skill-group: "Developer Hub"
@@ -12,8 +12,8 @@ description: >
   golden-path templates (agentic-quarkus-scaffold "New Quarkus app",
   migrate-with-mta "Migrate with MTA"; app-migration is parked), GitLab discovery of catalog-info.yaml, why
   developers cannot register components, and why Bulk Import is not used. Do
-  NOT use for TechDocs (use rhdh-techdocs-manage), plugin tabs (use
-  rhdh-dynamic-plugins-usage), GitLab integration settings (use
+  NOT use for TechDocs (use rhdh-techdocs), plugin tabs (use
+  rhdh-dynamic-plugins-configure), GitLab integration settings (use
   rhdh-git-integration), or the Stage 130 migration run itself.
 ---
 
@@ -75,7 +75,7 @@ sections. Detailed record: `gitops/stages/070-advanced-app-platform/070-rhdh/REA
   entity: `docs/TROUBLESHOOTING.md#migration-workspace-creation-fails-with-factory_maas_route_missing`.
 - Template GitLab inputs must match the installed scaffolder action schemas
   (check the action list in Developer Hub); the GitLab scaffolder module is Technology
-  Preview in 1.10 (`rhdh-dynamic-plugins-reference`).
+  Preview in 1.10 (`rhdh-dynamic-plugins-install`).
 - Do not "fix" a missing entity by registering it in the UI: developers are
   denied and admin registrations bypass the pinned bundle.
 
@@ -89,7 +89,7 @@ sections. Detailed record: `gitops/stages/070-advanced-app-platform/070-rhdh/REA
 
 ## Related skills
 
-`rhdh-techdocs-manage`, `rhdh-dynamic-plugins-usage`, `rhdh-git-integration`,
+`rhdh-techdocs`, `rhdh-dynamic-plugins-configure`, `rhdh-git-integration`,
 `rhdh-authorization`, `rhdh-getting-started-navigate`, `ocp-pipelines-cicd`.
 
 [catalog]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/streamline_software_development_and_management_in_red_hat_developer_hub/index#centralize-your-software-components-in-the-rhdh-catalog_streamline-software-development-and-management-in-rhdh

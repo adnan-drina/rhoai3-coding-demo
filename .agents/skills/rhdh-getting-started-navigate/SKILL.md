@@ -2,7 +2,7 @@
 name: rhdh-getting-started-navigate
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.1
+  version: 2.1.0
   product: rhdh
   docs-version: "1.10"
   skill-group: "Developer Hub"
@@ -14,7 +14,7 @@ description: >
   "Migrate with MTA" template, reading TechDocs, and what the portal does
   not offer here (Developer Lightspeed chat, Extensions installs). Do NOT use
   for installing or configuring the instance (use
-  rhdh-getting-started-setup).
+  rhdh-about and rhdh-configure).
 ---
 
 # RHDH getting started: navigate
@@ -48,7 +48,7 @@ README `stages/070-advanced-app-platform/README.md`.
    `ai-developer`, check the profile shows `user:default/ai-developer`.
 2. Catalog: filter by kind Component, open `coolstore-inventory-service`; the
    Docs, Topology, CI and Argo CD tabs come from the plugins
-   (`rhdh-dynamic-plugins-usage`).
+   (`rhdh-dynamic-plugins-configure`).
 3. Create: choose a template; inputs, refusals and the created workspace are
    described in the template files (`070-rhdh/templates/<name>/template.yaml`).
 4. If something is missing, check read-only after the OpenShift safety guard
@@ -84,8 +84,8 @@ README `stages/070-advanced-app-platform/README.md`.
 
 ## Related skills
 
-`rhdh-getting-started-setup`, `rhdh-develop`, `rhdh-dynamic-plugins-usage`,
-`rhdh-techdocs-manage`, `rhdh-authentication`, `rhdh-developer-lightspeed`.
+`rhdh-about`, `rhdh-develop`, `rhdh-dynamic-plugins-configure`,
+`rhdh-techdocs`, `rhdh-authentication`, `rhdh-configure`.
 
 [onboarding]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/navigate_red_hat_developer_hub_on_your_first_day/index#overview-of-the-onboarding-workflow_purpose-and-structure-of-rhdh
 [profile]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/navigate_red_hat_developer_hub_on_your_first_day/index#log-in-and-verify-your-profile

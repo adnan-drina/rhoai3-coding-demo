@@ -47,7 +47,7 @@ REPORT_ONLY = {"NO-ROUTING", "ORPHAN", "COPIED-MIN"}
 # (file, path) pairs that name a path in some other repository, not this one.
 DEAD_PATH_IGNORE = {
     # TechDocs layout of a catalog component repository (mkdocs.yml + docs/).
-    (".agents/skills/rhdh-techdocs-manage/SKILL.md", "docs/index.md"),
+    (".agents/skills/rhdh-techdocs/SKILL.md", "docs/index.md"),
 }
 # Repo-relative paths worth checking: they start with a top-level entry.
 PATH_RE = re.compile(

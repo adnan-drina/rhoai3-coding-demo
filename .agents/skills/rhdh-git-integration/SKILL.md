@@ -2,7 +2,7 @@
 name: rhdh-git-integration
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.1.0
   product: rhdh
   docs-version: "1.10"
   skill-group: "Developer Hub"
@@ -39,7 +39,7 @@ sources) and `gitops/stages/070-advanced-app-platform/070-gitlab/README.md`
 |---|---|---|
 | GitLab is the only Git provider; GitHub integration, GitHub App and Bulk Import are not used | `070-rhdh/rhdh-instance/app-config-configmap.yaml` | [Integrate with GitLab][gitlab] |
 | `integrations.gitlab` host, base and API URL from `${GITLAB_HOST}`/`${GITLAB_BASE_URL}`, token `${GITLAB_PUBLISHER_TOKEN}` (service user `rhdh-publisher`) from Secret `rhdh-gitlab` written by `070-gitlab` | same file; `070-gitlab/README.md` | [Share secrets with GitLab][share] |
-| Dynamic plugins `backstage-plugin-catalog-backend-module-gitlab-dynamic` and `backstage-plugin-scaffolder-backend-module-gitlab-dynamic` enabled | `070-rhdh/rhdh-instance/dynamic-plugins-configmap.yaml` | see `rhdh-dynamic-plugins-reference` |
+| Dynamic plugins `backstage-plugin-catalog-backend-module-gitlab-dynamic` and `backstage-plugin-scaffolder-backend-module-gitlab-dynamic` enabled | `070-rhdh/rhdh-instance/dynamic-plugins-configmap.yaml` | see `rhdh-dynamic-plugins-install` |
 | Discovery provider `gitlab.workloads`: group `rhoai-workloads`, branch `main`, `catalog-info.yaml`, every minute; catalog rules forbid `Template` from discovery | `070-rhdh/rhdh-instance/app-config-configmap.yaml` | [Integrate with GitLab][gitlab] (keys `branch`, `entityFilename` not in the 1.10 guide) |
 | Templates publish private repositories and open an enrollment issue; they never call `catalog:register` | `070-rhdh/templates/*/template.yaml` | see `rhdh-customize` |
 | The catalog generator verifies every bundled file against the mirror with the read-only `gitlab-catalog-reader` token | `070-rhdh/jobs/catalog/render_catalog.py` | — (repo control) |
@@ -88,7 +88,7 @@ Paths are under `gitops/stages/070-advanced-app-platform/`.
 ## Related skills
 
 `rhdh-configure`, `rhdh-customize`, `rhdh-authentication`,
-`rhdh-dynamic-plugins-reference`.
+`rhdh-dynamic-plugins-install`.
 
 [gitlab]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/integrating_red_hat_developer_hub_with_your_git_provider/index#integrate-with-gitlab_integrate-with-github
 [bulk]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/integrating_red_hat_developer_hub_with_your_git_provider/index#bulk-importing-from-gitlab_integrate-with-gitlab

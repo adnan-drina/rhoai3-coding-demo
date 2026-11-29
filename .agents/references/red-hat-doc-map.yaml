@@ -51,6 +51,11 @@ status_values:
   active: Skill exists and is the preferred route.
   planned: Skill does not exist yet but the route is expected.
   blocked-baseline: Do not create until the product version is pinned here.
+  not-deployed: Documented feature the demo does not deploy. No skill and no
+    skill field; the component README "Not deployed" table (or the route
+    note) holds the one repo fact, and product content comes from the docs MCP
+    at task time. Adopting the feature is a stage change that adds a skill
+    and sets the route active.
 
 source_types:
   docs_redhat_com: Versioned Red Hat product documentation on docs.redhat.com.
@@ -2151,7 +2156,7 @@ products:
               - intellij-idea-plugin-reviewing-issues_idea-plugin-guide
               - intellij-resolving-issues_idea-plugin-guide
               - using-quick-fix_intellij-resolving-issues
-            reviewed: { version: "8.3", date: 2026-10-15, note: "stub: not used in this repo" }
+            reviewed: { version: "8.3", date: 2026-10-15, note: "not deployed; repo fact in 070-rhdh README Not deployed" }
       rules_development:
         description: Custom rule authoring, YAML rules, providers, conditions, rulesets.
         routes:
@@ -2188,7 +2193,7 @@ products:
     skill_prefix: rhdh-
     docs_slug: red_hat_developer_hub
     docs_version: "1.10"
-    # MCP verification 2026-11-10: 36 skills; Adoption Insights is preinstalled and enabled by default; 1.10 known issues hold no Orchestrator item. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
+    # 2026-11-29: pruned to 14 skills (8 merged, 15 routes not-deployed). MCP verification 2026-11-10: 36 skills; Adoption Insights is preinstalled and enabled by default; 1.10 known issues hold no Orchestrator item. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
       file: gitops/stages/070-advanced-app-platform/070-rhdh/rhdh-operator/subscription.yaml
@@ -2220,7 +2225,7 @@ products:
         routes:
           - book: red_hat_developer_hub_release_notes
             status: active
-            skill: rhdh-release-notes
+            skill: rhdh-upgrade
             sections:
               - new-features-and-enhancements
               - technology-preview-features
@@ -2233,19 +2238,18 @@ products:
               - fixed-security-issues
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: explore_preview_of_emerging_and_supplemental_capabilities
-            status: active
-            skill: rhdh-preview-features
+            status: not-deployed
             sections:
               - integrate-argo-cd-notifications-with-red-hat-developer-hub
               - troubleshooting
               - security-considerations
-            reviewed: { version: "1.10", date: 2026-10-15, note: "stub: not used in this repo; the 1.10 book covers only Argo CD notifications" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; the 1.10 book covers only Argo CD notifications" }
       get_started:
         description: First-instance setup, navigation, developer onboarding, and initial configuration.
         routes:
           - book: setting_up_and_configuring_your_first_red_hat_developer_hub_instance
             status: active
-            skill: rhdh-getting-started-setup
+            skill: rhdh-about
             sections:
               - checklist-to-run-your-first-rhdh-instance-in-production_setting-up-and-configuring-your-first-red-hat-developer-hub-instance
               - install-the-rhdh-operator_setting-up-and-configuring-your-first-red-hat-developer-hub-instance
@@ -2293,52 +2297,47 @@ products:
               - install-rhdh-on-ocp-with-the-helm-chart_installing-rhdh-on-ocp
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: installing_red_hat_developer_hub_on_microsoft_azure_kubernetes_service_aks
-            status: active
-            skill: rhdh-install-aks
+            status: not-deployed
             sections:
               - install-rhdh-on-by-using-the-operator_installing-rhdh-on-aks
               - install-the-operator-on-aks-by-using-olm_install-rhdh-on-by-using-the-operator
               - provision-your-pull-secret-to-your-rhdh-instance-namespace_install-rhdh-on-by-using-the-operator
               - expose-your-operator-based-instance-on-aks_install-rhdh-on-by-using-the-operator
               - deploy-rhdh-on-with-the-helm-chart_installing-rhdh-on-aks
-            reviewed: { version: "1.10", date: 2026-10-15, note: "stub: not used in this repo" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; repo fact in 070-rhdh README Not deployed" }
           - book: installing_red_hat_developer_hub_on_amazon_elastic_kubernetes_service_eks
-            status: active
-            skill: rhdh-install-eks
+            status: not-deployed
             sections:
               - install-rhdh-on-by-using-the-operator_installing-rhdh-on-eks
               - install-the-operator-on-eks-by-using-olm_install-rhdh-on-by-using-the-operator
               - provision-your-pull-secret-to-your-rhdh-instance-namespace_install-rhdh-on-by-using-the-operator
               - expose-your-operator-based-instance-on-eks_install-rhdh-on-by-using-the-operator
               - deploy-on-eks-with-the-helm-chart_installing-rhdh-on-eks
-            reviewed: { version: "1.10", date: 2026-10-15, note: "stub: not used in this repo" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; repo fact in 070-rhdh README Not deployed" }
           - book: installing_red_hat_developer_hub_on_openshift_dedicated_on_google_cloud
-            status: active
-            skill: rhdh-install-osd-gcp
+            status: not-deployed
             sections:
               - install-rhdh-on-on-using-the-operator_installing-rhdh-on-osd-on-gcp
               - install-rhdh-on-on-using-the-helm-chart_installing-rhdh-on-osd-on-gcp
-            reviewed: { version: "1.10", date: 2026-10-15, note: "stub: not used in this repo" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; repo fact in 070-rhdh README Not deployed" }
           - book: installing_red_hat_developer_hub_on_google_kubernetes_engine_gke
-            status: active
-            skill: rhdh-install-gke
+            status: not-deployed
             sections:
               - install-rhdh-on-by-using-the-operator_installing-rhdh-on-gke
               - install-the-operator-on-gke-by-using-olm_install-rhdh-on-by-using-the-operator
               - provision-your-pull-secret-to-your-rhdh-instance-namespace_install-rhdh-on-by-using-the-operator
               - expose-your-operator-based-instance-on-gke_install-rhdh-on-by-using-the-operator
               - deploy-on-gke-with-the-helm-chart_installing-rhdh-on-gke
-            reviewed: { version: "1.10", date: 2026-10-15, note: "stub: not used in this repo" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; repo fact in 070-rhdh README Not deployed" }
           - book: installing_red_hat_developer_hub_in_an_air-gapped_environment
-            status: active
-            skill: rhdh-install-airgapped
+            status: not-deployed
             sections:
               - air-gapped-environment_installing-rhdh-in-an-air-gapped-environment
               - install-rhdh-in-a-fully-disconnected-environment-with-the-operator_install-rhdh-in-an-air-gapped-environment-with-the-operator
               - install-rhdh-in-a-partially-disconnected-environment-with-the-operator_install-rhdh-in-an-air-gapped-environment-with-the-operator
               - install-rhdh-on-ocp-in-an-air-gapped-environment-with-the-helm-chart_installing-rhdh-in-an-air-gapped-environment
               - install-rhdh-on-a-supported-kubernetes-platform-in-an-air-gapped-environment-with-the-helm-chart_installing-rhdh-in-an-air-gapped-environment
-            reviewed: { version: "1.10", date: 2026-10-15, note: "stub: not used in this repo" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; repo fact in 070-rhdh README Not deployed" }
       upgrade:
         description: Upgrading RHDH using Operator or Helm chart, migration paths.
         routes:
@@ -2397,7 +2396,7 @@ products:
             reviewed: { version: "1.10", date: 2026-10-15, note: "guide does not say whether a custom global-header mountPoints list replaces or merges with the default; replace is a live repo observation (2026-07-14); chapter anchors 4-16 and 18 come from the body headings, not the TOC" }
           - book: techdocs_for_red_hat_developer_hub
             status: active
-            skill: rhdh-techdocs-config
+            skill: rhdh-techdocs
             sections:
               - about-techdocs_techdocs-for-rhdh
               - configure-techdocs_techdocs-for-rhdh
@@ -2463,7 +2462,7 @@ products:
             reviewed: { version: "1.10", date: 2026-10-15, note: "GitLab discovery keys branch and entityFilename are not documented in the 1.10 guide; the skill also links authentication-book anchors share-secrets-with-gitlab_share-a-secret-with-your-identity-provider, import-users-and-groups-from-gitlab_import-users-and-groups-from-your-identity-provider and troubleshoot-catalog-provider-errors_troubleshoot-authentication-issues" }
           - book: interacting_with_red_hat_developer_lightspeed_for_red_hat_developer_hub
             status: active
-            skill: rhdh-developer-lightspeed
+            skill: rhdh-configure
             sections:
               - chat-assistance-with_interacting-with-developer-lightspeed-for-rhdh
               - architecture-for-your-ai-backend-deployment_interacting-with-developer-lightspeed-for-rhdh
@@ -2480,8 +2479,7 @@ products:
               - appendix-manage-user-data-security_get-ai-assisted-help-for-your-development-tasks
             reviewed: { version: "1.10", date: 2026-10-15, note: "1.10 states no support level for the chat assistant (Notebooks are Developer Preview); sidecar injection when unconfigured is implied by the disable section, not checked live" }
           - book: interacting_with_model_context_protocol_tools_for_red_hat_developer_hub
-            status: active
-            skill: rhdh-mcp-tools
+            status: not-deployed
             sections:
               - model-context-protocol_interacting-with-model-context-protocol-tools-for-rhdh
               - install-mcp-server-and-tool-plugins-to-expose-portal-capabilities-to-the-ai_interacting-with-model-context-protocol-tools-for-rhdh
@@ -2489,16 +2487,15 @@ products:
               - enable-software-catalog-mcp-tools-to-allow-the-ai-to-query-component-metadata_interacting-with-model-context-protocol-tools-for-rhdh
               - automate-software-templates-by-using-scaffolder-mcp-tools_interacting-with-model-context-protocol-tools-for-rhdh
               - troubleshoot-mcp-server-and-client-problems_interacting-with-model-context-protocol-tools-for-rhdh
-            reviewed: { version: "1.10", date: 2026-10-15, note: "stub: not used; Developer Preview in 1.10" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; Developer Preview in 1.10; repo fact in 070-rhdh README Not deployed" }
           - book: accelerate_ai_development_with_openshift_ai_connector_for_red_hat_developer_hub
-            status: active
-            skill: rhdh-openshift-ai-connector
+            status: not-deployed
             sections:
               - understand-how-ai-assets-map-to-the-rhdh-catalog_accelerating-ai-development-with-openshift-ai-connector-for-rhdh
               - set-up-with_accelerating-ai-development-with-openshift-ai-connector-for-rhdh
               - enrich-ai-model-metadata-for-enhanced-rhdh-experience_accelerating-ai-development-with-openshift-ai-connector-for-rhdh
               - troubleshoot-connector-functionality_accelerating-ai-development-with-openshift-ai-connector-for-rhdh
-            reviewed: { version: "1.10", date: 2026-10-15, note: "stub: not used; Developer Preview in 1.10" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; Developer Preview in 1.10; repo fact in 070-rhdh README Not deployed" }
       develop:
         description: Software development workflows, CI/CD management, service monitoring, code quality, and documentation lifecycle.
         routes:
@@ -2519,7 +2516,7 @@ products:
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: manage_and_consume_technical_documentation_within_red_hat_developer_hub
             status: active
-            skill: rhdh-techdocs-manage
+            skill: rhdh-techdocs
             sections:
               - add-documentation-to-techdocs-for-your-project_manage-and-consume-technical-documentation-within-rhdh
               - import-documentation-into-techdocs-from-a-remote-repository_add-documentation-to-techdocs-for-your-project
@@ -2535,35 +2532,32 @@ products:
         description: Adoption analytics, audit logs, monitoring, telemetry, scorecards, and diagnostic data.
         routes:
           - book: adoption_insights_in_red_hat_developer_hub
-            status: active
-            skill: rhdh-adoption-insights
+            status: not-deployed
             sections:
               - adoption-insights-overview_adoption-insights-in-rhdh
               - enable-the-adoption-insights-plugin_adoption-insights-in-rhdh
               - disable-the-adoption-insights-plugin_adoption-insights-in-rhdh
               - customize-the-adoption-insights-plugin-in-rhdh_adoption-insights-in-rhdh
               - use-adoption-insights-in-rhdh_adoption-insights-in-rhdh
-            reviewed: { version: "1.10", date: 2026-10-15, note: "stub: not used in this repo" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; repo fact in 070-rhdh README Not deployed" }
           - book: audit_logs_in_red_hat_developer_hub
-            status: active
-            skill: rhdh-audit-logs
+            status: not-deployed
             sections:
               - audit-logs-overview_audit-logs-in-rhdh
               - configure-audit-logs-for-rhdh-on-ocp_audit-logs-in-rhdh
               - forward-rhdh-audit-logs-to-splunk_audit-logs-in-rhdh
               - view-audit-logs-in-rhdh_audit-logs-in-rhdh
               - rbac-audit-log-events_audit-logs-in-rhdh
-            reviewed: { version: "1.10", date: 2026-10-15, note: "stub: not used in this repo" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; repo fact in 070-rhdh README Not deployed" }
           - book: monitoring_and_logging
-            status: active
-            skill: rhdh-monitoring
+            status: not-deployed
             sections:
               - log-levels_monitoring-and-logging
               - configure-the-log-level-with-the-rhdh-operator_log-levels
               - enable-observability-for-rhdh-on-ocp_monitoring-and-logging
               - enable-metrics-monitoring-in-a-rhdh-operator-installation-on-an-ocp-cluster_enable-observability-for-rhdh-on-ocp
               - rhbk-metrics_monitoring-and-logging-rhdh-on
-            reviewed: { version: "1.10", date: 2026-10-15, note: "stub: Backstage CR sets no spec.monitoring" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; Backstage CR sets no spec.monitoring (070-rhdh README Not deployed)" }
           - book: telemetry_data_collection_and_analysis
             status: active
             skill: rhdh-telemetry
@@ -2575,20 +2569,18 @@ products:
               - enable-telemetry-data-collection-using-the-operator_enable-telemetry-data-collection-in-rhdh
               - customize-segment-source_telemetry-data-collection-and-analysis
               - customize-segment-source-using-the-operator_customize-segment-source
-            reviewed: { version: "1.10", date: 2026-10-15, note: "telemetry is on by default (analytics-provider-segment) and the repo does not disable it" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "telemetry is on by default (analytics-provider-segment); the repo disables it (2026-10-15)" }
           - book: evaluate_project_health_using_scorecards
-            status: active
-            skill: rhdh-scorecards
+            status: not-deployed
             sections:
               - component-health-and-compliance-monitoring-using-scorecards_evaluate-project-health-using-scorecards
               - available-scorecard-metric-providers-and-metric-ids_evaluate-project-health-using-scorecards
               - enable-scorecards_set-up-scorecards-to-monitor-your-project-health
               - configure-rbac-for-scorecards-by-using-the-rbac-csv-file_set-up-scorecards-to-monitor-your-project-health
               - scorecard-metric-thresholds_evaluate-project-health-using-scorecards
-            reviewed: { version: "1.10", date: 2026-10-15, note: "stub: not used in this repo" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; repo fact in 070-rhdh README Not deployed" }
           - book: collect_diagnostic_data_to_streamline_support_resolution
-            status: active
-            skill: rhdh-diagnostic-data
+            status: not-deployed
             sections:
               - diagnostic-data-collection-overview_diagnostic-data-collection
               - run-must-gather-on-openshift-to-collect-diagnostic-data_diagnostic-data-collection
@@ -2596,13 +2588,12 @@ products:
               - collect-heap-dumps-to-diagnose-memory-issues_diagnostic-data-collection
               - configuration-options-for-diagnostic-collection_diagnostic-data-collection
               - diagnostic-data-output-structure-and-organization_diagnostic-data-collection
-            reviewed: { version: "1.10", date: 2026-10-15, note: "stub: no repo configuration; support-case use only" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; support-case use only (070-rhdh README Not deployed)" }
       extend:
         description: Orchestrator, dynamic plugin development, installation, usage, catalog, and configuration.
         routes:
           - book: orchestrator_in_red_hat_developer_hub
-            status: active
-            skill: rhdh-orchestrator
+            status: not-deployed
             sections:
               - about-orchestrator-in-rhdh_orchestrator-in-rhdh
               - compatibility-guide-for-orchestrator_about-orchestrator-in-rhdh
@@ -2611,10 +2602,9 @@ products:
               - manage-orchestrator-plugin-permissions-using-rbac-policies_install-rhdh-with-orchestrator-by-using-the-rhdh-operator
               - build-and-deploy-serverless-workflows_orchestrator-in-rhdh
               - diagnose-and-resolve-serverless-workflow-issues_orchestrator-in-rhdh
-            reviewed: { version: "1.10", date: 2026-10-15, note: "stub: not used in this repo" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; repo fact in 070-rhdh README Not deployed" }
           - book: develop_and_deploy_dynamic_plugins_in_red_hat_developer_hub
-            status: active
-            skill: rhdh-dynamic-plugins-develop
+            status: not-deployed
             sections:
               - dynamic-plugins_develop-and-deploy-plugins-in-rhdh
               - prepare-your-development-environment_develop-and-deploy-plugins-in-rhdh
@@ -2623,7 +2613,7 @@ products:
               - convert-a-custom-plugin-into-a-dynamic-plugin_develop-and-deploy-plugins-in-rhdh
               - add-a-dynamic-plugin-to-rhdh_deployment-configurations
               - verify-plugins-locally_develop-and-deploy-plugins-in-rhdh
-            reviewed: { version: "1.10", date: 2026-10-15, note: "stub: not used in this repo" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; repo fact in 070-rhdh README Not deployed" }
           - book: installing_and_viewing_plugins_in_red_hat_developer_hub
             status: active
             skill: rhdh-dynamic-plugins-install
@@ -2641,7 +2631,7 @@ products:
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: using_dynamic_plugins_in_red_hat_developer_hub
             status: active
-            skill: rhdh-dynamic-plugins-usage
+            skill: rhdh-dynamic-plugins-configure
             sections:
               - use-the-argo-cd-plugin_using-dynamic-plugins-in-rhdh
               - use-the-tekton-plugin_using-dynamic-plugins-in-rhdh
@@ -2653,7 +2643,7 @@ products:
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: dynamic_plugins_reference
             status: active
-            skill: rhdh-dynamic-plugins-reference
+            skill: rhdh-dynamic-plugins-install
             sections:
               - preinstalled-dynamic-plugins_dynamic-plugins-reference
               - ga-plugins_dynamic-plugins-reference
@@ -2684,7 +2674,7 @@ products:
         routes:
           - book: helm_chart_configuration_reference
             status: active
-            skill: rhdh-helm-reference
+            skill: rhdh-configure
             sections:
               - display-a-complete-list-of-helm-chart-values-with-helm-cli_helm-chart-configuration-reference
               - root-namespace-value_helm-chart-configuration-reference
@@ -2695,7 +2685,7 @@ products:
               - upstream-namespace-values_helm-chart-configuration-reference
               - additional-upstream-chart-values_helm-chart-configuration-reference
               - helm-chart-orchestrator-infrastructure-reference_helm-chart-config-reference
-            reviewed: { version: "1.10", date: 2026-10-15, note: "the repo installs with the Operator; the skill maps Helm keys to Operator objects and also links the install guide's Operator and Helm chapters" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "the repo installs with the Operator; rhdh-configure maps Helm keys to Operator objects" }
 
   rhcl:
     name: Red Hat Connectivity Link

@@ -116,6 +116,27 @@ oc get configmap catalog-runtime-rhdh -n rhdh -o jsonpath='{.metadata.annotation
 | Namespace ingress | NetworkPolicy allowing the OpenShift router namespaces by `policy-group.network.openshift.io/ingress` [10] | Same, plus same-namespace and monitoring | Aligned |
 | Telemetry | `analytics-provider-segment` is enabled by default; disable it with `disabled: true` in the dynamic plugins ConfigMap [11] | Disabled | Aligned |
 
+### Not deployed
+
+Developer Hub 1.10 documents these features; this demo does not deploy them,
+so they have no agent skill (the doc map routes their books with status
+`not-deployed`, and the Red Hat Documentation MCP supplies product content).
+Adopting one is a Stage 070 change that records the decision here and adds a
+skill.
+
+| Feature | This repository |
+|---|---|
+| Install on AKS, EKS, GKE, OpenShift Dedicated on Google Cloud | OpenShift Container Platform only, Operator from `redhat-operators` (`rhdh-operator/`) |
+| Air-gapped install | Connected cluster; Tekton and Argo CD plugins are digest-pinned OCI packages pulled from ghcr.io, which a disconnected variant would have to mirror |
+| Custom dynamic plugins | None built; bundled plugins plus digest-pinned packages from `rhdh-plugin-export-overlays` |
+| Orchestrator (serverless workflows) | Self-service is Software Templates and the scaffolder; no Orchestrator plugin, SonataFlow or OpenShift Serverless Logic |
+| Scorecards | No plugin; code quality is the SonarQube gate in each project's pipeline (`070-sonarqube/`) |
+| MCP tools, OpenShift AI connector (Developer Preview) | Not enabled; models are published through MaaS (Stage 040), not as catalog entities |
+| Argo CD notifications (preview book) | Argo CD state comes from the Argo CD plugins only |
+| Monitoring and log levels | The Backstage CR sets no `spec.monitoring`, so no ServiceMonitor exists; the documented path is `spec.monitoring.enabled: true` with user workload monitoring on. NetworkPolicy `platform-ingress` already admits the monitoring namespaces |
+| Audit logs | No collection or forwarding; read them from the `backstage-developer-hub` pod logs in `rhdh` (forwarding needs a cluster log collector, not deployed) |
+| Diagnostic data (must-gather, heap dumps) | No configuration; must-gather output can contain configuration values, so review it before sharing. Repo-specific failures are in `docs/TROUBLESHOOTING.md` |
+
 ## References
 
 1. Installing Red Hat Developer Hub on OpenShift Container Platform, 2.1 "Install the Red Hat Developer Hub Operator", Red Hat Developer Hub 1.10. https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/installing_red_hat_developer_hub_on_openshift_container_platform/index

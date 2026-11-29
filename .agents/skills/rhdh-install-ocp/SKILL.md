@@ -2,7 +2,7 @@
 name: rhdh-install-ocp
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.1.0
   product: rhdh
   docs-version: "1.10"
   skill-group: "Developer Hub"
@@ -13,9 +13,8 @@ description: >
   hook, the Backstage CR developer-hub in namespace rhdh, sync-wave order of the
   070-rhdh Application, and install verification. Do NOT use for z-stream
   upgrades (use rhdh-upgrade), app-config or Backstage CR fields beyond install
-  (use rhdh-configure), plugins (use rhdh-dynamic-plugins-configure), or other
-  platforms (rhdh-install-aks, rhdh-install-eks, rhdh-install-gke,
-  rhdh-install-osd-gcp, rhdh-install-airgapped).
+  (use rhdh-configure), or plugins (use rhdh-dynamic-plugins-configure). Other
+  platforms and air-gapped installs are not deployed here (doc map).
 ---
 
 # Developer Hub install on OpenShift
@@ -93,7 +92,7 @@ Paths are relative to `gitops/stages/070-advanced-app-platform/` unless absolute
 
 ## Related skills
 
-`rhdh-upgrade`, `rhdh-configure`, `rhdh-release-notes`, `rhdh-about`,
+`rhdh-upgrade`, `rhdh-configure`, `rhdh-about`,
 `rhdh-dynamic-plugins-configure`.
 
 [methods]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/installing_red_hat_developer_hub_on_openshift_container_platform/index#rhdh-installation-methods-on-ocp_installing-rhdh-on-ocp

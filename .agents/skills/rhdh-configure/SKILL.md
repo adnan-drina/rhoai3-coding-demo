@@ -2,7 +2,7 @@
 name: rhdh-configure
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 3.0.0
   product: rhdh
   docs-version: "1.10"
   skill-group: "Developer Hub"
@@ -12,11 +12,14 @@ description: >
   dynamicPluginsConfigMapName, extraFiles, extraEnvs, deployment patch
   maxSurge 0), ConfigMap app-config-rhdh, the runtime Secret rhdh-secrets
   written by the configure hook, NODE_EXTRA_CA_CERTS cluster CA trust, the
-  catalog file location and providers, local database, and OutOfSync on
-  Operator-owned fields. Do NOT use for appearance and global header (use
-  rhdh-customize), sign-in (use rhdh-authentication), RBAC (use
-  rhdh-authorization), plugins (use rhdh-dynamic-plugins-configure), TechDocs
-  (use rhdh-techdocs-config), or upgrades (use rhdh-upgrade).
+  catalog file location and providers, local database, OutOfSync on
+  Operator-owned fields, Developer Lightspeed for RHDH (disabled with the
+  lightspeed flavour; MaaS-only if ever enabled), and translating Helm chart
+  values from a guide into the Operator objects. Do NOT use for appearance
+  and global header (use rhdh-customize), sign-in (use rhdh-authentication),
+  RBAC (use rhdh-authorization), plugins (use rhdh-dynamic-plugins-configure),
+  TechDocs (use rhdh-techdocs), upgrades (use rhdh-upgrade), or Developer
+  Lightspeed for MTA (use mta-lightspeed).
 ---
 
 # Developer Hub configuration
@@ -30,6 +33,8 @@ Developer Hub 1.10 sections. Detailed record:
 - A change touches `gitops/stages/070-advanced-app-platform/070-rhdh/rhdh-instance/`
   or `070-rhdh/jobs/configure-rhdh.yaml`.
 - The portal does not start, shows 503, or a plugin cannot reach the cluster.
+- Developer Lightspeed is proposed or extra pod containers are questioned,
+  or a guide shows only Helm `values.yaml` and you need the Operator form.
 
 ## Repo decisions
 
@@ -43,8 +48,20 @@ Developer Hub 1.10 sections. Detailed record:
 | Catalog: one file location (runtime catalog, only source allowed to add `Template`), GitLab discovery that may not ingest templates, `orphanStrategy: delete` | `rhdh-instance/app-config-configmap.yaml`, `jobs/catalog/` | [Define locations][locations] |
 | Operator-managed local PostgreSQL (Deviation; external database not used) | Backstage CR (no database override) | [External PostgreSQL][pg] |
 | `backend.reading.allow` lists only the GitLab host and GitHub raw hosts | `rhdh-instance/app-config-configmap.yaml` | [Application configuration][appconfig] |
+| Init container `wait-for-sso` holds the backend until the Keycloak `platform` realm's discovery document answers 200 three times in a row (the OIDC provider keeps a startup discovery failure) | `rhdh-instance/backstage.yaml` | see `rhdh-authentication` |
+| Developer Lightspeed disabled: `spec.flavours` entry `name: lightspeed`, `enabled: false`, which also stops the unconfigured sidecar | `rhdh-instance/backstage.yaml` | [Disable Developer Lightspeed][ls-disable] |
+| If Developer Lightspeed is ever enabled, its model is reached only through the governed MaaS gateway with an owner-bound subscription and key, never a direct provider key | component README Alignment table; `rhoai-maas-governance` | [Configure Developer Lightspeed][ls-operator] |
+| Operator install only, never the Helm chart; Helm-only examples are translated with the table below | `rhdh-operator/` | [Install with the Operator][op-install] |
 
 Paths are under `gitops/stages/070-advanced-app-platform/070-rhdh/`.
+
+Helm-only examples map to the Operator objects in Git as follows
+([Global][helm-global], [Upstream][helm-upstream] chart values):
+`route.enabled` is the Operator-created Route; `global.dynamic.*` is
+`dynamic-plugins-rhdh`; `upstream.backstage.appConfig` is `app-config-rhdh`;
+`extraEnvVars`, `extraEnvVarsSecrets` and `extraVolumes` are `extraEnvs` and
+`extraFiles`; the deployment strategy is `spec.deployment.patch`;
+`upstream.postgresql.enabled` is the Operator's local PostgreSQL.
 
 ## Procedure
 
@@ -68,6 +85,13 @@ Paths are under `gitops/stages/070-advanced-app-platform/070-rhdh/`.
 
 ## Pitfalls
 
+- Helm and Operator installs of the same instance must not coexist; never
+  run `helm install` against the `rhdh` namespace.
+- To enable Developer Lightspeed: record it in the component README
+  Alignment table, set the flavour `enabled: true`, add the Secret (runtime
+  values only) and a MaaS subscription/auth policy pair for a dedicated owner
+  like `070-mta/jobs/configure-ai.yaml`; it is security sensitive per
+  `AGENTS.md`, and 1.10 states no support level for the chat ([Configure][ls-operator]).
 - Two backends on a fresh database crash with `relation ... already exists`
   and the portal stays 0/1; keep `maxSurge: 0` (`strategy.type: Recreate`
   produces an invalid Deployment with the Operator's base rollingUpdate).
@@ -80,8 +104,7 @@ Paths are under `gitops/stages/070-advanced-app-platform/070-rhdh/`.
   `docs/TROUBLESHOOTING.md#red-hat-developer-hub-catalog-does-not-load-coolstore`,
   `docs/TROUBLESHOOTING.md#rhdh-catalog-generator-refuses-factory_bundle_mismatch`.
 - OutOfSync while healthy: narrow `ignoreDifferences` only, never the whole
-  spec (`docs/TROUBLESHOOTING.md#red-hat-developer-hub-is-healthy-but-stage-070-is-outofsync`).
-- Day-2 notes: `docs/OPERATIONS.md#stage-070--developer-hub-rhdh-component`.
+  spec (`docs/TROUBLESHOOTING.md#red-hat-developer-hub-is-healthy-but-stage-070-is-outofsync`); day-2 notes in `docs/OPERATIONS.md#stage-070--developer-hub-rhdh-component`.
 
 ## Official documentation (Developer Hub 1.10)
 
@@ -94,12 +117,13 @@ Paths are under `gitops/stages/070-advanced-app-platform/070-rhdh/`.
 | Database and HA (not used) | [External PostgreSQL][pg], [High availability][ha] |
 | Catalog descriptors | [Catalog entity descriptor][descriptor], [Define locations][locations] |
 | Troubleshooting | [Configuration issues][ts] |
+| Developer Lightspeed, Helm values | [Configure][ls-operator], [Disable][ls-disable], [Helm global][helm-global], [Helm upstream][helm-upstream] |
 
 ## Related skills
 
 `rhdh-install-ocp`, `rhdh-customize`, `rhdh-authentication`,
 `rhdh-authorization`, `rhdh-git-integration`, `rhdh-dynamic-plugins-configure`,
-`rhdh-techdocs-config`.
+`rhdh-techdocs`, `rhoai-maas-governance`, `mta-lightspeed`.
 
 [files]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_red_hat_developer_hub/index#rhdh-configuration-files-overview_understanding-rhdh-configuration-files
 [appconfig]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_red_hat_developer_hub/index#application-configuration-file_understanding-rhdh-configuration-files
@@ -118,3 +142,8 @@ Paths are under `gitops/stages/070-advanced-app-platform/070-rhdh/`.
 [descriptor]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_red_hat_developer_hub/index#catalog-entity-descriptor-reference_rhdh-default-configuration
 [locations]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_red_hat_developer_hub/index#define-locations-in-the-catalog_rhdh-default-configuration
 [ts]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_red_hat_developer_hub/index#troubleshoot-rhdh-configuration-issues_configuring-rhdh
+[ls-disable]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/interacting_with_red_hat_developer_lightspeed_for_red_hat_developer_hub/index#disable-by-using-the-operator_configure-to-initialize-the-ai-assistant
+[ls-operator]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/interacting_with_red_hat_developer_lightspeed_for_red_hat_developer_hub/index#configure-by-using-the-operator_configure-to-initialize-the-ai-assistant
+[op-install]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/installing_red_hat_developer_hub_on_openshift_container_platform/index#install-rhdh-on-ocp-with-the-operator_installing-rhdh-on-ocp
+[helm-global]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/helm_chart_configuration_reference/index#global-namespace-values_helm-chart-configuration-reference
+[helm-upstream]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/helm_chart_configuration_reference/index#upstream-namespace-values_helm-chart-configuration-reference
