@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Inventory shared agent guidance and report drift against AGENTS.md.
 
-Reads every skill under .agents/skills/, every rule under .agents/rules/ and
-AGENTS.md, and reports:
+Reads every skill under .agents/skills/, every rule under .agents/rules/,
+AGENTS.md, the scoped AGENTS.md files under gitops/ and stages/, and the hook
+wiring files, and reports:
 
   NO-SKILL-MD     skill folder without SKILL.md
   NAME-MISMATCH   frontmatter name differs from the folder name
@@ -22,14 +23,29 @@ AGENTS.md, and reports:
                   tag (the rolling docs site, or another ref of
                   NousResearch/hermes-agent), or hermes-version / hermes-tag
                   frontmatter that differs from the Stage 130 runtime pin
-  NO-ROUTING      description without a "Do NOT use" clause (report only)
   ORPHAN          skill that no rule, skill, doc map, README or doc names;
                   the AGENTS.md table alone does not count (report only)
+  AGENTS-SIZE     root AGENTS.md above its line or character budget
+  SCOPED-SIZE     a scoped AGENTS.md (gitops/, stages/; scaffolds excluded)
+                  above its line budget, or more scoped files than allowed
+  DESC-LONG       a skill description above the per-description budget
+  DESC-TOTAL      all skill descriptions together above the catalogue budget
+  RUN-REF         a run or ruling reference (a timestamp ID such as 122315ZO,
+                  dest-14) in an AGENTS.md, a SKILL.md or a skill reference
+  LOCAL-PATH      a machine path (/Users/<name>) in shared guidance
+  VERSION-COPY    a product version in root AGENTS.md or a skill description
+  HOOK-PARITY     a hook script wired on a blocking event in one tool's
+                  wiring file and missing from another's
+
+The budgets come from the maintain-rules-and-skills skill. RUN-REF,
+LOCAL-PATH, VERSION-COPY and HOOK-PARITY are report-only until the harness
+refactor has cleared the existing findings.
 
 Default exit status is 1 when a finding is not report-only; --report always
 exits 0. --csv PATH writes one row per skill (generated on demand, not
 committed: line counts change with every edit). --budget prints the size of
-the always-loaded guidance (AGENTS.md plus rules).
+the always-loaded guidance (root and scoped AGENTS.md, rules while they
+exist) and of the skill descriptions.
 
 Usage:
   skill-inventory.py [--report] [--code CODE,...] [--csv PATH] [--budget]
@@ -47,7 +63,33 @@ ROOT = Path(__file__).resolve().parents[2]
 SKILLS = Path(".agents/skills")
 RULES = Path(".agents/rules")
 AGENTS = Path("AGENTS.md")
-REPORT_ONLY = {"NO-ROUTING", "ORPHAN", "COPIED-MIN"}
+REPORT_ONLY = {"ORPHAN", "COPIED-MIN",
+               # Until the harness refactor has cleared the existing findings:
+               "RUN-REF", "LOCAL-PATH", "VERSION-COPY", "HOOK-PARITY"}
+# Budgets from the maintain-rules-and-skills skill. A value above the guide's
+# budget (named in the comment) is a ratchet: it records the measured size
+# while a refactor is under way. Lower it in the commit that shrinks the text;
+# never raise one.
+ROOT_MAX_LINES = 291          # guide: 150
+ROOT_MAX_CHARS = 23105        # guide: 12000
+SCOPED_MAX_LINES = 120
+STAGE_SCOPED_MAX_LINES = 60   # stages/<stage>/AGENTS.md
+SCOPED_MAX_FILES = 4
+DESC_MAX_CHARS = 887          # guide: 300
+DESC_TOTAL_MAX_CHARS = 72884  # guide: 16000
+SCOPED_TOPS = ("gitops", "stages")
+SCOPED_SKIP = "scaffold-repo"  # a scaffold's AGENTS.md is a deliverable, not harness text
+RUN_REF_RE = re.compile(r"\b\d{6}Z[A-Z]{0,2}\b|\bE-\d{8}T\d{6}Z[A-Z]*|\bdest-\d+\b")
+LOCAL_PATH_RE = re.compile(r"/Users/[A-Za-z0-9._-]+")
+PRODUCT_VERSION_RE = re.compile(
+    r"\b(?:RHOAI|OpenShift AI|OCP|OpenShift Container Platform|Dev Spaces|Pipelines|ODF|Data Foundation"
+    r"|Connectivity Link|RHCL|MTA|Migration Toolkit for Applications|RHDH|Developer Hub|Lightspeed"
+    r"|OpenShift GitOps|Hermes)\b[^|.;,\n]{0,24}?(?<![\w.-])v?\d+\.\d+(?:\.\d+)*(?![\w-])")
+HOOK_FILES = (Path(".cursor/hooks.json"), Path(".claude/settings.json"), Path(".codex/hooks.json"))
+HOOK_SCRIPT_RE = re.compile(r"\.agents/hooks/[A-Za-z0-9_.-]+")
+# Events on which a hook can stop the action (Cursor names, then Claude Code and Codex names).
+BLOCKING_EVENTS = {"beforeShellExecution", "beforeMCPExecution", "beforeReadFile", "beforeSubmitPrompt",
+                   "preToolUse", "PreToolUse", "UserPromptSubmit", "PermissionRequest"}
 # (file, path) pairs that name a path in some other repository, not this one.
 DEAD_PATH_IGNORE = {
     # TechDocs layout of a catalog component repository (mkdocs.yml + docs/).
@@ -120,6 +162,34 @@ def hermes_links(text: str, tag: str) -> list[str]:
         if ref is None or ref != tag:
             bad.append(m.group(0))
     return bad
+
+
+def hook_parity(root: Path) -> list[tuple[str, str]]:
+    """(wiring file, message) for each blocking hook script a wiring file lacks."""
+    wired: dict[str, set[str]] = {}
+    blocking: dict[str, str] = {}  # script -> first wiring file that blocks with it
+    out = []
+    for rel in HOOK_FILES:
+        scripts: set[str] = set()
+        path = root / rel
+        if path.is_file():
+            try:
+                hooks = json.loads(path.read_text(encoding="utf-8")).get("hooks") or {}
+            except (ValueError, AttributeError):
+                out.append((str(rel), "not a JSON object with a hooks mapping"))
+                hooks = {}
+            for event, entries in hooks.items():
+                found = set(HOOK_SCRIPT_RE.findall(json.dumps(entries)))
+                scripts |= found
+                if event in BLOCKING_EVENTS:
+                    for script in found:
+                        blocking.setdefault(script, str(rel))
+        wired[str(rel)] = scripts
+    for script, first in sorted(blocking.items()):
+        for rel, scripts in wired.items():
+            if script not in scripts:
+                out.append((rel, f"{script} blocks in {first} but is not wired here"))
+    return out
 
 
 def policy_minimums(lib_text: str) -> dict[str, str]:
@@ -298,8 +368,13 @@ class Inventory:
             desc = fm.get("description", "")
             if not desc:
                 self.add("NO-DESCRIPTION", where, "no description")
-            elif "do not use" not in desc.lower():
-                self.add("NO-ROUTING", where, "description has no 'Do NOT use' clause")
+            elif len(desc) > DESC_MAX_CHARS:
+                self.add("DESC-LONG", where, f"description is {len(desc)} characters > {DESC_MAX_CHARS}")
+            for m in PRODUCT_VERSION_RE.finditer(desc):
+                self.add("VERSION-COPY", where, f"description names a product version: {m.group(0)!r}")
+            self.guidance_refs(where, text)
+            for ref in sorted((self.root / folder).glob("references/*.md")):
+                self.guidance_refs(str(ref.relative_to(self.root)), ref.read_text(encoding="utf-8", errors="replace"))
             if name not in table:
                 self.add("UNLISTED", where, "missing from the AGENTS.md Shared Skills table")
             dead = self.dead_paths(folder / "SKILL.md", text)
@@ -331,7 +406,6 @@ class Inventory:
                 "skill_md_lines": text.count("\n") + 1,
                 "files": len(files),
                 "description_chars": len(desc),
-                "routing_clause": "do not use" in desc.lower(),
                 "in_agents_table": name in table,
                 "referenced_by": len(referenced_by),
                 "dead_paths": len(dead),
@@ -339,6 +413,40 @@ class Inventory:
 
         for name in sorted(table - set(on_disk)):
             self.add("GHOST", str(AGENTS), f"skill {name!r} has no folder")
+        total = sum(int(row["description_chars"]) for row in self.rows)
+        if total > DESC_TOTAL_MAX_CHARS:
+            self.add("DESC-TOTAL", str(SKILLS), f"descriptions total {total} characters > {DESC_TOTAL_MAX_CHARS}")
+
+        lines, chars = len(agents.splitlines()), len(agents)
+        if lines > ROOT_MAX_LINES or chars > ROOT_MAX_CHARS:
+            self.add("AGENTS-SIZE", str(AGENTS),
+                     f"{lines} lines, {chars} characters > {ROOT_MAX_LINES} lines, {ROOT_MAX_CHARS} characters")
+        for number, line in enumerate(agents.splitlines(), 1):
+            for m in PRODUCT_VERSION_RE.finditer(line):
+                self.add("VERSION-COPY", f"{AGENTS}:{number}", f"names a product version: {m.group(0)!r}")
+        self.guidance_refs(str(AGENTS), agents)
+        scoped = self.scoped_agents()
+        if len(scoped) > SCOPED_MAX_FILES:
+            self.add("SCOPED-SIZE", str(AGENTS), f"{len(scoped)} scoped AGENTS.md files > {SCOPED_MAX_FILES}")
+        for path in scoped:
+            rel = path.relative_to(self.root)
+            text = path.read_text(encoding="utf-8", errors="replace")
+            limit = STAGE_SCOPED_MAX_LINES if rel.parts[0] == "stages" and len(rel.parts) == 3 else SCOPED_MAX_LINES
+            if len(text.splitlines()) > limit:
+                self.add("SCOPED-SIZE", str(rel), f"{len(text.splitlines())} lines > {limit}")
+            for dead in self.dead_paths(rel, text):
+                self.add("DEAD-PATH", str(rel), dead)
+            if h_tag:
+                for link in hermes_links(text, h_tag):
+                    self.add("HERMES-PIN", str(rel), f"{link}: link Hermes docs at tag {h_tag}")
+            self.guidance_refs(str(rel), text)
+        for extra in (Path(".agents/README.md"), *sorted((self.root / ".cursor/agents").glob("*.md"))):
+            path = self.root / extra
+            if path.is_file():
+                for m in LOCAL_PATH_RE.finditer(path.read_text(encoding="utf-8", errors="replace")):
+                    self.add("LOCAL-PATH", str(path.relative_to(self.root)), m.group(0))
+        for where, message in hook_parity(self.root):
+            self.add("HOOK-PARITY", where, message)
 
         rules_dir = self.root / RULES
         for rule in sorted(rules_dir.glob("*.md")) if rules_dir.is_dir() else []:
@@ -355,12 +463,27 @@ class Inventory:
             if not self.exists(path):
                 self.add("RULE-GHOST", str(AGENTS), f"{path} does not exist")
 
+    def scoped_agents(self) -> list[Path]:
+        """AGENTS.md files under gitops/ and stages/ that are harness text."""
+        out: list[Path] = []
+        for top in SCOPED_TOPS:
+            if (self.root / top).is_dir():
+                out += [p for p in (self.root / top).rglob("AGENTS.md") if SCOPED_SKIP not in p.parts]
+        return sorted(out)
+
+    def guidance_refs(self, where: str, text: str) -> None:
+        """RUN-REF and LOCAL-PATH findings for one guidance file."""
+        for found in sorted(set(RUN_REF_RE.findall(text))):
+            self.add("RUN-REF", where, found)
+        for found in sorted(set(LOCAL_PATH_RE.findall(text))):
+            self.add("LOCAL-PATH", where, found)
+
     def budget(self) -> list[tuple[str, int, int]]:
         out = []
-        for p in [self.root / AGENTS, *sorted((self.root / RULES).glob("*.md"))]:
+        for p in [self.root / AGENTS, *self.scoped_agents(), *sorted((self.root / RULES).glob("*.md"))]:
             if p.exists():
                 t = p.read_text(encoding="utf-8", errors="replace")
-                out.append((str(p.relative_to(self.root)), t.count("\n") + 1, len(t.split())))
+                out.append((str(p.relative_to(self.root)), len(t.splitlines()), len(t.split())))
         return out
 
     def write_csv(self, path: Path) -> None:
@@ -401,7 +524,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {lines:>5} lines {words:>6} words  {name}")
             total_lines += lines
             total_words += words
-        print(f"  {total_lines:>5} lines {total_words:>6} words  total (AGENTS.md is always loaded; rules on demand)")
+        print(f"  {total_lines:>5} lines {total_words:>6} words  total "
+              "(root AGENTS.md is always loaded; scoped files by path; rules only by pointer)")
+        chars = [int(row["description_chars"]) for row in inv.rows]
+        print(f"  {sum(chars):>5} description characters in {len(chars)} skills, longest {max(chars, default=0)} "
+              f"(limits: {DESC_TOTAL_MAX_CHARS} total, {DESC_MAX_CHARS} each)")
     if args.csv:
         inv.write_csv(args.csv)
         print(f"wrote {len(inv.rows)} rows to {args.csv}")

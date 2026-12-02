@@ -166,7 +166,7 @@ class InventoryTest(unittest.TestCase):
         i, findings = self.run_inventory()
         self.assertEqual(self.codes_for(findings, "project-good"), set())
         self.assertEqual(self.codes_for(findings, "project-unlisted"),
-                         {"UNLISTED", "NO-GROUP", "NO-ROUTING", "DEAD-PATH", "ORPHAN"})
+                         {"UNLISTED", "NO-GROUP", "DEAD-PATH", "ORPHAN"})
         self.assertIn(("DEAD-PATH", "project-unlisted", "scripts/gone.sh"), findings)
         self.assertIn("NAME-MISMATCH", self.codes_for(findings, "wrong-folder"))
         self.assertIn(("OPERATOR-MIN", "wrong-folder",
@@ -197,10 +197,109 @@ class InventoryTest(unittest.TestCase):
         (self.root / ".agents/skills/empty").rmdir()
         self.write("AGENTS.md", AGENTS.replace(", `project-gone`", "").replace(" and `.agents/rules/missing.md`", "")
                    + "\n`.agents/rules/orphan-rule.md`\n")
-        self.write(".agents/skills/project-good/SKILL.md", skill("project-good", description="Use when x."))
+        self.write(".agents/skills/project-good/SKILL.md",
+                   skill("project-good", body="| Channel `stable-3.5`, minimum `3.5.1` |\n"))
         with contextlib.redirect_stdout(io.StringIO()) as buf:
             self.assertEqual(inv.main(["--root", str(self.root)]), 0, buf.getvalue())
-        self.assertIn("NO-ROUTING=1", buf.getvalue())
+        self.assertIn("COPIED-MIN=1", buf.getvalue())
+
+
+class BudgetTest(unittest.TestCase):
+    """Size budgets, run references, machine paths, version copies and hook parity."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.saved = {k: getattr(inv, k) for k in (
+            "ROOT_MAX_LINES", "ROOT_MAX_CHARS", "DESC_MAX_CHARS", "DESC_TOTAL_MAX_CHARS", "SCOPED_MAX_FILES")}
+        self.write("AGENTS.md", "# AGENTS.md\n\n## Shared Skills\n\n| Group | Prefix | Skills |\n|---|---|---|\n"
+                                "| Project | `project-*` | `project-one`, `project-two` |\n")
+        self.write(".agents/skills/project-one/SKILL.md", skill("project-one", description="Use when one."))
+        self.write(".agents/skills/project-two/SKILL.md", skill("project-two", description="Use when two."))
+
+    def tearDown(self):
+        for key, value in self.saved.items():
+            setattr(inv, key, value)
+        self.tmp.cleanup()
+
+    def write(self, rel: str, text: str) -> None:
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def findings(self, code: str) -> list[tuple[str, str]]:
+        i = inv.Inventory(self.root)
+        i.run()
+        return [(where, message) for c, where, message in i.findings if c == code]
+
+    def test_root_agents_size(self):
+        self.assertEqual(self.findings("AGENTS-SIZE"), [])
+        inv.ROOT_MAX_LINES = 3
+        self.assertEqual([w for w, _ in self.findings("AGENTS-SIZE")], ["AGENTS.md"])
+        inv.ROOT_MAX_LINES, inv.ROOT_MAX_CHARS = 1000, 10
+        self.assertEqual(len(self.findings("AGENTS-SIZE")), 1)
+
+    def test_scoped_agents_size_and_count(self):
+        self.write("gitops/AGENTS.md", "x\n" * inv.SCOPED_MAX_LINES)
+        self.write("stages/AGENTS.md", "x\n" * inv.SCOPED_MAX_LINES)
+        self.write("stages/130-x/AGENTS.md", "x\n" * inv.STAGE_SCOPED_MAX_LINES)
+        self.write("stages/130-x/scaffold-repo/app/AGENTS.md", "x\n" * 500)  # a deliverable, not harness text
+        self.assertEqual(self.findings("SCOPED-SIZE"), [])
+        self.write("gitops/AGENTS.md", "x\n" * (inv.SCOPED_MAX_LINES + 1))
+        self.write("stages/130-x/AGENTS.md", "x\n" * (inv.STAGE_SCOPED_MAX_LINES + 1))
+        self.assertEqual([w for w, _ in self.findings("SCOPED-SIZE")], ["gitops/AGENTS.md", "stages/130-x/AGENTS.md"])
+        inv.SCOPED_MAX_FILES = 2
+        self.assertIn(("AGENTS.md", "3 scoped AGENTS.md files > 2"), self.findings("SCOPED-SIZE"))
+
+    def test_scoped_agents_dead_path(self):
+        self.write("gitops/AGENTS.md", "See `scripts/gone.sh`.\n")
+        self.assertEqual(self.findings("DEAD-PATH"), [("gitops/AGENTS.md", "scripts/gone.sh")])
+
+    def test_description_budgets(self):
+        self.assertEqual(self.findings("DESC-LONG") + self.findings("DESC-TOTAL"), [])
+        inv.DESC_MAX_CHARS = 5
+        self.assertEqual(len(self.findings("DESC-LONG")), 2)
+        inv.DESC_MAX_CHARS, inv.DESC_TOTAL_MAX_CHARS = 1000, 20
+        self.assertEqual(self.findings("DESC-LONG"), [])
+        self.assertEqual([w for w, _ in self.findings("DESC-TOTAL")], [".agents/skills"])
+
+    def test_run_reference_pattern(self):
+        for text in ("Operator `122315ZO`", "AMEND 112249ZA item 1", "(Operator `E-20260825T083840ZO` GAP 4)",
+                     "seen on dest-14", "Operator 151500Z ruled"):
+            self.assertTrue(inv.RUN_REF_RE.search(text), text)
+        for text in ("dest-init fails closed", "created 20260825T083840Z", "the dest Hermes runtime", "Stage 130"):
+            self.assertIsNone(inv.RUN_REF_RE.search(text), text)
+
+    def test_run_refs_and_local_paths_in_guidance(self):
+        self.write("AGENTS.md", (self.root / "AGENTS.md").read_text() + "\nOpen /Users/someone/Sandbox. Operator `122315ZO`.\n")
+        self.write(".agents/skills/project-one/references/notes.md", "Measured on dest-4.\n")
+        self.write("stages/130-x/AGENTS.md", "Card t_1 on dest-10.\n")
+        self.assertEqual(self.findings("RUN-REF"), [
+            (".agents/skills/project-one/references/notes.md", "dest-4"),
+            ("AGENTS.md", "122315ZO"), ("stages/130-x/AGENTS.md", "dest-10")])
+        self.assertEqual(self.findings("LOCAL-PATH"), [("AGENTS.md", "/Users/someone")])
+
+    def test_version_copy(self):
+        self.write("AGENTS.md", (self.root / "AGENTS.md").read_text()
+                   + "\n| RHOAI | `rhoai-*` | Thin skills on RHOAI 3.5 |\nStage 130 uses MTA.\n")
+        self.write(".agents/skills/project-one/SKILL.md",
+                   skill("project-one", description="Use for Migration Toolkit for Applications 8.3 analysis."))
+        found = self.findings("VERSION-COPY")
+        self.assertEqual([w for w, _ in found], [".agents/skills/project-one/SKILL.md", "AGENTS.md:9"])
+        self.assertIn("RHOAI 3.5", found[1][1])
+
+    def test_hook_parity(self):
+        guard = ".agents/hooks/guard.py"
+        self.write(".cursor/hooks.json", '{"hooks": {"beforeShellExecution": [{"command": "python3 %s"}],'
+                                         ' "afterFileEdit": [{"command": ".agents/hooks/lint.sh"}]}}' % guard)
+        self.assertEqual([w for w, _ in self.findings("HOOK-PARITY")], [".claude/settings.json", ".codex/hooks.json"])
+        nested = ('{"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": '
+                  '[{"type": "command", "command": "python3 %s"}]}]}}' % guard)
+        self.write(".claude/settings.json", nested)
+        self.write(".codex/hooks.json", nested)
+        self.assertEqual(self.findings("HOOK-PARITY"), [])  # lint.sh does not block: one tool is enough
+        self.write(".codex/hooks.json", "[]")
+        self.assertIn((".codex/hooks.json", "not a JSON object with a hooks mapping"), self.findings("HOOK-PARITY"))
 
 
 if __name__ == "__main__":

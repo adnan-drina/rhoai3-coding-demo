@@ -1,6 +1,6 @@
 # Agent Guidance
 
-This directory contains tool-neutral shared agent guidance. It is the canonical source for rules, skills, hooks, and reference data. Tool-specific configuration lives in thin bridge files (e.g. `.cursor/hooks.json`) that point here.
+This directory contains tool-neutral shared agent guidance. It is the canonical source for rules, skills, hooks, and reference data. The `maintain-rules-and-skills` skill says what belongs in each artifact. Tool-specific configuration lives in thin bridge files (e.g. `.cursor/hooks.json`) that point here.
 
 ## Layout
 
@@ -10,6 +10,7 @@ This directory contains tool-neutral shared agent guidance. It is the canonical 
 | `rules/*.md` | Short tool-neutral domain rules |
 | `skills/*/SKILL.md` | Canonical shared skills following the Agent Skills layout |
 | `references/` | Shared reference maps and supporting data |
+| `tools/` | Checker scripts and their unit tests (doc links, skill inventory and budgets) |
 
 ## Hooks inventory
 
@@ -18,7 +19,7 @@ This directory contains tool-neutral shared agent guidance. It is the canonical 
 | `guard-openshift-command.py` | Block mutating `oc`/`kubectl` commands unless cluster guard matches | `.cursor/hooks.json` (beforeShellExecution) |
 | `validate-yaml.sh` | Run `kustomize build` after GitOps YAML edits | `.cursor/hooks.json` (afterFileEdit) |
 | `check-docs-consistency.sh` | Remind when manifest edits lack companion README updates | `.cursor/hooks.json` (afterFileEdit) |
-| `session-init.sh` | Inject cluster login status on session start | Available for tool bridge wiring |
+| `session-init.sh` | Inject cluster login status on session start | `.cursor/hooks.json` (sessionStart) |
 
 ## Tool-specific directories
 

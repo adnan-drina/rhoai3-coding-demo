@@ -165,43 +165,9 @@ Every PR must include AI assistance disclosure using the PR template. For securi
 
 ## Rules and Skills Governance
 
-Treat changes to rules and skills like source code.
-
-### Rule Versus Skill
-
-Create or edit a **rule** when the guidance should apply automatically. Create or edit a **skill** when the guidance is a repeatable workflow invoked for a specific task.
-
-### Shared Versus Local
-
-A shared rule or skill may be committed only when it applies to all contributors, contains no secrets, is stable enough to maintain, and can be reviewed.
-
-### Quality Bar
-
-Rules should be: short, specific, durable, enforceable, non-duplicative.
-
-Skills should include: when to use, required inputs, files to inspect, steps to follow, validation commands, expected output, things the agent must not do.
-
-### Product Skills Link, They Do Not Copy
-
-Red Hat product skills hold repo decisions (with manifest paths), repo
-procedures and pitfalls, and link to versioned official sections. Do not add
-copied documentation, `official-doc-extraction.md` or `source-capture.md`.
-Follow `project-red-hat-doc-skill-authoring`.
-
-### Name the Git Source of a Repo Value, Do Not Copy It
-
-A value that Git or a script already holds is written once, there. Skills,
-rules and docs name the file (and the key) instead of repeating the value,
-because a copy drifts without any check noticing. This covers operator
-minimum versions (`OPERATOR_POLICY` in `scripts/lib.sh`), GPU and
-queue quotas, console plugin, model and template lists, timeouts and other
-operator settings. State the decision and why; let the file give the number.
-A value may still appear as history ("raised to 1.4.4 on 2026-11-10") or in
-a worked example marked as one.
-
-`python3 .agents/tools/skill-inventory.py` fails on an operator minimum in a
-SKILL.md that disagrees with `OPERATOR_POLICY` (`OPERATOR-MIN`) and reports a
-current copy (`COPIED-MIN`). No other copied value is checked.
+The `maintain-rules-and-skills` skill (`.agents/skills/maintain-rules-and-skills/SKILL.md`) decides what belongs in
+`AGENTS.md`, a skill, a hook, a checker or a README, including the rule that guidance names the Git source of a value
+instead of copying it.
 
 ## Plan Documents (PLAN.md)
 
