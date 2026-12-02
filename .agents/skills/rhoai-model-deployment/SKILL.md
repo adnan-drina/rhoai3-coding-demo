@@ -99,7 +99,7 @@ OpenShift AI 3.5 sections. Detailed record:
 
 `rhoai-model-serving-platform`, `rhoai-distributed-inference-llmd`,
 `rhoai-maas-governance`, `rhoai-kueue-workload-management`,
-`rhoai-hardware-profiles`, `rhoai-evaluation`, `rhoai-model-evaluation`,
+`rhoai-kueue-workload-management`, `rhoai-evaluation`, `rhoai-model-evaluation`,
 `rhoai-gen-ai-playground`, `rhoai-model-registry-workflows`.
 
 [storing]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#deploying-models_rhoai-user

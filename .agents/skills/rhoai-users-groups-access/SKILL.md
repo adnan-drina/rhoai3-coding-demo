@@ -95,7 +95,7 @@ Paths in the table are relative to `gitops/stages/010-openshift-ai-platform-foun
 
 ## Related skills
 
-`rhoai-project-workflows`, `rhoai-basic-workbenches`,
+`rhoai-project-workflows`, `rhoai-project-workflows`,
 `rhoai-central-authentication-service`, `rhoai-dashboard-customization`,
 `ocp-authentication-identity-providers`, `ocp-security-rbac-scc`.
 

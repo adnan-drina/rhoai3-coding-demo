@@ -100,7 +100,7 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 
 ## Related skills
 
-`rhoai-nvidia-gpu-accelerators`, `rhoai-hardware-profiles`,
+`rhoai-nvidia-gpu-accelerators`, `rhoai-kueue-workload-management`,
 `rhoai-kueue-workload-management`, `ocp-nodes`,
 `resume-gpu-demo`.
 

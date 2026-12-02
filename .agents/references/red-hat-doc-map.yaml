@@ -227,13 +227,12 @@ products:
           - book: installing_and_uninstalling_openshift_ai_self-managed
             topics:
               - distributed_workloads_components
-            status: active
-            skill: rhoai-distributed-workloads
+            status: not-deployed
             sections:
               - installing-the-distributed-workloads-components_install
               - component_requirements
               - installing-and-managing-openshift-ai-components_component-install
-            reviewed: { version: "3.5", date: 2026-10-15 }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; ray, trainingoperator and trainer are Removed in default-dsc (010-rhoai-platform/datasciencecluster.yaml)" }
           - book: installing_and_uninstalling_openshift_ai_self-managed
             topics:
               - accelerators
@@ -372,14 +371,13 @@ products:
           - book: managing_openshift_ai
             topics:
               - custom_workbench_images
-            status: active
-            skill: rhoai-workbenches-custom-images
+            status: not-deployed
             sections:
               - creating-a-custom-image-from-default-image_custom-images
               - creating-a-custom-image-from-your-own-image_custom-images
               - enabling-custom-images_custom-images
               - hiding-and-showing-preinstalled-workbench-images_custom-images
-            reviewed: { version: "3.5", date: 2026-10-15, note: "Not deployed in this demo. Also links working_on_projects#default-workbench-images_projects." }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; no custom workbench image or ImageStream in Git, users pick the pre-installed images; disableBYONImageStream is unset" }
           - book: managing_openshift_ai
             topics:
               - dashboard_applications
@@ -396,12 +394,11 @@ products:
           - book: managing_openshift_ai
             topics:
               - project_scoped_resources
-            status: active
-            skill: rhoai-project-workflows
+            status: not-deployed
             sections:
               - creating-project-scoped-resources_managing-rhoai
               - allocating-additional-resources-to-users_managing-rhoai
-            reviewed: { version: "3.5", date: 2026-10-15, note: "Not deployed; chapters have no section anchors, ids taken from the multi-page slugs, not seen in html-single" }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; no project-scoped resources: hardware profiles and runtime templates are global in redhat-ods-applications. Review: chapters have no section anchors, ids taken from the multi-page slugs, not seen in html-single" }
           - book: managing_openshift_ai
             topics:
               - component_deployment_resources
@@ -434,8 +431,7 @@ products:
           - book: managing_openshift_ai
             topics:
               - distributed_workloads
-            status: active
-            skill: rhoai-distributed-workloads
+            status: not-deployed
             sections:
               - managing-distributed-workloads_managing-rhoai
               - configuring-quota-management-for-distributed-workloads_managing-rhoai
@@ -443,7 +439,7 @@ products:
               - nvidia_gpus_without_shared_cohort
               - configuring-a-cluster-for-rdma_managing-rhoai
               - troubleshooting-common-problems-with-distributed-workloads-for-administrators_managing-rhoai
-            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed in this demo (ray/trainingoperator/trainer Removed); all anchors confirmed in html-single" }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; distributed workloads components are Removed in default-dsc; quota is the Stage 020 queues only, no RDMA. Review: all anchors confirmed in html-single" }
           - book: managing_openshift_ai
             topics:
               - external_oidc_provider
@@ -492,7 +488,7 @@ products:
               - hardware_profiles
               - recommended_accelerators
             status: active
-            skill: rhoai-hardware-profiles
+            skill: rhoai-kueue-workload-management
             sections:
               - working-with-hardware-profiles_accelerators
               - creating-a-hardware-profile_accelerators
@@ -526,37 +522,33 @@ products:
           - book: managing_resources
             topics:
               - custom_workbench_image_import
-            status: active
-            skill: rhoai-workbenches-custom-images
+            status: not-deployed
             sections:
               - importing-a-custom-workbench-image_resource-mgmt
-            reviewed: { version: "3.5", date: 2026-10-15, note: "Not deployed in this demo. The 3.5 import form has an optional 'Hardware profile identifier' (no accelerator field; old 3.4 skill text was stale). Also links managing_openshift_ai#importing-a-custom-workbench-image_custom-images." }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; no workbench image is imported or declared in Git; a dashboard import would be live state that Argo CD does not track" }
           - book: managing_resources
             topics:
               - gateway_api
-            status: active
-            skill: rhoai-workbenches-custom-images
+            status: not-deployed
             sections:
               - introducing-kubernetes-gateway-api_resource-mgmt
               - understanding-path-based-routing_resource-mgmt
               - migrating-to-kubernetes-gateway-api_resource-mgmt
               - migrating-to-kubernetes-gateway-api-with-nginx_resource-mgmt
-            reviewed: { version: "3.5", date: 2026-10-15, note: "Not deployed (no custom workbench images). The docs do not name the Gateway Controller namespace." }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; no custom workbench image, and the repo adds no Route, HTTPRoute or proxy for workbenches (routing is product-owned). Review: The docs do not name the Gateway Controller namespace." }
           - book: managing_resources
             topics:
               - cluster_pvc_size
-            status: active
-            skill: rhoai-basic-workbenches
+            status: not-deployed
             sections:
               - managing-cluster-pvc-size
               - configuring-the-default-pvc-size-for-your-cluster_resource-mgmt
               - restoring-the-default-pvc-size-for-your-cluster_resource-mgmt
-            reviewed: { version: "3.5", date: 2026-10-15, note: "Not customized; 20GiB default and 30 s workbench restart verified" }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not customized; the default PVC size is not set in Git and no workbench PVC is declared; a dashboard change is live state. Review: 20GiB default and 30 s workbench restart verified" }
           - book: managing_resources
             topics:
               - connection_types
-            status: active
-            skill: rhoai-connection-types
+            status: not-deployed
             sections:
               - managing-connection-types
               - viewing-connection-types_resource-mgmt
@@ -566,12 +558,11 @@ products:
               - editing-a-connection-type_resource-mgmt
               - enabling-a-connection-type_resource-mgmt
               - deleting-a-connection-type_resource-mgmt
-            reviewed: { version: "3.5", date: 2026-10-15, note: "Also links working_on_projects#using-connections-api_projects and #creating-s3-compatible-connection-type-api_projects (connection-type-ref deprecated). Storage of connection type definitions is not documented; marked Unresolved in the skill." }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; no custom connection type: connections use the pre-installed S3 type (010-sandbox-storage, 050-model-qualification/storage)" }
           - book: managing_resources
             topics:
               - storage_classes
-            status: active
-            skill: rhoai-basic-workbenches
+            status: not-deployed
             sections:
               - managing-storage-classes
               - about-persistent-storage_resource-mgmt
@@ -581,12 +572,12 @@ products:
               - configuring-storage-class-settings_resource-mgmt
               - configuring-the-default-storage-class-for-your-cluster_resource-mgmt
               - overview-of-object-storage-endpoints_resource-mgmt
-            reviewed: { version: "3.5", date: 2026-10-15, note: "Not customized; no RWX class in the demo (ODF is MCG-only)" }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not customized; no storage class settings in Git and no RWX class: ODF is the standalone MCG, object storage only" }
           - book: managing_resources
             topics:
               - basic_workbenches
             status: active
-            skill: rhoai-basic-workbenches
+            skill: rhoai-project-workflows
             sections:
               - managing-basic-workbenches_notebook-mgmt
               - accessing-the-administration-interface-for-basic-workbenches_notebook-mgmt
@@ -635,11 +626,10 @@ products:
               - ref-dashboard-configuration-options_dashboard
             reviewed: { version: "3.5", date: 2026-10-15, note: "field defaults" }
           - book: managing_resources
-            status: active
-            skill: rhoai-project-workflows
+            status: not-deployed
             sections:
               - ref-dashboard-configuration-options_dashboard
-            reviewed: { version: "3.5", date: 2026-10-15, note: "disableProjectScoped default, Developer Preview" }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; disableProjectScoped is not set in odh-dashboard-config, so project-scoped resources are not used" }
           - book: managing_openshift_ai
             status: active
             skill: rhoai-uninstallation
@@ -651,16 +641,14 @@ products:
         description: Data scientist, AI engineer, and app developer workflows.
         routes:
           - book: creating_a_workbench
-            status: active
-            skill: rhoai-workbenches-custom-images
+            status: not-deployed
             sections:
               - api-workbench-overview_api-workbench
               - api-custom-image-creating_api-workbench
               - api-workbench-creating_api-workbench
-            reviewed: { version: "3.5", date: 2026-10-15, note: "Notebook CRD API version is not stated on the 3.5 page (skill says oc explain)." }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; no Notebook CR and no workbench ImageStream in Git, users create workbenches in the dashboard" }
           - book: working_with_machine_learning_features
-            status: active
-            skill: rhoai-distributed-workloads
+            status: not-deployed
             sections:
               - overview-of-feature-store_featurestore
               - feature-store-workflow_featurestore
@@ -676,7 +664,7 @@ products:
               - feature-store-integration-with-workbenches_featurestore
               - understanding-compute-engines-in-feature-store_featurestore
               - feature-store-command-line-interface-reference_featurestore
-            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed (feastoperator Removed). Anchors from the multi-page TOC and html-single TOC hrefs; body anchors of chapters 3-7 not seen (page truncated)" }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; feastoperator is Removed in default-dsc (010-rhoai-platform/datasciencecluster.yaml). Review: Anchors from the multi-page TOC and html-single TOC hrefs; body anchors of chapters 3-7 not seen (page truncated)" }
           - book: working_with_model_registries
             status: active
             skill: rhoai-model-registry-workflows
@@ -742,8 +730,7 @@ products:
               - troubleshooting-playground-issues_rhoai-user
             reviewed: { version: "3.5", date: 2026-10-15, note: "the gen-ai-aa-custom-model-endpoints ConfigMap format is not documented (dashboard backend internal)" }
           - book: working_with_distributed_workloads
-            status: active
-            skill: rhoai-distributed-workloads
+            status: not-deployed
             sections:
               - overview-of-distributed-workloads_distributed-workloads
               - preparing-the-distributed-training-environment_distributed-workloads
@@ -759,7 +746,7 @@ products:
               - monitoring-distributed-workloads_distributed-workloads
               - troubleshooting-common-problems-with-distributed-workloads-for-users_distributed-workloads
               - configuring-roce-networking-for-distributed-llm-deployments_distributed-llm-roce
-            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed in this demo; support status of Ray / Training Operator / Trainer v2 at 3.5 not checked (skill defers to rhoai-release-and-support-posture)" }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; ray, trainingoperator and trainer are Removed in default-dsc; no training job, runtime or RoCE networking in Git" }
           - book: working_with_data_in_an_s3-compatible_object_store
             status: active
             skill: rhoai-s3-object-storage-data
@@ -801,7 +788,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15 }
           - book: working_in_your_data_science_ide
             status: active
-            skill: rhoai-data-science-ide-workflows
+            skill: rhoai-project-workflows
             sections:
               - accessing-your-workbench-ide_ide
               - working_in_jupyterlab
@@ -853,8 +840,7 @@ products:
               - stopping-basic-workbenches_connected-apps
             reviewed: { version: "3.5", date: 2026-10-15, note: "No connected application added in Git. Also links managing_openshift_ai#hiding-the-default-basic-workbench-application_dashboard and #disabling-applications-connected_dashboard." }
           - book: creating_distributed_data_processing_applications_with_the_kubeflow_spark_operator
-            status: active
-            skill: rhoai-distributed-workloads
+            status: not-deployed
             sections:
               - overview-of-kubeflow-operator_data-processing
               - kubeflow_spark_operator_kso_architecture
@@ -863,7 +849,7 @@ products:
               - creating-kubeflow-spark-namespace_data-processing
               - running-spark-workloads-from-rhoai-workbenches_data-processing
               - troubleshooting-spark-connect-workbench-connectivity_running-spark-workloads-from-rhoai-workbenches
-            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed (sparkoperator Removed). 3.5 guide is inconsistent: activate chapter names DSC field kubeflowsparkoperator, workbench chapter and repo DSC v2 use sparkoperator; marked Unresolved in the skill. Guide states no support status" }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; sparkoperator is Removed in default-dsc; the DSC field is sparkoperator, not kubeflowsparkoperator" }
           - book: working_with_automl
             status: active
             skill: rhoai-dashboard-customization
@@ -920,7 +906,7 @@ products:
         routes:
           - book: govern_llm_access_with_models-as-a-service
             status: active
-            skill: rhoai-data-science-ide-workflows
+            skill: rhoai-project-workflows
             sections:
               - test-maas-models-in-notebook_maas-user
             reviewed: { version: "3.5", date: 2026-10-15 }
@@ -994,8 +980,7 @@ products:
               - deleting-a-model-registry_managing-model-registries
             reviewed: { version: "3.5", date: 2026-10-15, note: "guide names the Role registry-users-<name>; the live operator created registry-user-demo-registry" }
           - book: customize_models_for_gen_ai_and_agentic_ai_applications
-            status: active
-            skill: rhoai-distributed-workloads
+            status: not-deployed
             sections:
               - overview-of-the-model-customization-workflow_custom-models
               - end-to-end-model-customization-workflow_custom-models
@@ -1013,7 +998,7 @@ products:
               - track-experiments-with-mlflow_custom-models
               - distribute-training-jobs_custom-models
               - improve-model-accuracy_custom-models
-            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed in this demo; chapter anchors confirmed in html-single" }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; no model customization or training in Git: models are served as published and promoted only through Stage 050 qualification. Review: chapter anchors confirmed in html-single" }
           - book: evaluating_ai_systems
             status: active
             skill: rhoai-evaluation
@@ -1433,12 +1418,12 @@ products:
           - book: specialized_hardware_and_driver_enablement
             topics: [node_feature_discovery]
             status: active
-            skill: ocp-node-feature-discovery
+            skill: rhoai-nvidia-gpu-accelerators
             sections: [about-hardware-enablement, psap-node-feature-discovery-operator, driver-toolkit, kernel-module-management-operator]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: hardware_accelerators
             status: active
-            skill: ocp-node-feature-discovery
+            skill: rhoai-nvidia-gpu-accelerators
             sections: [about-hardware-accelerators, nvidia-gpu-architecture]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: specialized_hardware_and_driver_enablement

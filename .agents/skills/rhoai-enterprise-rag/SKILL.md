@@ -65,7 +65,7 @@ No embedding model or reranker is served by this repo.
 
 `rhoai-llama-stack`, `rhoai-gen-ai-playground`, `rhoai-dashboard-customization`,
 `rhoai-ai-pipelines`, `rhoai-maas-governance`,
-`rhoai-distributed-workloads`, `project-demo-stage-authoring`.
+`maintain-rules-and-skills`, `project-demo-stage-authoring`.
 
 [overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_ogx/index#overview-of-ogx_rag
 [openai]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_ogx/index#openai-compatible-apis-in-ogx_rag

@@ -15,7 +15,7 @@ description: >
   or Red Hat usage data collection (disableTracking, odh-segment-key-config).
   Do NOT use for access groups (use rhoai-users-groups-access), MaaS usage
   telemetry (use rhoai-maas-governance) or basic workbenches (use
-  rhoai-basic-workbenches).
+  rhoai-project-workflows).
 ---
 
 # RHOAI dashboard customization
@@ -124,7 +124,7 @@ product behavior in the linked OpenShift AI 3.5 sections. Detailed record:
 ## Related skills
 
 `rhoai-dsci-dsc-configuration`, `rhoai-users-groups-access`,
-`rhoai-basic-workbenches`, `rhoai-ai-pipelines`, `rhoai-llama-stack`,
+`rhoai-project-workflows`, `rhoai-ai-pipelines`, `rhoai-llama-stack`,
 `rhoai-maas-governance`, `review-gitops-change`.
 
 [chapter]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#customizing-the-dashboard

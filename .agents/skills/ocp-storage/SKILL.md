@@ -13,7 +13,7 @@ description: >
   requirement that gp3-csi is the default StorageClass, PVC expansion, or nodes
   evicting pods for ephemeral storage. Do NOT use for ODF, NooBaa or
   ObjectBucketClaims (use odf-storagecluster, odf-object-bucket-claims) or
-  OpenShift AI workbench storage settings (use rhoai-basic-workbenches).
+  OpenShift AI workbench storage settings (use rhoai-project-workflows).
 ---
 
 # OpenShift storage
@@ -82,7 +82,7 @@ object storage is ODF Multicloud Object Gateway (see the `odf-*` skills).
 ## Related skills
 
 `odf-storagecluster`, `odf-object-bucket-claims`,
-`rhoai-basic-workbenches`, `ocp-machine-management`.
+`rhoai-project-workflows`, `ocp-machine-management`.
 
 [overview]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/storage/index#storage-overview
 [pv]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/storage/index#understanding-persistent-storage

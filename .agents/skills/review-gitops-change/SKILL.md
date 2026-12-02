@@ -94,7 +94,7 @@ documented security posture: flag, do not demand extra hardening.
 | Resource | Owning skill |
 |---|---|
 | DataScienceCluster, DSCInitialization | `rhoai-dsci-dsc-configuration` |
-| HardwareProfile | `rhoai-hardware-profiles` |
+| HardwareProfile | `rhoai-kueue-workload-management` |
 | InferenceService | `rhoai-model-deployment` |
 | LLMInferenceService | `rhoai-distributed-inference-llmd` |
 | ServingRuntime | `rhoai-model-serving-platform` |

@@ -15,7 +15,7 @@ description: >
   (stable-v1.0, LeaderWorkerSetOperator cluster), or deciding whether JobSet is
   needed. Do NOT use for ResourceFlavor, ClusterQueue, LocalQueue and hardware
   profile design (use rhoai-kueue-workload-management and
-  rhoai-hardware-profiles) or llm-d serving (use
+  rhoai-kueue-workload-management) or llm-d serving (use
   rhoai-distributed-inference-llmd).
 ---
 
@@ -95,8 +95,8 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 
 ## Related skills
 
-`rhoai-kueue-workload-management`, `rhoai-hardware-profiles`,
-`rhoai-distributed-workloads`, `rhoai-distributed-inference-llmd`,
+`rhoai-kueue-workload-management`, `rhoai-kueue-workload-management`,
+`maintain-rules-and-skills`, `rhoai-distributed-inference-llmd`,
 `rhoai-dsci-dsc-configuration`, `ocp-nodes`.
 
 [about]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/ai_workloads/index#ai-workloads-about

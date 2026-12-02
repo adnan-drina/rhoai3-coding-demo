@@ -10,7 +10,7 @@ description: >
   OpenShift AI component Deployment in redhat-ods-applications (for example
   rhods-dashboard, kserve-controller-manager, odh-model-controller), or meets
   the opendatahub.io/managed annotation on such a Deployment. Do NOT use for
-  model-server or workbench sizing (use rhoai-hardware-profiles), Kueue quotas
+  model-server or workbench sizing (use rhoai-kueue-workload-management), Kueue quotas
   (use rhoai-kueue-workload-management), or the opendatahub.io/managed label
   on Secrets and the MaaS Gateway (see gitops/AGENTS.md and
   rhoai-maas-governance).
@@ -72,7 +72,7 @@ resources. Product behavior is in the linked OpenShift AI 3.5 sections.
 
 ## Related skills
 
-`rhoai-dsci-dsc-configuration`, `rhoai-hardware-profiles`,
+`rhoai-dsci-dsc-configuration`, `rhoai-kueue-workload-management`,
 `rhoai-troubleshoot`, `rhoai-installation-troubleshooting`.
 
 [chapter]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#customizing-component-deployment-resources_resource-mgmt

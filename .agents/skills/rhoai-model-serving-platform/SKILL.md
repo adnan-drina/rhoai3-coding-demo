@@ -89,7 +89,7 @@ OpenShift AI 3.5 sections. Detailed record:
 
 `rhoai-model-deployment`, `rhoai-distributed-inference-llmd`,
 `rhoai-dsci-dsc-configuration`, `rhoai-dashboard-customization`,
-`rhoai-hardware-profiles`, `rhoai-nvidia-gpu-accelerators`,
+`rhoai-kueue-workload-management`, `rhoai-nvidia-gpu-accelerators`,
 `rhoai-model-management-monitoring`.
 
 [platforms]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/configuring_your_model-serving_platform/index#configuring-your-model-serving-platform_rhoai-admin

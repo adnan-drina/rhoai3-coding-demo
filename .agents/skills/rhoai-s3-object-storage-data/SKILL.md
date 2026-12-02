@@ -13,7 +13,7 @@ description: >
   variables, endpoint format, authentication or certificate errors against
   s3.openshift-storage.svc. Do NOT use for bucket provisioning and OBCs (use
   odf-object-bucket-claims), connection type templates (use
-  rhoai-connection-types), attaching connections to workbenches (use
+  rhoai-project-workflows), attaching connections to workbenches (use
   rhoai-project-workflows) or the pipeline artifact store (use rhoai-ai-pipelines).
 ---
 
@@ -81,8 +81,8 @@ OpenShift AI 3.5 sections. Detailed records:
 
 ## Related skills
 
-`odf-object-bucket-claims`, `rhoai-connection-types`, `rhoai-project-workflows`,
-`rhoai-data-science-ide-workflows`, `rhoai-certificate-management`,
+`odf-object-bucket-claims`, `rhoai-project-workflows`, `rhoai-project-workflows`,
+`rhoai-project-workflows`, `rhoai-certificate-management`,
 `rhoai-ai-pipelines`, `rhoai-mlflow`.
 
 [prereq]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_data_in_an_s3-compatible_object_store/index#s3-prerequisites_s3

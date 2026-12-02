@@ -113,7 +113,7 @@ OpenShift AI 3.5 sections. Detailed record:
 
 `rhoai-model-serving-platform`, `rhoai-model-deployment`,
 `rhoai-maas-governance`, `rhoai-kueue-workload-management`,
-`rhoai-hardware-profiles`, `rhoai-nvidia-gpu-accelerators`, `rhcl-configure`,
+`rhoai-kueue-workload-management`, `rhoai-nvidia-gpu-accelerators`, `rhcl-configure`,
 `ocp-ingress-gateway-routes`, `resume-gpu-demo`.
 
 [deploy]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploy_models_using_distributed_inference_with_llm-d/index#deploying-models-using-distributed-inference_distributed-inference

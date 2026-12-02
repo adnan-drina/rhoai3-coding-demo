@@ -86,7 +86,7 @@ OpenShift AI 3.5 sections. Detailed record:
 ## Related skills
 
 `rhoai-self-managed-installation`, `rhoai-observability`, `rhoai-certificate-management`,
-`rhoai-distributed-workloads`, `rhoai-api-tiers`, `rhoai-dashboard-customization`,
+`maintain-rules-and-skills`, `rhoai-api-tiers`, `rhoai-dashboard-customization`,
 `ocp-gitops-operator`.
 
 [comp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#installing-and-managing-openshift-ai-components_component-install

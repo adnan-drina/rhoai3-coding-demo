@@ -120,8 +120,8 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 
 ## Related skills
 
-`ocp-machine-management`, `ocp-node-feature-discovery`, `rhoai-kueue-workload-management`,
-`rhoai-hardware-profiles`, `rhoai-nvidia-gpu-accelerators`.
+`ocp-machine-management`, `rhoai-nvidia-gpu-accelerators`, `rhoai-kueue-workload-management`,
+`rhoai-kueue-workload-management`, `rhoai-nvidia-gpu-accelerators`.
 
 [overview]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/nodes/index#overview-of-nodes
 [pods]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/nodes/index#working-with-pods
