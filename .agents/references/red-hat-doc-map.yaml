@@ -2025,6 +2025,7 @@ products:
     skill_prefix: mta-
     docs_slug: migration_toolkit_for_applications
     docs_version: "8.3"
+    # 2026-12-02: pruned to 6 skills (mta-intellij into mta-vscode, mta-release-notes into mta-install); routes repointed to the owners.
     # MCP verification 2026-11-10: 8 skills; 8.3 settings table lists rwo_storage_class; release notes cover 8.3.0 only (repo pin 8.3.3). Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
@@ -2037,7 +2038,7 @@ products:
         routes:
           - book: release_notes
             status: active
-            skill: mta-release-notes
+            skill: mta-install
             sections:
               - mta-8-3_release-notes
               - mta-8-3-0_mta-8-3
@@ -2154,7 +2155,7 @@ products:
             reviewed: { version: "8.3", date: 2026-10-15, note: "the book exposes chapter anchors only" }
           - book: intellij_idea_plugin_guide
             status: active
-            skill: mta-intellij
+            skill: mta-vscode
             sections:
               - about-ide-addons_idea-plugin-guide
               - intellij-idea-plugin-extension_idea-plugin-guide
@@ -2699,6 +2700,7 @@ products:
     skill_prefix: rhcl-
     docs_slug: red_hat_connectivity_link
     docs_version: "1.4"
+    # 2026-12-02: pruned to 6 skills (rhcl-about into rhcl-configure, rhcl-install-mcp and rhcl-mcp-config into rhcl-mcp-gateway, rhcl-release-notes into rhcl-update); routes repointed to the owners.
     # MCP verification 2026-11-10: 10 skills; 1.4.4 needs channel stable-1.4 (release notes, install guide; the update guide says stable). Live catalog: stable=1.4.3, stable-1.4=1.4.4; the repo moved to stable-1.4. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
@@ -2718,7 +2720,7 @@ products:
         routes:
           - book: red_hat_connectivity_link
             status: active
-            skill: rhcl-about
+            skill: rhcl-configure
             sections:
               - about-connectivity-link_rhcl-introduction
               - rhcl-supported-configs_rhcl-introduction
@@ -2735,7 +2737,7 @@ products:
         routes:
           - book: release_notes
             status: active
-            skill: rhcl-release-notes
+            skill: rhcl-update
             sections:
               - rhcl-relnotes-about_rhcl-release-notes
               - rhcl-relnotes-tech-preview_rhcl-release-notes
@@ -2757,7 +2759,7 @@ products:
             reviewed: { version: "1.4", date: 2026-10-15 }
           - book: install_the_mcp_gateway
             status: active
-            skill: rhcl-install-mcp
+            skill: rhcl-mcp-gateway
             sections:
               - proc-mcp-gateway-install-olm_mcp-gateway-install
               - con-mcp-gateway-install-olm-ext-cr_mcp-gateway-install
@@ -2783,7 +2785,7 @@ products:
             reviewed: { version: "1.4", date: 2026-10-15, note: "book index only" }
           - book: register_mcp_servers_and_create_policies
             status: active
-            skill: rhcl-mcp-config
+            skill: rhcl-mcp-gateway
             sections:
               - ref-mcp-server-registration-cr_mcp-gateway-register-on-prem-servers
               - mcp-gateway-register-ext-mcp-servers

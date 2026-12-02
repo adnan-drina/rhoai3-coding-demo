@@ -10,8 +10,7 @@ description: >
   Use when the MaaS Gateway or its Connectivity Link components misbehave:
   responses held open, timeouts on every path, 429s, gateway memory pressure,
   Kuadrant operator restarts, missing usage metrics, AuthPolicy or
-  TokenRateLimitPolicy not enforced, and — if adopted later — MCP gateway pods,
-  routing, registration, authentication and authorization failures. Do NOT use
+  TokenRateLimitPolicy not enforced. Do NOT use
   for installing or upgrading (use rhcl-install or rhcl-update), or for model
   serving failures behind the gateway (use rhoai-troubleshoot).
 ---

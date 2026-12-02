@@ -2,20 +2,19 @@
 name: mta-vscode
 metadata:
   author: rhoai3-coding-demo
-  version: 2.3.1
+  version: 3.0.0
   product: mta
   docs-version: "8.3"
   skill-group: "Application Modernization"
 description: >
-  Use when the MTA 8.3 VS Code extensions in Dev Spaces migration workspaces
-  change or misbehave: the baked mta-vscode-extension, mta-core and mta-java
-  8.3.1 VSIX files, DEFAULT_EXTENSIONS ordering with the Red Hat Java
-  extension, Hub OIDC connection and profile sync, GenAI settings, and
-  in-IDE analysis; and the Stage 140 migrate-with-mta workspace (MTA Core
-  and MTA Java 8.3.3, baked analyzer, settings in the project's
-  .code-workspace, no MTA Hub connection). Do NOT use for Lightspeed proxy or model settings (use
-  mta-lightspeed), CLI analysis (use mta-cli), IntelliJ (use mta-intellij),
-  or Dev Spaces extension policy in general (use ocp-devspaces-user-guide).
+  Use when the MTA VS Code extensions in Dev Spaces migration workspaces
+  change or misbehave: the baked VSIX locks, DEFAULT_EXTENSIONS order with
+  the Red Hat Java extension, Hub OIDC and profile sync, in-IDE analysis, and
+  the Stage 140 migrate-with-mta workspace (MTA Core and Java, baked
+  analyzer, project .code-workspace, no Hub). Workspaces run Code - OSS;
+  IntelliJ is not used. Do NOT use for Lightspeed model settings (use
+  mta-lightspeed), CLI analysis (use mta-cli), or Dev Spaces extension policy
+  (use ocp-devspaces-user-guide).
 ---
 
 # MTA VS Code extension

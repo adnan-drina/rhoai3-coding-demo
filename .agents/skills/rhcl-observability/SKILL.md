@@ -11,9 +11,8 @@ description: >
   Kuadrant observability switch and the ServiceMonitor/PodMonitor objects it
   creates, Limitador and Authorino metrics behind the MaaS usage dashboards,
   gateway access logs with request correlation, control- and data-plane
-  tracing, the Connectivity Link Grafana dashboards, and MCP gateway audit
-  trails. Do NOT use for OpenShift monitoring, COO or Perses in general (use
-  ocp-observability), OpenTelemetry collector setup (use ocp-distributed-tracing),
+  tracing, and the Connectivity Link Grafana dashboards. Do NOT use for
+  OpenShift monitoring, COO or Perses in general (use ocp-observability), OpenTelemetry collector setup (use ocp-distributed-tracing),
   Tempo (use ocp-distributed-tracing), or MaaS dashboards' RBAC and OAuth (use
   rhoai-maas-governance).
 ---

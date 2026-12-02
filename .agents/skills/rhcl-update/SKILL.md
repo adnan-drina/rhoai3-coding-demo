@@ -2,7 +2,7 @@
 name: rhcl-update
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.2
+  version: 3.0.0
   product: rhcl
   docs-version: "1.4"
   skill-group: "Connectivity Link"
@@ -10,9 +10,11 @@ description: >
   Use when updating Red Hat Connectivity Link in this demo: z-stream updates on
   the stable-1.4 channel, raising the qualified minimum in the operator policy,
   moving to a new minor, checking supported OpenShift / Service Mesh /
-  cert-manager versions, and the Gateway API CRD constraint. Also use when old
-  guidance says to pin 1.3.z or block 1.4 — that posture is retired. Do NOT use
-  for first install (use rhcl-install) or policy changes (use rhcl-configure).
+  cert-manager versions, the Gateway API CRD constraint, and which release
+  notes, z-stream fixes or known issues matter to the MaaS Gateway. Also use
+  when old guidance says to pin 1.3.z or block 1.4 — that posture is retired.
+  Do NOT use for first install (use rhcl-install) or policy changes (use
+  rhcl-configure).
 ---
 
 # Connectivity Link update
@@ -25,6 +27,8 @@ Connectivity Link 1.4 sections.
 - A new Connectivity Link z-stream or minor is available.
 - A wasm-shim or gateway fix you need ships in a newer release.
 - Someone cites the old "stay on 1.3.4" rule.
+- A MaaS Gateway symptom might match a fixed or known issue in the
+  [release notes][relnotes].
 
 ## Repo decisions
 
@@ -40,8 +44,9 @@ Connectivity Link 1.4 sections.
 1. Read the target [release notes][relnotes] and [supported
    configurations][configs]; confirm OpenShift, Service Mesh (3.3/3.4 for 1.4)
    and cert-manager versions match the cluster.
-2. In one change: update `minimum`/`channels` in `check_operator_policy`
-   for rhcl, authorino, limitador and dns; set `docs_version` in the doc map;
+2. In one change: update the `OPERATOR_POLICY` entries in `scripts/lib.sh`
+   for rhcl, authorino, limitador and dns, and record any fix the repo
+   depends on next to the minimum and in the Stage 040 README; set `docs_version` in the doc map;
    run `python3 .agents/tools/check-doc-links.py` and fix every `rhcl`
    finding (skills, READMEs, book slugs and anchors — they changed between
    1.3 and 1.4).
@@ -69,7 +74,17 @@ Connectivity Link 1.4 sections.
 
 - On OpenShift 4.19+, pre-existing Gateway API CRDs must exactly match the
   version OpenShift supports before updating ([Update to 1.4][update-proc]).
-- Connectivity Link 1.4.0 is deprecated; never qualify it.
+- Connectivity Link 1.4.0 is deprecated; never qualify it. Raise the minimum
+  only in `OPERATOR_POLICY["rhcl-operator"]`; compare it with the
+  [z-stream list][zstream].
+- wasm-shim 0.14.2 (shipped in 1.4.3) holds responses without
+  `usage.total_tokens` open (Kuadrant/wasm-shim#425, fixed upstream in
+  0.14.3; not in the release notes). Re-test it on each z-stream:
+  `docs/TROUBLESHOOTING.md#maas-gateway-holds-a-response-open-until-the-client-times-out`.
+- Known issue CONNLINK-856 (first request after a Limitador restart is not
+  limited) applies only with Redis storage; Git sets no Limitador storage
+  (the operator creates `limitador` from the `Kuadrant` CR), so it is n/a
+  ([Known issues][known]).
 - Channel naming differs inside the 1.4 docs: the update procedure says
   `stable`, while the install guide and the 1.4.4 release notes say
   `stable-1.4`. The live catalog (2026-11-10) has `stable` at 1.4.3,
@@ -85,13 +100,16 @@ Connectivity Link 1.4 sections.
 |---|---|
 | Supported configurations for the update | [Supported configurations][configs] |
 | Update procedure | [Update with the web console][update-console], [Update to 1.4][update-proc] |
-| What changed in each z-stream | [Release notes][relnotes] |
+| What changed in each z-stream | [Release notes][relnotes], [z-stream list][zstream] |
+| Known issues | [Known issues][known] |
 
 ## Related skills
 
-`rhcl-release-notes`, `rhcl-install`, `rhcl-troubleshoot`.
+`rhcl-install`, `rhcl-configure`, `rhcl-troubleshoot`.
 
 [configs]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/update_red_hat_connectivity_link/index#rhcl-supported-configs_updating-rhcl
 [update-console]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/update_red_hat_connectivity_link/index#con-update-rhcl-with-web-console_updating-rhcl
 [update-proc]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/update_red_hat_connectivity_link/index#proc-update-rhcl-with-web-console_updating-rhcl
 [relnotes]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/release_notes/index#rhcl-relnotes-about_rhcl-release-notes
+[zstream]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/release_notes/index#rhcl-relnotes-z-stream_rhcl-release-notes
+[known]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/release_notes/index#rhcl-relnotes-known-issues_rhcl-release-notes

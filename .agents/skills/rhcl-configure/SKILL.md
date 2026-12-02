@@ -2,19 +2,20 @@
 name: rhcl-configure
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 3.0.0
   product: rhcl
   docs-version: "1.4"
   skill-group: "Connectivity Link"
 description: >
-  Use when reading, reviewing, or debugging Connectivity Link policies on the
-  MaaS Gateway: the MaaS-generated AuthPolicy and TokenRateLimitPolicy objects,
-  how TokenRateLimitPolicy meters usage.total_tokens, policy status conditions,
-  default-deny, and when a hand-written AuthPolicy, RateLimitPolicy,
-  TLSPolicy, DNSPolicy, GRPCRoute or PlanPolicy would be appropriate. Do NOT
-  use for operator installation (use rhcl-install), MaaS subscriptions and
-  API keys (use rhoai-maas-governance), or MCP server policies (use
-  rhcl-mcp-config).
+  Use when explaining what Connectivity Link (Kuadrant) does in this demo (only
+  the MaaS policy layer) or reading, reviewing, or debugging its policies on
+  the MaaS Gateway: the MaaS-generated AuthPolicy and TokenRateLimitPolicy
+  objects, how TokenRateLimitPolicy meters usage.total_tokens, policy status
+  conditions, default-deny, and when a hand-written AuthPolicy,
+  RateLimitPolicy, TLSPolicy, DNSPolicy, GRPCRoute or PlanPolicy would be
+  appropriate. Do NOT use for operator installation (use rhcl-install), MaaS
+  subscriptions and API keys (use rhoai-maas-governance), or MCP servers (use
+  rhcl-mcp-gateway).
 ---
 
 # Connectivity Link policies
@@ -26,15 +27,19 @@ Connectivity Link 1.4 sections.
 
 - A model call is denied, unmetered, or limited unexpectedly.
 - Someone proposes writing a policy object into Git.
+- Deciding whether a need belongs to Connectivity Link, the MaaS controller,
+  or the OpenShift Gateway API.
 
 ## Repo decisions
 
 | Decision | Where in Git | Official section |
 |---|---|---|
+| Connectivity Link exists only as the MaaS policy layer: API-key auth and token limits on `maas-default-gateway` | `gitops/stages/040-governed-models-as-a-service/040-maas-operators/README.md` | [About Connectivity Link][about] |
 | No policy objects in Git: the OpenShift AI MaaS controller generates `AuthPolicy maas-gateway-auth` and `TokenRateLimitPolicy` objects (`gateway-default-deny`, `maas-trlp-<model>`) from MaaS subscriptions | not in Git; `gitops/stages/040-governed-models-as-a-service/040-maas-operators/README.md` ("Objects not in Git") | [TokenRateLimitPolicy][trlp]; see `rhoai-maas-governance` |
 | Limits are expressed as `MaaSSubscription` token limits, not RateLimitPolicy | `gitops/stages/040-governed-models-as-a-service/040-model-access/` | see `rhoai-maas-governance` |
 | Every external model uses `apiFormat: openai-chat` so responses carry `usage.total_tokens` for metering | `gitops/stages/040-governed-models-as-a-service/040-external-models/` | [How token rate limiting works][trlp-how] |
-| The MaaS Gateway terminates TLS with the cert-manager ingress certificate; no TLSPolicy, no DNSPolicy | `gitops/stages/040-governed-models-as-a-service/040-gateway-governance/gateway/` | [Set a TLS policy][tls] (not used) |
+| The MaaS Gateway (class `data-science-gateway-class`: the OpenShift Gateway API controller, no separate Istio control plane) terminates TLS with the cert-manager ingress certificate; no TLSPolicy, no DNSPolicy | `gitops/stages/040-governed-models-as-a-service/040-gateway-governance/gateway/` | [Set a TLS policy][tls] (not used) |
+| Not used: DNSPolicy, TLSPolicy, PlanPolicy, CoreDNS, multicluster Redis, the MCP gateway (`rhcl-mcp-gateway`), the API-management console plugin | — | [Deploy Connectivity Link][deploy] |
 
 ## Procedure
 
@@ -71,6 +76,7 @@ Connectivity Link 1.4 sections.
 
 | Topic | Section |
 |---|---|
+| Overview | [About Connectivity Link][about] |
 | Default deny AuthPolicy | [Set the default AuthPolicy][authdeny] |
 | Default rate limit | [Set a default rate-limit policy][rlp] |
 | Token-based rate limiting | [About TokenRateLimitPolicy][trlp], [How it works][trlp-how] |
@@ -83,6 +89,7 @@ Connectivity Link 1.4 sections.
 
 `rhoai-maas-governance`, `rhcl-observability`, `rhcl-troubleshoot`, `ocp-ingress-gateway-routes`.
 
+[about]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/red_hat_connectivity_link/index#about-connectivity-link_rhcl-introduction
 [deploy]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/deploy_red_hat_connectivity_link/index
 [authdeny]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/deploy_red_hat_connectivity_link/index#proc-set-default-auth-policy_rhcl-config-deploy-gateway-policies
 [rlp]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/deploy_red_hat_connectivity_link/index#proc-set-default-rate-limit-policy_rhcl-config-deploy-gateway-policies

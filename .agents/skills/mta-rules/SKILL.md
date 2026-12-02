@@ -74,7 +74,7 @@ Thin skill: repo decisions and pitfalls here, rule syntax in the linked MTA
 
 ## Related skills
 
-`mta-cli`, `mta-ui`, `mta-release-notes`.
+`mta-cli`, `mta-ui`, `mta-install`.
 
 [about]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_rules_for_an_mta_analysis/index#about-rules_rules-introduction
 [how]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_rules_for_an_mta_analysis/index#how_mta_performs_an_analysis

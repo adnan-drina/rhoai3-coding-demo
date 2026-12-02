@@ -12,7 +12,7 @@ description: >
   dns-operator Subscriptions, the servicemeshoperator3 Subscription, the
   Kuadrant and Authorino instances, operator resource overrides, and install
   verification. Do NOT use for upgrades between versions (use rhcl-update),
-  policies (use rhcl-configure), or the MCP gateway (use rhcl-install-mcp).
+  policies (use rhcl-configure), or the MCP gateway (use rhcl-mcp-gateway).
 ---
 
 # Connectivity Link install
