@@ -13,7 +13,7 @@ description: >
   authentication, or EvalHub and pipeline runs that fail to log to MLflow
   (gitops/stages/010-openshift-ai-platform-foundation/010-mlflow/). Do NOT use for EvalHub jobs,
   providers and collections (use rhoai-evaluation), AI pipeline servers (use
-  rhoai-ai-pipelines), or registry records (use rhoai-model-registry-workflows).
+  rhoai-ai-pipelines), or registry records (use rhoai-model-registry).
 ---
 
 # RHOAI MLflow

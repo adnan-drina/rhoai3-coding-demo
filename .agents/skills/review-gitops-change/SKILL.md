@@ -97,7 +97,7 @@ documented security posture: flag, do not demand extra hardening.
 | HardwareProfile | `rhoai-kueue-workload-management` |
 | InferenceService | `rhoai-model-deployment` |
 | LLMInferenceService | `rhoai-distributed-inference-llmd` |
-| ServingRuntime | `rhoai-model-serving-platform` |
+| ServingRuntime | `rhoai-model-deployment` |
 | ModelRegistry | `rhoai-model-registry` |
 | DataSciencePipelinesApplication | `rhoai-ai-pipelines` |
 | MaaS objects, Gateway policies | `rhoai-maas-governance`, `rhcl-configure` |

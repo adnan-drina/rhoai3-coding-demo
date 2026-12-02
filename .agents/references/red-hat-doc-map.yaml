@@ -664,7 +664,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; feastoperator is Removed in default-dsc (010-rhoai-platform/datasciencecluster.yaml). Review: Anchors from the multi-page TOC and html-single TOC hrefs; body anchors of chapters 3-7 not seen (page truncated)" }
           - book: working_with_model_registries
             status: active
-            skill: rhoai-model-registry-workflows
+            skill: rhoai-model-registry
             sections:
               - working-with-model-registries_model-registry
               - registering-a-model_model-registry
@@ -906,7 +906,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15 }
           - book: configuring_your_model-serving_platform
             status: active
-            skill: rhoai-model-serving-platform
+            skill: rhoai-model-deployment
             sections:
               - configuring-your-model-serving-platform_rhoai-admin
               - model_serving_platform
@@ -931,7 +931,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15, note: "first 100k of 115k characters read on review" }
           - book: managing_and_monitoring_models
             status: active
-            skill: rhoai-model-management-monitoring
+            skill: rhoai-model-deployment
             sections:
               - adding-a-custom-model-serving-runtime_cluster-admin
               - setting-timeout-for-kserve_cluster-admin
@@ -1341,7 +1341,7 @@ products:
         routes:
           - book: ai_workloads
             status: active
-            skill: ocp-ai-workloads
+            skill: rhoai-kueue-workload-management
             sections: [ai-workloads-about, red-hat-build-of-kueue, leader-worker-set-operator, jobset-operator]
             reviewed: { version: "4.22", date: 2026-10-15 }
       cicd_gitops_and_builds:

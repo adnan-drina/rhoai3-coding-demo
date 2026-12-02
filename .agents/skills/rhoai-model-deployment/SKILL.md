@@ -2,120 +2,143 @@
 name: rhoai-model-deployment
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 3.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
-  Use when deploying, stopping, or querying a model in this repo outside the
-  llm-d path: the Stage 050 candidate InferenceService qwen3-8-27b-nvfp4 in
-  evaluated-models (RawDeployment, Recreate, token auth, stop annotation),
-  model storage choice (pinned Hugging Face URI vs OCI modelcar, PVC, S3),
-  hardware profile and Kueue labels on a deployment, the Deploy a model wizard
-  and AI asset endpoints, deployment strategy, and token or endpoint lookup.
-  Do NOT use for enabling KServe or adding runtimes (use
-  rhoai-model-serving-platform), the LLMInferenceService qwen3-8-27b (use
-  rhoai-distributed-inference-llmd), MaaS access to models (use
-  rhoai-maas-governance), or metrics (use rhoai-model-management-monitoring).
+  Use when enabling KServe or changing, starting, stopping or debugging a
+  KServe InferenceService or ServingRuntime in this repo: the Stage 030
+  enablement hook Job, the evaluated-models candidate and helper models,
+  model storage URIs, token auth, queue labels, and model metrics and traces.
 ---
 
 # Model deployment
 
-Thin skill: repo decisions and pitfalls here, product behavior in the linked
-OpenShift AI 3.5 sections. Detailed record:
-`gitops/stages/050-model-evaluation/050-model-qualification/README.md` (candidate
-`InferenceService`); the llm-d model is in `rhoai-distributed-inference-llmd`.
+Repo decisions and pitfalls for the KServe serving platform and the KServe
+models. Detailed records:
+`gitops/stages/030-private-model-serving/030-private-model-serving/README.md`
+and `gitops/stages/050-model-evaluation/050-model-qualification/README.md`.
 
 ## When to use
 
-- A change touches `candidate-qwen3-8-27b-nvfp4.yaml` or adds a model
-  deployment to Git.
-- Someone deploys a model from the dashboard into `demo-sandbox` or
-  `internal-models` and asks which storage, profile or runtime to pick.
-- A deployed model does not start, does not get a GPU, or does not appear in a
-  dashboard form.
+- A change touches `gitops/stages/030-private-model-serving/030-private-model-serving/dsc-enablement/`,
+  or KServe is not Ready after a Stage 030 sync.
+- A change touches an `InferenceService` or the `ServingRuntime` in
+  `gitops/stages/050-model-evaluation/050-model-qualification/`, or adds a
+  KServe model deployment to Git.
+- Someone proposes a new runtime, NVIDIA NIM, model caching, autoscaling or a
+  cluster default deployment strategy.
+- A model does not start, gets no GPU, shows no metrics on the Models
+  dashboard, or is missing from a dashboard form.
 
 ## Repo decisions
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| Model deployments are Git manifests, not wizard output: Stage 040 `LLMInferenceService` for the served model, Stage 050 `InferenceService` (`serving.kserve.io/v1beta1`) for the evaluation candidate | `gitops/stages/040-governed-models-as-a-service/040-local-models/`, `gitops/stages/050-model-evaluation/050-model-qualification/candidate-qwen3-8-27b-nvfp4.yaml` | [Deploy on the model serving platform][deploy] |
-| Model source is a URI pinned to a 40-character Hugging Face revision (`hf://RedHatAI/...:<sha>`); no Red Hat OCI modelcar exists for these checkpoints | both manifests (`storageUri`, `spec.model.uri`) | [Storing models][storing], [OCI model storage][oci] |
-| Candidate: `serving.kserve.io/deploymentMode: RawDeployment`, `deploymentStrategy.type: Recreate`, one replica | candidate manifest | [KServe deployment modes][modes], [Deployment strategies][strategies] |
-| Candidate runs stopped in Git (`serving.kserve.io/stop: "true"`) so it holds no GPU; Argo CD reports it `Suspended` | candidate manifest; model-qualification README ("Why the Application is Suspended") | — (Argo CD health check) |
-| Token authentication on (`security.opendatahub.io/enable-auth: "true"`) with a project-scoped client ServiceAccount token; no external route of its own | `candidate-qwen3-8-27b-nvfp4.yaml`, `candidate-model-auth.yaml` | [Token for a deployed model][token], [Inference endpoint][endpoint] |
-| GPU placement by hardware-profile annotations plus the `kueue.x-k8s.io/queue-name` label (`gpu-rtxpro6000`/`lq-gpu-rtxpro6000` for the served model and the candidate, `gpu-reserved-demo`/`lq-gpu-reserved-demo` for the risk assessment model) | both manifests; profiles in `gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-quotas/` | [Hardware profile matching][hw-match]; see `rhoai-kueue-workload-management` |
-| Developers and tools reach models only through MaaS, never the deployment endpoint; `opendatahub.io/genai-asset: "true"` marks the served model for Gen AI studio | `040-local-models/qwen38-27b-llminferenceservice.yaml` | [Deploy on the model serving platform][deploy] (AI asset endpoint); see `rhoai-maas-governance` |
+| KServe is turned on by a Stage 030 Sync-hook Job that patches only `spec.components.kserve.managementState`; the KServe sub-fields stay at operator defaults or belong to Stage 040 | `gitops/stages/030-private-model-serving/030-private-model-serving/dsc-enablement/enable-job.yaml`; component README ("Delegated fields") | [Enable the platform][enable]; see `rhoai-dsci-dsc-configuration` |
+| Model deployments in Git are manifests, not wizard output: `LLMInferenceService` behind MaaS in Stage 040, `InferenceService` (`serving.kserve.io/v1beta1`) for the evaluation candidate and its two helper models in Stage 050 | `gitops/stages/040-governed-models-as-a-service/040-local-models/`, `gitops/stages/050-model-evaluation/050-model-qualification/` | [Deploy on the platform][deploy] |
+| Dashboard deployments exist only in the model lifecycle demo and are not in Git: a registry deployment into Evaluated Models with the legacy method, then an llm-d deployment into `promoted-models` | `docs/OPERATIONS.md` ("Model lifecycle demo: catalog to self-service"); `gitops/stages/040-governed-models-as-a-service/040-local-models/promoted-models.yaml` | [Deploy on the platform][deploy] |
+| One `ServingRuntime` `vllm-cuda-runtime` in `evaluated-models` serves every Stage 050 `InferenceService`; it is instantiated from the platform template `vllm-cuda-runtime-template` with the image pinned by digest. No custom and no tested-and-verified runtime | `gitops/stages/050-model-evaluation/050-model-qualification/serving-runtime.yaml` | [Supported runtimes][supported], [Custom runtime][custom] |
+| vLLM parameters are set in the manifest `args`, not in the dashboard runtime-parameter form | the Stage 050 model manifests | [Customize the vLLM runtime][vllm-custom] |
+| Model sources are pinned: an `hf://` URI with a 40-character revision for Hugging Face checkpoints, an `oci://` ModelCar pinned by digest where the catalog offers one (the guard model) | `candidate-qwen3-8-27b-nvfp4.yaml`, `risk-assessment-gemma-2-9b-abliterated.yaml`, `guardrail-gpt-oss-safeguard-20b.yaml` | [Storing models][storing], [OCI model storage][oci] |
+| `RawDeployment` mode, `deploymentStrategy.type: Recreate`, one replica: a rolling update would need a second GPU | `candidate-qwen3-8-27b-nvfp4.yaml` | [KServe deployment modes][modes], [Deployment strategies][strategies] |
+| Models are stopped in Git (`serving.kserve.io/stop: "true"`) and sit in the last sync wave, so a stopped model holds no GPU and blocks no other wave; the Application accepts `Suspended` | model manifests; `gitops/applications/050-model-qualification.yaml`; component README ("Why the Application is Suspended") | no product section (Argo CD health) |
+| Token authentication is on and there is no route. Clients use the ServiceAccount `candidate-model-client`; a hook Job writes its token into the Secret `garak-kfp-model-auth`, so no credential is in Git | `candidate-model-auth.yaml` | [Token for a deployed model][token], [Inference endpoint][endpoint] |
+| GPU placement is the hardware-profile annotations plus the `kueue.x-k8s.io/queue-name` label; the project queues are in `local-queues.yaml` | model manifests, `local-queues.yaml` | [Hardware profile matching][hw-match], [Inference service for Kueue][kueue]; see `rhoai-kueue-workload-management` |
+| Models dashboard metrics: the ServiceMonitor `evaluated-models-vllm-dashboard` renames `vllm:*` to `kserve_vllm:*`, because the platform adds that prefix only for llm-d pods (observed on 3.5; recheck after an upgrade) | `model-metrics-servicemonitor.yaml` | [Models dashboard metrics][obsmodels] |
+| Model servers send traces to the platform collector with `--otlp-traces-endpoint`; `--collect-detailed-traces` is left out because it skews the measured latency and throughput | the three Stage 050 model manifests | [View traces][obstraces] |
+| Stage 010 ships `vLLMDeploymentOnMaaS: false`; the Stage 040 enablement Job turns it and `llmdTemplates` on | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml`, `gitops/stages/040-governed-models-as-a-service/040-maas-platform/jobs/enable-maas-job.yaml` | [Limited-support runtime visibility][limited] |
+| Not used: NVIDIA NIM (no NGC credentials in the repo), model cache (`LocalModelCache`), a cluster default deployment strategy, the KServe timeout annotation, multi-node vLLM, metrics-based autoscaling (no KEDA) | not in Git | [Enable NIM][nim-enable], [Model cache][cache], [Default deployment strategy][strategy], [KServe timeout][timeout], [Multiple GPU nodes][multinode], [Autoscaling][autoscale] |
+
+Paths without a directory are in `gitops/stages/050-model-evaluation/050-model-qualification/`.
 
 ## Procedure
 
-1. Pick the path: an llm-d model behind MaaS goes to
-   `rhoai-distributed-inference-llmd`; a project-local `InferenceService`
-   follows the Stage 050 candidate pattern (template-instantiated runtime,
-   pinned revision, Recreate, auth on, hardware profile, queue label).
-2. Deploy and validate with the owning stage:
-   `./stages/050-model-evaluation/deploy.sh` and
-   `./stages/050-model-evaluation/validate.sh` (accepts `Suspended` only for a
-   stopped `InferenceService`).
-3. Start or stop the candidate by the `serving.kserve.io/stop` annotation in
-   Git; free the GPU first if the served model needs it
+1. Pick the path. A model behind MaaS is an `LLMInferenceService`: use
+   `rhoai-distributed-inference-llmd`. A project-local `InferenceService`
+   follows the Stage 050 pattern in the table above.
+2. Platform: `./stages/030-private-model-serving/deploy.sh`, then
+   `./stages/030-private-model-serving/validate.sh` (DSC `Ready` and
+   `KserveReady`, `default-kserve` conditions, current owned Deployments).
+3. Models: `./stages/050-model-evaluation/deploy.sh`, then
+   `./stages/050-model-evaluation/validate.sh`. It accepts `Suspended` only
+   when every non-Healthy resource is a stopped `InferenceService`.
+4. Start a model by setting its stop annotation to `"false"` in Git. Free the
+   GPU first when the served model holds it
    (`docs/OPERATIONS.md#resuming-gpu-backed-stages-after-shutdown`).
-4. Inspect, after the OpenShift safety guard in `AGENTS.md`:
+5. A new runtime needs a README decision that records its support level before
+   it goes into Git. Instantiate it from the platform template and pin the
+   digest, as `serving-runtime.yaml` does.
+6. Inspect, after the OpenShift safety guard in `AGENTS.md`:
 
    ```bash
-   oc get inferenceservice -n evaluated-models
-   oc get inferenceservice qwen3-8-27b-nvfp4 -n evaluated-models \
-     -o jsonpath='{range .status.conditions[*]}{.type}={.status} {end}{"\n"}'
-   oc get workload -n evaluated-models
+   oc get datasciencecluster default-dsc -o jsonpath='{.spec.components.kserve.managementState}{"\n"}'
+   oc get kserve default-kserve -o jsonpath='{range .status.conditions[*]}{.type}={.status} {end}{"\n"}'
+   oc get servingruntime,inferenceservice -n evaluated-models
+   oc get workloads.kueue.x-k8s.io -n evaluated-models
+   oc get templates -n redhat-ods-applications | grep -i runtime
    ```
 
 ## Pitfalls
 
-- The wizard's llm-d runtime defaults to Recreate, but the Git-managed
-  `LLMInferenceService` rolls out with `maxSurge` and can deadlock on a full
-  GPU queue (`docs/TROUBLESHOOTING.md#qwen-serving-change-never-finishes-rolling-out`).
-- Rolling update needs about twice the requested resources during the switch;
-  on single-GPU nodes use Recreate ([Choosing a strategy][choose]).
-- Canary rollout applies to `InferenceService` in RawDeployment mode only, not
-  to `LLMInferenceService` ([Canary limitations][canary-limits]).
+- A pinned runtime image digest does not follow platform upgrades. Recheck
+  `vllm-cuda-runtime` against the template after each OpenShift AI update.
+- Recreate is a choice of the `InferenceService` manifests only. The
+  Git-managed `LLMInferenceService` rolls out with `maxSurge` and can deadlock
+  on a full GPU queue (`docs/TROUBLESHOOTING.md#qwen-serving-change-never-finishes-rolling-out`).
 - The Start evaluation run form lists `InferenceService` objects only
   (`docs/TROUBLESHOOTING.md#start-evaluation-run-offers-no-model-to-choose`).
-- No Kueue Workload means a missing queue label or unmanaged namespace
-  (`docs/TROUBLESHOOTING.md#private-models-do-not-produce-kueue-workloads`).
-- The `hf://` URI form is proven by the running deployments; the 3.5 storage
-  chapter does not name it (only the model cache chapter does, for
-  `LocalModelCache`, [Precache][precache]); verify after upgrades.
+- No Kueue Workload for a model means a missing queue label or an unmanaged
+  namespace (`docs/TROUBLESHOOTING.md#private-models-do-not-produce-kueue-workloads`).
+- The `hf://` URI form is proven by the running deployments only. The linked
+  storage chapter (3.5) does not name it; the model cache chapter does, for
+  `LocalModelCache` ([Precache][precache]). Verify it after an upgrade.
+- A second scrape job that delivers `kserve_vllm:*` for the same pod doubles
+  the dashboard values. `stages/050-model-evaluation/validate.sh` fails on it;
+  the open item is in `BACKLOG.md`.
+- Do not route the vLLM traces to a project collector or to MLflow: vLLM spans
+  carry no prompts. Prompt and answer traces of an evaluation come from
+  `model-trace-proxy.yaml`.
+- Changing the serving arguments restarts the predictors. Change them while
+  the models are idle.
 
 ## Official documentation
 
 | Topic | Section |
 |---|---|
-| Model storage | [Storing models][storing], [OCI model storage][oci], [Upload to a PVC][pvc] |
-| Deploy | [KServe deployment modes][modes], [Runtime auto-selection][autoselect], [Hardware profile matching][hw-match], [Deploy on the platform][deploy], [OCI image by CLI][oci-cli] |
-| Strategy and rollout | [Deployment strategies][strategies], [Choosing a strategy][choose], [Canary rollout][canary], [Canary limitations][canary-limits] |
-| Inference | [Token for a deployed model][token], [Inference endpoint][endpoint], [Inference endpoints by runtime][endpoints] |
-| Not used | [NIM deployments][nim], [Precache an LLMInferenceService][precache] |
+| Platform and runtimes | [Enable the platform][enable], [Supported runtimes][supported], [Custom runtime][custom], [Customize the vLLM runtime][vllm-custom], [Limited-support runtime visibility][limited] |
+| Storage | [Storing models][storing], [OCI model storage][oci], [Precache][precache] |
+| Deploy | [Deploy on the platform][deploy], [KServe deployment modes][modes], [Deployment strategies][strategies], [Hardware profile matching][hw-match], [Inference service for Kueue][kueue] |
+| Inference | [Token for a deployed model][token], [Inference endpoint][endpoint] |
+| Metrics and traces | [Models dashboard metrics][obsmodels], [View traces][obstraces] |
+| Not used | [Enable NIM][nim-enable], [Model cache][cache], [Default deployment strategy][strategy], [KServe timeout][timeout], [Multiple GPU nodes][multinode], [Autoscaling][autoscale] |
 
 ## Related skills
 
-`rhoai-model-serving-platform`, `rhoai-distributed-inference-llmd`,
-`rhoai-maas-governance`, `rhoai-kueue-workload-management`,
-`rhoai-kueue-workload-management`, `rhoai-evaluation`, `rhoai-model-evaluation`,
-`rhoai-gen-ai-playground`, `rhoai-model-registry-workflows`.
+`rhoai-distributed-inference-llmd`, `rhoai-maas-governance`,
+`rhoai-model-registry`, `rhoai-kueue-workload-management`, `rhoai-evaluation`,
+`rhoai-dsci-dsc-configuration`, `rhoai-observability`, `manage-resources`.
 
+[enable]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/configuring_your_model-serving_platform/index#enabling-the-model-serving-platform_rhoai-admin
+[supported]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/configuring_your_model-serving_platform/index#supported-model-serving-runtimes_rhoai-admin
+[custom]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/configuring_your_model-serving_platform/index#adding-a-custom-model-serving-runtime_rhoai-admin
+[vllm-custom]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/configuring_your_model-serving_platform/index#Customizing-the-vllm-runtime_rhoai-admin
+[limited]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/configuring_your_model-serving_platform/index#unsupported-runtime-visibility_rhoai-admin
+[nim-enable]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/configuring_your_model-serving_platform/index#enabling-the-nvidia-nim-model-serving-platform_rhoai-admin
+[strategy]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/configuring_your_model-serving_platform/index#setting-a-default-cluster-wide-deployment-strategy_rhoai-admin
+[cache]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/configuring_your_model-serving_platform/index#model-cache-overview_rhoai-admin
 [storing]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#deploying-models_rhoai-user
 [oci]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#using-oci-containers-for-model-storage_rhoai-user
-[pvc]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#uploading-model-files-to-pvc_rhoai-user
-[modes]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#about-kserve-deployment-modes_rhoai-user
-[autoselect]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#automatic-selection-of-serving-runtimes_rhoai-user
-[hw-match]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#hardware_profile_matching
-[strategies]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#deployment-strategies-for-resource-optimization_rhoai-user
-[choose]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#choosing_a_deployment_strategy
-[canary]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#canary-rollout-for-rawdeployment-mode_rhoai-user
-[canary-limits]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#known-limitations-for-canary-rollout_rhoai-user
-[deploy]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#deploying-models-on-the-model-serving-platform_rhoai-user
-[oci-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#deploying-model-stored-in-oci-image_rhoai-user
-[nim]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#deploying-models-on-the-NVIDIA-NIM-model-serving-platform_rhoai-user
 [precache]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#deploying-an-llminferenceservice-with-a-cached-model_rhoai-user
+[deploy]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#deploying-models-on-the-model-serving-platform_rhoai-user
+[modes]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#about-kserve-deployment-modes_rhoai-user
+[strategies]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#deployment-strategies-for-resource-optimization_rhoai-user
+[hw-match]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#hardware_profile_matching
 [token]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#accessing-authentication-token-for-deployed-model_rhoai-user
 [endpoint]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#accessing-inference-endpoint-for-model_rhoai-user
-[endpoints]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index#inference-endpoints_rhoai-user
+[kueue]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_and_monitoring_models/index#configuring-an-inference-service-for-kueue_cluster-admin
+[timeout]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_and_monitoring_models/index#setting-timeout-for-kserve_cluster-admin
+[multinode]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_and_monitoring_models/index#deploying-models-using-multiple-gpu-nodes_cluster-admin
+[autoscale]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_and_monitoring_models/index#configuring-metrics-based-autoscaling_cluster-admin
+[obsmodels]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#models-dashboard-metrics_observability-dashboards
+[obstraces]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#viewing-traces-in-external-tracing-platforms_managing-rhoai

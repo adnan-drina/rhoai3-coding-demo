@@ -113,7 +113,7 @@ OpenShift AI 3.5 sections. Detailed record:
 ## Related skills
 
 `rhoai-mlflow`, `rhoai-ai-pipelines`, `rhoai-maas-governance`,
-`rhoai-kueue-workload-management`, `rhoai-model-registry-workflows`,
+`rhoai-kueue-workload-management`, `rhoai-model-registry`,
 `rhoai-model-evaluation`, `rhoai-guardrails-safety`.
 
 [overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/evaluating_ai_systems/index#overview-evaluating-ai-systems_evaluate

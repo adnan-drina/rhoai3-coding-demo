@@ -98,7 +98,7 @@ skill are not in this repo and are not used (LM-Eval is deprecated in 3.5).
 ## Related skills
 
 `rhoai-evaluation`, `rhoai-kfp-pipeline-authoring`, `rhoai-ai-pipelines`,
-`rhoai-mlflow`, `rhoai-model-registry-workflows`, `run-guidellm-load-test`.
+`rhoai-mlflow`, `rhoai-model-registry`, `run-guidellm-load-test`.
 
 [overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/evaluating_ai_systems/index#overview-evaluating-ai-systems_evaluate
 [builtin]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/evaluating_ai_systems/index#evalhub-built-in-collections_evaluate

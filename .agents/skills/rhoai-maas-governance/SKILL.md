@@ -2,74 +2,69 @@
 name: rhoai-maas-governance
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 4.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
-  Use when changing, reviewing, or debugging Stage 040 Models-as-a-Service
-  governance: MaaS enablement on default-dsc, MaaSTenantConfig telemetry
-  (captureUser, Usage tab, CSV export), the maas-db-config Secret, Gateway
-  maas-default-gateway and Authorino TLS, MaaSModelRef publication of
-  qwen3-8-27b and external models (ExternalProvider, ExternalModel),
-  MaaSSubscription and MaaSAuthPolicy, API keys, token limits, 401/403/429,
-  internal vs external model endpoints. Do NOT use for the llm-d serving spec
-  (use rhoai-distributed-inference-llmd), generated Kuadrant policies (use
-  rhcl-configure), Connectivity Link upgrades (use rhcl-update), or
-  playground setup (use rhoai-gen-ai-playground).
+  Use when changing or debugging Stage 040 Models-as-a-Service: enablement and tenant
+  telemetry, the MaaS database Secret, the Gateway listeners and Authorino TLS,
+  MaaSModelRef publication, external models, subscriptions and auth policies, API keys,
+  or a 401, 403 or 429 from the gateway.
 ---
 
-# RHOAI Models-as-a-Service Governance
+# Models-as-a-Service governance
 
-Thin skill: repo decisions and pitfalls here, product behavior in the linked
-OpenShift AI 3.5 sections. Detailed record: component READMEs under
-`gitops/stages/040-governed-models-as-a-service/` (start with `040-maas-platform/README.md`);
-repo lessons not in Git live in `references/working-configuration.md`.
+Repo decisions and pitfalls for MaaS. Each component under
+`gitops/stages/040-governed-models-as-a-service/` has a README with its objects and reasons; start
+with `040-maas-platform/README.md`. Lessons that no manifest holds are in
+`references/working-configuration.md`: read it before changing the database Secret, telemetry,
+or an operator minimum.
 
 ## When to use
 
-- A Stage 040 MaaS component (`040-maas-*`, `040-gateway-governance`,
-  `040-*-models`, `040-model-access`) changes or fails validation.
-- A user, Dev Spaces workspace, evaluation or agent gets 401, 403, 404 or 429
-  from `maas.<cluster-domain>`.
-- Someone adds a model, a consumer, or a token budget.
+- A Stage 040 MaaS component (`040-maas-*`, `040-gateway-governance`, `040-local-models`,
+  `040-external-models`, `040-model-access`) changes or fails validation.
+- A user, workspace, evaluation or agent gets 401, 403, 404 or 429 from the MaaS hostname.
+- Someone adds a model, a consumer, a token budget or a Gateway listener.
 
 ## Repo decisions
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| MaaS is enabled by a Sync-hook Job patching delegated `default-dsc` fields (`aigateway`, `aigateway.modelsAsAService`, `ogx` Managed; `batchGateway` Removed), not the deprecated `kserve.modelsAsService` | `gitops/stages/040-governed-models-as-a-service/040-maas-platform/jobs/enable-maas-job.yaml` | [MaaS configuration][config] |
-| Dashboard flags `modelAsService`, `vLLMDeploymentOnMaaS`, `externalModels`, `genAiStudio` and others are set by the same Job; Stage 010 owns `odh-dashboard-config` | same Job; `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml` | [Dashboard configuration][dash] |
-| Telemetry on the controller-owned `MaaSTenantConfig` `default-tenant` with `captureUser: true` (product default `false`) for per-user showback; patch guard, capture fields and showback in `references/working-configuration.md` | same Job | [Enable telemetry][telemetry], [Observability dashboard][maas-dashboard] |
-| In-cluster PostgreSQL 16 in `models-as-a-service-db`; `maas-db-config` (`DB_CONNECTION_URL`) in `redhat-ai-gateway-infra` is created by script, `sslmode=disable` behind a NetworkPolicy | `gitops/stages/040-governed-models-as-a-service/040-maas-database/`, `stages/040-governed-models-as-a-service/deploy.sh` | [Database secret][db] |
-| Gateway `maas-default-gateway` in `openshift-ingress`, class `data-science-gateway-class`, both required annotations, listeners `api` and `qwen3-8` on the cert-manager ingress certificate; hostnames patched at deploy time | `gitops/stages/040-governed-models-as-a-service/040-gateway-governance/gateway/` | [Gateway requirements][gw], [Configure TLS][tls] |
-| Authorino TLS: serving-cert annotation by hook Job, TLS listener and CA mount declared on the Authorino CR instead of `oc set env` | `gitops/stages/040-governed-models-as-a-service/040-gateway-governance/governance/`, `.../gateway-governance/jobs/` | [Configure TLS][tls] |
-| Private model `qwen3-8-27b` published by `MaaSModelRef` in `internal-models` | `gitops/stages/040-governed-models-as-a-service/040-local-models/qwen38-27b-maas-modelref.yaml` | [Deploy models with MaaS][deploy] |
-| One registration, two network paths: an `LLMInferenceService` whose `router.gateway.refs` names only `maas-default-gateway` (with a `sectionName`) plus a `MaaSModelRef` in the model's namespace. External clients use `maas.<cluster-domain>`; in-cluster clients reach the same gateway through Service `maas-gateway-internal` (ClusterIP `172.30.250.250`) and keep the public hostname for SNI and Host matching (workspace `hostAlias`), so keys, limits and metering are the same | `040-gateway-governance/gateway/service-maas-gateway-internal.yaml`, `040-local-models/*-llminferenceservice.yaml` | [Deploy models with MaaS][deploy], [Select Gateway using YAML][gwyaml] |
-| External models `gpt-6-luna`, `claude-sonnet-5-5`, `nemotron-3-ultra-550b-a55b` in `external-models`, all `apiFormat: openai-chat` so every model is subscription-token-metered; Claude uses Anthropic's OpenAI-compatible path | `gitops/stages/040-governed-models-as-a-service/040-external-models/` | [External models][ext], [apiFormat values][apiformat] |
-| Provider keys in Secrets `*-provider-api-key` (key `api-key`, label `inference.llm-d.ai/ipp-managed=true`) created from `.env`, never in Git | `stages/040-governed-models-as-a-service/deploy.sh` | [External models][ext] |
-| One `MaaSSubscription` + `MaaSAuthPolicy` pair per consumer, owned by a user or one ServiceAccount (not groups); personal priority 150-170 above service subscriptions; 1 h windows | `gitops/stages/040-governed-models-as-a-service/040-model-access/` | [Subscriptions][subs], [Priority levels][prio], [Authorization policies][authz] |
-| Default MaaS tenant only (external models require it) | `040-model-access/README.md`, `040-external-models/README.md` | [Multi-tenancy][tenancy] |
-| API keys use the product default lifetime; keys are minted at runtime by owners (dashboard, Stage 070 provisioner, playground and Stage 050 Jobs) | not in Git | [Manage API keys][keys], [Expiration limit][keyexp] |
-| Usage export uses the dashboard Usage page's native **Export as CSV** (a raw unpriced Thanos export for an explicit UTC window is `stages/040-governed-models-as-a-service/showback/export-usage.sh`) | not in Git | [Export usage data][export] |
+| MaaS is enabled by a Sync-hook Job that patches the delegated `default-dsc` fields and the dashboard flags; the field list is the Job's patch. The deprecated `kserve.modelsAsService` is not used | `040-maas-platform/jobs/enable-maas-job.yaml` | [MaaS configuration][config], [Dashboard configuration][dash] |
+| Telemetry is patched on the controller-owned `MaaSTenantConfig` `default-tenant` with `captureUser: true` (product default `false`) for per-user showback | same Job; `040-maas-platform/README.md` ("Telemetry choices") | [Enable telemetry][telemetry], [Observability dashboard][maas-dashboard] |
+| PostgreSQL runs in the cluster in a namespace of its own. The Secret `maas-db-config` is created by script, not in Git | `040-maas-database/`, `stages/040-governed-models-as-a-service/deploy.sh` | [Database secret][db] |
+| One Gateway `maas-default-gateway` with a shared API listener, one listener per local model and one for promoted models. Git holds placeholder hostnames; `deploy.sh` patches the real ones by listener index | `040-gateway-governance/gateway/gateway.yaml`, `stages/040-governed-models-as-a-service/deploy.sh` | [Gateway requirements][gw], [Configure TLS][tls] |
+| Authorino TLS is declared on the Authorino CR (TLS listener and CA mount) with the serving-cert annotation set by a hook Job, instead of `oc set env` | `040-gateway-governance/governance/authorino.yaml`, `040-gateway-governance/jobs/` | [Configure TLS][tls] |
+| A local model is published by a `MaaSModelRef` in the model's namespace, next to its `LLMInferenceService` | `040-local-models/qwen38-27b-maas-modelref.yaml`, `040-local-models/mistral-small4-119b-maas-modelref.yaml` | [Deploy models with MaaS][deploy] |
+| One registration, two network paths: in-cluster clients reach the same Gateway through the Service `maas-gateway-internal` and keep the public hostname (workspace `hostAlias`), so keys, limits and metering are the same on both paths | `040-gateway-governance/gateway/service-maas-gateway-internal.yaml` | [Deploy models with MaaS][deploy], [Select Gateway using YAML][gwyaml] |
+| Every external model is registered with `apiFormat: openai-chat`, because subscription token limits meter only that format. A provider with an OpenAI-compatible API is registered as provider `openai` | `040-external-models/` | [External models][ext], [apiFormat values][apiformat] |
+| Provider keys are Secrets that `deploy.sh` creates from `.env` with the label `inference.llm-d.ai/ipp-managed`; never in Git | `stages/040-governed-models-as-a-service/deploy.sh` | [External models][ext] |
+| One `MaaSSubscription` and `MaaSAuthPolicy` pair per consumer, owned by users or ServiceAccounts, not groups. Models, limits, windows and priorities are the manifests; personal priorities sit above the service ones | `040-model-access/`; other pairs in `040-showback-demo/`, `gitops/stages/060-agent-runtime-and-agentops/060-openshell-runtime/`, `gitops/stages/070-advanced-app-platform/070-mta/` | [Subscriptions][subs], [Priority levels][prio], [Authorization policies][authz] |
+| Default MaaS tenant only (external models require it) | `040-external-models/README.md` | [Multi-tenancy][tenancy] |
+| API keys keep the product default lifetime and are minted at runtime by their owners; none is in Git | not in Git | [Manage API keys][keys], [Expiration limit][keyexp] |
+| Usage export is the dashboard Usage page; the repo adds a raw export script and generated showback dashboards | `stages/040-governed-models-as-a-service/showback/export-usage.sh`, `stages/040-governed-models-as-a-service/showback/generate-dashboards.sh`, `040-maas-platform/observability/` | [Export usage data][export] |
+
+Paths without a leading `gitops/` or `stages/` are in `gitops/stages/040-governed-models-as-a-service/`.
 
 ## Procedure
 
-1. Change the component under `gitops/stages/040-governed-models-as-a-service/`
-   that owns the object (component README "What" tables). Access changes go
-   only in `040-model-access/`; a model change only in `040-local-models/` or
-   `040-external-models/`.
-2. Deploy and validate after the OpenShift safety guard in `AGENTS.md`:
+1. Change the component that owns the object (README "What" tables). Access changes go only into
+   `040-model-access/`; a model change only into `040-local-models/` or `040-external-models/`.
+2. Deploy and validate, after the OpenShift safety guard in `AGENTS.md`:
 
    ```bash
    ./stages/040-governed-models-as-a-service/deploy.sh
    ./stages/040-governed-models-as-a-service/validate.sh --readiness
-   ./stages/040-governed-models-as-a-service/validate.sh --functional   # needs RHOAI_STAGE040_PERSONA_KUBECONFIG
+   ./stages/040-governed-models-as-a-service/validate.sh --functional
+   ./stages/040-governed-models-as-a-service/validate.sh --quota
    ```
 
-   Readiness does not prove inference or quota; the functional run (temporary
-   key, bounded requests, revoke) does. One external model:
-   `RHOAI_STAGE040_MODEL=<name>` + `RHOAI_STAGE040_SINGLE_COMPLETION=true`.
-3. Read-only inspection:
+   Readiness does not prove inference or quota. `--functional` mints a temporary key as a
+   persona, sends bounded requests and revokes the key; `--quota` proves a 429 with the
+   `quota-probe` subscription. The script header lists the inputs (persona kubeconfig, one model,
+   one completion).
+3. Inspect:
 
    ```bash
    oc get maasmodelref -A
@@ -78,51 +73,57 @@ repo lessons not in Git live in `references/working-configuration.md`.
    oc get maastenantconfigs default-tenant -n models-as-a-service -o jsonpath='{.spec.telemetry}{"\n"}'
    ```
 
-4. A new upstream namespace needs a Gateway `allowedRoutes` entry and an allow
-   rule in AdminNetworkPolicy `maas-gateway-boundary` (`040-gateway-governance/README.md`).
+4. A new listener: add it at the end of `gateway.yaml`, then extend the hostname list in
+   `deploy.sh` and the listener checks in `validate.sh`.
+5. A new upstream namespace needs the label `maas-gateway-access`, an entry in the listener's
+   `allowedRoutes` and an allow rule in the AdminNetworkPolicy `maas-gateway-boundary`
+   (`040-gateway-governance/README.md`).
 
 ## Pitfalls
 
-- A subscription without a matching `MaaSAuthPolicy` returns 403 even with
-  quota ([Authorization policies][authz]).
-- A `router.gateway.refs` entry to a non-MaaS Gateway (e.g. ClusterIP-only) bypasses MaaS: no keys, quotas or
-  metering, only llm-d auth; the wizard cannot select MaaS Gateways ([Select Gateway using YAML][gwyaml]).
-- The 3.5 guide links an unpublished "Publish a model ... using YAML" section; the YAML is `spec.modelRef:
-  {kind: LLMInferenceService | ExternalModel, name}` in the model's namespace ([External models][ext]).
-- Subscription token limits apply only to OpenAI Chat Completions; `messages`
-  and `openai-responses` models are not metered ([apiFormat values][apiformat]).
-- `ExternalProvider`/`ExternalModel` are `inference.opendatahub.io/v1alpha1`;
-  the MaaS kinds are `maas.opendatahub.io/v1alpha1`. Check with `oc explain`.
-- Do not author a deprecated `Tenant` ([Multi-tenancy][tenancy]); the doc naming conflict is in `references/working-configuration.md`.
-- Native Messages responses hang on Connectivity Link 1.4.3:
-  `docs/TROUBLESHOOTING.md#maas-gateway-holds-a-response-open-until-the-client-times-out`.
-- 429 is an exhausted hourly budget:
-  `docs/TROUBLESHOOTING.md#maas-gateway-returns-429`.
-- Empty MaaS tab: `docs/TROUBLESHOOTING.md#maas-tab-shows-no-models` (still
-  names 3.4 namespaces; `maas-api` and `maas-db-config` are now in `redhat-ai-gateway-infra`).
-- Generated `AuthPolicy`/`TokenRateLimitPolicy` are controller output; never
-  patch them (`rhcl-configure`).
+- A subscription without a matching `MaaSAuthPolicy` returns 403 even with quota
+  ([Authorization policies][authz]).
+- A `router.gateway.refs` entry to a Gateway other than the MaaS Gateway bypasses MaaS: no keys,
+  no quotas, no metering, only llm-d authentication ([Select Gateway using YAML][gwyaml]).
+- A Gateway ref without `sectionName` attaches the model to every listener that admits its
+  namespace; see `rhoai-distributed-inference-llmd`.
+- `deploy.sh` patches hostnames by position. Reordering or removing a listener without the script
+  list puts a hostname on the wrong listener; a removed listener can also stay on the live Gateway
+  (`docs/TROUBLESHOOTING.md#a-listener-or-list-entry-removed-from-git-stays-on-the-live-resource`).
+- Priority selects the subscription only when a key is created without naming one: the key takes
+  the highest-priority subscription its owner matches ([Priority levels][prio]). That is why
+  personal priorities are the highest.
+- The guide (3.5) links a "Publish a model using YAML" section that is not published. The YAML is
+  `spec.modelRef` with `kind` and `name`, in the model's namespace, as the `*-maas-modelref.yaml`
+  files show.
+- `ExternalModel` names must be DNS-safe because the controller derives routes from them; the
+  provider's model id goes into `targetModel`.
+- `ExternalProvider` and `ExternalModel` are in the API group `inference.opendatahub.io`, the
+  MaaS kinds in `maas.opendatahub.io`. Check a field with `oc explain`.
+- Do not author the deprecated `Tenant` ([Multi-tenancy][tenancy]).
+- An OpenShift token is not the inference credential: clients send a MaaS API key, and every
+  service consumer has its own key-minting ServiceAccount.
+- Symptoms: a response held open
+  (`docs/TROUBLESHOOTING.md#maas-gateway-holds-a-response-open-until-the-client-times-out`), 429
+  (`docs/TROUBLESHOOTING.md#maas-gateway-returns-429`), an empty MaaS tab
+  (`docs/TROUBLESHOOTING.md#maas-tab-shows-no-models`).
 
 ## Official documentation
 
 | Topic | Section |
 |---|---|
-| Prerequisites (Connectivity Link, user workload monitoring) | [Prerequisites][prereq] |
-| Gateway and TLS | [Gateway requirements][gw], [Configure TLS][tls] |
-| Model gateway references (llm-d guide) | [Select Gateway using YAML][gwyaml] |
-| Database Secret | [Database secret][db] |
+| Prerequisites, Gateway, TLS, database | [Prerequisites][prereq], [Gateway requirements][gw], [Configure TLS][tls], [Database secret][db] |
 | Enablement and dashboard | [MaaS configuration][config], [Dashboard configuration][dash] |
-| Subscriptions and authorization | [Subscriptions][subs], [Authorization policies][authz] |
-| API keys and the MaaS API | [Manage API keys][keys], [MaaS API][api] |
-| Observability | [Kuadrant observability][kobs], [Telemetry][telemetry], [Export][export] |
-| Multi-tenancy (TP) and external models (TP) | [Multi-tenancy][tenancy], [External models][ext] |
+| Models | [Deploy models with MaaS][deploy], [Select Gateway using YAML][gwyaml], [External models][ext], [apiFormat values][apiformat] |
+| Access | [Subscriptions][subs], [Priority levels][prio], [Authorization policies][authz], [Manage API keys][keys], [Expiration limit][keyexp], [Multi-tenancy][tenancy] |
+| Usage | [Enable telemetry][telemetry], [Observability dashboard][maas-dashboard], [Export usage data][export] |
 | Troubleshooting | [Administration][admints], [User access][userts] |
 
 ## Related skills
 
-`rhoai-distributed-inference-llmd`, `rhcl-configure`, `rhcl-update`,
-`rhoai-gen-ai-playground`, `rhoai-dsci-dsc-configuration`,
-`ocp-ingress-gateway-routes`, `manage-devspaces`, `rhoai-troubleshoot`.
+`rhoai-distributed-inference-llmd`, `rhoai-model-registry`, `rhcl-configure`,
+`rhcl-install`, `rhoai-gen-ai-playground`, `ocp-ingress-gateway-routes`,
+`ocp-devspaces-user-guide`, `rhoai-troubleshoot`.
 
 [prereq]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#maas-prerequisites_maas-deploy
 [gw]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#maas-gateway-requirements_maas-deploy
@@ -137,8 +138,6 @@ repo lessons not in Git live in `references/working-configuration.md`.
 [authz]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#maas-authorization-policies_maas-deploy
 [keys]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#managing-admin-api-keys_maas-deploy
 [keyexp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#configure-api-key-expiration-limit_maas-deploy
-[api]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#access-maas-api_maas-deploy
-[kobs]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#enable-kuadrant-observability-maas_maas-deploy
 [telemetry]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#enable-maas-telemetry_maas-deploy
 [maas-dashboard]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#view-maas-observability-dashboard_maas-deploy
 [export]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#export-maas-usage-data_maas-deploy
