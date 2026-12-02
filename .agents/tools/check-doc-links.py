@@ -39,8 +39,8 @@ Usage:
 --upgrade prints the worklist for moving one product to a new docs_version and
 always exits 0: the pin, the links that carry the current version, the routes
 reviewed at it, and every version-specific statement (a version number of the
-product's major outside a URL) in the family's skills and its rule file, which
-must be re-read against the new release notes.
+product's major outside a URL) in the family's skills and in the scoped
+AGENTS.md files, which must be re-read against the new release notes.
 """
 from __future__ import annotations
 
@@ -82,6 +82,12 @@ def load_yaml(text: str):
     if result.returncode:
         raise SystemExit("check-doc-links: YAML parse failed: " + result.stderr.strip())
     return json.loads(result.stdout)
+
+
+def scoped_agents(root: Path) -> list[Path]:
+    """AGENTS.md files under gitops/ and stages/. A scaffold's own AGENTS.md is a deliverable, not guidance."""
+    return sorted(p for top in ("gitops", "stages") for p in (root / top).rglob("AGENTS.md")
+                  if "scaffold-repo" not in p.parts)
 
 
 class Checker:
@@ -262,7 +268,8 @@ class Checker:
 
     def check_references(self) -> None:
         known_prefixes = tuple(p for p, _ in self.prefixes) + ("project-", "env-")
-        files = [self.root / "AGENTS.md", *sorted((self.root / ".agents" / "rules").glob("*.md")),
+        files = [self.root / "AGENTS.md", *scoped_agents(self.root),
+                 *sorted((self.root / ".agents" / "rules").glob("*.md")),
                  *sorted((self.root / SKILLS).rglob("*.md"))]
         for path in files:
             if not path.is_file():
@@ -336,9 +343,7 @@ def upgrade_worklist(checker: Checker, family: str, target: str | None) -> list[
     files = [p for name in sorted(checker.skills) if checker.family_of_skill(name) == family
              for p in sorted((checker.root / SKILLS / name).rglob("*"))
              if p.is_file() and p.suffix in TEXT_SUFFIXES]
-    rule = checker.root / ".agents" / "rules" / f"{family}.md"
-    if rule.is_file():
-        files.append(rule)
+    files += scoped_agents(checker.root)
     statements = []
     for path in files:
         for line_no, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):

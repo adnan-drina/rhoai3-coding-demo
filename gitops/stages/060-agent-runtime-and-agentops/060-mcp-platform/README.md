@@ -10,7 +10,7 @@ API to run the OpenShift MCP servers.
 | Argo CD Application | `060-mcp-platform` ([manifest](../../../applications/060-mcp-platform.yaml)) |
 | Deployed by | [`stages/060-agent-runtime-and-agentops/deploy.sh --component 060-mcp-platform [--revision REF]`](../../../../stages/060-agent-runtime-and-agentops/deploy.sh --component 060-mcp-platform) (own deploy script) |
 | Validated by | [`stages/060-agent-runtime-and-agentops/validate.sh --component 060-mcp-platform`](../../../../stages/060-agent-runtime-and-agentops/validate.sh --component 060-mcp-platform) (Application at its pinned revision; DSC component `Managed`; `MCPLifecycleOperatorReady`; component CR owned by the DSC and Ready; one operator Deployment owned by the component, ready, running the image in `operator-source.json`; CRD `mcpservers.mcp.x-k8s.io` established and serving `v1alpha1`) |
-| Sync | Manual (documented exception in `.agents/rules/gitops.md`). The script pins it to the selected published SHA and starts a hook-strategy sync through `scripts/stage-apps.sh`. Sync option `RespectIgnoreDifferences=true`. |
+| Sync | Manual (documented exception in `gitops/AGENTS.md`). The script pins it to the selected published SHA and starts a hook-strategy sync through `scripts/stage-apps.sh`. Sync option `RespectIgnoreDifferences=true`. |
 | Depends on | `010-rhoai-platform`: owns DSC `default-dsc` and delegates `/spec/components/mcplifecycleoperator` through `ignoreDifferences`; dashboard flag `mcpCatalog` must already be `true`, set by the Stage 030 model-discovery hook (the deploy script refuses otherwise). |
 | Used by | `060-agent-tools` (`MCPServer` resources in `mcp-servers`); the dashboard MCP Catalog deploy action. |
 

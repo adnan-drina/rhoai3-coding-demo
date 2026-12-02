@@ -80,7 +80,6 @@ products:
     name: Red Hat OpenShift AI Self-Managed
     baseline_component: Red Hat OpenShift AI Self-Managed
     skill_prefix: rhoai-
-    rule: .agents/rules/rhoai.md
     docs_slug: red_hat_openshift_ai_self-managed
     docs_version: "3.5"
     # 2026-11-29: pruned to 43 skills (20 merged into their owners; every route repointed to the owner, none set not-deployed).
@@ -1239,7 +1238,6 @@ products:
     name: Red Hat OpenShift Container Platform
     baseline_component: Red Hat OpenShift Container Platform
     skill_prefix: ocp-
-    rule: .agents/rules/ocp.md
     docs_slug: openshift_container_platform
     docs_version: "4.22"
     # 2026-12-02: pruned to 14 skills (ocp-etcd and ocp-machine-configuration into ocp-nodes, ocp-grafana-operator into ocp-observability, ocp-opentelemetry into ocp-distributed-tracing); routes repointed to the owners.
@@ -1516,7 +1514,6 @@ products:
     name: Red Hat OpenShift Dev Spaces
     baseline_component: Red Hat OpenShift Dev Spaces
     skill_prefix: ocp-devspaces-
-    rule: .agents/rules/ocp.md
     docs_slug: red_hat_openshift_dev_spaces
     docs_version: "3.31"
     # 2026-12-02: pruned to 3 skills (about into admin, release-notes into install); routes repointed to the owners.
@@ -1655,7 +1652,6 @@ products:
     name: Red Hat OpenShift Lightspeed
     baseline_component: Red Hat OpenShift Lightspeed
     skill_prefix: ocp-lightspeed-
-    rule: .agents/rules/ocp.md
     docs_slug: red_hat_openshift_lightspeed
     docs_version: "2.0"
     # 2026-12-02: pruned to 3 skills (install, operate and release-notes into about); routes repointed to the owners.
@@ -1754,7 +1750,6 @@ products:
     name: Red Hat OpenShift Pipelines
     baseline_component: Red Hat OpenShift Pipelines
     skill_prefix: ocp-pipelines-
-    rule: .agents/rules/ocp.md
     docs_slug: red_hat_openshift_pipelines
     docs_version: "1.24"
     # 2026-12-02: pruned to 3 skills (about, performance, as-code, cli-reference, observability and tekton-hub into cicd; release-notes into install-config); routes repointed to the owners.
@@ -1916,7 +1911,6 @@ products:
     name: Red Hat OpenShift Data Foundation
     baseline_component: Red Hat OpenShift Data Foundation
     skill_prefix: odf-
-    rule: .agents/rules/odf.md
     docs_slug: red_hat_openshift_data_foundation
     docs_version: "4.22"
     # 2026-12-02: pruned to 2 skills (multicloud-gateway and storage-classes into storagecluster); routes repointed to the owners.

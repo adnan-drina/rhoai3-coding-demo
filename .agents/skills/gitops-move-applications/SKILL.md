@@ -13,7 +13,7 @@ description: >
   Use when a change moves objects to another Application, renames an Application, or moves a
   component's folder under gitops/stages/. Do NOT use for ordinary stage deploys at a new
   revision with unchanged names and paths (use the stage deploy.sh) or for layout rules
-  (see .agents/rules/gitops.md).
+  (see gitops/AGENTS.md).
 ---
 
 # Move Objects Between Argo CD Applications
@@ -28,7 +28,7 @@ The Applications have no `resources-finalizer`, and tracking is by annotation: a
 
 ## Before the move (in Git)
 
-1. Write the new Application manifests as `gitops/applications/<NNN>-<component>.yaml` (file name = `metadata.name` + `.yaml`) and the folders they render (`.agents/rules/gitops.md`).
+1. Write the new Application manifests as `gitops/applications/<NNN>-<component>.yaml` (file name = `metadata.name` + `.yaml`) and the folders they render (`gitops/AGENTS.md`).
 2. Prove the renders: every new Application renders exactly the objects the old one did, or every difference is intended and listed in the commit message. `scripts/stage-apps.sh check-static NNN` and `scripts/validate-stage-flow.sh` must pass.
 3. Update every place that names an Application or a path, not only the manifests:
    - exact tracking-id checks (`'<app>:'+...`) in deploy, validate and setup scripts;
@@ -70,7 +70,7 @@ oc delete applications.argoproj.io OLD -n "$NS" --cascade=orphan
 - **Sync gates.** `060-openshell-runtime` waits in its `openshell-runtime-prerequisites` hook for `stages/060-agent-runtime-and-agentops/deploy.sh --component 060-openshell-runtime` to write `openshell-runtime-ready` (with the sync operation's commit). The stamp must be written after this sync applied the ConfigMap; written earlier, the sync's own apply puts the old value back. Run the gate between `sync` and `wait` for that Application, and do the same for any new Application whose hook waits for a runtime step.
 - **Sync hooks with `BeforeHookCreation` get a new UID on every sync.** Only their owner is checked.
 - **Cluster-specific Application settings live only on the cluster** (Stage 040 Gateway hostname `source.kustomize` patch, Stage 020 MachineSet replica `ignoreDifferences`). Read them from the Application that currently owns the objects and carry them over: `--kustomize-patches` for `source.kustomize`, as Stage 040 `deploy.sh` does; the Stage 020 delegation by re-running its `deploy.sh`.
-- **No apply may delete keys only `last-applied-configuration` still records.** An ignore rule under `RespectIgnoreDifferences` copies live fields (controller-owned annotations included) into last-applied; the first apply without the rule deletes them. Compare the live objects' `kubectl.kubernetes.io/last-applied-configuration` with the new render before step 3 and stop if keys would be removed. On 2026-10-14 this deleted OpenShift's `openshift.io/sa.scc.*` allocations from the Stage 070 namespaces (`.agents/rules/gitops.md` "Removing an ignore rule").
+- **No apply may delete keys only `last-applied-configuration` still records.** An ignore rule under `RespectIgnoreDifferences` copies live fields (controller-owned annotations included) into last-applied; the first apply without the rule deletes them. Compare the live objects' `kubectl.kubernetes.io/last-applied-configuration` with the new render before step 3 and stop if keys would be removed. On 2026-10-14 this deleted OpenShift's `openshift.io/sa.scc.*` allocations from the Stage 070 namespaces (`gitops/AGENTS.md` "Removing an ignore rule").
 - **Carried ignore rules must still select a rendered object.** Only cluster-specific rules for objects the Application keeps are carried; a rule for an object that moved away is dropped.
 - **Never `oc apply` a hand-edited JSON copy of a live Application**; never add `resources-finalizer.argocd.argoproj.io`.
 

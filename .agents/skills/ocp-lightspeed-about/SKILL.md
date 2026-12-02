@@ -52,7 +52,7 @@ set and the observed operator versions live in
 1. Do not install or remove the operator from this repo; route a missing or
    broken operator to the provisioner (`docs/TROUBLESHOOTING.md`, "A fresh
    cluster is available but the baseline has exceptions"). If that decision
-   changes, author a GitOps component per `.agents/rules/gitops.md`, follow
+   changes, author a GitOps component per `gitops/AGENTS.md`, follow
    the linked install section, and replace `pin.none` with a pin.
 2. Before using the chat or API, check service health
    (`ocp-lightspeed-troubleshoot`); a Succeeded operator with an unready API

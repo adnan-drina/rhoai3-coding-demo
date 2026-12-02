@@ -73,7 +73,7 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 4. An undersized control plane is resized through the provisioner; never
    lower `REQUIRED_NODE_VCPU` / `REQUIRED_NODE_MEM_GIB` to get a deploy through.
 5. Any etcd operation (backup, restore, member replacement, defragmentation,
-   encryption) or MCO resource is a high-risk change (`.agents/rules/ocp.md`):
+   encryption) or MCO resource is a high-risk change (root `AGENTS.md`, OpenShift Safety Guard):
    stop, state the blast radius (drain, reboot, CRI-O reload), get explicit
    user approval, follow the linked 4.22 section verbatim, and record in the
    component README why the default does not work. Prefer a
@@ -104,7 +104,7 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
   (`docs/TROUBLESHOOTING.md#model-image-pull-stalls-on-a-gpu-node`).
 - `TaintManagerEviction` events right after a sandbox resume are benign.
 - Node drain, reboot, cordon and taint changes on a live cluster are
-  live-environment operations (`.agents/rules/ocp.md`).
+  live-environment operations (root `AGENTS.md`, OpenShift Safety Guard).
 
 ## Official documentation
 

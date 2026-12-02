@@ -65,7 +65,7 @@ OpenShift Container Platform 4.22 sections. Detailed record:
   is missing from Git, so a new operator plugin needs a Git change.
 - ConsoleLink `href` drift is expected (hook-patched); do not "fix" it in Git.
 - `ServerSideApply=true` is allowed on the `Console` resource only;
-  `.agents/rules/gitops.md` forbids it at Application level.
+  `gitops/AGENTS.md` forbids it at Application level.
 
 ## Official documentation
 

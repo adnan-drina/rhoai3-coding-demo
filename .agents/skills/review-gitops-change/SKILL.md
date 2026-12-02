@@ -21,7 +21,7 @@ description: >
 # Review GitOps Change
 
 Read-only review of manifests, Argo CD Applications and Kustomize structure.
-The rules live in `.agents/rules/gitops.md` (structure, labels, YAML style)
+The constraints live in `gitops/AGENTS.md` (layout, Applications, hook Jobs)
 and `.agents/rules/env.md` (security posture); this skill does not restate
 them. Do not modify files while reviewing.
 
@@ -55,8 +55,8 @@ already proved.
 - Route and HTTPRoute backends point to existing Services.
 - Resource names are unchanged (a rename breaks Argo CD tracking) and
   namespaces are explicit.
-- Labels follow the label table in `.agents/rules/gitops.md` (required vs
-  optional topology labels as that table says).
+- Labels match the other manifests of the same component, and an Application
+  keeps the labels and annotations `gitops/AGENTS.md` names.
 
 ### Security-sensitive changes
 

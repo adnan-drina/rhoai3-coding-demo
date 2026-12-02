@@ -86,17 +86,13 @@ For live demo environment deployment, secrets, certs, and cluster safety, read `
 
 For Stage 130 (the Hermes runtime, the migration scaffold and the dest-init generator), read `stages/130-ai-autonomous-migration/AGENTS.md` before any change. After every dest card spawn, read `hermes kanban log <id>` in the same turn.
 
-For GitOps authoring, manifests, labels, and schema validation, read `.agents/rules/gitops.md`.
+For any change under `gitops/` (manifests, Kustomize structure, Argo CD Applications, hook Jobs), read `gitops/AGENTS.md`.
 
 For operator scripts (one complete `deploy.sh` and one complete `validate.sh` per stage, task scripts in named stage subfolders, shell only except the Stage 050 KFP pipeline, `scripts/` limited to `lib.sh`, `stage-apps.sh` and `validate-stage-flow.sh`), read `.agents/rules/scripts.md`.
 
 For documentation standards, README structure, and operations docs, read `.agents/rules/docs.md`.
 
-For RHOAI platform component guidance backed by official Red Hat documentation, read `.agents/rules/rhoai.md`.
-
-For OpenShift Container Platform infrastructure, control plane, networking, authentication, monitoring, GitOps, cluster, and storage integration guidance, read `.agents/rules/ocp.md`.
-
-For OpenShift Data Foundation storage, object storage, NooBaa, and ODF storage classes, read `.agents/rules/odf.md`.
+For product guidance, use the product skills in the table under Shared Skills. Official Red Hat documentation is the product authority.
 
 ## OpenShift Safety Guard
 
@@ -104,6 +100,7 @@ For OpenShift Data Foundation storage, object storage, NooBaa, and ODF storage c
 - Before running live `oc`/`kubectl` commands, call `load_env` and `check_oc_logged_in` from `scripts/lib.sh`.
 - Set `RHOAI_EXPECTED_API_SERVER` in the local `.env` to a unique target API-server substring before deploy, validate, bootstrap, or resource-management scripts run.
 - Do not bypass the guard with `RHOAI_ALLOW_UNGUARDED_CLUSTER=true` unless the user explicitly confirms the current cluster and the command is low risk.
+- A cluster-wide change outside Git (etcd, control plane, MachineConfig, cluster authentication, node drain or deletion, a storage mutation) needs the user's explicit go-ahead.
 
 ## Security and privacy
 

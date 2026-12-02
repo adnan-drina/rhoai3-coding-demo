@@ -270,7 +270,8 @@ class CheckDocLinksTest(unittest.TestCase):
         self.fx.write(".agents/skills/odf-object-bucket-claims/SKILL.md", skill(
             "odf-object-bucket-claims", "odf",
             body=f"See [OBC]({ODF_URL}).\nOn 4.22.3 the claim needs a label.\nKeep 3 replicas.\n"))
-        self.fx.write(".agents/rules/odf.md", "ODF 4.20 retired the old class.\n")
+        self.fx.write("gitops/AGENTS.md", "ODF 4.20 retired the old class. Use the skill `odf-gone`.\n")
+        self.fx.write("stages/130-x/scaffold-repo/s/AGENTS.md", "Worker text about 4.19.\n")
         self.fx.write("stages/010-x/README.md", ODF_URL + "\n")
         code, out = self.fx.run("--upgrade", "odf", "--to", "4.23")
         self.assertEqual(code, 0, out)
@@ -279,7 +280,9 @@ class CheckDocLinksTest(unittest.TestCase):
         self.assertIn("routes reviewed at 4.22: 0 of 2", out)
         self.assertIn("version-specific statements: 2", out)
         self.assertIn("SKILL.md:11: On 4.22.3", out)
-        self.assertIn(".agents/rules/odf.md:1:", out)
+        self.assertIn("gitops/AGENTS.md:1:", out)
+        self.assertNotIn("scaffold-repo", out)
+        self.assertIn(("MISSING-SKILL", "odf"), self.fx.codes())
         self.assertNotIn("See [OBC]", out)
         self.assertIn("unknown family", self.fx.run("--upgrade", "nope")[1])
 

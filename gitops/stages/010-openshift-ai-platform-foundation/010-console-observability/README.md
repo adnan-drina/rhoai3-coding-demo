@@ -55,7 +55,7 @@ Pipelines), except `console-plugin-nvidia-gpu`, which Stage 020 `020-nvidia-gpu-
     the reviewed spec.
 
   It then applies the Application pinned to the commit and waits up to 600 s for the validator to pass.
-- **Server-side apply on one object.** `.agents/rules/gitops.md` forbids `ServerSideApply=true` at the Application
+- **Server-side apply on one object.** `gitops/AGENTS.md` forbids `ServerSideApply=true` at the Application
   level. Here it is set on the `Console` resource only, so Argo CD owns `spec.plugins` and nothing else on the shared
   singleton [3].
 - **Adding a plugin.** Add its name to `console-plugins.yaml` and publish. Do not `oc patch` the list: self-heal

@@ -105,8 +105,8 @@ stages/020-gpu-infrastructure-private-ai/validate.sh
 | Accelerator label | Label GPU MachineSets with `cluster-api/accelerator` [1] | Set on MachineSet and node template | Aligned |
 | Scaling | Scale a compute MachineSet manually [2] | Scripts scale; Argo CD ignores replicas | Aligned |
 | Ignored field on create | `RespectIgnoreDifferences` only protects existing resources [3] | Every MachineSet has `replicas: 0` in Git, so a fresh deploy starts no GPU worker | Aligned |
-| Generator coverage | Reproducible from Git (repository rule `.agents/rules/gitops.md`) | Both pool files are generated; `--write` keeps the replica exception for every generated MachineSet | Aligned |
-| One resource per file | Repository rule `.agents/rules/gitops.md` | `machineset-rtxpro6000.yaml` holds three | Deviation (no reason recorded; one file per pool keeps its zones together) |
+| Generator coverage | Reproducible from Git (repository rule `gitops/AGENTS.md`) | Both pool files are generated; `--write` keeps the replica exception for every generated MachineSet | Aligned |
+| One resource per file | Repository rule `gitops/AGENTS.md` | `machineset-rtxpro6000.yaml` holds three | Deviation (no reason recorded; one file per pool keeps its zones together) |
 
 ## References
 
