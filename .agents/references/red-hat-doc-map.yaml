@@ -1048,8 +1048,7 @@ products:
               - enabling-ai-safety-with-guardrails_safety
             reviewed: { version: "3.5", date: 2026-10-15, note: "also links working_with_ogx#ogx-guardrails-security-int_rag; the book pages read state no support level and do not use the word deprecated for FMS, so the skill says only that 3.5 documents migrating from FMS to NeMo; no guardrail CR in Git, only the Stage 040 dashboard flag and the studio-api.sh initialization helper" }
           - book: monitoring_your_ai_systems
-            status: active
-            skill: rhoai-evaluation
+            status: not-deployed
             sections:
               - overview-of-monitoring-your-ai-systems_monitor
               - configuring-trustyai_monitor
@@ -1071,7 +1070,7 @@ products:
               - creating-a-drift-metric_drift-monitoring
               - viewing-drift-metrics_drift-monitoring
               - using-drift-metrics_drift-monitoring
-            reviewed: { version: "3.5", date: 2026-10-15 }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "no TrustyAIService, bias or drift metric in Git: models are vLLM, TrustyAI monitoring is OVMS-only; trustyai is Managed only for EvalHub and NeMo Guardrails" }
           - book: deploying_models
             status: active
             skill: rhoai-model-deployment
@@ -1164,7 +1163,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15, note: "no support status found for Workload Variant Autoscaler, flow control or llm-d monitoring; the skill claims none" }
           - book: working_with_ogx
             status: active
-            skill: rhoai-llama-stack
+            skill: rhoai-gen-ai-playground
             sections:
               - overview-of-ogx_rag
               - llama-stack-to-ogx-migration_rag
@@ -1190,23 +1189,21 @@ products:
           - book: repo_kfp_pipeline_authoring
             source_type: repo_specific
             status: active
-            skill: rhoai-kfp-pipeline-authoring
+            skill: rhoai-ai-pipelines
             reviewed: { version: "3.5", date: 2026-10-15, note: "repo-specific (Stage 050 qualification pipeline); SKILL.md also links working_with_ai_pipelines 3.5 sections defining-a-pipeline_ai-pipelines, compiling-the-pipeline-yaml-with-kfp-sdk_ai-pipelines, compiling-kubernetes-native-manifests-with-kfp-sdk_ai-pipelines, defining-a-pipeline-by-using-the-kubernetes-api_ai-pipelines, installing-kfp-sdk_ai-pipelines, authenticating-kfp-sdk-with-pipeline-server_ai-pipelines, working-with-pipeline-versions-sdk_ai-pipelines, viewing-pipeline-task-executions_ai-pipelines, overview-of-pipelines-caching_ai-pipelines, controlling-caching-in-pipelines_ai-pipelines, configuring-pipeline-run-workspaces_ai-pipelines, direct-sdk-access-from-pipeline-tasks_ai-pipelines; references/kfp-patterns.md kept as repo authoring guidance, rewritten to the real Stage 050 pipeline (stage-230/Docling/Llama Stack/legacy backup content and 3.4 claims removed)" }
           - book: repo_model_evaluation_implementation
             source_type: repo_specific
             status: active
-            skill: rhoai-model-evaluation
+            skill: rhoai-evaluation
             reviewed: { version: "3.5", date: 2026-10-15, note: "rescoped from the legacy RAG-judge/LMEvalJob implementation (backup/ paths, not in repo) to Stage 050 qualification design: EDD collections, leaderboard PROMOTE/HOLD, candidate onboarding; links evaluating_ai_systems anchors verified 2026-10-15: overview-evaluating-ai-systems_evaluate, evalhub-built-in-collections_evaluate, evalhub-create-a-custom-collection_evaluate, evalhub-add-a-collection-configmap_evaluate, evalhub-configure-mlflow-experiment-tracking_evaluate, evalhub-evaluation-run-comparison_evaluate, evalhub-evalcard-overview_evaluate, edd_workflow_prompt, evalhub-install-the-evalhub-sdk-and-cli_evaluate, automated-risk-assessment-overview_evaluate" }
           - book: repo_chatbot_customization
             source_type: repo_specific
-            status: active
-            skill: rhoai-gen-ai-playground
-            reviewed: { version: "3.5", date: 2026-10-15, note: "former Stage 230 Streamlit chatbot (predecessor repo) not present; skill now redirects to the Gen AI playground and saved agent; links experimenting_with_models_in_the_gen_ai_playground#saved-agents-in-the-gen-ai-playground_rhoai-user (from the converted playground route) and working_with_ogx#openai-compatible-apis-in-ogx_rag" }
+            status: not-deployed
+            reviewed: { version: "3.5", date: 2026-10-15, note: "no custom chatbot in Git; chat runs in the Gen AI playground, see gitops/stages/040-governed-models-as-a-service/040-genai-studio" }
           - book: repo_enterprise_rag
             source_type: repo_specific
-            status: active
-            skill: rhoai-enterprise-rag
-            reviewed: { version: "3.5", date: 2026-10-15, note: "former Stage 230 RAG (predecessor repo) not present; links working_with_ogx anchors overview-of-ogx_rag, openai-compatible-apis-in-ogx_rag, ogx-provider-support_rag, resources-created-when-you-create-a-playground_rag, select-and-deploy-a-vector-database_rag, using-postgresql-in-ogx_rag, openai-compatible-file-citation-annotations_rag, ogx-security-guide_rag, ogx-multi-tenancy_rag" }
+            status: not-deployed
+            reviewed: { version: "3.5", date: 2026-10-15, note: "no RAG application, embedding model, reranker or vector store in Git; the playground pgvector database is dashboard-owned. Review: links working_with_ogx anchors overview-of-ogx_rag, openai-compatible-apis-in-ogx_rag, ogx-provider-support_rag, resources-created-when-you-create-a-playground_rag, select-and-deploy-a-vector-database_rag, using-postgresql-in-ogx_rag, openai-compatible-file-citation-annotations_rag, ogx-security-guide_rag, ogx-multi-tenancy_rag" }
           - book: repo_rhoai_troubleshoot
             source_type: repo_specific
             status: active

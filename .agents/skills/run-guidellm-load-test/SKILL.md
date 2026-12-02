@@ -15,7 +15,7 @@ description: >
   knee, or rerun a GuideLLM test with different rate, profile or token
   settings. Do NOT use for Stage 020/030 GPU recovery (use
   resume-gpu-demo), qualifying a candidate model end to end (use
-  rhoai-model-evaluation), quality benchmarks such as LiveCodeBench (use
+  rhoai-evaluation), quality benchmarks such as LiveCodeBench (use
   rhoai-evaluation), or broad cluster troubleshooting (use
   rhoai-troubleshoot).
 ---
