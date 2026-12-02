@@ -12,7 +12,7 @@ description: >
   the opendatahub.io/managed annotation on such a Deployment. Do NOT use for
   model-server or workbench sizing (use rhoai-hardware-profiles), Kueue quotas
   (use rhoai-kueue-workload-management), or the opendatahub.io/managed label
-  on Secrets and the MaaS Gateway (see .agents/rules/env.md and
+  on Secrets and the MaaS Gateway (see gitops/AGENTS.md and
   rhoai-maas-governance).
 ---
 

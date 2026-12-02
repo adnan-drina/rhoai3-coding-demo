@@ -19,7 +19,7 @@ spec.loader.exec_module(inv)
 AGENTS = """\
 # AGENTS.md
 
-Read `.agents/rules/project.md` and `.agents/rules/missing.md`.
+Read `stages/AGENTS.md` and `.agents/rules/missing.md`.
 
 ## Shared Skills
 
@@ -149,9 +149,7 @@ class InventoryTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         self.write("AGENTS.md", AGENTS)
-        self.write(".agents/rules/project.md", "Use `project-good`. See `docs/REAL.md`.\n")
-        self.write(".agents/rules/orphan-rule.md", "Nothing.\n")
-        self.write(".agents/rules/README.md", "Index.\n")
+        self.write("stages/AGENTS.md", "Use `project-good`. See `docs/REAL.md`.\n")
         self.write("docs/REAL.md", "x\n")
         self.write("scripts/lib.sh", POLICY)
         self.write(".agents/skills/project-good/SKILL.md", skill("project-good", body="See `docs/REAL.md`.\n"))
@@ -189,9 +187,13 @@ class InventoryTest(unittest.TestCase):
                        "rhods-operator 3.5.0 but scripts/lib.sh OPERATOR_POLICY says 3.5.1"), findings)
         self.assertIn(("NO-SKILL-MD", ".agents/skills/empty", "folder has no SKILL.md"), findings)
         self.assertIn(("GHOST", "AGENTS.md", "skill 'project-gone' has no folder"), findings)
-        self.assertIn(("RULE-GHOST", "AGENTS.md", ".agents/rules/missing.md does not exist"), findings)
-        self.assertIn("RULE-UNLISTED", self.codes_for(findings, ".agents/rules/orphan-rule.md"))
-        self.assertEqual(self.codes_for(findings, ".agents/rules/README.md"), set())
+        self.assertIn(("RULE-GHOST", "AGENTS.md", ".agents/rules/missing.md: the rules directory is not used"), findings)
+        self.assertEqual(self.codes_for(findings, ".agents/rules"), set())
+        self.write(".agents/rules/README.md", "Index.\n")
+        self.write(".agents/skills/project-good/references/notes.md", "See `.agents/rules/<family>.md`.\n")
+        _, findings = self.run_inventory()
+        self.assertEqual(self.codes_for(findings, ".agents/rules"), {"RULE-GHOST"})
+        self.assertIn("RULE-GHOST", self.codes_for(findings, ".agents/skills/project-good/references/notes.md"))
         self.assertEqual(len(i.rows), 3)
 
     def test_exit_status_and_csv(self):
@@ -211,8 +213,7 @@ class InventoryTest(unittest.TestCase):
                 p.unlink()
             (self.root / ".agents/skills" / name).rmdir()
         (self.root / ".agents/skills/empty").rmdir()
-        self.write("AGENTS.md", AGENTS.replace(", `project-gone`", "").replace(" and `.agents/rules/missing.md`", "")
-                   + "\n`.agents/rules/orphan-rule.md`\n")
+        self.write("AGENTS.md", AGENTS.replace(", `project-gone`", "").replace(" and `.agents/rules/missing.md`", ""))
         self.write(".agents/skills/project-good/SKILL.md",
                    skill("project-good", body="| Channel `stable-3.5`, minimum `3.5.1` |\n"))
         with contextlib.redirect_stdout(io.StringIO()) as buf:

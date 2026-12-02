@@ -24,7 +24,7 @@ description: >
 Thin skill: this repo's trust decisions, with product behavior in the linked
 OpenShift AI 3.5 "Work with certificates" chapter. Demo posture: self-signed
 certificates and skipped TLS verification in scripts are accepted
-(`.agents/rules/env.md`, Security Posture); do not add PKI or rotation tooling.
+(root `AGENTS.md`, "Security posture"); do not add PKI or rotation tooling.
 
 ## When to use
 
@@ -41,7 +41,7 @@ certificates and skipped TLS verification in scripts are accepted
 | In-cluster TLS uses OpenShift service-CA ConfigMaps (`service.beta.openshift.io/inject-cabundle: "true"`) per component, not the custom bundle | `gitops/stages/010-openshift-ai-platform-foundation/010-mlflow/service-ca.yaml` (MLflow `caBundleConfigMap`), `gitops/stages/040-governed-models-as-a-service/040-gateway-governance/governance/authorino-service-ca.yaml`, `gitops/stages/050-model-evaluation/050-model-qualification/pipeline-server.yaml`, `.../model-qualification/candidate-model-auth.yaml` | [Self-signed certificates with components][selfsigned] |
 | S3 endpoint `https://s3.openshift-storage.svc:443` is signed by the service CA; no CA configuration is added for it (recorded gap) | `gitops/stages/010-openshift-ai-platform-foundation/010-sandbox-storage/README.md` (Alignment table, TLS row) | [S3 with self-signed certificates][s3] |
 | KServe ingress gateway keeps its default certificate; DSC `kserve` sets no certificate secret | `gitops/stages/030-private-model-serving/030-private-model-serving/dsc-enablement/` | [Cluster CA bundle for model serving][serving] |
-| Validate and deploy scripts call `oc` with `--insecure-skip-tls-verify=true` | `stages/010-openshift-ai-platform-foundation/validate.sh` | — (demo posture, `.agents/rules/env.md`) |
+| Validate and deploy scripts call `oc` with `--insecure-skip-tls-verify=true` | `stages/010-openshift-ai-platform-foundation/validate.sh` | — (demo posture, root `AGENTS.md`) |
 
 ## Procedure
 

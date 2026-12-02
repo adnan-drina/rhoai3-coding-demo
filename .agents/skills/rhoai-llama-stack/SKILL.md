@@ -65,7 +65,7 @@ its old name. Detailed record:
 3. A new OGX server outside the playground needs its own GitOps component and
    README: server CR, PostgreSQL metadata store, vector provider, Secrets from
    `.env` helpers, and a validate step. Read the [security reference][security]
-   first and keep the demo security posture in `.agents/rules/env.md`.
+   first and keep the demo security posture in root `AGENTS.md`.
 
 ## Pitfalls
 

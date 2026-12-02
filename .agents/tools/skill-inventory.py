@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Inventory shared agent guidance and report drift against AGENTS.md.
 
-Reads every skill under .agents/skills/, every rule under .agents/rules/,
-AGENTS.md, the scoped AGENTS.md files under gitops/ and stages/, and the hook
-wiring files, and reports:
+Reads every skill under .agents/skills/, AGENTS.md, the scoped AGENTS.md
+files under gitops/ and stages/, and the hook wiring files, and reports:
 
   NO-SKILL-MD     skill folder without SKILL.md
   NAME-MISMATCH   frontmatter name differs from the folder name
@@ -11,19 +10,21 @@ wiring files, and reports:
   NO-DESCRIPTION  skill lacks a description
   UNLISTED        skill on disk that the AGENTS.md "Shared Skills" table omits
   GHOST           skill named in the AGENTS.md "Shared Skills" table with no folder
-  RULE-UNLISTED   rule file that AGENTS.md never names
-  RULE-GHOST      rule path in AGENTS.md with no file
-  DEAD-PATH       repo path in a SKILL.md or rule that does not exist
+  RULE-GHOST      the .agents/rules/ directory, or a path into it in an
+                  AGENTS.md, a SKILL.md or a skill reference: no tool loads
+                  a rules directory, a scoped AGENTS.md holds the constraint
+  DEAD-PATH       repo path in a SKILL.md or a scoped AGENTS.md that does
+                  not exist
   OPERATOR-MIN    operator version on a policy line in a SKILL.md that is in
                   the minor of a scripts/lib.sh OPERATOR_POLICY entry but is
                   not its minimum (a stale copy)
   COPIED-MIN      the same, but the copy is current (report only: name
                   OPERATOR_POLICY instead of copying the value)
-  HERMES-PIN      a Hermes link in a skill, skill reference or rule that is not at the pinned
+  HERMES-PIN      a Hermes link in a skill, skill reference or scoped AGENTS.md that is not at the pinned
                   tag (the rolling docs site, or another ref of
                   NousResearch/hermes-agent), or hermes-version / hermes-tag
                   frontmatter that differs from the Stage 130 runtime pin
-  ORPHAN          skill that no rule, skill, doc map, README or doc names;
+  ORPHAN          skill that no skill, doc map, README or doc names;
                   the AGENTS.md table alone does not count (report only)
   AGENTS-SIZE     root AGENTS.md above its line or character budget
   SCOPED-SIZE     a scoped AGENTS.md (gitops/, stages/; scaffolds excluded)
@@ -44,8 +45,8 @@ existing findings.
 Default exit status is 1 when a finding is not report-only; --report always
 exits 0. --csv PATH writes one row per skill (generated on demand, not
 committed: line counts change with every edit). --budget prints the size of
-the always-loaded guidance (root and scoped AGENTS.md, rules while they
-exist) and of the skill descriptions.
+the always-loaded guidance (root and scoped AGENTS.md) and of the skill
+descriptions.
 
 Usage:
   skill-inventory.py [--report] [--code CODE,...] [--csv PATH] [--budget]
@@ -70,8 +71,8 @@ REPORT_ONLY = {"ORPHAN", "COPIED-MIN",
 # budget (named in the comment) is a ratchet: it records the measured size
 # while a refactor is under way. Lower it in the commit that shrinks the text;
 # never raise one.
-ROOT_MAX_LINES = 274          # guide: 150
-ROOT_MAX_CHARS = 21506        # guide: 12000
+ROOT_MAX_LINES = 222          # guide: 150
+ROOT_MAX_CHARS = 21074        # guide: 12000
 SCOPED_MAX_LINES = 120
 STAGE_SCOPED_MAX_LINES = 60   # stages/<stage>/AGENTS.md
 SCOPED_MAX_FILES = 4
@@ -100,7 +101,7 @@ PATH_RE = re.compile(
     r"(?<![\w./-])((?:gitops|stages|scripts|docs|\.agents)/[A-Za-z0-9_./-]+"
     r"|(?:README|BACKLOG|AGENTS)\.md|env\.example)")
 BACKTICK_RE = re.compile(r"`([a-z0-9]+(?:-[a-z0-9]+)+)`")
-RULE_PATH_RE = re.compile(r"\.agents/rules/[A-Za-z0-9_.-]+\.md")
+RULE_PATH_RE = re.compile(r"\.agents/rules/[A-Za-z0-9_.<>-]+\.md")
 LIB_SH = Path("scripts/lib.sh")
 POLICY_RE = re.compile(r"^OPERATOR_POLICY='(\{.*?\})'", re.S | re.M)
 # A version written within KEYWORD_WINDOW characters after one of these words,
@@ -236,7 +237,7 @@ def operator_copies(text: str, product: str, minimums: dict[str, str]) -> list[t
 # Files whose mention of a skill makes it "reachable".
 REFERENCE_GLOBS = [
     ".agents/skills/*/SKILL.md", ".agents/skills/*/references/*.md",
-    ".agents/rules/*.md", ".agents/README.md", ".agents/references/*.yaml",
+    ".agents/README.md", ".agents/references/*.yaml", "gitops/AGENTS.md", "stages/AGENTS.md", "stages/*/AGENTS.md",
     "README.md", "docs/*.md", "stages/*/README.md",
     "gitops/stages/*/*/README.md",
 ]
@@ -451,20 +452,8 @@ class Inventory:
         for where, message in hook_parity(self.root):
             self.add("HOOK-PARITY", where, message)
 
-        rules_dir = self.root / RULES
-        for rule in sorted(rules_dir.glob("*.md")) if rules_dir.is_dir() else []:
-            rel = rule.relative_to(self.root)
-            if rule.name != "README.md" and str(rel) not in agents:
-                self.add("RULE-UNLISTED", str(rel), "AGENTS.md never names this rule")
-            rule_text = rule.read_text(encoding="utf-8", errors="replace")
-            for path in self.dead_paths(rel, rule_text):
-                self.add("DEAD-PATH", str(rel), path)
-            if h_tag:
-                for link in hermes_links(rule_text, h_tag):
-                    self.add("HERMES-PIN", str(rel), f"{link}: link Hermes docs at tag {h_tag}")
-        for path in sorted(set(RULE_PATH_RE.findall(agents))):
-            if not self.exists(path):
-                self.add("RULE-GHOST", str(AGENTS), f"{path} does not exist")
+        if (self.root / RULES).exists():
+            self.add("RULE-GHOST", str(RULES), "no tool loads a rules directory: use a scoped AGENTS.md")
 
     def scoped_agents(self) -> list[Path]:
         """AGENTS.md files under gitops/ and stages/ that are harness text."""
@@ -475,7 +464,9 @@ class Inventory:
         return sorted(out)
 
     def guidance_refs(self, where: str, text: str) -> None:
-        """RUN-REF and LOCAL-PATH findings for one guidance file."""
+        """RUN-REF, LOCAL-PATH and RULE-GHOST findings for one guidance file."""
+        for found in sorted(set(RULE_PATH_RE.findall(text))):
+            self.add("RULE-GHOST", where, f"{found}: the rules directory is not used")
         for found in sorted(set(RUN_REF_RE.findall(text))):
             self.add("RUN-REF", where, found)
         for found in sorted(set(LOCAL_PATH_RE.findall(text))):
@@ -483,7 +474,7 @@ class Inventory:
 
     def budget(self) -> list[tuple[str, int, int]]:
         out = []
-        for p in [self.root / AGENTS, *self.scoped_agents(), *sorted((self.root / RULES).glob("*.md"))]:
+        for p in [self.root / AGENTS, *self.scoped_agents()]:
             if p.exists():
                 t = p.read_text(encoding="utf-8", errors="replace")
                 out.append((str(p.relative_to(self.root)), len(t.splitlines()), len(t.split())))
@@ -528,7 +519,7 @@ def main(argv: list[str] | None = None) -> int:
             total_lines += lines
             total_words += words
         print(f"  {total_lines:>5} lines {total_words:>6} words  total "
-              "(root AGENTS.md is always loaded; scoped files by path; rules only by pointer)")
+              "(root AGENTS.md is always loaded; scoped files by path)")
         chars = [int(row["description_chars"]) for row in inv.rows]
         print(f"  {sum(chars):>5} description characters in {len(chars)} skills, longest {max(chars, default=0)} "
               f"(limits: {DESC_TOTAL_MAX_CHARS} total, {DESC_MAX_CHARS} each)")

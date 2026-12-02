@@ -80,10 +80,6 @@ When changing one stage, check whether related changes are also needed in:
 
 ## Detailed Rules
 
-For project structure, coding discipline, change conventions, and shared agent guidance, read `.agents/rules/project.md`.
-
-For live demo environment deployment, secrets, certs, and cluster safety, read `.agents/rules/env.md`.
-
 For Stage 130 (the Hermes runtime, the migration scaffold and the dest-init generator), read `stages/130-ai-autonomous-migration/AGENTS.md` before any change. After every dest card spawn, read `hermes kanban log <id>` in the same turn.
 
 For any change under `gitops/` (manifests, Kustomize structure, Argo CD Applications, hook Jobs), read `gitops/AGENTS.md`.
@@ -100,78 +96,30 @@ For product guidance, use the product skills in the table under Shared Skills. O
 - Do not bypass the guard with `RHOAI_ALLOW_UNGUARDED_CLUSTER=true` unless the user explicitly confirms the current cluster and the command is low risk.
 - A cluster-wide change outside Git (etcd, control plane, MachineConfig, cluster authentication, node drain or deletion, a storage mutation) needs the user's explicit go-ahead.
 
-## Security and privacy
+## Security posture
 
-Never commit:
+This is a demo with self-signed certificates and a deliberately simple security configuration.
 
-- API keys
-- OpenShift tokens
-- kubeconfigs
-- Hugging Face tokens
-- OpenAI or external model provider keys
-- private cluster URLs if they are not intended for publication
-- real user passwords
-- customer data
-- internal/private source code from another project
+- Never commit a real credential, token, kubeconfig, private cluster URL, customer data or private source from another project. Real values come from the untracked `.env` (template `env.example`). Use placeholders in examples.
+- Skipping TLS verification is fine everywhere. Do not build PKI, CA distribution or certificate rotation.
+- Use the product's default or documented basic security setup. Do not add hardening unless the user asks or a stage's story is about that control: no extra admission policies, per-object RBAC scoping, token-rotation tooling, NetworkPolicies or egress restrictions.
+- When a security finding comes up, record it in the component README or `BACKLOG.md` and say so. Do not build a control.
+- Keep the controls the demo shows: MaaS identity, API keys, quotas and rate limits, the separation of the `ai-admin` and `ai-developer` personas, and governed model access. Do not remove a working control to simplify.
+- Accepted here: demo-value Secrets in Git under a `DEMO VALUES ONLY` header, cluster-admin for the Argo CD application controller, database passwords in environment variables. Never accepted: `privileged: true`, `hostPath`, container runtime sockets, wildcard RBAC outside Argo CD.
+- A change to MaaS auth and keys, Authorino or Kuadrant policies, gateway routing, RBAC, NetworkPolicy, OAuth and identity, external model credentials, Dev Spaces workspace configuration or MCP integrations is security-sensitive: state its validation and risk in the PR.
 
-Use placeholders in examples.
+## Commits and branches
 
-Sensitive areas include:
+- `main` is the trunk and Argo CD syncs from it. Use a feature branch for a change that spans stages, needs review, or touches `.agents/`, a tool bridge, an `AGENTS.md` or `CONTRIBUTING.md`.
+- Commit messages are `type(scope): description` with a subject under 72 characters. Types: `feat`, `fix`, `docs`, `refactor`, `chore`, `ci`. The scope is the stage number, or the component for a cross-cutting change.
+- Never force-push to `main` and never add a `Signed-off-by` trailer: a human signs off. The command guard blocks both.
+- When a workaround, a limitation or a validated status changes, update `BACKLOG.md` in the same change.
 
-- MaaS auth and API key handling
-- Authorino and Kuadrant policies
-- Gateway routing
-- RBAC
-- NetworkPolicy
-- OpenShift OAuth and identity configuration
-- External model credentials
-- Red Hat OpenShift Dev Spaces workspace configuration
-- MCP integrations
+## Change style
 
-For these areas, include explicit validation notes in the PR.
-
-This is a demo environment with self-signed certificates: skipping TLS verification is fine, and platform components run with a simple, documented security configuration. Do not build extra hardening (admission policies, token-rotation tooling, egress restrictions, PKI) unless asked; see the demo security posture in `.agents/rules/env.md`.
-
-## Agent workflow
-
-For non-trivial tasks, follow this workflow:
-
-1. Read the relevant README, stage docs, and manifests before editing.
-2. State the intended change and affected files.
-3. Make the smallest useful change.
-4. Avoid broad refactors unless explicitly requested.
-5. Update documentation in the same PR as behavior changes.
-6. Run the narrowest validation command available.
-7. If cluster validation is required but unavailable, state exactly what could not be validated.
-8. Produce a PR summary with risks, rollback notes, and validation evidence.
-9. After starting a dest Hermes Kanban task, read its official log in the same turn (`stages/130-ai-autonomous-migration/AGENTS.md`).
-
-## Coding and manifest style
-
-General rules:
-
-- Prefer clear, boring, maintainable changes.
-- Preserve the stage-based workshop structure.
-- Preserve GitOps idempotency.
-- Prefer Kustomize overlays and existing patterns over one-off scripts.
-- Do not introduce new tools unless the reason is documented.
-- Do not rename resources casually; OpenShift and Argo CD resources may depend on names.
-- Keep comments where they explain operational intent or known platform quirks.
-- Do not remove workaround documentation unless the replacement behavior has been validated.
-
-Shell scripts:
-
-- Use `set -euo pipefail` where practical.
-- Quote variables.
-- Keep scripts repeatable.
-- Prefer explicit error messages.
-
-YAML and Kubernetes manifests:
-
-- Preserve namespaces, labels, annotations, sync waves, and Argo CD ordering unless the task explicitly requires changes.
-- Check RBAC, NetworkPolicy, AuthPolicy, RateLimitPolicy, and TokenRateLimitPolicy changes carefully.
-- Treat gateway, auth, model access, and credential-related manifests as security-sensitive.
-- Do not place real credentials in Git.
+- Make the smallest change that does the job, in the patterns the repo already uses. Do not introduce a tool without a documented reason.
+- Do not rename a resource casually: OpenShift and Argo CD objects depend on names.
+- Do not remove a workaround or its documentation until the replacement behaviour is validated.
 
 ## Shared Skills
 

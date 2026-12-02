@@ -55,7 +55,7 @@ limits into this file or a README; name `model-profiles.json`.
 The repo puts `MAAS_API_KEY` and the MaaS base URL in the managed `.env`, written mode 0600 (the
 product default is 0644). The managed directory falls back to `/projects/.platform/hermes`, owned by
 the workspace user, so the agent's own uid can read the key. That is accepted demo posture
-(`.agents/rules/env.md`, "Security Posture"): the key is the developer's own MaaS key, which the
+(root `AGENTS.md`, "Security posture"): the key is the developer's own MaaS key, which the
 workspace already receives as `MAAS_API_KEY` through `workspace-maas-credentials`. The file is not
 world-readable, as the stage constraints require. Containment claims
 stay with that rule: the PVC managed scope is precedence, not a boundary.

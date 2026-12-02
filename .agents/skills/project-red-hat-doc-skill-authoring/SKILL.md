@@ -112,8 +112,8 @@ shrink to statements that are still true.
 
 - Map route for every product skill (the checker reports `UNROUTED`).
 - `AGENTS.md` Shared Skills table only if the family row lists names.
-- Family rule (`.agents/rules/<family>.md`) only for cross-family handoffs and
-  always-on posture; routing lives in the map.
+- No family rule file: a constraint that binds every change under a directory
+  goes in that directory's `AGENTS.md`; routing lives in the map.
 
 ## Hard Rules
 

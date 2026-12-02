@@ -52,5 +52,5 @@ Detailed entries (symptom, cause, commands, recovery) live in
 
 | Pattern | Likely cause | First check |
 |---------|-------------|-------------|
-| Secret deleted seconds after Argo CD creates it | `opendatahub.io/managed: "true"` label on a Git Secret | Remove the label from the manifest (`.agents/rules/env.md`) |
+| Secret deleted seconds after Argo CD creates it | `opendatahub.io/managed: "true"` label on a Git Secret | Remove the label from the manifest (`gitops/AGENTS.md`) |
 | Pod cannot pull image | Pull secret or registry | `oc describe pod` events |

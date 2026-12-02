@@ -22,7 +22,7 @@ description: >
 
 Read-only review of manifests, Argo CD Applications and Kustomize structure.
 The constraints live in `gitops/AGENTS.md` (layout, Applications, hook Jobs)
-and `.agents/rules/env.md` (security posture); this skill does not restate
+and root `AGENTS.md` (security posture); this skill does not restate
 them. Do not modify files while reviewing.
 
 ## Inputs
@@ -64,7 +64,7 @@ Flag and describe any change to: Role, ClusterRole and their bindings;
 ServiceAccount permissions; NetworkPolicy and AdminNetworkPolicy; AuthPolicy,
 RateLimitPolicy and TokenRateLimitPolicy; Gateway, HTTPRoute, EnvoyFilter;
 Secrets and credential references; external models; MCP servers; SCC grants.
-Apply the posture in `.agents/rules/env.md` (no `privileged`, no `hostPath`,
+Apply the posture in root `AGENTS.md` and `gitops/AGENTS.md` (no `privileged`, no `hostPath`,
 `DEMO VALUES ONLY` header, no real credentials). This is a demo with a simple
 documented security posture: flag, do not demand extra hardening.
 

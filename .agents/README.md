@@ -1,13 +1,12 @@
 # Agent Guidance
 
-This directory contains tool-neutral shared agent guidance. It is the canonical source for rules, skills, hooks, and reference data. The `maintain-rules-and-skills` skill says what belongs in each artifact. Tool-specific configuration lives in thin bridge files that point here.
+This directory contains tool-neutral shared agent guidance. It is the canonical source for skills, hooks, checkers and reference data. Constraints that bind a directory live in that directory's `AGENTS.md` (`gitops/`, `stages/`, `stages/130-ai-autonomous-migration/`), which the tools load by path. The `maintain-rules-and-skills` skill says what belongs in each artifact. Tool-specific configuration lives in thin bridge files that point here.
 
 ## Layout
 
 | Path | Purpose |
 |------|---------|
 | `hooks/` | Shared hook implementations (command guard, YAML validation, session init) and their unit tests |
-| `rules/*.md` | Short tool-neutral domain rules |
 | `skills/*/SKILL.md` | Canonical shared skills following the Agent Skills layout |
 | `references/` | Shared reference maps and supporting data |
 | `tools/` | Checker scripts and their unit tests (doc links, skill inventory and budgets) |

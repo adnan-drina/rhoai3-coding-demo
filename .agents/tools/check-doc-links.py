@@ -268,9 +268,7 @@ class Checker:
 
     def check_references(self) -> None:
         known_prefixes = tuple(p for p, _ in self.prefixes) + ("project-", "env-")
-        files = [self.root / "AGENTS.md", *scoped_agents(self.root),
-                 *sorted((self.root / ".agents" / "rules").glob("*.md")),
-                 *sorted((self.root / SKILLS).rglob("*.md"))]
+        files = [self.root / "AGENTS.md", *scoped_agents(self.root), *sorted((self.root / SKILLS).rglob("*.md"))]
         for path in files:
             if not path.is_file():
                 continue

@@ -40,7 +40,7 @@ around it. Command list: `references/diagnostic-commands.md`; symptom index:
 - Fix in Git and redeploy with the stage `deploy.sh`; do not patch live
   objects that Argo CD owns, and never edit a delegated field (DSC,
   `odh-dashboard-config`) by hand.
-- Keep demo security simple (`.agents/rules/env.md`); record a security
+- Keep demo security simple (root `AGENTS.md`); record a security
   finding instead of adding hardening during a fix.
 
 ## Procedure

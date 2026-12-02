@@ -31,7 +31,7 @@ Use this skill when touching code or configuration related to known platform wor
 ## Inputs needed
 
 - The workaround in question (file paths or BACKLOG.md entry)
-- Current platform versions (check `.agents/rules/project.md` for targets)
+- Current platform versions (`python3 .agents/tools/check-doc-links.py --versions` prints the pins)
 - Whether a live cluster is available for testing
 
 ## Review workflow
