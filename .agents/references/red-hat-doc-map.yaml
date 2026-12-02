@@ -95,7 +95,7 @@ products:
         routes:
           - book: release_notes
             status: active
-            skill: rhoai-release-and-support-posture
+            skill: rhoai-self-managed-installation
             sections:
               - overview-of-openshift-ai_relnotes
               - new-features-and-enhancements_relnotes
@@ -115,17 +115,17 @@ products:
             source_type: customer_portal_article
             source_url: https://access.redhat.com/support/policy/updates/rhoai-sm/lifecycle
             status: active
-            skill: rhoai-release-and-support-posture
+            skill: rhoai-self-managed-installation
             reviewed: { version: "3.5", date: 2026-10-15, note: "Life Cycle Dates for 3.5 not published when read; phases Full Support, Maintenance, EUS, EA defined" }
           - book: api_tiers
             source_type: customer_portal_article
             source_url: https://access.redhat.com/articles/7047935
             status: active
-            skill: rhoai-api-tiers
+            skill: rhoai-self-managed-installation
             reviewed: { version: "3.5", date: 2026-10-15, note: "article (updated 2026-04-22) is subscriber-gated: tier names and the API table could not be read; no tier values recorded in the skill. references/api-tier-map.md was a 3.4-era copy of the article table, folded (repo API inventory) and deleted" }
           - book: release_notes
             status: active
-            skill: rhoai-api-tiers
+            skill: rhoai-self-managed-installation
             sections:
               - support-removals_relnotes
             reviewed: { version: "3.5", date: 2026-10-15, note: "secondary link" }
@@ -133,7 +133,7 @@ products:
             source_type: customer_portal_article
             source_url: https://access.redhat.com/support/policy/updates/rhoai-sm/lifecycle
             status: active
-            skill: rhoai-platform-planning
+            skill: rhoai-self-managed-installation
             reviewed: { version: "3.5", date: 2026-10-15, note: "secondary link; primary owner is rhoai-release-and-support-posture" }
       plan:
         description: Platform planning, supported configurations, hardware, and validated models.
@@ -142,7 +142,7 @@ products:
             source_type: customer_portal_article
             source_url: https://access.redhat.com/articles/rhoai-supported-configs-3.x
             status: active
-            skill: rhoai-platform-planning
+            skill: rhoai-self-managed-installation
             reviewed: { version: "3.5", date: 2026-10-15, note: "article updated 2026-10-14; lists RHOAI 3.5 with OCP 4.19.9+, 4.20, 4.21, 4.22; readable without login" }
           - book: validated_models
             cited_product: red_hat_ai
@@ -155,7 +155,7 @@ products:
           - book: supported_product_and_hardware_configurations
             cited_product: red_hat_ai
             status: active
-            skill: rhoai-platform-planning
+            skill: rhoai-self-managed-installation
             sections:
               - rhoai-supported-ai-accelerators_supported-configurations
               - llmd-supported-platforms_supported-configurations
@@ -167,7 +167,7 @@ products:
             topics:
               - architecture
             status: active
-            skill: rhoai-architecture-overview
+            skill: rhoai-dsci-dsc-configuration
             sections:
               - architecture-of-openshift-ai-self-managed_install
               - requirements-for-openshift-ai-self-managed_install
@@ -246,7 +246,7 @@ products:
             topics:
               - certificates
             status: active
-            skill: rhoai-certificate-management
+            skill: rhoai-dsci-dsc-configuration
             sections:
               - working-with-certificates_certs
               - understanding-certificates_certs
@@ -268,7 +268,7 @@ products:
               - logs
               - audit_records
             status: active
-            skill: rhoai-logs-and-audit-records
+            skill: rhoai-dsci-dsc-configuration
             sections:
               - viewing-logs-and-audit-records_install
               - configuring-the-operator-logger_install
@@ -278,7 +278,7 @@ products:
             topics:
               - troubleshooting
             status: active
-            skill: rhoai-installation-troubleshooting
+            skill: rhoai-self-managed-installation
             sections:
               - troubleshooting-common-installation-problems_install
               - installing_certain_operators_redirects_to_clusterextensions_page
@@ -297,7 +297,7 @@ products:
             topics:
               - uninstalling
             status: active
-            skill: rhoai-uninstallation
+            skill: rhoai-self-managed-installation
             sections:
               - uninstalling-openshift-ai-self-managed_uninstalling-openshift-ai-self-managed
               - understanding-the-uninstallation-process_uninstalling-openshift-ai-self-managed
@@ -319,13 +319,13 @@ products:
             skill: rhoai-disconnected-installation
           - book: installing_and_uninstalling_openshift_ai_self-managed
             status: active
-            skill: rhoai-api-tiers
+            skill: rhoai-dsci-dsc-configuration
             sections:
               - installing-openshift-ai-components-using-cli_component-install
             reviewed: { version: "3.5", date: 2026-10-15, note: "secondary link" }
           - book: installing_and_uninstalling_openshift_ai_self-managed
             status: active
-            skill: rhoai-platform-planning
+            skill: rhoai-self-managed-installation
             sections:
               - requirements-for-openshift-ai-self-managed_install
               - platform_requirements
@@ -381,8 +381,7 @@ products:
           - book: managing_openshift_ai
             topics:
               - dashboard_applications
-            status: active
-            skill: rhoai-dashboard-customization
+            status: not-deployed
             sections:
               - managing-applications-that-show-in-the-dashboard
               - adding-an-application-to-the-dashboard_dashboard
@@ -390,7 +389,7 @@ products:
               - disabling-applications-connected_dashboard
               - showing-hiding-information-about-available-applications_dashboard
               - hiding-the-default-basic-workbench-application_dashboard
-            reviewed: { version: "3.5", date: 2026-10-15, note: "Not customized in this demo; chapter anchor taken from the multi-page slug, not seen in html-single" }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; no OdhApplication and no tile field in Git (010-rhoai-platform/odhdashboardconfig.yaml), Explore shows product tiles only. Review: chapter anchor taken from the multi-page slug, not seen in html-single" }
           - book: managing_openshift_ai
             topics:
               - project_scoped_resources
@@ -402,15 +401,14 @@ products:
           - book: managing_openshift_ai
             topics:
               - component_deployment_resources
-            status: active
-            skill: rhoai-component-resource-customization
+            status: not-deployed
             sections:
               - customizing-component-deployment-resources_resource-mgmt
               - overview-of-component-resource-customization_resource-mgmt
               - customizing-component-resources_resource-mgmt
               - disabling-component-resource-customization_resource-mgmt
               - reenabling-component-resource-customization_resource-mgmt
-            reviewed: { version: "3.5", date: 2026-10-15, note: "Not deployed; chapter anchor from multi-page slug; documented Deployment list may be incomplete (Show more control)" }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; Git patches no operator-owned component Deployment, the DSC only sets managementState. Review: chapter anchor from multi-page slug;" }
           - book: managing_openshift_ai
             topics:
               - kueue
@@ -444,8 +442,7 @@ products:
             topics:
               - external_oidc_provider
               - central_authentication_service
-            status: active
-            skill: rhoai-central-authentication-service
+            status: not-deployed
             sections:
               - configuring-external-oidc-provider_managing-rhoai
               - about-centralized-auth-oidc_managing-rhoai
@@ -454,7 +451,7 @@ products:
               - configuring-service-token-auth-gateway-api_managing-rhoai
               - configuring-custom-ca-certs-oidc_managing-rhoai
               - troubleshooting-common-problems-gateway-api_managing-rhoai
-            reviewed: { version: "3.5", date: 2026-10-15, note: "Not deployed (cluster uses OAuth with IdP rhbk); support status not stated on the page; chapter anchor from multi-page slug" }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; no GatewayConfig in Git, login is OpenShift OAuth with provider rhbk (stages/010-openshift-ai-platform-foundation/README.md). Review: support status not stated on the page; chapter anchor from multi-page slug" }
           - book: managing_openshift_ai
             topics:
               - observability
@@ -477,7 +474,7 @@ products:
               - logs
               - audit_records
             status: active
-            skill: rhoai-logs-and-audit-records
+            skill: rhoai-dsci-dsc-configuration
             sections:
               - viewing-logs-and-audit-records_managing-rhoai
               - configuring-the-operator-logger_managing-rhoai
@@ -512,7 +509,7 @@ products:
             topics:
               - dashboard_customization
             status: active
-            skill: rhoai-dashboard-customization
+            skill: rhoai-dsci-dsc-configuration
             sections:
               - customizing-the-dashboard
               - editing-the-dashboard-configuration_dashboard
@@ -597,7 +594,7 @@ products:
               - telemetry
               - disable_tracking
             status: active
-            skill: rhoai-dashboard-customization
+            skill: rhoai-dsci-dsc-configuration
             sections:
               - managing-collection-of-usage-data
               - usage-data-collection-notice-for-openshift-ai
@@ -615,13 +612,13 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15, note: "same procedure also in the access chapter" }
           - book: managing_openshift_ai
             status: active
-            skill: rhoai-architecture-overview
+            skill: rhoai-observability
             sections:
               - enabling-the-observability-stack_managing-rhoai
             reviewed: { version: "3.5", date: 2026-10-15, note: "secondary link only" }
           - book: managing_resources
             status: active
-            skill: rhoai-dashboard-customization
+            skill: rhoai-dsci-dsc-configuration
             sections:
               - ref-dashboard-configuration-options_dashboard
             reviewed: { version: "3.5", date: 2026-10-15, note: "field defaults" }
@@ -632,7 +629,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; disableProjectScoped is not set in odh-dashboard-config, so project-scoped resources are not used" }
           - book: managing_openshift_ai
             status: active
-            skill: rhoai-uninstallation
+            skill: rhoai-self-managed-installation
             sections:
               - backing-up-storage-data_data-mgmt
               - backing-up-your-cluster_data-mgmt
@@ -825,8 +822,7 @@ products:
               - troubleshooting-dspa-component-errors_ai-pipelines
             reviewed: { version: "3.5", date: 2026-10-15, note: "anchors from the 3.5 multi-page TOC; chapter anchors confirmed in html-single. Repo claims (default DB dev/test only, 3.5.1 MLflow CA gap) come from the model-qualification README and TROUBLESHOOTING, not re-read in the guide body" }
           - book: working_with_connected_applications
-            status: active
-            skill: rhoai-dashboard-customization
+            status: not-deployed
             sections:
               - viewing-connected-applications_connected-apps
               - enabling-applications-connected_connected-apps
@@ -838,7 +834,7 @@ products:
               - managing-python-packages_connected-apps
               - updating-workbench-settings-by-restarting-your-workbench_connected-apps
               - stopping-basic-workbenches_connected-apps
-            reviewed: { version: "3.5", date: 2026-10-15, note: "No connected application added in Git. Also links managing_openshift_ai#hiding-the-default-basic-workbench-application_dashboard and #disabling-applications-connected_dashboard." }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; no connected application or OdhApplication in Git, spec.notebookController absent from 010-rhoai-platform/odhdashboardconfig.yaml" }
           - book: creating_distributed_data_processing_applications_with_the_kubeflow_spark_operator
             status: not-deployed
             sections:
@@ -851,8 +847,7 @@ products:
               - troubleshooting-spark-connect-workbench-connectivity_running-spark-workloads-from-rhoai-workbenches
             reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; sparkoperator is Removed in default-dsc; the DSC field is sparkoperator, not kubeflowsparkoperator" }
           - book: working_with_automl
-            status: active
-            skill: rhoai-dashboard-customization
+            status: not-deployed
             sections:
               - automl-overview_automl
               - automl-workflow_automl
@@ -864,10 +859,9 @@ products:
               - deploying-automl-model_automl
               - automl-evaluation-metrics_automl
               - automl-configuration-parameters_automl
-            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed (dashboard automl false, excluded from scope). Technology Preview posture inferred from the section title 'Technology Preview limitations' only" }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; automl: false in 010-rhoai-platform/odhdashboardconfig.yaml, not delegated, out of scope per docs/OPERATIONS.md" }
           - book: working_with_autorag
-            status: active
-            skill: rhoai-dashboard-customization
+            status: not-deployed
             sections:
               - autorag-overview_autorag
               - autorag_workflow
@@ -880,7 +874,7 @@ products:
               - autorag-configuration-parameters_autorag
               - recommended_embedding_models
               - recommended_foundation_models
-            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed (dashboard autorag: false, not delegated); TOC only was read, so the skill makes no prerequisite or limitation claims (the old Llama Stack/remote-Milvus prerequisite was not re-verified and was dropped)" }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; autorag: false in 010-rhoai-platform/odhdashboardconfig.yaml, not delegated, out of scope per docs/OPERATIONS.md" }
           - book: working_with_mlflow
             status: active
             skill: rhoai-mlflow
@@ -1132,7 +1126,7 @@ products:
               - usage_dashboard
               - csv_export
             status: active
-            skill: rhoai-dashboard-customization
+            skill: rhoai-maas-governance
             sections:
               - maas-observability_maas-deploy
               - maas-observability-overview_maas-deploy

@@ -108,7 +108,7 @@ OpenShift AI 3.5 sections. Detailed record:
 ## Related skills
 
 `rhoai-maas-governance`, `rhoai-mlflow`, `rhoai-guardrails-safety`,
-`rhoai-dashboard-customization`, `rhoai-llama-stack`, `rhoai-troubleshoot`.
+`rhoai-dsci-dsc-configuration`, `rhoai-llama-stack`, `rhoai-troubleshoot`.
 
 [overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#playground-overview_rhoai-user
 [prereq]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#playground-prerequisites_rhoai-user

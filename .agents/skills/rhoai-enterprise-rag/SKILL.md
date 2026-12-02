@@ -13,7 +13,7 @@ description: >
   the skill states what exists and where a RAG stage would go. Do NOT use for
   OGX platform enablement and the playground server (use rhoai-llama-stack),
   playground RAG uploads (use rhoai-gen-ai-playground), AutoRAG (use
-  rhoai-dashboard-customization), or MaaS access (use rhoai-maas-governance).
+  rhoai-dsci-dsc-configuration), or MaaS access (use rhoai-maas-governance).
 ---
 
 # RHOAI Enterprise RAG
@@ -63,7 +63,7 @@ No embedding model or reranker is served by this repo.
 
 ## Related skills
 
-`rhoai-llama-stack`, `rhoai-gen-ai-playground`, `rhoai-dashboard-customization`,
+`rhoai-llama-stack`, `rhoai-gen-ai-playground`, `rhoai-dsci-dsc-configuration`,
 `rhoai-ai-pipelines`, `rhoai-maas-governance`,
 `maintain-rules-and-skills`, `project-demo-stage-authoring`.
 

@@ -93,7 +93,7 @@ OpenShift AI 3.5 sections. Detailed record:
 
 `rhoai-model-registry-workflows`, `rhoai-model-catalog-sources`,
 `rhoai-dsci-dsc-configuration`, `rhoai-users-groups-access`,
-`rhoai-api-tiers`.
+`rhoai-self-managed-installation`.
 
 [overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_model_registries/index#overview-of-model-registries_managing-model-registries
 [registry]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_model_registries/index#model_registry

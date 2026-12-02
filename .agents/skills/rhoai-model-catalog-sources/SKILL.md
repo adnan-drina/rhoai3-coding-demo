@@ -112,7 +112,7 @@ Paths start at `gitops/stages/030-private-model-serving/030-private-model-servin
 
 `rhoai-model-registry`, `rhoai-model-registry-workflows`,
 `rhoai-model-deployment`, `rhoai-maas-governance`,
-`rhoai-dashboard-customization`, `rhoai-evaluation`.
+`rhoai-dsci-dsc-configuration`, `rhoai-evaluation`.
 
 [dashboard]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/manage_and_govern_model_catalog_sources/index#manage-model-catalog-sources-in-dashboard_manage-govern-model-catalog-sources
 [view]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/manage_and_govern_model_catalog_sources/index#view_model_catalog_sources

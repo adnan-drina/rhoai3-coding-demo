@@ -1000,6 +1000,16 @@ for stage in 050 040 030 020 010; do
 done
 ```
 
+The loop also cascade-deletes `010-rhoai-platform` and `010-rhoai-operator`. That removes the OpenShift AI custom
+resources, the Subscription and the operator namespace directly, which is not the documented uninstall. To follow
+[Uninstalling OpenShift AI Self-Managed](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#uninstalling-openshift-ai-self-managed_uninstalling-openshift-ai-self-managed)
+instead, delete these two Applications without cascade, so that Argo CD stops reconciling them and the operator stays
+to run its own removal, and then run the documented CLI procedure. It keeps user projects, user-created custom
+resources and CRDs. First back up the data that must survive: the MLflow and MaaS PostgreSQL databases and the
+`rhoai-mlflow-artifacts` bucket
+([Backing up storage data](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#backing-up-storage-data_data-mgmt)).
+The operator uninstall steps have not been exercised in this repository.
+
 Review GPU MachineSets and persistent volumes separately before removing them because cloud infrastructure and storage cleanup can be environment-specific. The console plugin list (`010-console-observability`) is `Prune/Delete=false`.
 
 If the `argocd` CLI is unavailable, use the OpenShift GitOps UI or wait for automated sync. Most applications have automated sync enabled.

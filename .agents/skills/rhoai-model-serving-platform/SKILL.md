@@ -88,7 +88,7 @@ OpenShift AI 3.5 sections. Detailed record:
 ## Related skills
 
 `rhoai-model-deployment`, `rhoai-distributed-inference-llmd`,
-`rhoai-dsci-dsc-configuration`, `rhoai-dashboard-customization`,
+`rhoai-dsci-dsc-configuration`, `rhoai-dsci-dsc-configuration`,
 `rhoai-kueue-workload-management`, `rhoai-nvidia-gpu-accelerators`,
 `rhoai-model-management-monitoring`.
 

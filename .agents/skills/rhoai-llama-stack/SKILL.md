@@ -13,7 +13,7 @@ description: >
   deprecated `llamastackoperator` field kept Removed in Stage 010, or planning
   an OGX server, vector store, OpenAI-compatible API, auth or ABAC change. Do
   NOT use for playground user workflows, custom endpoints and MCP lists (use
-  rhoai-gen-ai-playground), AutoRAG runs (use rhoai-dashboard-customization), RAG application
+  rhoai-gen-ai-playground), AutoRAG runs (use rhoai-dsci-dsc-configuration), RAG application
   design (use rhoai-enterprise-rag), or NeMo Guardrails (use
   rhoai-guardrails-safety).
 ---
@@ -87,7 +87,7 @@ its old name. Detailed record:
 - OGX integration is Technology Preview in 3.5 ([Overview][overview]), and each
   API and provider has its own level, Developer Preview to GA, which differ
   between the two tables ([OGX APIs][apis], [Provider support][providers]);
-  quote the level before promising an API, and the CRD tier with `rhoai-api-tiers`.
+  quote the level before promising an API, and the CRD tier with `rhoai-self-managed-installation`.
 
 ## Official documentation
 
@@ -102,8 +102,8 @@ its old name. Detailed record:
 
 ## Related skills
 
-`rhoai-gen-ai-playground`, `rhoai-enterprise-rag`, `rhoai-dashboard-customization`,
-`rhoai-guardrails-safety`, `rhoai-maas-governance`, `rhoai-api-tiers`,
+`rhoai-gen-ai-playground`, `rhoai-enterprise-rag`, `rhoai-dsci-dsc-configuration`,
+`rhoai-guardrails-safety`, `rhoai-maas-governance`, `rhoai-self-managed-installation`,
 `rhoai-dsci-dsc-configuration`.
 
 [overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_ogx/index#overview-of-ogx_rag

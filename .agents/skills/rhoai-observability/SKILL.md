@@ -2,25 +2,20 @@
 name: rhoai-observability
 metadata:
   author: rhoai3-coding-demo
-  version: 2.1.0
+  version: 3.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
-  Use when reviewing or changing the native OpenShift AI observability stack in
-  Stage 010: DSCInitialization spec.monitoring in rhoai-platform/dsc-init.yaml,
-  the operands RHOAI generates from it, the observabilityDashboard flag, the monitoring.opendatahub.io/scrape label,
-  redhat-ods-monitoring Prometheus, Alertmanager and Tempo, or
-  stages/010-openshift-ai-platform-foundation/validate.sh failures. Do NOT use for operator logs and
-  audit records (use rhoai-logs-and-audit-records), per-model metrics (use
-  rhoai-model-management-monitoring), the COO Subscription or console Perses
-  plugin (use ocp-observability), or the Tempo and OpenTelemetry Subscriptions
-  and trace roles (use ocp-distributed-tracing).
+  Use when changing the OpenShift AI observability stack of Stage 010:
+  spec.monitoring in 010-rhoai-platform/dsc-init.yaml, the operator
+  Subscriptions and trace roles in 010-observability-operators, the
+  monitoring.opendatahub.io/scrape label, or metrics, traces or dashboard
+  pages that are missing.
 ---
 
-# RHOAI observability
+# OpenShift AI observability
 
-Thin skill: repo decisions and pitfalls here, product procedure in the linked
-OpenShift AI 3.5 sections. Detailed records:
+Product procedure: the linked official sections. Component records:
 `gitops/stages/010-openshift-ai-platform-foundation/010-observability-operators/README.md`
 and the DSCInitialization part of
 `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/README.md`.
@@ -30,34 +25,38 @@ and the DSCInitialization part of
 - A change touches `spec.monitoring` in `010-rhoai-platform/dsc-init.yaml`, the
   `010-observability-operators/` folder, or `observabilityDashboard` in
   `010-rhoai-platform/odhdashboardconfig.yaml`.
-- A workload should be scraped into the OpenShift AI datasource.
-- Metrics, traces or the dashboard's observability pages are missing.
+- A workload must be scraped into the OpenShift AI datasource.
+- Metrics, traces or the observability pages of the dashboard are missing.
+- Prometheus or Tempo in `redhat-ods-monitoring` is slow or restarts.
 
 ## Repo decisions
 
+Paths that do not start with `gitops/`, `scripts/` or `docs/` are relative to
+`gitops/stages/010-openshift-ai-platform-foundation/`.
+
 | Decision | Where in Git | Official section |
 |---|---|---|
-| Prerequisite operators installed first: COO, Red Hat build of OpenTelemetry, Tempo; rolling `stable`, Automatic, bounded by the minimums in `OPERATOR_POLICY` | `010-observability-operators/*/subscription.yaml`, `check_operator_policy` in `scripts/lib.sh` | [Enable the observability stack][enable] |
-| Stack enabled in the DSCI: `managementState: Managed`, namespace `redhat-ods-monitoring` (pre-created with the cluster-monitoring label), 1 Prometheus replica, `5Gi`/`90d`, traces `pv`/`2160h0m0s`, `sampleRatio: '0.1'`, default `alerting` | `010-rhoai-platform/dsc-init.yaml`, `010-rhoai-platform/monitoring-namespace.yaml` | [Enable the observability stack][enable] |
-| `observabilityDashboard: true` written down (product default) so `validate.sh` can check it | `010-rhoai-platform/odhdashboardconfig.yaml` | [Enable the observability dashboards][enable-dash] |
-| Trace tenant RBAC added by the repo: writer role for the generated collector SA, reader role for `rhods-admins` only | `010-observability-operators/trace-roles/` | [View traces in external tracing platforms][traces], [Tempo tenant permissions][tempoperms] (the write grant follows the documented tenant write ClusterRole) |
-| Scrape label only on a demo-owned ServiceMonitor for the operator-managed DCGM exporter, never on operator pods | `gitops/stages/020-gpu-infrastructure-private-ai/020-nvidia-gpu-operator/rhoai-monitoring/` | [Collect metrics from user workloads][user-workloads] |
-| No external metrics or trace exporters configured | `010-rhoai-platform/dsc-init.yaml` | [Export metrics][export] |
-
-Paths are relative to `gitops/stages/010-openshift-ai-platform-foundation/` unless they start with `gitops/` or `scripts/`.
+| The prerequisite operators are installed first: Cluster Observability Operator, Red Hat build of OpenTelemetry, Tempo Operator. Each follows a rolling channel with automatic approval, bounded by `OPERATOR_POLICY` | `010-observability-operators/cluster-observability-operator/subscription.yaml`, `opentelemetry/subscription.yaml`, `tempo/subscription.yaml`; `check_operator_policy` in `scripts/lib.sh` | [Enable the observability stack][enable] |
+| The stack is enabled in the DSCI. Replicas, storage, retention and trace sampling are the values of the `spec.monitoring` block; the README explains each one. The namespace is created in Git, before the DSCI, with the cluster-monitoring label | `010-rhoai-platform/dsc-init.yaml`, `010-rhoai-platform/monitoring-namespace.yaml` | [Enable the observability stack][enable] |
+| `observabilityDashboard` is written with its default value so that `validate.sh` can check it | `010-rhoai-platform/odhdashboardconfig.yaml` | [Enable the observability dashboards][enable-dash] |
+| The repo adds the trace tenant RBAC: a writer role for the generated collector service account, a reader role for the admin group only | `010-observability-operators/trace-roles/` | [View traces in external tracing platforms][traces], [Tempo tenant permissions][tempoperms] |
+| The scrape label is set only on monitors that the demo owns. No operator-managed workload is relabelled | `git grep -n 'monitoring.opendatahub.io/scrape' -- gitops/stages` | [Collect metrics from user workloads][user-workloads] |
+| The operator generates the operands in `redhat-ods-monitoring` (`MonitoringStack`, `TempoMonolithic`, `OpenTelemetryCollector`, `PersesDatasource`). They are not in Git | `gitops/AGENTS.md` ("Operator-owned state") | [Manage observability][chapter] |
 
 ## Procedure
 
-1. Change DSCI monitoring and operator Subscriptions in Git only. Operands in
-   `redhat-ods-monitoring` (`MonitoringStack`, `TempoMonolithic`,
-   `OpenTelemetryCollector`, `PersesDatasource`) are generated by RHOAI: do
-   not patch them as a durable fix.
-2. Deploy and validate:
-   `./stages/010-openshift-ai-platform-foundation/deploy.sh`, then
-   `./stages/010-openshift-ai-platform-foundation/validate.sh` (operator CSVs,
-   DSCI monitoring fields, `observabilityDashboard`, Prometheus `up` query,
-   collector SubjectAccessReview, one OTLP span read back from Tempo).
-3. By hand, after the OpenShift safety guard in `AGENTS.md`:
+1. Change the DSCI monitoring block and the operator Subscriptions in Git
+   only. Do not patch a generated operand as a durable fix.
+2. A workload that must be scraped gets its own ServiceMonitor with the scrape
+   label in the component that owns the workload. Follow one of the existing
+   monitors.
+3. Deploy and validate:
+   `stages/010-openshift-ai-platform-foundation/deploy.sh`, then
+   `stages/010-openshift-ai-platform-foundation/validate.sh`. It checks the
+   operator CSVs and policy, the DSCI monitoring fields,
+   `observabilityDashboard`, a metrics query, the collector's
+   SubjectAccessReview, and one synthetic span read back from Tempo.
+4. Read-only checks, after the OpenShift safety guard in `AGENTS.md`:
 
    ```bash
    oc get dsci default-dsci -o jsonpath='{.spec.monitoring}{"\n"}'
@@ -67,17 +66,22 @@ Paths are relative to `gitops/stages/010-openshift-ai-platform-foundation/` unle
 
 ## Pitfalls
 
-- The Cluster dashboard is for cluster administrators only; other users see
-  the Models dashboard for namespaces they can access ([Dashboards overview][dash-overview]).
-- Alertmanager is internal and not exposed through a Route by default
-  ([Access built-in alerts][alerts]).
-- A new minor on a rolling `stable` channel makes `deploy.sh` fail closed
-  until `check_operator_policy` is updated.
-- The stack ("Centralized platform observability") is a Technology Preview
-  feature: the 3.5 release notes list it under Technology Preview features
-  (3.4 EA1 section; checked 2026-11-10). Do not present it as supported.
-  See `rhoai-release-and-support-posture`.
-- Known symptoms: `docs/TROUBLESHOOTING.md#observability-dashboard-shows-no-dashboards-found`,
+- At the documentation version in the map, the release notes list centralized
+  platform observability as a [Technology Preview feature][tp]. Do not present
+  it as supported. Read the notes again at each upgrade.
+- A new minor on a rolling channel makes `deploy.sh` fail closed until the
+  entry in `OPERATOR_POLICY` is updated.
+- The DSCI has no working field for the resources of Prometheus or Tempo. Two
+  hand patches on the operands live outside Git, and a fresh deploy loses
+  them. `BACKLOG.md` records both;
+  `docs/TROUBLESHOOTING.md#showback-tabs-load-slowly-or-time-out` and
+  `docs/TROUBLESHOOTING.md#platform-tempo-restarts-in-a-loop-oomkilled` say
+  how to reapply them and on which release they were seen.
+- The Cluster dashboard is for cluster administrators. Other users see the
+  Models dashboard for the namespaces they can access
+  ([Dashboards overview][dash-overview]).
+- Other symptoms this repo met:
+  `docs/TROUBLESHOOTING.md#observability-dashboard-shows-no-dashboards-found`,
   `docs/TROUBLESHOOTING.md#rhoai-monitoring-prometheus-stuck-in-init`,
   `docs/TROUBLESHOOTING.md#observability-dashboards-show-empty-gpu-inter-token-latency-or-error-rate-panels`.
 
@@ -89,14 +93,15 @@ Paths are relative to `gitops/stages/010-openshift-ai-platform-foundation/` unle
 | Enable | [Enable the observability stack][enable], [Enable the observability dashboards][enable-dash] |
 | Dashboards | [Observe platform and model metrics][dashboards], [Dashboards overview][dash-overview], [Metrics beyond the built-in dashboards][beyond] |
 | User workloads | [Collect metrics from user workloads][user-workloads] |
-| Export and traces | [Export metrics][export], [View traces in external tracing platforms][traces] |
+| Traces | [View traces in external tracing platforms][traces], [Tempo tenant permissions][tempoperms] |
 | Alerts | [Access built-in alerts][alerts] |
+| Support status | [Technology Preview features][tp] |
 
 ## Related skills
 
-`rhoai-dsci-dsc-configuration`, `rhoai-logs-and-audit-records`,
-`rhoai-model-management-monitoring`, `rhoai-evaluation`,
-`ocp-observability`, `ocp-distributed-tracing`.
+`rhoai-dsci-dsc-configuration`, `rhoai-self-managed-installation`,
+`rhoai-users-groups-access`, `rhoai-model-deployment`, `rhoai-evaluation`,
+`ocp-observability`.
 
 [chapter]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#managing-observability_managing-rhoai
 [enable]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#enabling-the-observability-stack_managing-rhoai
@@ -105,7 +110,7 @@ Paths are relative to `gitops/stages/010-openshift-ai-platform-foundation/` unle
 [enable-dash]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#enable-observability-dashboards_observability-dashboards
 [beyond]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#accessing-metrics-beyond-built-in-dashboards_observability-dashboards
 [user-workloads]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#collecting-metrics-from-user-workloads_managing-rhoai
-[export]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#exporting-metrics-to-external-observability-tools_managing-rhoai
 [traces]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#viewing-traces-in-external-tracing-platforms_managing-rhoai
 [tempoperms]: https://docs.redhat.com/en/documentation/red_hat_openshift_distributed_tracing_platform/3.11/html-single/installing_distributed_tracing/index#configuring-permissions-and-tenants_distr-tracing-tempo-installing
 [alerts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#accessing-built-in-alerts_managing-rhoai
+[tp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/release_notes/index#technology-preview-features_relnotes

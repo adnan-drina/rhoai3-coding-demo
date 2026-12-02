@@ -61,7 +61,7 @@ OpenShift AI 3.5 sections. Detailed records:
 - TLS: the repo configures no CA trust for the service-CA endpoint; this is a
   recorded Gap in `010-sandbox-storage/README.md`. If a client rejects the
   certificate, follow [self-signed certificates][selfsigned] and
-  `rhoai-certificate-management`; do not switch to plain HTTP.
+  `rhoai-dsci-dsc-configuration`; do not switch to plain HTTP.
 - The service host resolves only inside the cluster; from a laptop use the
   ODF Route (`oc get route s3 -n openshift-storage`).
 - Connection changes reach a workbench only after it restarts.
@@ -82,7 +82,7 @@ OpenShift AI 3.5 sections. Detailed records:
 ## Related skills
 
 `odf-object-bucket-claims`, `rhoai-project-workflows`, `rhoai-project-workflows`,
-`rhoai-project-workflows`, `rhoai-certificate-management`,
+`rhoai-project-workflows`, `rhoai-dsci-dsc-configuration`,
 `rhoai-ai-pipelines`, `rhoai-mlflow`.
 
 [prereq]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_data_in_an_s3-compatible_object_store/index#s3-prerequisites_s3

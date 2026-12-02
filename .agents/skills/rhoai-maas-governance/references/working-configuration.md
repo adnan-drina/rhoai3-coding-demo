@@ -62,7 +62,7 @@ Paths in the table are relative to `gitops/stages/040-governed-models-as-a-servi
 ## MaaS usage telemetry
 
 Red Hat usage data collection (product analytics) is a different thing: see
-`rhoai-dashboard-customization`. Section names below are the `SKILL.md` links.
+`rhoai-dsci-dsc-configuration`. Section names below are the `SKILL.md` links.
 
 - **Owner.** The Sync-hook Job `040-maas-platform/jobs/enable-maas-job.yaml`
   patches `spec.telemetry` of `maastenantconfigs.maas.opendatahub.io/default-tenant`

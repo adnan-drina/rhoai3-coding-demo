@@ -121,7 +121,7 @@ repo lessons not in Git live in `references/working-configuration.md`.
 ## Related skills
 
 `rhoai-distributed-inference-llmd`, `rhcl-configure`, `rhcl-update`,
-`rhoai-gen-ai-playground`, `rhoai-dashboard-customization`,
+`rhoai-gen-ai-playground`, `rhoai-dsci-dsc-configuration`,
 `ocp-ingress-gateway-routes`, `manage-devspaces`, `rhoai-troubleshoot`.
 
 [prereq]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#maas-prerequisites_maas-deploy

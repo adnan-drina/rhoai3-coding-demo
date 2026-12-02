@@ -13,7 +13,7 @@ description: >
   not Ready, or the user asks "why isn't X working?" for a demo component.
   Do NOT use for scaling or parking resources (use manage-resources), GPU
   resume (use resume-gpu-demo), or RHOAI operator install failures in depth
-  (use rhoai-installation-troubleshooting).
+  (use rhoai-self-managed-installation).
 ---
 
 # RHOAI Troubleshooting
@@ -97,7 +97,7 @@ checks. Say "Not validated against a live cluster" when no cluster was used.
 
 ## Related skills
 
-`rhoai-installation-troubleshooting`, `inspect-cluster`, `validate-demo-step`,
+`rhoai-self-managed-installation`, `inspect-cluster`, `validate-demo-step`,
 `manage-resources`, `resume-gpu-demo`, `review-gitops-change`,
 `workaround-review`.
 

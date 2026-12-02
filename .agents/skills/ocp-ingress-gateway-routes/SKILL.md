@@ -91,7 +91,7 @@ Paths starting with `gateway/` are under
 ## Related skills
 
 `rhoai-maas-governance`, `rhcl-configure`, `maintain-rules-and-skills`,
-`rhoai-certificate-management`, `ocp-security-rbac-scc`.
+`rhoai-dsci-dsc-configuration`, `ocp-security-rbac-scc`.
 
 [gw]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/ingress_and_load_balancing/index#configuring-gateway-api
 [gw-enable]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/ingress_and_load_balancing/index#enable-gateway-api_understand-gateway-api
