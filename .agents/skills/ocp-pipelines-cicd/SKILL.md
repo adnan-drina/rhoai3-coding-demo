@@ -111,7 +111,7 @@ and project-enrollment/" and "How").
 
 ## Related skills
 
-`ocp-pipelines-install-config`, `ocp-pipelines-security`, `ocp-nodes`,
+`ocp-pipelines-install-config`, `ocp-pipelines-security`, `ocp-machine-management`,
 `rhdh-dynamic-plugins-configure` (Tekton plugin), `ocp-gitops-operator`.
 
 [concepts]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/about_openshift_pipelines/index#op-pipelines-concepts_understanding-openshift-pipelines

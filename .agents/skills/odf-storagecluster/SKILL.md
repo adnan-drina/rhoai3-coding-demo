@@ -12,7 +12,7 @@ description: >
   default pv-pool backing store, MCG capacity and database backup, a proposed
   BackingStore or BucketClass, or a request for RWX or Ceph RBD/CephFS storage.
   Do NOT use for project ObjectBucketClaims (use odf-object-bucket-claims),
-  choosing a PVC storage class (use ocp-storage), or RHOAI workbench S3
+  choosing a PVC storage class (use maintain-rules-and-skills), or RHOAI workbench S3
   consumption (use rhoai-s3-object-storage-data).
 ---
 
@@ -111,7 +111,7 @@ Subscription channel.
 
 ## Related skills
 
-`odf-object-bucket-claims`, `ocp-storage`, `rhoai-s3-object-storage-data`.
+`odf-object-bucket-claims`, `maintain-rules-and-skills`, `rhoai-s3-object-storage-data`.
 
 [aws-mcg]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html-single/deploying_openshift_data_foundation_using_amazon_web_services/index#deploy-standalone-multicloud-object-gateway
 [aws-mcg-create]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html-single/deploying_openshift_data_foundation_using_amazon_web_services/index#creating-standalone-multicloud-object-gateway_rhodf

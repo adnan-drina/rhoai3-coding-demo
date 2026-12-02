@@ -91,7 +91,7 @@ sections. Take field names from the OLSConfig API reference, never from memory.
 ## Related skills
 
 `ocp-lightspeed-about`, `ocp-lightspeed-troubleshoot`, `rhoai-maas-governance`,
-`ocp-security-rbac-scc`.
+`ocp-authentication-identity-providers`.
 
 [configure]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index#ols-configuring-openshift-lightspeed
 [secret-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index#ols-creating-the-credentials-secret-using-cli_ols-configuring-openshift-lightspeed

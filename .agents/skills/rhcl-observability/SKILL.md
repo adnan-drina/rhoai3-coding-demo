@@ -11,8 +11,8 @@ description: >
   creates, Limitador and Authorino metrics behind the MaaS usage dashboards,
   gateway access logs with request correlation, control- and data-plane
   tracing, and the Connectivity Link Grafana dashboards. Do NOT use for
-  OpenShift monitoring, COO or Perses in general (use ocp-observability), OpenTelemetry collector setup (use ocp-distributed-tracing),
-  Tempo (use ocp-distributed-tracing), or MaaS dashboards' RBAC and OAuth (use
+  OpenShift monitoring, COO or Perses in general (use ocp-observability), OpenTelemetry collector setup (use ocp-observability),
+  Tempo (use ocp-observability), or MaaS dashboards' RBAC and OAuth (use
   rhoai-maas-governance).
 ---
 
@@ -70,7 +70,7 @@ README; correlation uses `x-request-id` ([Request correlation][corr]).
 
 ## Related skills
 
-`rhoai-maas-governance`, `ocp-observability`, `ocp-distributed-tracing`, `rhcl-troubleshoot`.
+`rhoai-maas-governance`, `ocp-observability`, `ocp-observability`, `rhcl-troubleshoot`.
 
 [features]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/observability/index#rhcl-observability-features_rhcl-observability
 [stack]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/observability/index#configure-obs-monitoring_rhcl-observability

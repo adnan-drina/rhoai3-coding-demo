@@ -11,7 +11,7 @@ description: >
   ConfigMap and Secret, mapping OBC output into RHOAI S3 connections, Argo CD
   prune/delete protection for bucket data, and OBC deletion behavior. Do NOT use
   for the ODF install or MCG/NooBaa service administration (use
-  odf-storagecluster), generic OpenShift storage (use ocp-storage), or RHOAI
+  odf-storagecluster), generic OpenShift storage (use maintain-rules-and-skills), or RHOAI
   user-facing S3 workflows (use rhoai-s3-object-storage-data).
 ---
 

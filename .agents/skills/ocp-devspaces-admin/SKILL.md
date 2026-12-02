@@ -105,7 +105,7 @@ Dev Spaces 3.31 topics. Detailed record:
 ## Related skills
 
 `ocp-devspaces-install`, `ocp-devspaces-user-guide`, `manage-devspaces`,
-`ocp-security-rbac-scc`, `rhdh-git-integration`.
+`ocp-authentication-identity-providers`, `rhdh-git-integration`.
 
 [cfg]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/configure-con_understanding_the_checluster_custom_resource
 [fields]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/configure-ref_checluster_custom_resource_fields

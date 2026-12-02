@@ -14,7 +14,7 @@ description: >
   Chains signing gap. Do NOT use for Trusted Artifact Signer installation
   (Stage 070 pipelines README, signing/), operator install (use
   ocp-pipelines-install-config), general SCC administration (use
-  ocp-security-rbac-scc), or pipeline authoring (use ocp-pipelines-cicd).
+  ocp-authentication-identity-providers), or pipeline authoring (use ocp-pipelines-cicd).
 ---
 
 # OpenShift Pipelines security in this repo
@@ -82,7 +82,7 @@ OpenShift Pipelines 1.24 sections. Detailed record:
 
 ## Related skills
 
-`ocp-pipelines-install-config`, `ocp-pipelines-cicd`, `ocp-security-rbac-scc`,
+`ocp-pipelines-install-config`, `ocp-pipelines-cicd`, `ocp-authentication-identity-providers`,
 `ocp-image-registry-and-mirroring`.
 
 [chains]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/securing_openshift_pipelines/index#using-tekton-chains-for-openshift-pipelines-supply-chain-security

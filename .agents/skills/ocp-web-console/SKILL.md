@@ -2,92 +2,83 @@
 name: ocp-web-console
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.1
+  version: 3.0.0
   product: ocp
   skill-group: "OpenShift Platform"
 description: >
-  Use when reviewing or changing OpenShift web console configuration in this
-  repo: the full console plugin list on consoles.operator.openshift.io/cluster
-  (Stage 010 console-observability/console-plugins.yaml, Application
-  010-console-observability), the COO monitoring UIPlugin, ConsoleLink
-  application-menu entries for RHDH and MTA, console dashboard ConfigMaps, or
-  a plugin that shows Disabled. Do NOT use for dashboard content and metrics
-  (use ocp-observability) or Dev Spaces and its web IDE (use
-  ocp-devspaces-admin).
+  Use when changing the OpenShift web console: the plugin list on the Console
+  resource in Stage 010 console-observability, a ConsolePlugin that an operator
+  or a stage installs, the ConsoleLink menu entries of Stage 070, a console
+  dashboard ConfigMap, or a plugin or menu link that is missing.
 ---
 
 # OCP web console
 
-Thin skill: repo decisions and pitfalls here, product behavior in the linked
-OpenShift Container Platform 4.22 sections. Detailed record:
+Repo decisions for console plugins, menu links and console dashboards. The component
+record is
 `gitops/stages/010-openshift-ai-platform-foundation/010-console-observability/README.md`.
+The monitoring `UIPlugin` in the same component belongs to `ocp-observability`.
 
 ## When to use
 
-- A stage installs an operator that ships a `ConsolePlugin`.
-- A change touches `010-console-observability/`, a `consolelink.yaml`, or a
-  ConfigMap labelled `console.openshift.io/dashboard`.
-- A console plugin, menu link or dashboard is missing.
+- A stage installs an operator that ships a `ConsolePlugin`, or removes one.
+- A change touches `console-plugins.yaml`, a `consolelink.yaml`, or a ConfigMap with the
+  label `console.openshift.io/dashboard`.
+- A console plugin, a menu link or a console dashboard is missing.
 
 ## Repo decisions
 
-| Decision | Where in Git | Official section |
+| Decision | Path in Git | Official section |
 |---|---|---|
-| Complete `spec.plugins` list declared in Git (the file is the list; read it rather than a copy here), owned by server-side apply on this one object, restored by self-heal; deviation from the documented append patch | `gitops/stages/010-openshift-ai-platform-foundation/010-console-observability/console-plugins.yaml` | [Dynamic plugins][plugins] |
-| `Console/cluster` carries `ServerSideApply=true,Prune=false,Delete=false`: Git owns only `spec.plugins`, never deletes the singleton | same file | — |
-| Own deploy and validate scripts for the plugin list and UIPlugin | `stages/010-openshift-ai-platform-foundation/deploy.sh --component 010-console-observability`, `stages/010-openshift-ai-platform-foundation/validate.sh --component 010-console-observability` | — |
-| Perses dashboards in Observe through the COO `UIPlugin` `monitoring` | `gitops/stages/010-openshift-ai-platform-foundation/010-console-observability/monitoring-uiplugin.yaml` | [COO UI plugins][coo-ui] |
-| Application-menu links `rhdh` and `mta`: placeholder `href` in Git, patched to the live Route by Sync hooks; `ignoreDifferences` on `href`/`imageURL` | `gitops/stages/070-advanced-app-platform/070-rhdh/rhdh-instance/consolelink.yaml`, `gitops/stages/070-advanced-app-platform/070-mta/mta-instance/consolelink.yaml` | [Customizing the web console][customize] |
-| GPU dashboard as a console dashboard ConfigMap in `openshift-config-managed` | `gitops/stages/020-gpu-infrastructure-private-ai/020-nvidia-gpu-operator/console-dashboard/` | [About OpenShift monitoring][monitoring] |
-| Not configured: console route/branding customization, quick starts, web terminal, disabling the console | — | [Configuring the web console][configure] |
+| Git declares the complete `spec.plugins` list of `Console/cluster`. The file is the list. The official procedure appends one name by patch; the repo owns the whole field, because the list is atomic and any writer replaces it | `gitops/stages/010-openshift-ai-platform-foundation/010-console-observability/console-plugins.yaml` | [Dynamic plugins][plugins] |
+| The `Console` resource carries the sync options annotation with server-side apply and no prune or delete: Git owns only this field of the cluster singleton, and never deletes it | same file | none: the reason is the comment in the file |
+| The component is deployed and validated by one mode of the Stage 010 scripts, not with the stage | `gitops/applications/010-console-observability.yaml` (`demo.rhoai.io/deploy-script`) | none: repo flow |
+| The NVIDIA GPU plugin is the one plugin the repo deploys itself: `ConsolePlugin`, Deployment and Service. Operator plugins need only a list entry | `gitops/stages/020-gpu-infrastructure-private-ai/020-nvidia-gpu-operator/console-plugin/` | [Dynamic plugins][plugins] |
+| Application menu links hold a placeholder `href` in Git. A hook writes the live URL, and the Application ignores `/spec/href` and `/spec/applicationMenu/imageURL` | `git grep -l -E "^kind: ConsoleLink$" -- gitops` | [Customizing the web console][customize] |
+| The GPU dashboard is a console dashboard ConfigMap in `openshift-config-managed`, with the dashboard JSON kept in Git | `gitops/stages/020-gpu-infrastructure-private-ai/020-nvidia-gpu-operator/console-dashboard/` | none: NVIDIA's OpenShift procedure, see the component README |
 
 ## Procedure
 
-1. Add a plugin by adding its name to `console-plugins.yaml` and publishing;
-   a listed plugin whose `ConsolePlugin` is not installed yet is skipped.
-2. Deploy and validate:
-   `./stages/010-openshift-ai-platform-foundation/deploy.sh --component 010-console-observability`
-   (also run by Stage 010 `deploy.sh`), then
-   `./stages/010-openshift-ai-platform-foundation/validate.sh --component 010-console-observability`.
-3. By hand, after the OpenShift safety guard in `AGENTS.md`:
+1. Add or remove a plugin name in `console-plugins.yaml`. A listed plugin whose
+   `ConsolePlugin` is not installed yet is skipped by the console, so the name can be
+   added before the operator.
+2. For a new menu link, copy an existing `consolelink.yaml`, keep the placeholder
+   `href`, and add the two ignored fields to the Application.
+3. Run `scripts/validate-stage-flow.sh`, then deploy and validate (OpenShift Safety
+   Guard of root `AGENTS.md` first):
 
    ```bash
-   oc get console.operator.openshift.io cluster -o jsonpath='{.spec.plugins}{"\n"}'
-   oc get consoleplugins; oc get consolelinks
+   ./stages/010-openshift-ai-platform-foundation/deploy.sh --component 010-console-observability
+   ./stages/010-openshift-ai-platform-foundation/validate.sh --component 010-console-observability
    ```
+
+   The validation compares three lists: declared in Git, installed as `ConsolePlugin`,
+   enabled on the `Console` resource.
 
 ## Pitfalls
 
-- `spec.plugins` is replaced whole by any writer; never `oc patch` it, self-heal
-  reverts the patch and a rewrite elsewhere drops entries
-  (`docs/TROUBLESHOOTING.md#console-plugins-disappear-from-the-web-console`).
-- `stages/010-openshift-ai-platform-foundation/validate.sh --component 010-console-observability` fails when an installed `ConsolePlugin`
-  is missing from Git, so a new operator plugin needs a Git change.
-- ConsoleLink `href` drift is expected (hook-patched); do not "fix" it in Git.
-- `ServerSideApply=true` is allowed on the `Console` resource only;
-  `gitops/AGENTS.md` forbids it at Application level.
+- Never `oc patch` `spec.plugins`. Self-heal reverts the patch, and a writer that
+  replaces the list drops entries. See
+  `docs/TROUBLESHOOTING.md#console-plugins-disappear-from-the-web-console`.
+- The validation fails when an installed `ConsolePlugin` is missing from Git. A new
+  operator that ships a plugin therefore needs a change to the list in the same work.
+- The live `href` of a menu link differs from Git on purpose. Do not write the cluster
+  URL into Git.
+- Removing `console-plugins.yaml` or its Application leaves the live list as it is.
 
 ## Official documentation
 
 | Topic | Section |
 |---|---|
-| Overview | [Web console overview][overview] |
 | Plugins | [Dynamic plugins][plugins] |
-| Configure and customize | [Configuring the web console][configure], [Customizing the web console][customize] |
-| Dashboards | [Using the dashboard to get cluster information][dashboards], [About OpenShift monitoring][monitoring], [COO UI plugins (COO 1-latest)][coo-ui] |
-| Not used here | [Web terminal][terminal], [Quick start tutorials][quickstart], [Disabling the web console][disable] |
+| Menu links | [Customizing the web console][customize] |
 
 ## Related skills
 
-`ocp-observability`, `ocp-gitops-operator`, `rhdh-configure`, `mta-install`.
+- `ocp-observability`: the monitoring `UIPlugin`, Perses dashboards and metrics.
+- `rhoai-nvidia-gpu-accelerators`: the GPU operator component that holds the GPU plugin
+  and dashboard.
+- `rhdh-configure`, `mta-install`: the products behind two of the menu links.
 
-[overview]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/web_console/index#web-console-overview
 [plugins]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/web_console/index#dynamic-plugins
-[configure]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/web_console/index#configuring-web-console
 [customize]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/web_console/index#customizing-web-console
-[dashboards]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/web_console/index#using-dashboard-to-get-cluster-info
-[terminal]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/web_console/index#web-terminal
-[quickstart]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/web_console/index#creating-quick-start-tutorials
-[disable]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/web_console/index#disabling-web-console
-[monitoring]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/monitoring/index#about-ocp-monitoring
-[coo-ui]: https://docs.redhat.com/en/documentation/red_hat_openshift_cluster_observability_operator/1-latest/html-single/ui_plugins_for_red_hat_openshift_cluster_observability_operator/index#monitoring-ui-plugin

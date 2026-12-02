@@ -1231,10 +1231,9 @@ products:
       configure:
         routes:
           - book: etcd
-            status: active
-            skill: ocp-nodes
+            status: not-deployed
             sections: [etcd-overview, etcd-practices, etcd-performance, backing-up-and-restoring-etcd-data, backing-up-etcd-data_etcd-backup, replace-unhealthy-etcd-member, etcd-disaster-recovery, etcd-encrypt]
-            reviewed: { version: "4.22", date: 2026-10-15, note: "repo deploys nothing for etcd; read-only and escalation skill" }
+            reviewed: { version: "4.22", date: 2026-10-15, note: "not deployed: Git configures, backs up and restores nothing for etcd; the control plane comes from the cluster provisioner" }
       update_and_migrate:
         routes:
           - book: updating_clusters
@@ -1256,16 +1255,15 @@ products:
           - book: authentication_and_authorization
             topics: [rbac, scc]
             status: active
-            skill: ocp-security-rbac-scc
+            skill: ocp-authentication-identity-providers
             sections: [using-rbac, understanding-and-creating-service-accounts, using-service-accounts, bound-service-account-tokens, managing-pod-security-policies, default-sccs_configuring-internal-oauth, role-based-access-to-ssc_configuring-internal-oauth, understanding-and-managing-pod-security-admission]
             reviewed: { version: "4.22", date: 2026-10-15 }
       observability:
         routes:
           - book: observability_overview
-            status: active
-            skill: ocp-observability
+            status: not-deployed
             sections: [observability-overview]
-            reviewed: { version: "4.22", date: 2026-10-15 }
+            reviewed: { version: "4.22", date: 2026-10-15, note: "overview stub: no logging, Network Observability or power monitoring in Git; monitoring and tracing have their own routes" }
           - book: monitoring
             status: active
             skill: ocp-observability
@@ -1303,35 +1301,34 @@ products:
             reviewed: { version: "1-latest", date: 2026-10-15, note: "also linked by ocp-web-console and ocp-observability" }
           - book: grafana_operator_gitops
             source_type: repo_specific
-            status: active
-            skill: ocp-observability
-            reviewed: { version: "4.22", date: 2026-10-15, note: "Grafana is not deployed; the skill routes dashboard work to the console and Perses paths; the community catalog source is retired" }
+            status: not-deployed
+            reviewed: { version: "4.22", date: 2026-10-15, note: "not deployed: no Grafana object in Git; dashboards are PersesDashboards or a console dashboard ConfigMap (see ocp-observability)" }
           - book: red_hat_build_of_opentelemetry
             status: active
-            skill: ocp-distributed-tracing
+            skill: ocp-observability
             sections: [otel-architecture]
             reviewed: { version: "4.22", date: 2026-10-15, note: "OCP stub book" }
           - book: installing_red_hat_build_of_opentelemetry
             cited_product: opentelemetry
             status: active
-            skill: ocp-distributed-tracing
+            skill: ocp-observability
             sections: [install-otel]
             reviewed: { version: "3.11", date: 2026-10-15 }
           - book: distributed_tracing
             status: active
-            skill: ocp-distributed-tracing
+            skill: ocp-observability
             sections: [distr-tracing-tempo-architecture]
             reviewed: { version: "4.22", date: 2026-10-15, note: "OCP stub book" }
           - book: installing_distributed_tracing
             cited_product: distributed_tracing
             status: active
-            skill: ocp-distributed-tracing
+            skill: ocp-observability
             sections: [distr-tracing-tempo-installing]
             reviewed: { version: "3.11", date: 2026-10-15 }
           - book: configuring_distributed_tracing
             cited_product: distributed_tracing
             status: active
-            skill: ocp-distributed-tracing
+            skill: ocp-observability
             sections: [distr-tracing-tempo-configuring, distr-tracing-tempo-configuring-query-rbac_distr-tracing-tempo-configuring]
             reviewed: { version: "3.11", date: 2026-10-15, note: "the trace writer ClusterRole follows the documented tenant write permissions (corrected 2026-11-27 after an MCP check; the 2026-10-15 note called it undocumented)" }
       ai_workloads:
@@ -1345,17 +1342,16 @@ products:
         routes:
           - book: cicd_overview
             status: active
-            skill: ocp-cicd-builds
+            skill: ocp-image-registry-and-mirroring
             sections: [ci-cd-overview]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: builds_using_shipwright
-            status: active
-            skill: ocp-cicd-builds
+            status: not-deployed
             sections: [overview-openshift-builds]
-            reviewed: { version: "4.22", date: 2026-10-15, note: "Shipwright not used by the repo" }
+            reviewed: { version: "4.22", date: 2026-10-15, note: "not deployed: Shipwright is unused; builds are BuildConfigs (Stages 040 and 060) or Tekton (Stage 070)" }
           - book: builds_using_buildconfig
             status: active
-            skill: ocp-cicd-builds
+            skill: ocp-image-registry-and-mirroring
             sections: [understanding-buildconfigs, builds-binary-source_creating-build-inputs, build-strategies, managing-build-output, basic-build-operations, securing-builds-by-strategy, troubleshooting-builds_build-configuration]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: gitops
@@ -1395,13 +1391,12 @@ products:
             sections: [overview-of-machine-management, managing-compute-machines-with-the-machine-api, manually-scaling-machineset, modifying-machineset, machine-phases-lifecycle, deleting-machine, applying-autoscaling, deploying-machine-health-checks, managing-control-plane-machines]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: machine_configuration
-            status: active
-            skill: ocp-nodes
+            status: not-deployed
             sections: [machine-config-index, machine-configs-configure, machine-config-node-disruption_machine-configs-configure, machine-configs-custom, machine-config-pin-preload-images-about, machine-config-creating-custom-mcp, mco-coreos-layering, machine-config-daemon-metrics]
-            reviewed: { version: "4.22", date: 2026-10-15, note: "repo declares no MCO resources" }
+            reviewed: { version: "4.22", date: 2026-10-15, note: "not deployed: Git declares no MachineConfig, KubeletConfig or custom pool; GPU nodes are in the provisioner's worker pool" }
           - book: nodes
             status: active
-            skill: ocp-nodes
+            skill: ocp-machine-management
             sections: [overview-of-nodes, working-with-pods, controlling-pod-placement-onto-nodes-scheduling, working-with-nodes, working-with-containers, working-with-clusters, nodes-dashboard-using]
             reviewed: { version: "4.22", date: 2026-10-15 }
       specialized_hardware_and_driver_enablement:
@@ -1456,10 +1451,9 @@ products:
       storage:
         routes:
           - book: storage
-            status: active
-            skill: ocp-storage
+            status: not-deployed
             sections: [storage-overview, understanding-persistent-storage, understanding-ephemeral-storage, persistent-storage-csi, persistent-storage-csi-ebs, persistent-storage-csi-snapshots, dynamic-provisioning, dynamic-provisioning-defining-storage-class_dynamic-provisioning, persistent-storage-csi-sc-manage, persistent-storage-csi-sc-multiple-none_persistent-storage-csi-sc-manage, expanding-persistent-volumes]
-            reviewed: { version: "4.22", date: 2026-10-15 }
+            reviewed: { version: "4.22", date: 2026-10-15, note: "no StorageClass in Git: block volumes name gp3-csi, which must be the cluster default; see gitops/AGENTS.md 'Bootstrap and storage'" }
           - book: storage
             topics:
               - aws_ebs_csi
@@ -1481,10 +1475,9 @@ products:
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: disconnected_environments
             topics: [oc_mirror, mirroring, imagedigestmirrorset, imagetagmirrorset]
-            status: active
-            skill: ocp-image-registry-and-mirroring
+            status: not-deployed
             sections: [about-disconnected-environments, installing-mirroring-disconnected]
-            reviewed: { version: "4.22", date: 2026-10-15, note: "repo does no mirroring" }
+            reviewed: { version: "4.22", date: 2026-10-15, note: "not deployed: connected cluster; no ImageDigestMirrorSet, ImageTagMirrorSet or oc-mirror configuration in Git" }
 
   ocp_devspaces:
     name: Red Hat OpenShift Dev Spaces
