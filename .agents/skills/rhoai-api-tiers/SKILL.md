@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when a manifest in this repo adds or changes an OpenShift AI API version
@@ -89,7 +88,7 @@ API inventory (kinds this repo writes; one example path each):
   Lifecycle Operator component (`stages/060-agent-runtime-and-agentops/README.md`);
   label it with that posture.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.1
   product: ocp_lightspeed
-  docs-version: "2.0"
   skill-group: "OpenShift Platform"
 description: >
   Use when OpenShift Lightspeed on the demo cluster misbehaves: OLSConfig
@@ -53,7 +52,7 @@ sections. Repo records: `docs/TROUBLESHOOTING.md` and `docs/OPERATIONS.md`.
   `stages/040-governed-models-as-a-service/lightspeed/select-model.sh`
   (`ocp-lightspeed-configure`), not a fix for a failing provider.
 
-## Official documentation (OpenShift Lightspeed, "2.0" set)
+## Official documentation
 
 | Symptom | Section |
 |---|---|

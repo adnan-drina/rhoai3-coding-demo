@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when working with OGX, the OpenShift AI 3.5 successor of Llama Stack, in
@@ -90,7 +89,7 @@ its old name. Detailed record:
   between the two tables ([OGX APIs][apis], [Provider support][providers]);
   quote the level before promising an API, and the CRD tier with `rhoai-api-tiers`.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

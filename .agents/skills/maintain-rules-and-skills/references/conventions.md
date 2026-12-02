@@ -71,8 +71,7 @@ metadata:
   version: 1.0.0
   skill-group: "Project Structure"
   # product skills only:
-  # product: <map key>          # e.g. odf
-  # docs-version: "<x.y>"       # equals docs_version in the doc map
+  # product: <map key>          # e.g. odf; the version lives in the doc map
 description: >
   Use when [specific scenarios]. Do NOT use for [X] (use [Y] instead).
 ---
@@ -82,7 +81,7 @@ Conventions:
 
 - `name` must match the parent folder.
 - Folder prefix must match `metadata.skill-group`.
-- Product skills carry `product` and `docs-version`; the version is written
+- Product skills carry `product` only; the version is written
   once in `.agents/references/red-hat-doc-map.yaml` and checked against its
   Git pin by `.agents/tools/check-doc-links.py`. Older skills still carry
   `platform-family`, `platform-baseline: "repo"` and `ocp-baseline: "repo"`;
@@ -180,7 +179,7 @@ Run this after major guidance changes:
 - [ ] Every rule points to the relevant skills instead of duplicating workflows.
 - [ ] Every skill `name` matches its folder.
 - [ ] Every skill has `metadata.skill-group`; converted product skills have
-      `product` and `docs-version` (`check-doc-links.py` passes).
+      `product` and no `docs-version` (`check-doc-links.py` passes).
 - [ ] No active references point to removed paths.
 - [ ] Hook scripts pass syntax checks and JSON hook configs parse.
 - [ ] `AGENTS.md` and `.agents/rules/README.md` inventories match the filesystem.

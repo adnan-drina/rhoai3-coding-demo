@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.1
   product: rhdh
-  docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when changing or debugging sign-in to this demo's Red Hat Developer Hub:
@@ -74,7 +73,7 @@ Paths are under `gitops/stages/070-advanced-app-platform/`.
 - `job-configure-rhdh` must never read the master admin Secret
   (`stages/070-advanced-app-platform/validate.sh` `no_master_secret`).
 
-## Official documentation (Developer Hub 1.10)
+## Official documentation
 
 | Topic | Section |
 |---|---|

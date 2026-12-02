@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.1
   product: ocp
-  docs-version: "4.22"
   skill-group: "OpenShift Platform"
 description: >
   Use when reviewing or changing OpenShift web console configuration in this
@@ -68,7 +67,7 @@ OpenShift Container Platform 4.22 sections. Detailed record:
 - `ServerSideApply=true` is allowed on the `Console` resource only;
   `.agents/rules/gitops.md` forbids it at Application level.
 
-## Official documentation (OCP 4.22)
+## Official documentation
 
 | Topic | Section |
 |---|---|

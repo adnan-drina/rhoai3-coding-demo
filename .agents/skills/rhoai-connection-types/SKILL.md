@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when an administrator views, creates, duplicates, edits, enables or
@@ -63,7 +62,7 @@ OpenShift AI 3.5 sections. Detailed record:
   `connection-type-ref` annotation and rerun
   `./stages/050-model-evaluation/validate.sh`.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

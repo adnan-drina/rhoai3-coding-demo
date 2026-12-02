@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when reviewing or changing how this repo enables and configures the
@@ -76,7 +75,7 @@ OpenShift AI 3.5 sections. Detailed record:
 - `vLLMDeploymentOnMaaS` gates limited-support LLMInferenceServiceConfigs and
   is a Technology Preview feature in 3.5; see [Limited-support runtime visibility][limited].
 
-## Official documentation (RHOAI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

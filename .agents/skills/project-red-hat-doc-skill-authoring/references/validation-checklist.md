@@ -5,8 +5,8 @@ Run before finishing a new, updated, or converted product skill.
 ## Structure
 
 - Folder `.agents/skills/<prefix>-<capability>/`, frontmatter `name` matches.
-- Frontmatter: `metadata.product` (map key), `metadata.docs-version` (equals
-  the map's `docs_version`), `metadata.skill-group`.
+- Frontmatter: `metadata.product` (map key) and `metadata.skill-group`; no
+  `metadata.docs-version` and no version in headings (the map holds it).
 - `SKILL.md` under ~150 lines; sections When to use, Repo decisions,
   Procedure, Pitfalls, Official documentation, Related skills.
 - No `references/official-doc-extraction.md`, no `references/source-capture.md`;

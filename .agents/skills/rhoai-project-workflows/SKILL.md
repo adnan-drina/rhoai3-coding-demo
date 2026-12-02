@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when working with OpenShift AI projects of this demo (demo-sandbox,
@@ -80,7 +79,7 @@ OpenShift AI 3.5 sections. Detailed record:
   project; users see a project-scoped one only where they have permissions.
 - Developers have `edit`, so they cannot change RoleBindings; access changes go through Git.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

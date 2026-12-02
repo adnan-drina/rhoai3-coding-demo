@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when someone proposes a custom OpenShift AI workbench image or a
@@ -96,7 +95,7 @@ and users create project workbenches from the pre-installed images.
 - Do not copy dashboard-generated annotations (timestamps, last activity) into Git.
 - Keep private registry credentials out of Git and docs (`.env` only).
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

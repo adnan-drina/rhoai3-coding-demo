@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.1.0
   product: rhdh
-  docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when changing or debugging how this demo's Red Hat Developer Hub talks
@@ -76,7 +75,7 @@ Paths are under `gitops/stages/070-advanced-app-platform/`.
 - GitLab API rate limits on the catalog provider: [Catalog provider errors][ratelimit].
 - Token lifecycle: `docs/OPERATIONS.md#gitlab-ownership-and-lifecycle`.
 
-## Official documentation (Developer Hub 1.10)
+## Official documentation
 
 | Topic | Section |
 |---|---|

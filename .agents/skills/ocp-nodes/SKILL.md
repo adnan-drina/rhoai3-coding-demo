@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: ocp
-  docs-version: "4.22"
   skill-group: "OpenShift Platform"
 description: >
   Use when reviewing node labels, taints, tolerations and pod placement in this
@@ -107,7 +106,7 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 - Node drain, reboot, cordon and taint changes on a live cluster are
   live-environment operations (`.agents/rules/ocp.md`).
 
-## Official documentation (OpenShift Container Platform 4.22)
+## Official documentation
 
 | Topic | Section |
 |---|---|

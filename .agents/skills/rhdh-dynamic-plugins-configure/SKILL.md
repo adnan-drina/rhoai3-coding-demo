@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhdh
-  docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when changing or reviewing how this demo configures Developer Hub
@@ -105,7 +104,7 @@ Done when the tabs render for `ai-developer` and `validate.sh` passes.
 - Operator defaults and hook-patched fields can make `070-rhdh` OutOfSync while
   healthy: `docs/TROUBLESHOOTING.md#red-hat-developer-hub-is-healthy-but-stage-070-is-outofsync`.
 
-## Official documentation (Developer Hub 1.10)
+## Official documentation
 
 | Topic | Section |
 |---|---|

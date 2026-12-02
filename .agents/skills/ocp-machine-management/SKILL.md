@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: ocp
-  docs-version: "4.22"
   skill-group: "OpenShift Platform"
 description: >
   Use when reviewing, regenerating or scaling the Stage 020 AWS GPU MachineSets
@@ -90,7 +89,7 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 - Missing GPU nodes: `docs/TROUBLESHOOTING.md#gpu-nodes-do-not-appear`,
   `docs/TROUBLESHOOTING.md#demo-was-restarted-with-zero-gpu-nodes`.
 
-## Official documentation (OpenShift Container Platform 4.22)
+## Official documentation
 
 | Topic | Section |
 |---|---|

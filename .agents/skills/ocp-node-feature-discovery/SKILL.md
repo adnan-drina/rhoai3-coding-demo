@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.1
   product: ocp
-  docs-version: "4.22"
   skill-group: "OpenShift Platform"
 description: >
   Use when reviewing or changing the Stage 020 Node Feature Discovery component
@@ -80,7 +79,7 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 - With GPU pools at zero there are no GPU labels to check; resume a pool
   first (`resume-gpu-demo`).
 
-## Official documentation (OpenShift Container Platform 4.22)
+## Official documentation
 
 | Topic | Section |
 |---|---|

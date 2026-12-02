@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.1
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when planning or reviewing the platform a fresh environment needs before
@@ -78,7 +77,7 @@ Product versions and documentation versions: `.agents/references/red-hat-doc-map
 - The supported-configurations and lifecycle articles are Customer Portal
   pages, not versioned docs: quote the date you read them.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

@@ -2,7 +2,7 @@
 name: project-red-hat-doc-skill-authoring
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.1.0
   skill-group: "Project Structure"
 description: >
   Create, update, or convert a Red Hat product skill (rhoai-*, ocp-*,
@@ -31,8 +31,9 @@ routing registry is `.agents/references/red-hat-doc-map.yaml`; the checker is
   material (working configuration, repo patterns); never copied product text.
 - No `official-doc-extraction.md`, no `source-capture.md`. Provenance goes into
   the map route: `sections` (anchor ids) and `reviewed: {version, date}`.
-- Frontmatter `metadata.product` (map key) and `metadata.docs-version` (the
-  version the skill was reviewed against; must equal the map's docs_version).
+- Frontmatter `metadata.product` (map key). No version in frontmatter or
+  headings: the version lives once in the map and in each link URL, and the
+  checker refuses a `metadata.docs-version` copy.
 - Body sections, in this order: When to use; Repo decisions (table: decision,
   path under `gitops/` or `scripts/`, official section link); Procedure (repo
   commands and validation); Pitfalls; Official documentation (table of
@@ -90,10 +91,22 @@ make a version bump a checkable worklist. Not legal advice.
 
 ## Upgrading a product version
 
-Follow `route_update_rules.when_upgrading_product` in the map: Git pin first,
-then `docs_version`, then the checker's worklist (each skill and README link
-behind), then re-read release notes and cited sections and bump each skill's
-`docs-version`.
+Follow `route_update_rules.when_upgrading_product` in the map, driven by
+the worklist:
+
+```bash
+python3 .agents/tools/check-doc-links.py --upgrade <family> --to <x.y>
+```
+
+It lists, for the current version: (1) the Git pin to move first, then the
+map's `docs_version`; (2) every link that carries the version, per file;
+(3) the routes reviewed at it; (4) every version-specific statement (a
+version number of the product's major outside a URL) in the family's skills
+and its rule file. Rewrite the links and check each anchor with
+`redhat_docs_fetch` at the new version; re-read the release notes and each
+route's sections and set `reviewed`; re-read each statement in (4) and keep,
+update or delete it. Run the worklist again before and after: (4) should
+shrink to statements that are still true.
 
 ## Inventory
 

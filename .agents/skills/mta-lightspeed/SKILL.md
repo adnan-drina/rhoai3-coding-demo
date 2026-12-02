@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.1.0
   product: mta
-  docs-version: "8.3"
   skill-group: "Application Modernization"
 description: >
   Use when changing, reviewing, or debugging Red Hat Developer Lightspeed for
@@ -81,7 +80,7 @@ Preview. Detailed record: `gitops/stages/070-advanced-app-platform/070-mta/READM
 - Models may be stopped during platform work: a failed inference is not a
   configuration verdict until models run and the functional checks pass.
 
-## Official documentation (MTA 8.3)
+## Official documentation
 
 | Topic | Section |
 |---|---|

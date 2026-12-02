@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.1
   product: ocp_lightspeed
-  docs-version: "2.0"
   skill-group: "OpenShift Platform"
 description: >
   Use when someone wants to change OpenShift Lightspeed's OLSConfig on the demo
@@ -72,7 +71,7 @@ sections. Take field names from the OLSConfig API reference, never from memory.
   `top_p 0.95` and `frequency_penalty 1.03`; `openai` uses the Responses API
   (no OLSConfig switch). Probe a candidate model with that exact shape first.
 
-## Official documentation (OpenShift Lightspeed, "2.0" set)
+## Official documentation
 
 | Topic | Section |
 |---|---|

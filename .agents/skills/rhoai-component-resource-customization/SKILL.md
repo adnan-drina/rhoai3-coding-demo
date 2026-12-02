@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when someone wants to change CPU or memory requests or limits of an
@@ -63,7 +62,7 @@ resources. Product behavior is in the linked OpenShift AI 3.5 sections.
 - The documented Deployment list may not match every 3.5 component this demo
   enables (AIGateway, OGX, MLflow); check the live names.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

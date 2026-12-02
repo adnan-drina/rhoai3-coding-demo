@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when deploying, stopping, or querying a model in this repo outside the
@@ -86,7 +85,7 @@ OpenShift AI 3.5 sections. Detailed record:
   chapter does not name it (only the model cache chapter does, for
   `LocalModelCache`, [Precache][precache]); verify after upgrades.
 
-## Official documentation (RHOAI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.1
   product: ocp
-  docs-version: "4.22"
   skill-group: "OpenShift Platform"
 description: >
   Use when reviewing or changing how this repo installs and configures Red Hat
@@ -79,7 +78,7 @@ in `.agents/rules/gitops.md`; the bootstrap is run by
 - A new z-stream on `gitops-1.21` installs automatically; a new minor needs a
   reviewed channel change.
 
-## Official documentation (OpenShift GitOps 1.21)
+## Official documentation
 
 | Topic | Section |
 |---|---|

@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: ocp_pipelines
-  docs-version: "1.24"
   skill-group: "OpenShift Platform"
 description: >
   Use when explaining, changing or debugging this demo's Tekton delivery path:
@@ -97,7 +96,7 @@ and project-enrollment/" and "How").
   project Tasks do not set; read [Quota alternatives][quota-alt] first.
 - RHOAI "AI pipelines" are Kubeflow Pipelines, not Tekton (`rhoai-ai-pipelines`).
 
-## Official documentation (OpenShift Pipelines 1.24)
+## Official documentation
 
 | Topic | Section |
 |---|---|

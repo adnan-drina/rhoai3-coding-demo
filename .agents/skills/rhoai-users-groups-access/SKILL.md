@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when reviewing or changing who can use OpenShift AI in this demo: the
@@ -84,7 +83,7 @@ Paths in the table are relative to `gitops/stages/010-openshift-ai-platform-foun
 - An LDAP identity provider needs group sync before its groups can be used
   ([Add users to user groups][add-users]).
 
-## Official documentation (RHOAI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

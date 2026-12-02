@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhcl
-  docs-version: "1.4"
   skill-group: "Connectivity Link"
 description: >
   Use when working on Connectivity Link observability in this demo: the
@@ -58,7 +57,7 @@ README; correlation uses `x-request-id` ([Request correlation][corr]).
 - Setting `observability.enable: false` removes the operator-made monitors;
   the usage views then go empty.
 
-## Official documentation (Connectivity Link 1.4)
+## Official documentation
 
 | Topic | Section |
 |---|---|

@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: ocp
-  docs-version: "4.22"
   skill-group: "OpenShift Platform"
 description: >
   Use when reviewing or changing how this repo uses the OpenShift internal image
@@ -73,7 +72,7 @@ and `gitops/stages/050-model-evaluation/050-oci-export/README.md`.
   (`docs/TROUBLESHOOTING.md#red-hat-registry-outage-starves-scaffolded-project-provisioning`).
 - Build refusals in Stage 070: `docs/TROUBLESHOOTING.md#stage-070-internal-registry-build-refuses`.
 
-## Official documentation (OCP 4.22)
+## Official documentation
 
 | Topic | Section |
 |---|---|

@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.1.0
   product: rhdh
-  docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when working with this demo's Developer Hub software catalog and
@@ -79,7 +78,7 @@ sections. Detailed record: `gitops/stages/070-advanced-app-platform/070-rhdh/REA
 - Do not "fix" a missing entity by registering it in the UI: developers are
   denied and admin registrations bypass the pinned bundle.
 
-## Official documentation (Developer Hub 1.10)
+## Official documentation
 
 | Topic | Section |
 |---|---|

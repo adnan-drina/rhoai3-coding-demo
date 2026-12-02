@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhdh
-  docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when changing or debugging this demo's Red Hat Developer Hub
@@ -106,7 +105,7 @@ Helm-only examples map to the Operator objects in Git as follows
 - OutOfSync while healthy: narrow `ignoreDifferences` only, never the whole
   spec (`docs/TROUBLESHOOTING.md#red-hat-developer-hub-is-healthy-but-stage-070-is-outofsync`); day-2 notes in `docs/OPERATIONS.md#stage-070--developer-hub-rhdh-component`.
 
-## Official documentation (Developer Hub 1.10)
+## Official documentation
 
 | Topic | Section |
 |---|---|

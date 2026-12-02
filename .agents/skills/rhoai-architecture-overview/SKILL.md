@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when writing or reviewing an architecture narrative or a namespace layout
@@ -82,7 +81,7 @@ Workshop architecture lives in `README.md` and the stage list in `AGENTS.md`
 - Do not count catalog entries or dashboard tiles as deployed components
   (`docs/OPERATIONS.md`, Ownership and stage boundaries).
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

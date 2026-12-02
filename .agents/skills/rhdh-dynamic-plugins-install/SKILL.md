@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhdh
-  docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when adding, removing, pinning or debugging a Developer Hub dynamic
@@ -94,7 +93,7 @@ Done when `validate.sh` passes and the plugin's tab or card renders for
   [Preinstalled plugins][pre] and [Deprecated plugins][deprecated] on every
   RHDH minor upgrade (`rhdh-upgrade`).
 
-## Official documentation (Developer Hub 1.10)
+## Official documentation
 
 | Topic | Section |
 |---|---|

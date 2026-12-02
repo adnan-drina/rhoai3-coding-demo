@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when changing, reviewing, or debugging Stage 040 Models-as-a-Service
@@ -104,7 +103,7 @@ repo lessons not in Git live in `references/working-configuration.md`.
 - Generated `AuthPolicy`/`TokenRateLimitPolicy` are controller output; never
   patch them (`rhcl-configure`).
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

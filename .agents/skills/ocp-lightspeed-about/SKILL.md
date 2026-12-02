@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 4.0.0
   product: ocp_lightspeed
-  docs-version: "2.0"
   skill-group: "OpenShift Platform"
 description: >
   Use when explaining OpenShift Lightspeed on this demo cluster: the console AI
@@ -89,7 +88,7 @@ set and the observed operator versions live in
 - An API call can fail for authentication or RBAC reasons that look like
   service faults; read [API authentication requirements][authmatrix].
 
-## Official documentation (OpenShift Lightspeed, "2.0" set)
+## Official documentation
 
 | Topic | Section |
 |---|---|

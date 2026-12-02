@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: ocp_pipelines
-  docs-version: "1.24"
   skill-group: "OpenShift Platform"
 description: >
   Use when reviewing or changing how this demo installs and configures Red Hat
@@ -85,7 +84,7 @@ OpenShift Pipelines 1.24 sections. Detailed record:
 - The Subscription sets no `startingCSV` (see Repo decisions); the validator
   enforces the minor, not the patch.
 
-## Official documentation (OpenShift Pipelines 1.24)
+## Official documentation
 
 | Topic | Section |
 |---|---|

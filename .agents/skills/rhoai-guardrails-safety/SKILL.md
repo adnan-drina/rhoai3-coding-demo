@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.1
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when changing or reviewing runtime guardrails in this repo: the Stage 040
@@ -102,7 +101,7 @@ qualification candidate) are declared in Git; see Repo decisions. Detailed recor
   ConfigMap per `nemoConfigs` entry (several mount at the same path); with
   `enable-auth`, callers need unnamed `get` on services in the project.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

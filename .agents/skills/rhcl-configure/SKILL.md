@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhcl
-  docs-version: "1.4"
   skill-group: "Connectivity Link"
 description: >
   Use when explaining what Connectivity Link (Kuadrant) does in this demo (only
@@ -72,7 +71,7 @@ Connectivity Link 1.4 sections.
 - GRPCRoute policy attachment is Technology Preview in 1.4 and excludes
   TokenRateLimitPolicy ([GRPCRoute][grpc]).
 
-## Official documentation (Connectivity Link 1.4)
+## Official documentation
 
 | Topic | Section |
 |---|---|

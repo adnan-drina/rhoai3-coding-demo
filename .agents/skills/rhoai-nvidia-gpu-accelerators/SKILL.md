@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.1
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when reviewing or changing Stage 020 NVIDIA GPU enablement for OpenShift
@@ -77,7 +76,7 @@ OpenShift AI 3.5 sections. Detailed record:
   no nodes: `docs/TROUBLESHOOTING.md#gpu-nodes-do-not-appear`.
 - With pools at zero the `ClusterPolicy` still reports `ready`; check nodes.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.1
   product: ocp
-  docs-version: "4.22"
   skill-group: "OpenShift Platform"
 description: >
   Use when reviewing the OpenShift AI-workload operators this repo installs: the
@@ -85,7 +84,7 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
   integration; treat missing Workloads as a warning
   (`docs/TROUBLESHOOTING.md#private-models-do-not-produce-kueue-workloads`).
 
-## Official documentation (OpenShift Container Platform 4.22)
+## Official documentation
 
 | Topic | Section |
 |---|---|

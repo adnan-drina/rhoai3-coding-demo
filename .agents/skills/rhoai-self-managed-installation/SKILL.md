@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when reviewing or changing how Stage 010 installs and upgrades Red Hat
@@ -44,7 +43,7 @@ OpenShift AI 3.5 sections. Detailed record:
 | Version-pinned minor channel (not rolling `stable` or `fast`), so a minor upgrade is a reviewed Git change | `010-rhoai-operator/subscription.yaml` (`spec.channel`) | [Update channels][channels] |
 | `installPlanApproval: Automatic`: z-streams within the minor install without review; the CLI example sets no approval mode (recorded as a justified deviation) | `010-rhoai-operator/subscription.yaml` | [Install the Operator by using the CLI][op-cli] |
 | Fail-closed policy gate: the channel must match, the installed version must be at least the policy minimum and inside the same minor; no `startingCSV` | `rhods-operator` entry of `OPERATOR_POLICY`, `check_operator_policy` in `scripts/lib.sh` (called by `deploy.sh` and `validate.sh`) | [Update channels][channels] |
-| The `docs-version` of every `rhoai-*` skill follows the channel's minor | `.agents/references/red-hat-doc-map.yaml` (`products.rhoai.docs_version`) | n/a (repo convention) |
+| The documentation version of every `rhoai-*` link follows the channel's minor | `.agents/references/red-hat-doc-map.yaml` (`products.rhoai.docs_version`) | n/a (repo convention) |
 | Platform runs OCP 4.22; the install guide lists a narrower range, the supported-configurations matrix includes 4.22 | `docs/PLATFORM_BASELINE.md` | [Platform requirements][platform-req] |
 
 ## Procedure
@@ -91,7 +90,7 @@ OpenShift AI 3.5 sections. Detailed record:
 - CSV stuck or vanished: `docs/TROUBLESHOOTING.md#operator-csv-not-succeeded`,
   `docs/TROUBLESHOOTING.md#operator-subscription-claims-a-csv-that-no-longer-exists`.
 
-## Official documentation (RHOAI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

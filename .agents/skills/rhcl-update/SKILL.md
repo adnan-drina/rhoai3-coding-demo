@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhcl
-  docs-version: "1.4"
   skill-group: "Connectivity Link"
 description: >
   Use when updating Red Hat Connectivity Link in this demo: z-stream updates on
@@ -94,7 +93,7 @@ Connectivity Link 1.4 sections.
 - `openshift-operators` is shared: one InstallPlan can move the whole Kuadrant
   family at once.
 
-## Official documentation (Connectivity Link 1.4)
+## Official documentation
 
 | Topic | Section |
 |---|---|

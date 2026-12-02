@@ -22,7 +22,7 @@ docs_url_template: "https://docs.redhat.com/en/documentation/{docs_slug}/{docs_v
 
 # Families whose skills follow the thin-skill contract (no copied documentation,
 # no official-doc-extraction.md, no source-capture.md, frontmatter product and
-# docs-version). The checker fails on findings in these families and only
+# no version copy). The checker fails on findings in these families and only
 # reports findings in the others.
 converted_families:
   - mta
@@ -2891,7 +2891,10 @@ route_update_rules:
   when_upgrading_product:
     - Change the Git pin (Subscription channel, startingCSV or operator policy) first.
     - Set docs_version here to the same minor; the checker fails until both agree.
-    - Run .agents/tools/check-doc-links.py; it lists every skill and README link behind.
-    - Re-read the release notes and each cited section, adjust repo decisions and
-      pitfalls, fix renamed book slugs and anchors, then bump each skill's docs-version.
+    - Run .agents/tools/check-doc-links.py --upgrade <family> before the change; it lists
+      the pin, every link at the old version, the routes reviewed at it and every
+      version-specific statement in the family's skills and rule file.
+    - Rewrite the links, check each anchor at the new version, re-read the release notes
+      and each route's sections (set reviewed), and keep, update or delete each listed
+      statement. Skills carry no version of their own.
     - Prefer updating existing skills over creating versioned skill names.

@@ -60,13 +60,13 @@ cited_products:
 ODF_URL = "https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html/managing_hybrid_and_multicloud_resources/object-bucket-claim"
 
 
-def skill(name: str, product: str, version: str, body: str = "") -> str:
+def skill(name: str, product: str, version: str = "", body: str = "") -> str:
+    copy = f'\n          docs-version: "{version}"' if version else ""
     return textwrap.dedent(f"""\
         ---
         name: {name}
         metadata:
-          product: {product}
-          docs-version: "{version}"
+          product: {product}{copy}
         description: test skill
         ---
 
@@ -84,8 +84,8 @@ class Fixture:
                    "apiVersion: operators.coreos.com/v1alpha1\nkind: Subscription\nspec:\n  channel: stable-4.22\n")
         self.write("scripts/policy.py", "minimum={'rhcl-operator':'1.4.3'}\n")
         self.write(".agents/skills/odf-object-bucket-claims/SKILL.md",
-                   skill("odf-object-bucket-claims", "odf", "4.22", f"See [OBC]({ODF_URL}).\n"))
-        self.write(".agents/skills/rhcl-about/SKILL.md", skill("rhcl-about", "rhcl", "1.4"))
+                   skill("odf-object-bucket-claims", "odf", body=f"See [OBC]({ODF_URL}).\n"))
+        self.write(".agents/skills/rhcl-about/SKILL.md", skill("rhcl-about", "rhcl"))
         self.write("AGENTS.md", "Use the `odf-object-bucket-claims` skill.\n")
 
     def write(self, rel: str, text: str) -> None:
@@ -128,10 +128,10 @@ class CheckDocLinksTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("failing=0", out)
 
-    def test_stale_skill_version_fails_converted_family(self):
+    def test_docs_version_copy_fails_converted_family(self):
         self.fx.write(".agents/skills/odf-object-bucket-claims/SKILL.md",
-                      skill("odf-object-bucket-claims", "odf", "4.20"))
-        self.assertIn(("STALE", "odf"), self.fx.codes())
+                      skill("odf-object-bucket-claims", "odf", "4.22"))
+        self.assertIn(("FRONTMATTER", "odf"), self.fx.codes())
         self.assertEqual(self.fx.run()[0], 1)
         self.assertEqual(self.fx.run("--report")[0], 0)
 
@@ -218,7 +218,7 @@ class CheckDocLinksTest(unittest.TestCase):
         self.assertEqual(found, [("MISSING-SKILL", "odf")] * 3 + [("UNROUTED", "odf")])
 
     def test_skill_size(self):
-        self.fx.write(".agents/skills/rhcl-about/SKILL.md", skill("rhcl-about", "rhcl", "1.4", "line\n" * 200))
+        self.fx.write(".agents/skills/rhcl-about/SKILL.md", skill("rhcl-about", "rhcl", body="line\n" * 200))
         self.assertIn(("SKILL-SIZE", "rhcl"), self.fx.codes())
 
     def test_brief_hides_unconverted_lines(self):
@@ -231,7 +231,7 @@ class CheckDocLinksTest(unittest.TestCase):
         self.fx.write(".agents/references/red-hat-doc-map.yaml",
                       MAP.replace("converted_families: [odf]",
                                   "converted_families: [odf]\nconverted_skills: [" + ", ".join(names) + "]"))
-        self.fx.write(".agents/skills/rhcl-other/SKILL.md", skill("rhcl-other", "rhcl", "1.4"))
+        self.fx.write(".agents/skills/rhcl-other/SKILL.md", skill("rhcl-other", "rhcl"))
         self.fx.write(".agents/references/red-hat-doc-map.yaml",
                       (self.fx.root / ".agents/references/red-hat-doc-map.yaml").read_text().replace(
                           "            skill: rhcl-about\n",
@@ -252,8 +252,8 @@ class CheckDocLinksTest(unittest.TestCase):
     def test_converted_skill_link_version_fails(self):
         self.convert_skills("rhcl-about")
         self.fx.write(".agents/skills/rhcl-about/SKILL.md", skill(
-            "rhcl-about", "rhcl", "1.4",
-            "https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.3/html/x\n"))
+            "rhcl-about", "rhcl",
+            body="https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.3/html/x\n"))
         self.assertEqual(self.fx.run()[0], 1)
 
     def test_partial_family_pin_mismatch_fails(self):
@@ -265,6 +265,23 @@ class CheckDocLinksTest(unittest.TestCase):
         self.convert_skills("rhcl-gone")
         self.assertIn(("MISSING-SKILL", "rhcl"), self.fx.codes())
         self.assertEqual(self.fx.run()[0], 1)
+
+    def test_upgrade_worklist(self):
+        self.fx.write(".agents/skills/odf-object-bucket-claims/SKILL.md", skill(
+            "odf-object-bucket-claims", "odf",
+            body=f"See [OBC]({ODF_URL}).\nOn 4.22.3 the claim needs a label.\nKeep 3 replicas.\n"))
+        self.fx.write(".agents/rules/odf.md", "ODF 4.20 retired the old class.\n")
+        self.fx.write("stages/010-x/README.md", ODF_URL + "\n")
+        code, out = self.fx.run("--upgrade", "odf", "--to", "4.23")
+        self.assertEqual(code, 0, out)
+        self.assertIn("odf docs_version 4.22 -> 4.23", out)
+        self.assertIn("links at 4.22: 2 in 2 files", out)
+        self.assertIn("routes reviewed at 4.22: 0 of 2", out)
+        self.assertIn("version-specific statements: 2", out)
+        self.assertIn("SKILL.md:11: On 4.22.3", out)
+        self.assertIn(".agents/rules/odf.md:1:", out)
+        self.assertNotIn("See [OBC]", out)
+        self.assertIn("unknown family", self.fx.run("--upgrade", "nope")[1])
 
     def test_live_classification(self):
         answers = {

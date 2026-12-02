@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when workbench code reads or writes the repo's ODF S3 buckets through an
@@ -71,7 +70,7 @@ OpenShift AI 3.5 sections. Detailed records:
   notebook `create_bucket` call; never delete an OBC-owned bucket from a notebook.
 - Authenticated S3 operations are not covered by any validate script.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

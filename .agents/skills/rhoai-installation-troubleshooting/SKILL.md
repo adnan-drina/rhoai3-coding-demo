@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.1
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when Stage 010 cannot install or start OpenShift AI: the rhods-operator
@@ -94,7 +93,7 @@ After the OpenShift safety guard in `AGENTS.md`:
   reverts them. Fix the manifest or the Application.
 - A CSV `Succeeded` does not prove the DSC is Ready; check both.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

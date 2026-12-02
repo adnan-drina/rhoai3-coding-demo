@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhdh
-  docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when explaining what Red Hat Developer Hub does in this demo and how the
@@ -91,7 +90,7 @@ map routes them with status `not-deployed`.
 - Roles created in the Web UI are not in Git and are contradicted by the CSV
   file; change `rbac-policy.yaml` instead (`rhdh-authorization`).
 
-## Official documentation (Developer Hub 1.10)
+## Official documentation
 
 | Topic | Section |
 |---|---|

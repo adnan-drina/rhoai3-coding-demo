@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when reviewing or changing the OpenShift AI HardwareProfile objects of
@@ -83,7 +82,7 @@ The `default-profile` HardwareProfile is created by OpenShift AI and is not in G
 - Profiles appear in the dashboard only while `disableKueue: false`
   (`gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml`).
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

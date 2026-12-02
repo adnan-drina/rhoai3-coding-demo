@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "Demo Environment"
 description: >
   Diagnose and fix problems in this RHOAI 3.5 demo. Use when a stage
@@ -86,7 +85,7 @@ If one diagnostic cycle does not resolve it: report what was tried, the exact
 errors and `oc` output, what could not be validated, and the next manual
 checks. Say "Not validated against a live cluster" when no cluster was used.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Area | Book |
 |---|---|

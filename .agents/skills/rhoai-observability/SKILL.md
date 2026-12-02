@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.1.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when reviewing or changing the native OpenShift AI observability stack in
@@ -82,7 +81,7 @@ Paths are relative to `gitops/stages/010-openshift-ai-platform-foundation/` unle
   `docs/TROUBLESHOOTING.md#rhoai-monitoring-prometheus-stuck-in-init`,
   `docs/TROUBLESHOOTING.md#observability-dashboards-show-empty-gpu-inter-token-latency-or-error-rate-panels`.
 
-## Official documentation (RHOAI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

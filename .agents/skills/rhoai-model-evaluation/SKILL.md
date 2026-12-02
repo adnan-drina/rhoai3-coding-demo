@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when deciding what "good enough" means for a coding model in this repo:
@@ -86,7 +85,7 @@ skill are not in this repo and are not used (LM-Eval is deprecated in 3.5).
 - `intents` must not set `sdg_max_tokens` on 3.5.2: the provider rebuilds the
   SDG block without its model and the step fails.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

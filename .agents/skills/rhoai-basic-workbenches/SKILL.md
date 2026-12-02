@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when someone starts, uses or administers an OpenShift AI basic workbench
@@ -97,7 +96,7 @@ OpenShift AI 3.5 sections. Detailed record:
 - Do not look for a cluster-wide toleration setting; hardware profiles replaced
   it ([Workbench pod tolerations][tol]).
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

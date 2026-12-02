@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: ocp_devspaces
-  docs-version: "3.31"
   skill-group: "OpenShift Platform"
 description: >
   Use when explaining Dev Spaces 3.31 architecture as this demo uses it
@@ -88,7 +87,7 @@ Dev Spaces 3.31 topics. Detailed record:
 - Namespace-wide Secret writers remain in `wksp-ai-developer` (README
   Alignment table, "Least privilege").
 
-## Official documentation (Dev Spaces 3.31)
+## Official documentation
 
 | Topic | Section |
 |---|---|

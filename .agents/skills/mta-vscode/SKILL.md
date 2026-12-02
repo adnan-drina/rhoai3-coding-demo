@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: mta
-  docs-version: "8.3"
   skill-group: "Application Modernization"
 description: >
   Use when the MTA VS Code extensions in Dev Spaces migration workspaces
@@ -85,7 +84,7 @@ extension pack, in its own image and template:
 - A missing Hub URL refuses the migration template rather than producing a
   workspace without Hub access.
 
-## Official documentation (MTA 8.3)
+## Official documentation
 
 | Topic | Section |
 |---|---|

@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: mta
-  docs-version: "8.3"
   skill-group: "Application Modernization"
 description: >
   Use when reviewing or changing how this demo installs Migration Toolkit for
@@ -93,7 +92,7 @@ MTA 8.3 sections. Detailed record:
 - The operator owns the Hub, UI, `kai-db`, `llm-proxy`, `agentic-controller`,
   the Route and its NetworkPolicies; never add them to Git.
 
-## Official documentation (MTA 8.3)
+## Official documentation
 
 | Topic | Section |
 |---|---|

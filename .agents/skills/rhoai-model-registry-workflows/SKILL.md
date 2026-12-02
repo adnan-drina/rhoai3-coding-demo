@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when registering or reading records in `demo-registry`: the Stage 040
@@ -81,7 +80,7 @@ records).
 - The registry API also accepts metric artifacts and experiment runs, but the
   3.5 dashboard does not render them; use version custom properties.
 
-## Official documentation (RHOAI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

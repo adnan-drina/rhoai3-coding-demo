@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: mta
-  docs-version: "8.3"
   skill-group: "Application Modernization"
 description: >
   Use when writing or reviewing custom MTA 8.3 YAML rules in this demo: the
@@ -60,7 +59,7 @@ Thin skill: repo decisions and pitfalls here, rule syntax in the linked MTA
   (MTA-6530 in the 8.3.0 [known issues][known]); do not rely on such a rule as
   a gate.
 
-## Official documentation (MTA 8.3)
+## Official documentation
 
 | Topic | Section |
 |---|---|

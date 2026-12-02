@@ -327,7 +327,6 @@ class Inventory:
                 "skill": name,
                 "group": fm.get("metadata.skill-group", ""),
                 "product": fm.get("metadata.product", fm.get("metadata.platform-family", "")),
-                "docs_version": fm.get("metadata.docs-version", ""),
                 "version": fm.get("metadata.version", ""),
                 "skill_md_lines": text.count("\n") + 1,
                 "files": len(files),

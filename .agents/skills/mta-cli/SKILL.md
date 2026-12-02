@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: mta
-  docs-version: "8.3"
   skill-group: "Application Modernization"
 description: >
   Use when running or reviewing MTA command-line analysis in this demo: the
@@ -79,7 +78,7 @@ and the Stage 130 scaffold skill
 - Image, CLI and VSIX versions drift independently; see
   `docs/TROUBLESHOOTING.md#stage-070-workspace-tools-or-mta-ai-are-unavailable`.
 
-## Official documentation (MTA 8.3)
+## Official documentation
 
 | Topic | Section |
 |---|---|

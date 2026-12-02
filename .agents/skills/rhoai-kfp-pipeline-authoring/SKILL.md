@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when writing, changing or reviewing KFP v2 pipeline code in this repo:
@@ -81,7 +80,7 @@ OpenShift AI 3.5 sections. Pipeline server and runs: `rhoai-ai-pipelines`.
 - All with fixes:
   `docs/TROUBLESHOOTING.md#qualification-pipeline-run-shows-no-logs-empty-inputs-or-unopenable-artifacts`.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

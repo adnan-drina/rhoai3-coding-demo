@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.1.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when operating or monitoring deployed models in this repo: the vLLM
@@ -80,7 +79,7 @@ OpenShift AI 3.5 sections. Detailed record:
 - The book's Grafana chapter does not apply here; use the Observability page.
 - Do not route vLLM traces to a project collector or MLflow: the platform collector and Tempo are the documented path, and vLLM spans carry no prompts for MLflow to show.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

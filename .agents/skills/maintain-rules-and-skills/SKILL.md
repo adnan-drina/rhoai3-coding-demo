@@ -2,7 +2,7 @@
 name: maintain-rules-and-skills
 metadata:
   author: rhoai3-coding-demo
-  version: 3.5.0
+  version: 3.6.0
   platform-family: "rhoai"
   platform-baseline: "repo"
   ocp-baseline: "repo"
@@ -97,7 +97,8 @@ looser.
 
 - `name` in frontmatter MUST match the parent folder name
 - Include `metadata` with `version` and `skill-group`; product skills add
-  `product` and `docs-version` (see `project-red-hat-doc-skill-authoring`)
+  `product` (see `project-red-hat-doc-skill-authoring`); never a copy of the
+  map's version
 - Write "pushy" descriptions: enumerate specific scenarios, not generic triggers
 - Include negative triggers: "Do NOT use for X (use Y instead)"
 - Use `disable-model-invocation: true` for destructive operations
@@ -118,8 +119,9 @@ For skills backed by official Red Hat documentation (every product family in
 3. Do not add `references/official-doc-extraction.md` or
    `references/source-capture.md`; provenance goes into the map route
    (`sections`, `reviewed`)
-4. Frontmatter carries `metadata.product` and `metadata.docs-version`; the
-   version itself lives once, in the map, checked against its Git pin
+4. Frontmatter carries `metadata.product` only; the version lives once, in
+   the map, checked against its Git pin. Upgrade a product with
+   `check-doc-links.py --upgrade <family>`
 5. Do not create nested skill folders that mirror Red Hat documentation categories
 6. Run `python3 .agents/tools/check-doc-links.py --family <family>`
 

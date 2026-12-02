@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.1.0
   product: rhdh
-  docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when changing what developers see in this demo's Red Hat Developer Hub:
@@ -72,7 +71,7 @@ Paths are under `gitops/stages/070-advanced-app-platform/`.
 - `FACTORY_MAAS_ROUTE_MISSING` from the parked `app-migration` template:
   `docs/TROUBLESHOOTING.md#migration-workspace-creation-fails-with-factory_maas_route_missing`.
 
-## Official documentation (Developer Hub 1.10)
+## Official documentation
 
 | Topic | Section |
 |---|---|

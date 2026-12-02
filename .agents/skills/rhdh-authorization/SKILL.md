@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.1
   product: rhdh
-  docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when changing or reviewing who may do what in this demo's Red Hat
@@ -70,7 +69,7 @@ Paths are under `gitops/stages/070-advanced-app-platform/`.
   were retired; they are in git history at `82092e01`. Review any intentional
   change against the RBAC policy file directly.
 
-## Official documentation (Developer Hub 1.10)
+## Official documentation
 
 | Topic | Section |
 |---|---|

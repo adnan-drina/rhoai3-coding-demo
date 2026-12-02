@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when reviewing or changing how OpenShift AI trusts certificates in this
@@ -77,7 +76,7 @@ certificates and skipped TLS verification in scripts are accepted
   `050-model-qualification/pipeline-server.yaml`; the DSPA CA field is separate
   ([Certificate for pipelines][pipelines]).
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

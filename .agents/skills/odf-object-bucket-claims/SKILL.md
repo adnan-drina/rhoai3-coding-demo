@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.1.0
   product: odf
-  docs-version: "4.22"
   skill-group: "OpenShift Data Foundation"
 description: >
   Use when adding, reviewing, or debugging an ObjectBucketClaim in this demo:
@@ -73,7 +72,7 @@ Existing claims to copy from:
 - Generated Secrets are owned by the OBC; an OBC that already has another
   owner or tracking id is refused by `stages/010-openshift-ai-platform-foundation/deploy.sh --component 010-sandbox-storage`.
 
-## Official documentation (ODF 4.22)
+## Official documentation
 
 | Topic | Section |
 |---|---|

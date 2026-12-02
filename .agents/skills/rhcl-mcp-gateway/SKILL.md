@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhcl
-  docs-version: "1.4"
   skill-group: "Connectivity Link"
 description: >
   Use only when proposing central MCP governance for this demo with the
@@ -54,7 +53,7 @@ Link 1.4 MCP gateway books at task time; verify them there, not from memory.
 - `MCPServerRegistration.spec.prefix` replaced `toolPrefix` in 1.4: recreate
   old CRs, do not patch ([1.4 release notes][tp]).
 
-## Official documentation (Connectivity Link 1.4)
+## Official documentation
 
 | Topic | Section |
 |---|---|

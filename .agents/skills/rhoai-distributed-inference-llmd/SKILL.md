@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when reviewing, changing, or debugging the private model qwen3-8-27b
@@ -97,7 +96,7 @@ OpenShift AI 3.5 sections. Detailed record:
 - The checkpoint is not a Red Hat validated model; a successful load is
   compatibility only (`BACKLOG.md`).
 
-## Official documentation (RHOAI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

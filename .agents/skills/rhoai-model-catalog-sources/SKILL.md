@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when changing or reviewing the OpenShift AI Model Catalog or the
@@ -96,7 +95,7 @@ Paths start at `gitops/stages/030-private-model-serving/030-private-model-servin
 - Safety insights spinner:
   `docs/TROUBLESHOOTING.md#model-catalog-safety-and-security-insights-tab-spins-forever`.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

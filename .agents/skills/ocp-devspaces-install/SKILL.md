@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: ocp_devspaces
-  docs-version: "3.31"
   skill-group: "OpenShift Platform"
 description: >
   Use when reviewing or changing how this demo installs or upgrades Red Hat
@@ -86,7 +85,7 @@ Dev Spaces 3.31 topics. Detailed record:
 - Workspace start failures after install:
   `docs/TROUBLESHOOTING.md#red-hat-openshift-dev-spaces-workspace-does-not-start`.
 
-## Official documentation (Dev Spaces 3.31)
+## Official documentation
 
 | Topic | Section |
 |---|---|

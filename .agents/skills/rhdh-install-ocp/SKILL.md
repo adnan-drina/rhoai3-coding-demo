@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.1.0
   product: rhdh
-  docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when reviewing or changing how this demo installs Red Hat Developer Hub
@@ -80,7 +79,7 @@ Paths are relative to `gitops/stages/070-advanced-app-platform/` unless absolute
 - OutOfSync while healthy:
   `docs/TROUBLESHOOTING.md#red-hat-developer-hub-is-healthy-but-stage-070-is-outofsync`.
 
-## Official documentation (Developer Hub 1.10)
+## Official documentation
 
 | Topic | Section |
 |---|---|

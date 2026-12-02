@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when changing, reviewing or debugging the OpenShift AI pipeline server
@@ -95,7 +94,7 @@ OpenShift AI 3.5 sections. Detailed record:
 - The DSPA is created by a Job, so Argo CD neither prunes nor self-heals it
   (gap recorded in the component README).
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

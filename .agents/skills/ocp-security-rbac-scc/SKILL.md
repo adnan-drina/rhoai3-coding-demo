@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: ocp
-  docs-version: "4.22"
   skill-group: "OpenShift Platform"
 description: >
   Use when reviewing or changing RBAC, ServiceAccount permissions, SCC grants
@@ -76,7 +75,7 @@ are security-sensitive: include validation notes in the PR (`AGENTS.md`).
 - `edit` cannot change roles or bindings; developers needing that is a design
   change, not a fix.
 
-## Official documentation (OCP 4.22)
+## Official documentation
 
 | Topic | Section |
 |---|---|

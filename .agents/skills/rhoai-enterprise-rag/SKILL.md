@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when someone asks for an enterprise RAG application on OpenShift AI in
@@ -53,7 +52,7 @@ No embedding model or reranker is served by this repo.
 5. Record any non-Red Hat image or model as a demo exception in the stage
    README.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

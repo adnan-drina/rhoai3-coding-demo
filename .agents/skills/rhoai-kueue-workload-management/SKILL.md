@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.1
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when reviewing or changing how this demo integrates OpenShift AI with the
@@ -90,7 +89,7 @@ OpenShift AI 3.5 sections. Detailed record:
   `docs/TROUBLESHOOTING.md#stage-020-sync-hangs-on-job-enable-dsc-kueue-after-an-operator-update`;
   missing queues: `docs/TROUBLESHOOTING.md#kueue-or-gpuaas-queue-resources-are-missing`.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

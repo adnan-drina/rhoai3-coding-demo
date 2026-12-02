@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: ocp
-  docs-version: "4.22"
   skill-group: "OpenShift Platform"
 description: >
   Use when reviewing or changing OpenShift BuildConfig builds in this repo: the
@@ -75,7 +74,7 @@ Paths starting with `...` are under `gitops/stages/060-agent-runtime-and-agentop
 - Build pods run under the cluster's build SCC rules; do not grant privileged
   SCCs to make a Docker build pass ([Securing builds by strategy][securing]).
 
-## Official documentation (OCP 4.22)
+## Official documentation
 
 | Topic | Section |
 |---|---|

@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when reading OpenShift AI Operator logs (rhods-operator pods in
@@ -74,7 +73,7 @@ OpenShift AI 3.5 "View logs and audit records" sections.
 - Request bodies are only in audit records with `WriteRequestBodies` or a
   broader profile; this cluster's profile is not changed by the repo.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

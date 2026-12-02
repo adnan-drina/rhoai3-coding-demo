@@ -14,7 +14,8 @@ python3 .agents/tools/check-doc-links.py --versions
 
 `.agents/tools/check-doc-links.py` fails when a pin and the map disagree, and when a converted skill or a
 component README links to another documentation version. Upgrade a product by changing its pin, its
-`docs_version` and its skills in one change, then run the checker. Products with no Git pin (for example
+`docs_version` and its skills in one change, working from
+`check-doc-links.py --upgrade <family>` (pin, links, reviewed routes and version-specific statements). Products with no Git pin (for example
 OpenShift Lightspeed, which the environment provisioner installs) carry the reason in the map. OpenShift itself is
 installed outside Git; the map ties its documentation version to the Node Feature Discovery operator policy in
 `scripts/lib.sh`, because NFD ships one minor per OpenShift minor.
@@ -60,5 +61,5 @@ versions, annotations or operator settings.
 
 ## Skill metadata policy
 
-Product skills carry `metadata.product` and `metadata.docs-version` matching the map, and link to versioned
+Product skills carry `metadata.product`; the version lives only in the map and in each link. They link to versioned
 official sections instead of copying them. Author them with `project-red-hat-doc-skill-authoring`.

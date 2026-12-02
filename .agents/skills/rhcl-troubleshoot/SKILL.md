@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhcl
-  docs-version: "1.4"
   skill-group: "Connectivity Link"
 description: >
   Use when the MaaS Gateway or its Connectivity Link components misbehave:

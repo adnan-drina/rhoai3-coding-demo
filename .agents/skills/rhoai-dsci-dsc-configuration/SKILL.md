@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when reviewing or changing the OpenShift AI singletons owned by
@@ -75,7 +74,7 @@ OpenShift AI 3.5 sections. Detailed record:
   Kueue ([Install the distributed workloads components][dw]).
 - Git values for delegated fields apply only at first creation.
 
-## Official documentation (RHOAI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

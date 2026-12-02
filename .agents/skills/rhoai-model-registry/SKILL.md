@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when changing, reviewing or debugging the Stage 030 model registry
@@ -80,7 +79,7 @@ OpenShift AI 3.5 sections. Detailed record:
 - The registry history before Stage 030 owned it:
   `docs/OPERATIONS.md#stage-030`.
 
-## Official documentation (RHOAI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

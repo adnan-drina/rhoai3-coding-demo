@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.1.0
   product: rhdh
-  docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when guiding a developer or presenter through this demo's Developer
@@ -70,7 +69,7 @@ README `stages/070-advanced-app-platform/README.md`.
 - Coolstore missing from the catalog:
   `docs/TROUBLESHOOTING.md#red-hat-developer-hub-catalog-does-not-load-coolstore`.
 
-## Official documentation (Developer Hub 1.10)
+## Official documentation
 
 | Topic | Section |
 |---|---|

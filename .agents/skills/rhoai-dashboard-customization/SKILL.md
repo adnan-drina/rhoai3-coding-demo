@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when reviewing or changing the OdhDashboardConfig odh-dashboard-config
@@ -112,7 +111,7 @@ product behavior in the linked OpenShift AI 3.5 sections. Detailed record:
 - Read the AutoML task types and data limits in the guide before promising a
   data set.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

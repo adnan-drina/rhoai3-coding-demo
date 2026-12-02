@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 1.0.0
   product: rhdh
-  docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when changing, reviewing or using this demo's Developer Hub TechDocs:
@@ -89,7 +88,7 @@ renders the change.
   credentials outside Git, and a CI step that builds and publishes the site;
   that is a new design, not a config toggle.
 
-## Official documentation (Developer Hub 1.10)
+## Official documentation
 
 | Topic | Section |
 |---|---|

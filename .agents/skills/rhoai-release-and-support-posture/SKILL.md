@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.2
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when a README, slide, component Alignment table or PR in this repo says
@@ -77,7 +76,7 @@ official guidance" table.
 - A dashboard tile or catalog entry is not evidence that a feature is GA or
   installed.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

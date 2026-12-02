@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: ocp
-  docs-version: "4.22"
   skill-group: "OpenShift Platform"
 description: >
   Use when reviewing or changing block storage in this repo: PVCs and
@@ -71,7 +70,7 @@ object storage is ODF Multicloud Object Gateway (see the `odf-*` skills).
   ephemeral storage:
   `docs/TROUBLESHOOTING.md#pipeline-or-workspace-pods-evicted-for-ephemeral-storage`.
 
-## Official documentation (OpenShift Container Platform 4.22)
+## Official documentation
 
 | Topic | Section |
 |---|---|

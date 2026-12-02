@@ -40,7 +40,6 @@ metadata:
   author: rhoai3-coding-demo
   version: <skill semver>
   product: <map key>
-  docs-version: "<map docs_version>"
   skill-group: "<group above>"
 description: >
   <Repo-specific positive triggers; negative triggers naming the other skill.>

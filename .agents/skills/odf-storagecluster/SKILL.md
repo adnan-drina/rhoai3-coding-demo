@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: odf
-  docs-version: "4.22"
   skill-group: "OpenShift Data Foundation"
 description: >
   Use when reviewing, changing, upgrading, or troubleshooting the demo's
@@ -95,7 +94,7 @@ Subscription channel.
   documentation instructs it ([Troubleshooting][ts]).
 - `dbStorageClassName` must change on any non-AWS cluster.
 
-## Official documentation (ODF 4.22)
+## Official documentation
 
 | Topic | Section |
 |---|---|

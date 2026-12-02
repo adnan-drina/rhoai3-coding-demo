@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.1
   product: mta
-  docs-version: "8.3"
   skill-group: "Application Modernization"
 description: >
   Use when working with the MTA 8.3 Hub and web UI in this demo: Hub analysis,
@@ -75,7 +74,7 @@ MTA 8.3 UI guide. Native Agents are Developer Preview. Detailed record:
 - Missing Hub endpoint refuses the migration template:
   `docs/TROUBLESHOOTING.md#stage-070-workspace-tools-or-mta-ai-are-unavailable`.
 
-## Official documentation (MTA 8.3)
+## Official documentation
 
 | Topic | Section |
 |---|---|

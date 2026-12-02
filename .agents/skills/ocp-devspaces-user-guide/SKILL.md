@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: ocp_devspaces
-  docs-version: "3.31"
   skill-group: "OpenShift Platform"
 description: >
   Use when authoring or reviewing what runs inside Dev Spaces 3.31 workspaces
@@ -78,7 +77,7 @@ in the linked Dev Spaces 3.31 topics. Detailed record:
   `docs/TROUBLESHOOTING.md#pipeline-or-workspace-pods-evicted-for-ephemeral-storage`.
 - The UDI image is 3.29.1 under Dev Spaces 3.31 (recorded Gap).
 
-## Official documentation (Dev Spaces 3.31)
+## Official documentation
 
 | Topic | Section |
 |---|---|

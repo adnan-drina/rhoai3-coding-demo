@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when a user works inside an OpenShift AI workbench IDE (JupyterLab or
@@ -73,7 +72,7 @@ OpenShift AI 3.5 sections. Detailed record:
   `stages/010-openshift-ai-platform-foundation/deploy.sh`.
 - Never commit Git tokens, S3 credentials or MaaS keys from notebook output.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

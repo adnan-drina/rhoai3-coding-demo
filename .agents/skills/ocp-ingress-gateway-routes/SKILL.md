@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.1
   product: ocp
-  docs-version: "4.22"
   skill-group: "OpenShift Platform"
 description: >
   Use when reviewing or changing external access in this repo: the Stage 040
@@ -79,7 +78,7 @@ Paths starting with `gateway/` are under
 - Listener conflicts and status conditions are reported on the Gateway, not on
   the HTTPRoute alone ([Gateway status conditions][gw-status]).
 
-## Official documentation (OpenShift Container Platform 4.22)
+## Official documentation
 
 | Topic | Section |
 |---|---|

@@ -10,7 +10,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: <map product key, e.g. odf>
-  docs-version: "<map docs_version, e.g. 4.22>"
   skill-group: "<group from platform-skill-taxonomy.md>"
 description: >
   Use when <repo-specific situations, named resources and paths>. Do NOT use
@@ -20,7 +19,7 @@ description: >
 # <Title>
 
 Thin skill: repo decisions and pitfalls here, product behavior in the linked
-<Product> <docs-version> sections. Detailed record: `<component README path>`.
+<Product> sections. Detailed record: `<component README path>`.
 
 ## When to use
 
@@ -46,7 +45,7 @@ Thin skill: repo decisions and pitfalls here, product behavior in the linked
 - <product quirk or repo trap>, linked to [<section>][<ref>] or
   `docs/TROUBLESHOOTING.md#<anchor>`.
 
-## Official documentation (<Product> <docs-version>)
+## Official documentation
 
 | Topic | Section |
 |---|---|

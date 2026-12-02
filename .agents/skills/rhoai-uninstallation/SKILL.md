@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when the user explicitly wants to decommission OpenShift AI from a demo
@@ -82,7 +81,7 @@ outcome in `docs/OPERATIONS.md` when they are.
   review it by hand after uninstall.
 - Never commit backups, kubeconfigs or uninstall logs.
 
-## Official documentation (OpenShift AI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

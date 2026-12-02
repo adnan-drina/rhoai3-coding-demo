@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: ocp_pipelines
-  docs-version: "1.24"
   skill-group: "OpenShift Platform"
 description: >
   Use when reviewing or changing the security posture of this demo's Tekton
@@ -72,7 +71,7 @@ OpenShift Pipelines 1.24 sections. Detailed record:
 - Enabling Chains also needs signing secrets ([cosign key pair][cosign]); the
   backlog item still names the old pipeline `app-platform-push` (now `app-push`).
 
-## Official documentation (OpenShift Pipelines 1.24)
+## Official documentation
 
 | Topic | Section |
 |---|---|

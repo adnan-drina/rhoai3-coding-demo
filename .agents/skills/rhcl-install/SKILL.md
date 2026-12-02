@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.2
   product: rhcl
-  docs-version: "1.4"
   skill-group: "Connectivity Link"
 description: >
   Use when reviewing or changing how this demo installs Red Hat Connectivity
@@ -67,7 +66,7 @@ Connectivity Link 1.4 sections. Detailed record:
   1.4.4 release notes require `stable-1.4` for 1.4.4. On the cluster (catalog
   read 2026-11-10) `stable` stops at 1.4.3, so the repo uses `stable-1.4`.
 
-## Official documentation (Connectivity Link 1.4)
+## Official documentation
 
 | Topic | Section |
 |---|---|

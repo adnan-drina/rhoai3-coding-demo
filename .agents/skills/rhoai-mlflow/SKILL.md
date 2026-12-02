@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when changing, reviewing or debugging the shared OpenShift AI MLflow
@@ -81,7 +80,7 @@ OpenShift AI 3.5 sections. Detailed record:
 - The database URI uses `sslmode=disable`; the NetworkPolicy still lets every
   pod in `redhat-ods-applications` reach port 5432.
 
-## Official documentation (RHOAI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

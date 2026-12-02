@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 3.0.0
   product: rhoai
-  docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when running, changing or debugging Stage 050 EvalHub evaluations: the
@@ -95,7 +94,7 @@ OpenShift AI 3.5 sections. Detailed record:
   hook sets `disableLMEval: false`. Re-check on each z-stream
   ([dashboard prerequisites][dashprereq]).
 
-## Official documentation (RHOAI 3.5)
+## Official documentation
 
 | Topic | Section |
 |---|---|

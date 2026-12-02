@@ -7,8 +7,9 @@ product and the Git pin that must agree with it. This checker reports:
   PIN-MISMATCH      map docs_version differs from the Git pin
   PIN-UNREADABLE    the pin file or field cannot be read
   UNPINNED          the product has no Git pin (pin.none)
-  FRONTMATTER       product skill lacks metadata.product / metadata.docs-version
-  STALE             skill docs-version differs from the map
+  FRONTMATTER       product skill lacks metadata.product, or it names another
+                    family, or it still carries metadata.docs-version (the
+                    version lives in the map and in each link only)
   LINK-VERSION      docs.redhat.com link uses another version than the map
   LINK-UNKNOWN      docs.redhat.com link to a product the map does not know
   MISSING-SKILL     reference to a skill that does not exist
@@ -33,6 +34,13 @@ Usage:
   check-doc-links.py [--report] [--brief] [--family F,...]
   check-doc-links.py --live [--family F,...] [--delay 2] [--limit N]
   check-doc-links.py --versions     (print each product's docs_version and pin)
+  check-doc-links.py --upgrade F [--to X.Y]
+
+--upgrade prints the worklist for moving one product to a new docs_version and
+always exits 0: the pin, the links that carry the current version, the routes
+reviewed at it, and every version-specific statement (a version number of the
+product's major outside a URL) in the family's skills and its rule file, which
+must be re-read against the new release notes.
 """
 from __future__ import annotations
 
@@ -168,7 +176,7 @@ class Checker:
         if not match:
             return {}
         values = {}
-        for key in ("product", "docs-version"):
+        for key in ("product", "docs-version"):  # docs-version only to flag it
             found = re.search(rf"^\s+{key}:\s*[\"']?([^\"'\n]+?)[\"']?\s*$", match.group(1), re.M)
             if found:
                 values[key] = found.group(1)
@@ -195,15 +203,13 @@ class Checker:
             text = md.read_text(encoding="utf-8")
             meta = self.frontmatter(text)
             where = self.rel(md)
-            if "product" not in meta or "docs-version" not in meta:
-                self.add("FRONTMATTER", family, where, "missing metadata.product or metadata.docs-version", name)
-            else:
-                if meta["product"] != family:
-                    self.add("FRONTMATTER", family, where, f"metadata.product {meta['product']} != {family}", name)
-                expected = str(self.products[family].get("docs_version"))
-                if meta["docs-version"] != expected:
-                    self.add("STALE", family, where,
-                             f"reviewed against {meta['docs-version']}, product at {expected}", name)
+            if "product" not in meta:
+                self.add("FRONTMATTER", family, where, "missing metadata.product", name)
+            elif meta["product"] != family:
+                self.add("FRONTMATTER", family, where, f"metadata.product {meta['product']} != {family}", name)
+            if "docs-version" in meta:
+                self.add("FRONTMATTER", family, where,
+                         "metadata.docs-version is a copy of the map's docs_version: remove it", name)
             if name not in routed:
                 self.add("UNROUTED", family, where, "no route in the doc map", name)
             lines = text.count("\n")
@@ -293,6 +299,56 @@ class Checker:
         print(f"live: {len(seen)} URLs checked, {len(pages)} pages fetched")
 
 
+URL_RE = re.compile(r"https?://\S+")
+
+
+def upgrade_worklist(checker: Checker, family: str, target: str | None) -> list[str]:
+    """Lines of the worklist for moving one product to a new docs_version."""
+    product = checker.products.get(family)
+    if product is None:
+        return [f"unknown family {family}; known: {', '.join(sorted(checker.products))}"]
+    version = str(product.get("docs_version", ""))
+    pin = product.get("pin") or {}
+    pin_text = f"unpinned: {pin['none']}" if "none" in pin else f"{pin.get('file')} {pin.get('field', '')}".strip()
+    out = [f"upgrade worklist: {family} docs_version {version} -> {target or '<new>'}",
+           f"1. Git pin first: {pin_text}; then docs_version in {MAP}"]
+
+    links: dict[str, int] = {}
+    slug = product.get("docs_slug")
+    for path in checker.link_files():
+        for match in LINK_RE.finditer(path.read_text(encoding="utf-8", errors="replace")):
+            if match.group(1) == slug and match.group(2) == version:
+                links[checker.rel(path)] = links.get(checker.rel(path), 0) + 1
+    out.append(f"2. links at {version}: {sum(links.values())} in {len(links)} files "
+               "(rewrite the version, then check each anchor with redhat_docs_fetch at the new version)")
+    out += [f"   {where}: {n}" for where, n in sorted(links.items())]
+
+    routes = [(name, route) for name, category in (product.get("categories") or {}).items()
+              for route in category.get("routes") or []]
+    reviewed = [(name, route) for name, route in routes
+                if str((route.get("reviewed") or {}).get("version", "")) == version]
+    out.append(f"3. routes reviewed at {version}: {len(reviewed)} of {len(routes)} "
+               "(re-read each book's sections, then set reviewed: {version, date})")
+    out += [f"   {name}/{route.get('book')} -> {route.get('skill')}" for name, route in reviewed]
+
+    major = version.split(".")[0]
+    number = re.compile(rf"(?<![\w./-]){re.escape(major)}\.\d+(?:\.\d+)*(?![\w/-])")
+    files = [p for name in sorted(checker.skills) if checker.family_of_skill(name) == family
+             for p in sorted((checker.root / SKILLS / name).rglob("*"))
+             if p.is_file() and p.suffix in TEXT_SUFFIXES]
+    rule = checker.root / ".agents" / "rules" / f"{family}.md"
+    if rule.is_file():
+        files.append(rule)
+    statements = []
+    for path in files:
+        for line_no, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            if number.search(URL_RE.sub("", line)):
+                statements.append(f"   {checker.rel(path)}:{line_no}: {line.strip()[:160]}")
+    out.append(f"4. version-specific statements: {len(statements)} "
+               "(re-read each against the new release notes; keep, update or delete)")
+    return out + statements
+
+
 def fetch(url: str) -> tuple[int | None, str]:
     request = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (rhoai3-coding-demo doc link check)",
@@ -317,6 +373,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--delay", type=float, default=2.0, help="seconds between live requests")
     parser.add_argument("--limit", type=int, help="maximum URLs to fetch in --live mode")
     parser.add_argument("--versions", action="store_true", help="print each product's docs_version and pin")
+    parser.add_argument("--upgrade", metavar="FAMILY", help="print the upgrade worklist for one product; exit 0")
+    parser.add_argument("--to", help="with --upgrade: the target docs_version (display only)")
     args = parser.parse_args(argv)
 
     checker = Checker(args.root.resolve())
@@ -325,6 +383,9 @@ def main(argv: list[str] | None = None) -> int:
             pin = product.get("pin") or {}
             source = f"unpinned: {pin['none']}" if "none" in pin else f"{pin.get('file')} {pin.get('field', '')}".strip()
             print(f"{key:24} {product.get('docs_version', '?'):8} {source}")
+        return 0
+    if args.upgrade:
+        print("\n".join(upgrade_worklist(checker, args.upgrade, args.to)))
         return 0
     checker.check_pins()
     checker.check_skills()

@@ -4,7 +4,6 @@ metadata:
   author: rhoai3-coding-demo
   version: 2.1.0
   product: rhdh
-  docs-version: "1.10"
   skill-group: "Developer Hub"
 description: >
   Use when reviewing or changing Red Hat Developer Hub 1.10 telemetry data
@@ -62,7 +61,7 @@ The component README's alignment table records this decision.
   (`backstage.yaml`) the old pod stops first, so the portal is briefly
   unavailable.
 
-## Official documentation (Developer Hub 1.10)
+## Official documentation
 
 | Topic | Section |
 |---|---|
