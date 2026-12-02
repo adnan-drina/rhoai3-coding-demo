@@ -2,166 +2,95 @@
 name: hermes-managed-scope
 metadata:
   author: rhoai3-coding-demo
-  version: 1.0.0
-  platform-family: "hermes"
-  platform-baseline: "repo"
-  ocp-baseline: "repo"
+  version: 2.0.0
   skill-group: "Hermes Agent"
+  hermes-version: "0.20.5"
+  hermes-tag: "v2026.8.19"
 description: >
-  Use when working with Hermes Managed Scope in stage 080: admin-tier config
-  and secret pins under /etc/hermes, pin precedence over user seats and
-  shell, fleet secret handling via vault sources (Bitwarden, 1Password,
-  command helper), egress credential isolation, and production security
-  posture. Do NOT use for user-tier config keys and precedence below the
-  managed layer (use hermes-configuration) or the full CLI reference (use
-  hermes-cli).
+  Use when changing or reviewing Hermes Managed Scope on the Stage 130 dest
+  runtime: dest-init relocating the managed dir to /projects/.platform/hermes
+  (workspace-owned, not root), what it pins in config.yaml and .env, the MaaS key
+  in a 0600 managed .env, why pinned-key counts are precedence and not
+  containment, profile keys that Managed Scope refuses to set, and the planned
+  image-baked /etc/hermes. Do NOT use for the meaning of individual config keys
+  or the model profile (use hermes-configuration) or the K2 hook itself (use
+  hermes-hooks).
 ---
 
-# Hermes Managed Scope
+# Hermes Managed Scope (Stage 130 dest runtime)
 
-Use this skill for any stage 080 change touching admin-tier pins, fleet
-secret delivery, or worker-fleet security posture.
+Thin skill: repo setup and pitfalls here, product behaviour in the upstream
+Managed Scope page at tag `v2026.8.19`. That page describes stock Hermes with a
+root-owned `/etc/hermes`. Stage 130 runs a patched fork (version 0.20.5,
+`stages/130-ai-autonomous-migration/hermes-runtime/README.md`); no local patch
+changes how Managed Scope is resolved, so the deviations below are deployment
+choices, and the rule `.agents/rules/managed-scope-enforcement.md` is the
+authority on what they mean.
 
-## Source Grounding
+## What dest actually does
 
-Read `references/source-capture.md` for provenance and
-`references/official-doc-extraction.md` for the full validated extraction
-(two independently-corroborated research dossiers plus reviewer
-verification). Official Hermes Agent documentation (Nous Research) is the
-product authority; every claim in a PR must cite its section.
+| Decision | Where in Git | Upstream section |
+|---|---|---|
+| dest-init tries `/etc/hermes`; postStart runs as the workspace user and cannot write it, so it relocates to `/projects/.platform/hermes` via `HERMES_MANAGED_DIR` (`managed_mode=relocated` in the postStart "Hermes AD-H" line) | dest-init in `gitops/stages/070-advanced-app-platform/070-devspaces/maas-api-key-provisioning.yaml` | [Managed Scope][ms] (Relocating the directory) |
+| The relocated dir and its files are owned `user:user` and writable by the workspace uid; `HERMES_MANAGED_DIR` is exported in the shell and `~/.bashrc`, so a user can repoint it. Managed Scope here is precedence, not enforcement | same file; `.agents/rules/managed-scope-enforcement.md` | [Managed Scope][ms] (Security model and limitations) |
+| Generated `config.yaml` (mode 0644) pins the model, compression, `security.tirith_enabled: false`, approvals, skills governance, memory and curator off, hooks and Kanban policy; values live in the generator, not here | same file (`cfg_path` write) | [Managed Scope][ms] (Precedence) |
+| Managed `.env` (mode 0600, not upstream's world-readable 0644) carries the MaaS base URL and key, `HERMES_WRITE_SAFE_ROOT`, `K2_ALLOW_ROOT`, the run's request or token budget and stream timeouts | same file (`env_path` write) | [Managed Scope][ms] |
+| Secrets stay in Managed Scope: dest-init refuses any assignment in a profile `.env`, refuses `MAAS_*` in `$HERMES_HOME/.env`, and deletes Portal `auth.json` leftovers | same file | [Security][security] |
+| Profile keys Managed Scope pins cannot be set with `hermes -p NAME config set`; dest-init writes `skills.external_dirs` straight into each profile's `config.yaml` (Operator 151500Z) | same file (profile toolset block) | [Managed Scope][ms] |
+| K2 hook script is copied into `<managed dir>/agent-hooks/`, so it is as writable as the config | same file; see `hermes-hooks` | — |
+| Planned, not done: bake immutable pins and the hook script into a root-owned `/etc/hermes` in the overlay image; keep per-dest values in dest-init | `.agents/rules/managed-scope-enforcement.md` items 2–3 | [Managed Scope][ms] |
+| Not used: Bitwarden, 1Password and command-helper secret sources, the iron-proxy egress feature, NixOS whole-config lock | — | [Security][security] |
 
-## Key Concepts
+## Procedure
 
-### The mechanism
-
-Managed Scope lets an administrator "push a baseline of configuration and
-secrets that a standard (non-root) user cannot override" via a system-level
-directory, default `/etc/hermes/{config.yaml,.env}` — root-owned, dir
-`0755`, files `0644`. Both files are optional; absence means "no managed
-scope". Relocate with `HERMES_MANAGED_DIR` (containers / non-`/etc`), but
-bake that variable into the service unit or container image — a user who
-can set it can repoint managed scope at a directory they control.
-
-### Precedence
-
-For exactly the keys it pins: **managed > user `~/.hermes` > built-in
-defaults / shell**. Merging is leaf-level — pinning `model.default` does
-not freeze the rest of `model.*`. Managed pins deliberately beat the shell
-environment too — the one documented inversion of the usual
-"env overrides config.yaml" rule. Everything unpinned stays fully
-user-controlled. Two doc traps: the Configuration page's 4-tier precedence
-list does NOT show the managed tier, and the Environment Variables
-reference does NOT list `HERMES_MANAGED_DIR` — the Managed Scope page is
-the authority for both.
-
-### Enforcement ceiling (v1)
-
-"Enforcement is filesystem permissions only" — a user with directory write
-access, or Hermes running as root, makes managed scope advisory. It is "a
-management-convenience boundary against a normal user, not an un-escapable
-sandbox": the agent's own tools are not hard-blocked from managed values.
-Explicitly out of scope for v1: hard agent boundary, macOS/Windows native
-locations, `managed.d/` fragments, signed managed files, MDM delivery,
-group-scoped secret permissions. Do not assume any of these exist. Distinct
-from the NixOS `HERMES_MANAGED`/`.managed` whole-config lock — independent
-mechanisms that can coexist.
-
-### Where secrets actually go
-
-- **Managed `.env` is world-readable (0644)** — official guidance: shared,
-  non-sensitive values only (org API base URL, feature defaults), never
-  high-sensitivity secrets.
-- **Provider keys at fleet scale**: vault sources — Bitwarden or 1Password
-  ("the good case ... multi-machine fleets ... centralized rotation and
-  revocation"), or the command helper for unbundled vaults. The bundled set
-  is deliberately closed; anything else is a plugin.
-- **Bootstrap tokens** (`BWS_ACCESS_TOKEN`, `OP_SERVICE_ACCOUNT_TOKEN`)
-  live in the seat's `~/.hermes/.env` (or `.op.env` / systemd
-  `EnvironmentFile`) with `chmod 600` — official baseline; they must reach
-  `os.environ` of every spawned context (cron, subprocess, containers),
-  not just interactive shells.
-- **Multi-source ladder**: own `.env`/shell wins unless a source sets
-  `override_existing: true` (Bitwarden default); mapped beats bulk; first
-  source wins; no source can ever overwrite another's bootstrap token.
-- **Credential pools** store only metadata and a non-reversible fingerprint
-  at the `auth.json` boundary — never the raw borrowed key.
-
-### Sandboxed fleets: egress proxy
-
-For Docker-sandboxed workers, the iron-proxy egress feature keeps real
-provider keys out of the sandbox entirely — "the sandbox holds opaque proxy
-tokens, never the real keys". Docker backend only in the current release
-(not Modal/Daytona/SSH/Singularity); `proxy.enforce_on_docker: true`
-(default) refuses to start a sandbox if the proxy is enabled but not
-running. Defense-in-depth for sandbox compromise, not host compromise.
-
-## Workflow
-
-1. Classify the pin surface: managed `config.yaml` for non-secret policy;
-   managed `.env` only for non-sensitive shared env; vault sources for
-   provider keys.
-2. Author `/etc/hermes` per the official walkthrough (root-owned,
-   `0755`/`0644`); for containers, set `HERMES_MANAGED_DIR` in the image
-   or unit, never user-space.
-3. Wire Bitwarden/1Password for fleet provider keys; bootstrap token in
-   the seat secret file at `0600`; verify it reaches non-interactive
-   contexts.
-4. Apply on next start; malformed managed files are logged loudly and
-   ignored (fail-open) — always confirm with `hermes doctor`.
-5. Verify a standard seat cannot override a pinned key (expect the
-   documented refusal naming the managed path).
-6. Gate fleet rollouts on the official 10-item Gateway Deployment
-   Checklist (explicit allowlists, container backend, non-root, `0600`
-   secrets, resource limits, updates).
-7. Cite the official section in the PR (stage 080 official-first rule).
+1. Change a pin in the dest-init generator, never by hand on a seat: the next
+   postStart rewrites the managed files.
+2. Keep high-sensitivity values out of `config.yaml` (0644). A new secret goes
+   in the managed `.env`, which dest-init writes at 0600.
+3. A key Managed Scope pins can no longer be set per profile with
+   `config set`; if a profile needs it, write the profile `config.yaml` in the
+   generator the way `skills.external_dirs` is written.
+4. Do not describe the relocated dir, the `hermes doctor` pinned-key count or
+   K2 as containment in docs, PRs or reviews (rule item 1).
+5. The generator writes `config.yaml` after a JSON round trip with no line
+   wrapping: the harness reader refuses YAML anchors and folded lines. Keep it
+   that way when you add keys.
 
 ## Validation
 
-```shell
-hermes doctor                          # resolved managed dir + pinned key counts
-hermes config                          # header names managed source + pinned keys
-hermes config set <pinned.key> x       # expect: "Cannot set '<key>': it is
-                                       # managed by your administrator (...)"
-hermes secrets bitwarden status        # vault source health (or onepassword)
-hermes egress status                   # proxy enforcing token-swap (Docker fleets)
-stat -c '%a %U' /etc/hermes /etc/hermes/*   # expect 755/644 root
-ls -l ~/.hermes/.env                   # expect 600
+On a live dest seat (after the OpenShift safety guard in `AGENTS.md`):
+
+```bash
+echo "$HERMES_MANAGED_DIR"                       # /projects/.platform/hermes
+stat -c '%a %U:%G %n' "$HERMES_MANAGED_DIR"/config.yaml "$HERMES_MANAGED_DIR"/.env
+                                                 # 644 user:user, 600 user:user (known gap)
+hermes doctor                                    # resolved managed dir, pinned keys
+hermes config set model.default x                # expect refusal naming the managed path
 ```
 
-Also confirm the worker process is not root — root makes every pin
-advisory.
+A `stat` that shows workspace ownership matches the documented gap; it is not a
+new defect and not proof of control. Offline: `./stages/130-ai-autonomous-migration/validate.sh`.
 
 ## Pitfalls
 
-- Pinning secrets in the managed `.env` — it is world-readable by design;
-  any local user can read it.
-- Trusting the Configuration page's precedence list for managed fleets —
-  it omits the managed tier; cite the Managed Scope page instead.
-- Leaving `HERMES_MANAGED_DIR` user-settable — defeats the feature;
-  `hermes doctor` makes a redirect visible.
-- Assuming a malformed managed file blocks startup — it never does
-  (fail-open); policy silently absent until `hermes doctor` is checked.
-- Interactive-only vault auth (`op signin` in `.bashrc`) — cron jobs and
-  spawned workers won't inherit it and fall back to stale `.env` values
-  with only a warning.
-- The Managed Scope × secret-source interaction for the SAME env key is
-  undocumented — do not assert which wins; flag it in review instead.
-- Whether `secrets.*` blocks can themselves be managed-pinned is
-  undocumented (leaf-merge suggests yes, but no official example) — treat
-  as inference, not fact.
-- Project overlays (e.g. the stage 080 scaffold's rules) may be stricter
-  than this official baseline — the scaffold's own AGENTS.md wins inside
-  the scaffold.
+- Upstream's guidance assumes root ownership and a user who cannot set
+  `HERMES_MANAGED_DIR`; neither holds on dest, so upstream's security claims do
+  not transfer.
+- A malformed managed file is logged and ignored, not fatal; check
+  `hermes doctor` after a generator change.
+- Managed `.env` values beat the shell environment when Hermes starts, but
+  nothing stops a subprocess the agent runs from setting another value in its
+  own shell.
+- Tirith is retired: keep `security.tirith_enabled: false` pinned (rule item
+  4).
+- Running Hermes as root would make every pin advisory; the workspace does not
+  run as root.
 
-## Related Skills
+## Related skills
 
-- `hermes-configuration` — user-tier keys and the precedence ladder the
-  managed layer sits above.
-- `hermes-cli` — full reference for `hermes doctor`/`config`/`secrets`.
-- `rhoai-maas-governance` — the MaaS control point fleet pins integrate
-  with.
+- `hermes-configuration`: what the pinned keys mean and the model profile.
+- `hermes-hooks`: the K2 hook registered from the managed dir.
+- `hermes-kanban`: how workers inherit the managed environment.
 
-## References
-
-- `references/source-capture.md`
-- `references/official-doc-extraction.md`
+[ms]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/managed-scope.md
+[security]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/security.md

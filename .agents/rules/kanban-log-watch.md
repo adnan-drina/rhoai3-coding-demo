@@ -19,4 +19,4 @@ Confirm the worker is executing the card job. If the log shows a gap, poison, fe
 
 Do **not** dest-complete Operator ack gates. Do **not** dest-read `.env` values. Do **not** `kanban daemon --force`.
 
-Canonical: official skill `.agents/skills/hermes-kanban/` (`hermes kanban log`) and dest identity `.hermes/LAYOUT.md` (native Kanban is the task-state home; no parallel CSV / `created-cards-*.json`).
+Canonical: upstream [Kanban](https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/kanban.md) at the pinned tag v2026.8.19 (`hermes kanban log`; skill `hermes-kanban`) and dest identity `.hermes/LAYOUT.md` (native Kanban is the task-state home; no parallel CSV / `created-cards-*.json`).

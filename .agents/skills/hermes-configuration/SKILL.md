@@ -2,191 +2,149 @@
 name: hermes-configuration
 metadata:
   author: rhoai3-coding-demo
-  version: 1.2.1
-  platform-family: "hermes"
-  platform-baseline: "repo"
-  ocp-baseline: "repo"
+  version: 2.0.0
   skill-group: "Hermes Agent"
+  hermes-version: "0.20.5"
+  hermes-tag: "v2026.8.19"
 description: >
-  Use when designing or reviewing Hermes Agent configuration for stage 080:
-  config.yaml locations and precedence, main and auxiliary model wiring,
-  context_length and max_tokens, compression settings, provider options,
-  fallback chains, and profiles. Do NOT use for admin-tier pins or secrets
-  (use hermes-managed-scope), event hooks (use hermes-hooks), memory config
-  (unassigned — flag it), or the scaffold's in-workspace skill content under
-  stages/130-*/scaffold-repo/ (governed by its own .hermes rules).
+  Use when changing or reviewing the Hermes configuration the Stage 130 dest
+  runtime runs with: the dest-init generated Managed Scope config.yaml and
+  .env, model and provider wiring from MODEL_PROFILES, context_length and
+  max_tokens, compression (including patch 0021 run_scoped), auxiliary
+  slots, the self-improvement posture (memory, user profile, background
+  review, curator, skill write approval), and worker profiles. Do NOT use
+  for Managed Scope enforcement and the /etc/hermes split (use
+  hermes-managed-scope), hook wiring (use hermes-hooks) or Kanban dispatch
+  and run endings (use hermes-kanban).
 ---
 
 # Hermes Configuration
 
-Use this skill for any change touching Hermes Agent configuration in stage
-080 harness assets: model wiring, compression, providers, fallbacks, and
-profiles.
+Stage 130 does not hand-author `~/.hermes/config.yaml`. dest-init generates the Managed Scope
+`config.yaml` and `.env` from one Python block, and every model-dependent value comes from the model
+profile table. Change the generator or the profile table, never a live file.
 
-## Source Grounding
+## Authority
 
-Read `references/source-capture.md` for the capture provenance and
-`references/official-doc-extraction.md` for the full validated extraction
-(normative quotes, complete key tables, verbatim official examples).
-Official Hermes Agent documentation (Nous Research) is the product
-authority; every configuration claim in a PR must cite its section.
+The upstream docs at tag `v2026.8.19` describe stock Hermes 0.20.5. Stage 130 runs a patched build of
+that tag. Where a patch changes behaviour, the patch and
+`stages/130-ai-autonomous-migration/hermes-runtime/README.md` ("Patch responsibilities") win. Patches
+that touch configuration:
 
-## Key Concepts
+- **0007**: per-run request pacer, read from `RHOAI3_REQUEST_BUDGET*` and `RHOAI3_REQUEST_LEDGER` in
+  the managed `.env`.
+- **0008**: auxiliary calls keep their explicit sampling and output limit, so
+  `auxiliary.compression.extra_body` (including its `max_tokens`) reaches the server.
+- **0010**: token accounting (`RHOAI3_ACCOUNTING_MODE=token`, `RHOAI3_TOKEN_*`) when the profile quota
+  says `accounting_mode: token`.
+- **0001-0004, 0012, 0014, 0015**: loop halts; 0014 is active only under
+  `tool_loop_guardrails.hard_stop_enabled`, which dest-init pins true.
+- **0017, 0018**: loop escalation from `providers.<p>.models.<m>.loop_escalation` (request body,
+  `max_turns`, triggers); needs `model.reasoning_echo`. Absent block = off.
+- **0020**: `read_file` reports lines cut at `tool_output.max_line_length`.
+- **0021**: a request ceiling for every model with compression on (from its own `context_length` and
+  `max_tokens`), and run-scoped compaction under `compression.run_scoped: true`.
 
-### Precedence
+`hermes --version` prints `0.20.5` and does not identify the patch set.
 
-Settings resolve highest-priority first: **CLI arguments >
-`~/.hermes/config.yaml` > `~/.hermes/.env` > built-in defaults**. Rule of
-thumb (official): secrets (API keys, bot tokens, passwords) go in `.env`;
-everything else — model, compression, toolsets — goes in `config.yaml`.
-Admin-tier Managed Scope pins sit above all of this on a separate page —
-defer to `hermes-managed-scope`, do not restate its rules here.
+## Repo decisions
 
-### The `model:` block
+| Decision | Where in Git | Upstream section |
+|----------|--------------|------------------|
+| One generator writes the Managed Scope `config.yaml` (0644) and `.env` (0600) | `gitops/stages/070-advanced-app-platform/070-devspaces/maas-api-key-provisioning.yaml` | [Managed scope][managed] |
+| Provider, model ID, `context_length`, `max_tokens`, request body, quota, compression overrides and loop escalation come from `MODEL_PROFILES[DEFAULT_MODEL]` | `gitops/stages/070-advanced-app-platform/070-devspaces/model-profiles.json` (ConfigMap `migration-model-profiles`); a run reads its pinned copy | [Configuring models][models] |
+| Named `providers:` entry (not `custom_providers:`), 4-key `model:` mapping, `base_url: ''`, `discover_models: false`, key as `${env:MAAS_API_KEY}` | generator, `cfg["model"]` and `_provider()` | [Configuring models][models] |
+| `context_length` declared below the served window; `max_tokens` set explicitly (unset, Hermes uses half the context) | `model-profiles.json`; rationale in the generator comment above `cfg["model"]` | [Providers][providers] |
+| No `fallback_providers` (AD-008); dest-init refuses a config that has one | generator, pin assertions | [Fallback providers][fallback] |
+| `auxiliary.title_generation.enabled: false`; `auxiliary.compression` stays `provider: auto` with the profile request body | generator, `cfg["auxiliary"]` | [Configuration][config] |
+| Compression base block merged with the profile's `compression` keys (`run_scoped` comes from there) | generator, `cfg["compression"]`; `model-profiles.json` | [Configuration][config] |
+| Request and stream timeouts raised for slow tool-call streams | generator, `providers.custom` and `HERMES_*_TIMEOUT` in `.env` | [Configuration][config] |
+| `approvals.mode: off` for headless workers, with an explicit `approvals.deny` list | generator, `cfg["approvals"]` | [Security][security] |
+| Worker profiles from templates: `profile create --no-alias`, then `config set`; never `--clone` | `stages/130-ai-autonomous-migration/scaffold-repo/quarkus-migration-scaffold/.hermes/config/profiles/*.yaml.template` | [Profiles][profiles] |
+| Seat template for the dest user | `.../quarkus-migration-scaffold/.hermes/config/config.yaml.template` | [Configuration][config] |
+| `HERMES_HOME` is `$PROJECT_DIR/.hermes/home`, not OS `HOME` | generator; `.agents/rules/profile-home-contract.md` | [Profiles][profiles] |
 
-A fresh install has the sentinel `model: ""`; `hermes setup` / `hermes
-model` upgrades it to a mapping:
+The generator still writes the `providers:` key and `model_aliases` entry by name, so adding a second
+profile to `model-profiles.json` also needs a generator change. Do not copy model names, windows or
+limits into this skill or a README; name `model-profiles.json`.
 
-```yaml
-model:
-  provider: openrouter
-  default: anthropic/claude-opus-4.7
-  base_url: ''
-  api_mode: chat_completions  # chat_completions | codex_responses | anthropic_messages
-  # context_length: 64000     # explicit override; otherwise auto-detected
-  # max_tokens: 8192          # output cap per single response
-```
+### Secrets in the managed `.env`
 
-`api_mode` is auto-detected from `base_url` when left empty (e.g. paths
-ending in `/anthropic` → `anthropic_messages`); set it explicitly when the
-heuristic can't classify the endpoint. The same three-value enum applies to
-`delegation.api_mode` and to optional `api_mode` overrides on
-`fallback_providers:` entries.
+The repo puts `MAAS_API_KEY` and the MaaS base URL in the managed `.env`, written mode 0600 (the
+product default is 0644). The managed directory falls back to `/projects/.platform/hermes`, owned by
+the workspace user, so the agent's own uid can read the key. That is accepted demo posture
+(`.agents/rules/env.md`, "Security Posture"): the key is the developer's own MaaS key, which the
+workspace already receives as `MAAS_API_KEY` through `workspace-maas-credentials`. The file is not
+world-readable, which is what `.agents/rules/managed-scope-enforcement.md` asks. Containment claims
+stay with that rule: the PVC managed scope is precedence, not a boundary.
 
-- `context_length` resolves through a multi-source chain: config override →
-  custom provider per-model settings → persistent cache → endpoint
-  `/models` query → provider metadata → registry → fallback default (128K).
-  Hermes requires **at least 64,000 tokens** of context for agent use with
-  tools; smaller windows are rejected at startup.
-- `max_tokens` is the **output cap** — the maximum tokens the model may
-  generate in a single response. It has nothing to do with conversation
-  history length (that is `context_length`). Server-side defaults can be
-  low (e.g. SGLang: 128) — set `model.max_tokens` or the server's
-  `--default-max-tokens` when responses truncate.
+### Self-improvement posture
 
-### Universal provider/model/base_url pattern
+dest-init pins posture **A (honest off)** ([Memory][memory], [Curator][curator]), and its pin assertions
+refuse anything else:
 
-Every auxiliary task block, `auxiliary.compression:`, and
-`fallback_providers:` entries share the same three knobs: `provider`
-(default `"auto"`), `model`, and optional `base_url` (overrides provider).
-`provider: "main"` ("use whatever my main agent uses") is valid ONLY in
-those places — never as top-level `model.provider`.
+- `memory.memory_enabled: false` and `memory.user_profile_enabled: false`. Both are needed: the first
+  alone leaves USER.md on and the memory tool in the schema.
+- `auxiliary.background_review.enabled: false`, so no post-turn self-improvement fork runs.
+  `display.memory_notifications: off` only hides the line; it is not this switch.
+- `curator.enabled: false`, so the curator does not age or archive profile skills.
+- `skills.write_approval: true` and `skills.guard_agent_created: true` stay on.
 
-### Compression is two blocks
+Typed Kanban card metadata is the durable lesson channel. `skill_manage` is in both `pre_tool_call`
+matchers the generator writes (the write fence and K2), and `skills.write_approval` stages skill
+writes as well.
 
-`compression:` holds thresholds and timers (`threshold: 0.50` ratio
-default, `threshold_tokens: null` absolute cap — fires at the lower of the
-two, clamped to the model's context length). `auxiliary.compression:`
-selects which model/provider does the summarizing. Never conflate them.
-All compression settings live in `config.yaml` — there are no environment
-variables for them, and none for `fallback_providers` either (deliberate,
-per the docs).
+Posture **B (governed on)** follows the upstream fleet recipe: both memory stores on with
+`memory.write_approval: true`, skill gates kept, learned skills in a gitignored writable directory
+(never the golden `.hermes/skills/` `external_dirs`), and someone draining `/skills pending` on the
+dest dashboard. Headless workers have no one to approve, so B needs an Operator GO and a generator
+change.
 
-### Profiles
+## Procedure
 
-A profile is a complete separate Hermes home (`config.yaml`, `.env`,
-`SOUL.md`, memories, sessions, skills, cron, state db) selected via
-`HERMES_HOME`. Dest seating copies a distinct authored SOUL.md into each
-worker profile home after `profile create --no-alias`; do not `--clone`
-to share dest-user identity. A profile is NOT a sandbox: on the local
-backend the agent keeps your user account's filesystem access, and
-`SOUL.md` does not enforce boundaries. Host profiles share OS-user CLI
-credentials by default; set `terminal.home_mode: profile` for strict
-per-profile CLI identity.
-
-## Workflow
-
-1. Classify the value: secret → `.env`; setting → `config.yaml` (official
-   rule of thumb).
-2. Open `references/official-doc-extraction.md` and find the exact key,
-   type, and default before writing it; keys not in the extraction get
-   verified against the live official page first.
-3. Wire main models with the full `model:` mapping (never a bare string);
-   set `context_length` explicitly for custom/self-hosted endpoints and
-   `max_tokens` when the server's output default is low.
-4. Wire auxiliary tasks with the universal pattern; leave
-   `provider: "auto"` unless there is a concrete cost/latency reason.
-5. Before pointing `auxiliary.compression` at a cheaper model, verify its
-   context window is ≥ the main model's — otherwise summarization fails
-   and middle turns drop silently (official warning).
-6. One agent process per profile, always; pass `--description` at
-   `hermes profile create` time for kanban-routed workers; set
-   `terminal.cwd` explicitly rather than relying on launch-directory
-   inference.
-7. Cite the official section in the PR (stage 080 official-first rule).
+1. Find the key in the generator `cfg` dict or in `model-profiles.json`. A model-dependent value goes
+   in the profile, not the generator.
+2. Check the key at the tag ([Configuration][config]), then check whether a patch reads it (list
+   above).
+3. Edit the generator. If you add or change a pin, update its pin assertion in the same block.
+4. Keep `context_length` at or above 64,000 tokens: Hermes rejects smaller windows at startup
+   ([Providers][providers]). Keep the request ceiling in mind: prompt plus `max_tokens` must fit the
+   declared `context_length` (patch 0021).
+5. Run `stages/130-ai-autonomous-migration/validate.sh` and `scripts/validate-stage-flow.sh`. A config
+   change reaches a workspace only after a restart (dest-init runs at start).
 
 ## Validation
 
 ```shell
-hermes config get model --json   # resolved main-model config
-hermes status                    # what the CLI will actually use now
-hermes config get <key>          # any resolved value vs documented default
-hermes config check              # missing options after an update
-hermes profile show <name>       # per-profile effective state
-hermes fallback                  # effective fallback chain (interactive)
+hermes config get model --json         # resolved main model
+hermes config get compression --json   # base block plus profile overrides
+hermes doctor                          # pinned keys (precedence, not enforcement)
+cat "$HERMES_MANAGED_DIR/model-profile.json"   # the profile dest-init resolved
 ```
-
-## Project default (stage 080 factory)
-
-Managed Scope (`$HERMES_MANAGED_DIR/config.yaml`) is the seat, not
-`~/.hermes/config.yaml`. Align with official configuring-models:
-
-- Named entries under `providers:` (not legacy `custom_providers:`).
-- Main slot is the 4-key `model:` mapping plus explicit `context_length` /
-  `max_tokens` for the self-hosted endpoint.
-- `model.provider: qwen27b`, `model.default: qwen3-6-27b`,
-  `model.api_mode: chat_completions`, `model.base_url: ''`.
-- `providers.qwen27b.discover_models: false` with an explicit `models:` map.
-- Secrets only in managed `.env`, referenced as `${env:MAAS_API_KEY}`.
-- **Do not** author `fallback_providers:` — AD-008 forbids silent failover
-  (e.g. OpenRouter). Official docs recommend fallback for reliability;
-  this demo opts out on purpose. No exception models: the former MiniMax
-  escalation provider was removed on 2026-10-09.
-- Auxiliary: `title_generation.enabled: false` (single-GPU).
-  `background_review.enabled: false` (dest posture A; Memory page
-  2026-08-27). Compression stays `provider: auto` (same 131K window as
-  main). Keep the review slot at auto / main (AD-008).
 
 ## Pitfalls
 
-- `provider: main` under top-level `model:` is invalid — auxiliary,
-  compression, and fallback entries only.
-- `fallback_providers` entries missing `provider` or `model` are silently
-  ignored; `fallback_providers` (list) beats legacy `fallback_model` when
-  both are set.
-- Mid-session model switches and fallback activation both reset the prompt
-  cache — the next request re-reads the whole history at full input price.
-- `terminal.cwd: "."` means the launch directory, NOT the profile
-  directory.
-- Two agent processes on one profile compound each other's memory writes —
-  never share a Hermes home.
-- `compression.summary_model`/`summary_provider` and top-level
-  `custom_providers:` are legacy, auto-migrated shapes — don't author new
-  configs with them.
-- Undefined `${VAR}` references stay verbatim with a warning (no silent
-  empty expansion); only `${env:NAME}` SecretRef syntax resolves inline.
-- Model alias names are case-insensitive and user aliases shadow built-in
-  short names (`sonnet`, `opus`, …) — avoid alias names that collide with
-  built-ins unless shadowing is intended; `model_aliases:` (top-level) wins
-  over `model.aliases:` on name collision.
+- Hermes sends no `max_tokens` on auxiliary calls; without the profile body in
+  `auxiliary.compression.extra_body`, summaries ran with thinking on and no output bound.
+- The request timeout for a `base_url` provider is read under the `custom` provider id, not per model.
+- At the stock `compression.threshold` of 0.50, long cards hit compaction early and the summary timed
+  out; the repo base is higher. Do not restore the stock value.
+- A YAML anchor or a wrapped long scalar in the generated config makes the harness refuse it
+  (`MODEL_PROFILE_MISMATCH`); the generator dumps with `width=1000000`.
 
-## Related Skills
+## Related skills
 
-- `hermes-managed-scope` — admin pins, secrets, precedence above user seats.
-- `hermes-cli` — full command reference behind the validation commands.
-- `hermes-kanban` — behavior of kanban-related auxiliary tasks.
+- `hermes-managed-scope`: the `/etc/hermes` split and what the relocated directory does not enforce.
+- `hermes-hooks`: the `pre_tool_call` matchers named above.
+- `hermes-kanban`: run endings the patches add (`rate_limited`, `WORKER_CONTEXT_CEILING`).
+- `hermes-skills`: `external_dirs` and skill write approval.
 
-## References
-
-- `references/source-capture.md`
-- `references/official-doc-extraction.md`
+[config]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/configuration.md
+[models]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/configuring-models.md
+[providers]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/integrations/providers.md
+[fallback]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/fallback-providers.md
+[managed]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/managed-scope.md
+[profiles]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/profiles.md
+[security]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/security.md
+[memory]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/memory.md
+[curator]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/curator.md

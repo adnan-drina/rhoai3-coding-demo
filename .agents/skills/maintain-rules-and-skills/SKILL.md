@@ -2,7 +2,7 @@
 name: maintain-rules-and-skills
 metadata:
   author: rhoai3-coding-demo
-  version: 3.4.0
+  version: 3.5.0
   platform-family: "rhoai"
   platform-baseline: "repo"
   ocp-baseline: "repo"
@@ -149,7 +149,9 @@ first, so reading effort goes where they point:
    table, rules AGENTS.md never names, `name` differing from the folder,
    missing `skill-group` or description, repo paths in skills or rules
    that no longer exist, and operator minimums in a skill that disagree
-   with `OPERATOR_POLICY` in `scripts/lib.sh` (`OPERATOR-MIN`); it reports
+   with `OPERATOR_POLICY` in `scripts/lib.sh` (`OPERATOR-MIN`), and Hermes
+   links or `hermes-version`/`hermes-tag` frontmatter off the Stage 130
+   runtime pin (`HERMES-PIN`); it reports
    current copies of those minimums (`COPIED-MIN`: replace them with a
    pointer, per "Name the Git Source of a Repo Value" in
    `.agents/rules/project.md`), descriptions without a "Do NOT use"

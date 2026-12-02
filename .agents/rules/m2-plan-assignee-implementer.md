@@ -34,5 +34,5 @@ A convention that can be violated with no consequence is not a control.
 4. `Lead:amend-agents-md-m2-plan-vs-mint-seat` remains load-bearing until
    dest `AGENTS.md` matches this rule.
 
-Official cite: `.agents/skills/hermes-kanban/` worker lanes (`--assignee`
+Upstream at the pinned tag (v2026.8.19): [worker lanes](https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/kanban-worker-lanes.md) (skill `hermes-kanban`) (`--assignee`
 is the lane). Orchestrator fan-out is not the M2 PLAN implementer.

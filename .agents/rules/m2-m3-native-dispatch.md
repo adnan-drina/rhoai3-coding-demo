@@ -40,5 +40,5 @@ Official: the dispatcher promotes `todo → ready` when all parents are
    dest-init consumer (`autostart-migration.sh`). Default `true`. Off
    skips mint (`AUTO_START_MIGRATION`). Do not mint M3/M4 at dest-init.
 
-Official cite: `.agents/skills/hermes-kanban/` dispatcher and worker
+Upstream at the pinned tag (v2026.8.19): [Kanban](https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/kanban.md) dispatcher and worker (skill `hermes-kanban`)
 lanes. Do not run `hermes kanban daemon --force`.

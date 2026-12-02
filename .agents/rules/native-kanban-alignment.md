@@ -13,7 +13,7 @@ Native-first is a default with a **stated exception**. G1–G4 domain
 parity (Maven, PIT, HTTP) has no general-tool substitute. Do not delete
 those gates on a line count.
 
-Official: `.agents/skills/hermes-kanban/` — `review` is a first-class
+Upstream [Kanban](https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/kanban.md) at the pinned tag v2026.8.19 (skill `hermes-kanban`): `review` is a first-class
 state; `kanban_request_review` is a worker terminator; `block` is
 escalation not review; attachments 25 MB/file; `kanban swarm` is
 parallel workers + verifier + synthesizer.

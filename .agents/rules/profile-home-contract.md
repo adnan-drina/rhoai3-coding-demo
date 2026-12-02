@@ -12,7 +12,7 @@ Operator `111519ZO` / `122315ZO`: dest is a container. Official
 `terminal.home_mode: auto` uses `{HERMES_HOME}/home` as `HOME`. Tirith is
 **retired** (`122315ZO`); it is not why dest-init lists dest-user skills.
 
-Official (`hermes-configuration` profiles): **`HERMES_HOME` is the
+Upstream [Profiles](https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/profiles.md) at the pinned tag v2026.8.19 (skill `hermes-configuration`): **`HERMES_HOME` is the
 profile boundary**; **`HOME` is the OS/CLI home**. They are not
 interchangeable.
 
@@ -65,7 +65,7 @@ skills **read** root after `HERMES_HOME` relocation.
 4. **Retire** `assert-m3-card-contract` / `2dd339ac` — do not publish,
    do not keep as an M4 board audit (same post-hoc walkable shape).
    Dest `pre_tool_call` **block**s illegal `kanban_create` (exit 2 /
-   `{"action":"block"}`, `fail_closed: true`). Official `hermes-hooks`
+   `{"action":"block"}`, `fail_closed: true`). Upstream [Hooks](https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/hooks.md) (skill `hermes-hooks`)
    names `block` / `approve` only — OBJECT `modify` as Gate K contract.
    `k4_mint.py` emits legal argv so rewrite is not the control. Kanban
    lifecycle hooks fire **after** the DB write and cannot veto create.
@@ -82,5 +82,5 @@ skills **read** root after `HERMES_HOME` relocation.
    `{name}.SOUL.md` at `profiles/<name>/SOUL.md`. OBJECT `--clone` as
    the copy (EX-4). Workers must not share dest-user identity.
 
-Official cite: `.agents/skills/hermes-configuration/` HERMES_HOME vs HOME
-and `terminal.home_mode`; `.agents/skills/hermes-hooks/` `pre_tool_call`.
+Upstream at the pinned tag (v2026.8.19): [Profiles](https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/profiles.md) HERMES_HOME vs HOME
+and `terminal.home_mode`; [Hooks](https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/hooks.md) `pre_tool_call` (skills `hermes-configuration`, `hermes-hooks`).

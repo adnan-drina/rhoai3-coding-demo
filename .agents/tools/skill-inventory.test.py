@@ -106,6 +106,28 @@ class OperatorCopiesTest(unittest.TestCase):
             self.assertEqual(self.copies(line, "rhcl"), [], line)
 
 
+class HermesPinTest(unittest.TestCase):
+    TAG = "v2026.8.19"
+
+    def test_links_off_the_tag_are_reported(self):
+        text = ("[a](https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/x.md) "
+                "[b](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/x.md) "
+                "[c](https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban) "
+                "[d](https://raw.githubusercontent.com/NousResearch/hermes-agent/v2026.8.3/x.pdf)")
+        bad = inv.hermes_links(text, self.TAG)
+        self.assertEqual(len(bad), 3)
+        self.assertFalse(any(self.TAG in b for b in bad))
+
+    def test_pin_read_from_runtime_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / inv.HERMES_DOCKERFILE).parent.mkdir(parents=True)
+            (root / inv.HERMES_DOCKERFILE).write_text("FROM x\nARG HERMES_VERSION=0.20.5\n")
+            (root / inv.HERMES_README).write_text("| Hermes base | `NousResearch/hermes-agent`, tag `v2026.8.19`, version `0.20.5` |\n")
+            self.assertEqual(inv.hermes_pin(root), ("0.20.5", self.TAG))
+            self.assertEqual(inv.hermes_pin(root / "nowhere"), ("", ""))
+
+
 class InventoryTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

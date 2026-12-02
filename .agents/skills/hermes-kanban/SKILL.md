@@ -2,246 +2,149 @@
 name: hermes-kanban
 metadata:
   author: rhoai3-coding-demo
-  version: 1.1.0
-  platform-family: "hermes"
-  platform-baseline: "repo"
-  ocp-baseline: "repo"
+  version: 2.0.0
   skill-group: "Hermes Agent"
+  hermes-version: "0.20.5"
+  hermes-tag: "v2026.8.19"
 description: >
-  Use when designing or reviewing Hermes Kanban orchestration for stage
-  080: task lifecycle and states, dispatcher and worker-lane behavior,
-  retry and recovery paths, orchestrator fan-out, collaboration patterns,
-  boards and attachments, dashboard/notifications, task bodies and
-  completion metadata, and the kanban CLI/tool/event surfaces. Do NOT use
-  for kanban config-key schema wiring (use hermes-configuration), hooks
-  mechanics (use hermes-hooks), delegate_task fork-join work (use
-  hermes-delegation), or seat pins (use hermes-managed-scope).
+  Entry point for the Stage 130 dest Hermes runtime: Kanban cards, runs and
+  run endings on the patched 0.20.5 fork, the dispatcher pins, worker
+  profiles and toolsets, the dest CLI verbs, how a run's session is found,
+  and which primitive to use (Kanban, not delegate_task or /goal). Use when
+  designing, minting, watching or reviewing dest cards, or diagnosing why a
+  worker run ended. Do NOT use for config keys, model wiring or context
+  length (use hermes-configuration), hook wiring (use hermes-hooks), managed
+  pins (use hermes-managed-scope), SOUL files (use hermes-personality) or
+  skill discovery (use hermes-skills).
 ---
 
-# Hermes Kanban
+# Hermes Kanban (Stage 130 dest)
 
-Use this skill for any stage 080 change touching multi-agent orchestration
-on the Hermes Kanban board.
+## Authority
 
-## Source Grounding
+Upstream docs at tag `v2026.8.19` ([Kanban][kanban], [tutorial][tutorial],
+[worker lanes][lanes], [CLI][cli]) describe stock Hermes. Stage 130 runs a
+qualified local fork of that tag (`ARG HERMES_VERSION` in
+`stages/130-ai-autonomous-migration/hermes-runtime/build-recipe/Dockerfile`).
+Where a patch changes behaviour, the patch and the "Patch responsibilities"
+table in `stages/130-ai-autonomous-migration/hermes-runtime/README.md` win.
+Dest facts live in the rules under Related; this skill points to them.
 
-Read `references/source-capture.md` for provenance and
-`references/official-doc-extraction.md` for the full validated extraction —
-complete state/config/CLI/tool/event tables, the four tutorial stories,
-the worker-lanes capture, verbatim examples, and the recovered v1 design
-spec. The live feature docs are the product authority for behavior; the
-v1 spec (`hermes-kanban-v1-spec.pdf`, April 2026) is design rationale
-only — the shipped product evolved past it (8 states vs 6, the `kanban_*`
-toolset, 9 patterns, boards, runs, review).
+Patches that change how a Kanban run ends or what it records:
 
-## Key Concepts
+- 0001-0004: guardrail loop halts; 0004 records a halted worker as a failed run.
+- 0005: exhausted incomplete-output recovery ends the run as a named failure.
+- 0006: exhausted HTTP 429 or billing wall exits 75; reaped as the neutral `rate_limited` requeue, no failure counted.
+- 0009: local request-allowance exhaustion is a neutral, resumable deferral.
+- 0011: a worker stop request ends the run (dispatcher-owned worker only).
+- 0013: `kanban_request_review` / `kanban_request_changes` are terminal exits (upstream backport).
+- 0016: the `--skills` preload appends one run-bound `preload` row to the task ledger.
+- 0018: a repeated loop-escalation start is a guardrail halt (`loop_escalation_restart_halt`); retry start via `HERMES_START_ESCALATED_TURNS`.
+- 0021: an unreachable request ceiling ends the run with `context_ceiling_unreachable` (`STOP WORKER_CONTEXT_CEILING`) without sending.
 
-### Tasks, states, and runs
+Patches 0007, 0010, 0012, 0014, 0015, 0017, 0019 and 0020 change pacing,
+guardrails and tool output inside a run.
 
-Canonical status enum (8 values):
-`triage | todo | ready | running | blocked | review | done | archived`.
-The dispatcher promotes `todo → ready` when all parents are `done`. There
-is NO `scheduled` status — `scheduled_at` is a column; the dispatcher
-"skips ready tasks whose `scheduled_at` is in the future" (the CLI
-reference's "park in scheduled" wording is loose). A **task** is the
-logical unit; a **run** is one attempt — `task_runs` keeps one row per
-attempt, and retrying workers read their own prior attempts so they don't
-repeat a failed path. The dashboard renders six columns
-(Triage/Todo/Ready/In progress/Blocked/Done) with per-profile lanes.
+## Which primitive
 
-### The dispatcher and worker lanes
+| Need | Dest choice | Why |
+|------|-------------|-----|
+| Phase or story work (M1-M5) | Kanban card | Durable, audited, recoverable; Hermes owns orchestration (Stage 130 README, Act D) |
+| Fork-join sub-agent | Not used | `delegate_task` is denied by K2 (`.hermes/kernel/pre_tool_call.sh`) and the dest-init `pre_tool_call` matcher includes it |
+| Open-ended goal loop | Not used | No `--goal` on dest mint: `.agents/rules/native-kanban-alignment.md` item 12 |
+| Card graph creation | `k4_mint.py` CLI translation | Workers never create or link cards (K2 graph-mutation veto); swarm/decompose-as-mint is banned (same rule, item 4) |
 
-A gateway-embedded loop (default tick 60s): reclaim stale claims, reclaim
-crashed workers, promote ready tasks, atomically claim, spawn assigned
-profiles. **No running gateway ⇒ `ready` tasks just wait** — `create`
-warns about this. Standalone `hermes kanban daemon` is deprecated; two
-dispatchers on one `kanban.db` "causes claim races and is not supported".
+Spec Kit is removed (Stage 130 README), so no "SDD" naming applies.
 
-A **worker lane** is "a class of process that the kanban dispatcher can
-route tasks to": an assignee identity + a spawn mechanism + a lifecycle
-contract. The default lane spawns full Hermes processes
-(`hermes -p <assignee> chat -q …`) in the task's pinned workspace with
-the board pinned via env: `HERMES_KANBAN_TASK`, `_DB`, `_BOARD`,
-`_WORKSPACES_ROOT`, `_WORKSPACE`, `_RUN_ID`, `_CLAIM_LOCK`,
-`HERMES_PROFILE`, `HERMES_TENANT`. Unresolvable assignees stay `ready`
-with a `skipped_nonspawnable` event; external (non-Hermes) CLI lanes are
-"not yet a paved path". Workers never own lifecycle truth — every state
-change flows through `kanban_*` tools, ending in exactly one terminator:
-`kanban_complete`, `kanban_request_review`, or `kanban_block` (a clean
-exit without one is the `protocol_violation` failure path).
+## Repo decisions
 
-### Recovery and retry (six distinct paths — name the right one)
+| Decision | Where in Git | Upstream section |
+|----------|--------------|------------------|
+| Dispatcher pins (`dispatch_in_gateway`, `review_dispatch`, `failure_limit`, `max_in_progress`, `dispatch_interval_seconds`, `auto_decompose: false`) and their refusal checks | `gitops/stages/070-advanced-app-platform/070-devspaces/maas-api-key-provisioning.yaml` (dest-init `kanban` block) | [Kanban][kanban] |
+| Three profiles: `orchestrator`, `implementer`, `reviewer`, created `--no-alias`, never `--clone` | `stages/130-ai-autonomous-migration/scaffold-repo/quarkus-migration-scaffold/.hermes/config/profiles/*.yaml.template` | [Kanban][kanban] |
+| Profile toolsets and `agent.disabled_toolsets` per profile | same templates | [Tools][tools] |
+| Implementer ends with `kanban_request_review`; reviewer `kanban_complete` is hook-refused until the paved-road audit is green | `.agents/rules/native-kanban-alignment.md` items 2 and 6; `.hermes/kernel/pre_tool_call.sh` | [Kanban][kanban] |
+| Cards minted by K4, stories parent to M2, implementer stories carry `--skill` and `--workspace dir:/projects/modernized` | `.hermes/kernel/k4_mint.py`; `native-kanban-alignment.md` items 13, 16, 17 | [CLI][cli] |
+| M2 to M3 is native dispatch, no second gate; M2 PLAN assignee | `.agents/rules/m2-m3-native-dispatch.md`, `.agents/rules/m2-plan-assignee-implementer.md` | [Kanban][kanban] |
+| Dest M1-M4 cards use `--max-retries 1` | `native-kanban-alignment.md` item 12 | [Kanban][kanban] |
+| Per-run prompt-token budget ends a run through the native failure path | `.hermes/kernel/run_budget.py` | [Kanban][kanban] |
+| Board, logs and DBs under the run's `HERMES_HOME` | `.agents/rules/profile-home-contract.md` | [Environment variables][env] |
 
-- `reclaimed` — claim TTL expired without completion (default TTL 15 min).
-- `crashed` — worker PID gone before TTL expiry.
-- `stale` — ran past `kanban.dispatch_stale_timeout_seconds` (default 4h)
-  with no heartbeat in the last hour; does NOT tick the failure counter.
-- `reconciled` — orphaned claim bookkeeping with no live worker
-  (`kanban.reconcile_orphans`, default true).
-- `gave_up` — circuit breaker; threshold resolves task `--max-retries` →
-  `kanban.failure_limit` (default 2) → built-in default.
-- `protocol_violation` — worker exited 0 while still `running`; bounded
-  retry (default 3 consecutive) before auto-block.
+`.hermes/` is `stages/130-ai-autonomous-migration/scaffold-repo/quarkus-migration-scaffold/.hermes/`.
 
-Plus the respawn guard (`blocker_auth`, `recent_success`, `active_pr`
-keep a ready task unspawned), stranded-task detection
-(`kanban.stranded_threshold_seconds`, ~30 min default, surfaced by
-`diagnostics`), and the block-loop breaker: same-cause re-block twice
-(`BLOCK_RECURRENCE_LIMIT`) routes to `triage` for a human — "a
-deterministic DB guard, not an LLM judgment call".
+## Toolsets
 
-### Worker protocol and handoff evidence
+- The `kanban` toolset is opt-in and is not switched on by `all`. Dispatcher-spawned
+  workers still receive `kanban_*` tools through `HERMES_KANBAN_TASK` even when
+  the profile does not list `kanban` (comment in `implementer.yaml.template`).
+- The orchestrator template seats `kanban`, `gateway`, `memory` and disables the
+  write toolsets; do not seat the `hermes-gateway` preset (it re-expands core tools).
+- The reviewer keeps `kanban` and `terminal`; file, code execution and delegation
+  stay disabled so it cannot author the evidence it audits. K2 enforces the same
+  per-profile denials in `pre_tool_call.sh`.
 
-`kanban_show()` → do the work → `kanban_heartbeat` at least hourly for
-long work → one terminator. Handoff metadata convention: `changed_files`,
-`verification`, `dependencies`, `blocked_reason`, `retry_notes`,
-`residual_risk` — never secrets, tokens, or raw PII (rows are
-audit-durable). Reviews are first-class: `kanban_request_review` →
-reviewer `kanban_request_changes` (returns to the implementer WITHOUT
-block-loop accounting) or `kanban_complete` to approve; same-card review
-and a pre-created downstream review card are mutually exclusive patterns.
-`kanban_block` is "reserved for a real external escalation… not normal
-review feedback". Spawned workers never see the dashboard or CLI — if it
-isn't in `kanban show <id>`, the worker can't see it.
+## Sessions and run accounting
 
-### Orchestration
+- No `worker_session_id` metadata convention remains in Git; do not ask workers for one.
+- The run report counts requests and tokens from each profile's `state.db`
+  `sessions` rows with `source='kanban'` (`.hermes/skills/evaluation/run-report/scripts/run-report.py`).
+- The run budget takes the hook payload `session_id`, else `HERMES_SESSION_ID`
+  (`.hermes/kernel/run_budget.py`). See [Sessions][sessions].
 
-Workers cannot see sibling cards — "every child card body must carry
-every decision it depends on"; decide before you fan out. The dispatcher
-**silently fails on unknown assignee names** — ground every card in
-profiles that exist (give worker profiles `--description` for decomposer
-routing). Orchestrator profiles exclude execution toolsets (`terminal`,
-`file`, `code`, `web`) so they "literally cannot execute implementation
-tasks". Parent links are the context channel: children read each parent's
-most recent completed run's summary + metadata; done cards are immutable —
-follow-up work is a new child card (the tutorial's CI-remediation
-example), never a reopen. Colliding worker branches get a reconciliation
-card assigned to a third neutral profile — never self-adjudication; repeat
-collisions on one file get a `hotspot:` comment and a decomposition card.
+## Procedure
 
-### The nine collaboration patterns
+1. Read the rule that owns the area first (Related), then the patch table.
+2. Start `hermes kanban watch` before creating any card (Stage 130 README, Act D).
+3. Mint through `k4_mint.py`; the only hand `kanban create` is the README's M1 seed.
+4. After every spawn, read the worker log in the same turn
+   (`.agents/rules/kanban-log-watch.md`). A `running` or `done` row is not observation.
+5. Name a run ending by its event or patch reason (`rate_limited`,
+   `context_ceiling_unreachable`, guardrail halt, `gave_up`, `stale`,
+   `protocol_violation`), never "the task failed".
 
-| P | Pattern | Shape |
-|---|---------|-------|
-| P1 | Fan-out | N siblings, same role ("research 5 angles in parallel") |
-| P2 | Pipeline | role chain: scout → editor → writer |
-| P3 | Voting/quorum | N siblings + 1 aggregator |
-| P4 | Long-running journal | same profile + shared dir + cron |
-| P5 | Human-in-the-loop | worker blocks → user comments → unblock |
-| P6 | @mention | inline routing from prose (`@reviewer look at this`) |
-| P7 | Thread-scoped workspace | `/kanban here` in a gateway thread |
-| P8 | Fleet farming | one profile, N subjects (50 accounts) |
-| P9 | Triage specifier | rough idea → `triage` → `specify` → `todo` |
-
-`hermes kanban swarm "<goal>" --workers … --verifier … --synthesizer …`
-creates a root + workers + verifier + synthesizer graph in one atomic
-commit.
-
-### Boards, attachments, tenants, scale
-
-Boards isolate projects (slug-validated; workers spawn with
-`HERMES_KANBAN_BOARD` pinned so "they can't see other boards";
-resolution: `--board` > `HERMES_KANBAN_BOARD` > `~/.hermes/kanban/current`
-> `default`; `HERMES_KANBAN_DB` beats everything). Attachments: 25 MB/file
-under `~/.hermes/kanban/attachments/<task_id>/`; workers get absolute
-paths in context — on Docker/Modal backends, mount the attachments
-directory into the sandbox. Tenants namespace tasks/workspaces/memory
-(`--tenant`/`HERMES_TENANT`). Kanban is deliberately **single-host**;
-concurrency caps: `kanban.max_in_progress` / `max_in_progress_per_profile`
-(unset = unlimited). Relative `dir:` workspace paths are rejected at
-dispatch (confused-deputy vector); scratch artifacts survive only via
-`kanban_complete(artifacts=[...])`.
-
-### Dashboard, slash surface, notifications
-
-The dashboard is a thin bundled plugin over the same `kanban_db`:
-six-column board, drag-drop, side drawer (runs history, exit-status
-badges, Decompose/Specify LLM actions), Auto/Manual orchestration pill
-(decomposer "NEVER lands a child task with `assignee=None`" — unknown
-picks route to `kanban.default_assignee`). Its plugin routes are
-unauthenticated by design (localhost binding) — never
-`--host 0.0.0.0` on a shared host. `/kanban` mirrors the CLI argument
-surface in chat, bypasses the running-agent guard mid-run, and
-auto-subscribes the creating chat to terminal events (`completed`,
-`blocked`, `gave_up`, `crashed`, `timed_out`; completed also delivers the
-result's first line). Multi-profile delivery is profile-owned with atomic
-per-event claiming — no duplicate delivery.
-
-## Workflow
-
-1. Read the official Kanban page + tutorial before designing
-   dispatcher/worker behavior; cite sections (stage 080 official-first
-   rule).
-2. Pick the collaboration pattern (P1–P9) explicitly and model task
-   bodies on the documented handoff convention; stamp every shared
-   decision into each child body.
-3. For stuck/retry design, cite the specific event kind (`stale`,
-   `crashed`, `gave_up`, `respawn_guarded`, `protocol_violation`,
-   `reconciled`, `skipped_nonspawnable`) — never a generic "task failed".
-4. Prefer Kanban-native dispatch and official knobs (`--max-retries`,
-   `--max-runtime`, heartbeats, `scheduled_at`, concurrency caps) over
-   external process management or custom watchdogs; record any gap the
-   official mechanism leaves before building around it.
-5. Verify every assignee profile exists (`hermes kanban assignees`) —
-   unknown names fail silently.
-6. Use first-class review (`request-review`/`request-changes`) for
-   quality loops; reserve `block` for genuine external escalation.
-7. Pin task-specific skills with `--skill` only if installed on the
-   assignee's profile (no runtime install); per-task `--model`/`set-model`
-   for quality-sensitive cards; `--goal` only for open-ended cards (judge
-   overhead isn't worth it for one-shot work).
-
-## Validation
+## Dest CLI verbs
 
 ```shell
-hermes kanban diagnostics --json        # board health, stranded tasks, deadlocks
-hermes kanban runs <id> --json          # attempt history (circuit-breaker evidence)
-hermes kanban dispatch --dry-run --json # ready-queue state without side effects
-hermes kanban context <id>              # exactly what the worker will see
-hermes kanban tail <id>                 # follow one task's event stream
-hermes kanban watch --kinds gave_up,timed_out,stale,protocol_violation
-hermes kanban assignees --json          # profiles on disk + task counts
-hermes kanban log <id>                  # worker log from ~/.hermes/kanban/logs/
+export HERMES_HOME=/projects/modernized/.hermes/home   # Stage 130 README, Act D
+hermes kanban watch --interval 1      # before any create
+hermes kanban list
+hermes kanban show <task_id>          # what the worker sees
+hermes kanban runs <task_id>          # attempt history; task_id required
+hermes kanban log <task_id>           # official worker log
+hermes kanban diagnostics --json      # stranded tasks, board health
+hermes kanban assignees --json        # profiles that exist
+hermes -p <profile> config set ...    # profile templates, applied dest-time
+hermes doctor                          # pinned-key report; precedence, not a boundary
+hermes hooks doctor                    # run by dest-init after seeding hooks
 ```
 
 ## Pitfalls
 
-- Unknown assignee = silent dispatcher failure (or `skipped_nonspawnable`
-  for non-profile lanes), not an error.
-- Bulk `complete` with a shared `--summary` is refused by design —
-  structured handoff is per-run.
-- No gateway process means nothing dispatches; the deprecated `daemon
-  --force` next to a gateway dispatcher causes unsupported claim races.
-- Stale-reclaim is fault-neutral (no failure-counter tick) — don't count
-  it toward "the task keeps failing".
-- `kanban.orchestrator_profile` only sets who owns the root task after
-  decomposition — it does not load that profile's prompt or skills into
-  the decomposer call.
-- Goal-mode cards share the `/goal` engine but not its state.
-- `hermes dashboard --host 0.0.0.0` exposes unauthenticated kanban plugin
-  routes — never on a shared host.
-- Secrets/tokens/raw PII in `summary`/`metadata` — the rows are durable
-  audit records; store pointers, not credentials.
-- Same-card review AND a pre-created downstream review card on one task —
-  the two patterns are mutually exclusive.
-- Messaging output is truncated (~3,800 chars) — don't put load-bearing
-  detail only in a chat-delivered result.
-- `BLOCK_RECURRENCE_LIMIT` / `_PROTOCOL_VIOLATION_FAILURE_LIMIT` have no
-  documented config-key names — treat as internal constants.
-- `worker_session_id` in completion metadata is a stage 080 convention
-  the worker itself must write — not official kanban behavior (see
-  `hermes-sessions`).
+- Never `hermes kanban daemon --force` (claim races). No gateway, no dispatch.
+- Unknown assignee names fail silently; check `kanban assignees`.
+- Workers cannot see sibling cards; every card body carries the decisions it needs.
+- A 429 requeue (0006) and an allowance deferral (0009) are neutral: do not count
+  them as failures toward `failure_limit`.
+- Review handoff is terminal (0013); `kanban_block` is escalation, not review feedback.
+- Do not dest-apply review settings onto boards that predate the reviewer profile.
+- No secrets, tokens or PII in card summaries or metadata; rows are durable.
+- The Hermes dashboard (`:9119`) is operator-only, not part of the demo acts.
 
-## Related Skills
+## Related
 
-- `hermes-delegation` — the fork-join primitive this board is NOT
-  (durable, peer-readable, human-in-loop vs function call).
-- `hermes-configuration` — schema wiring for `kanban.*`/`auxiliary.*`.
-- `hermes-hooks` — kanban lifecycle hooks and their process split.
-- `hermes-sessions` — worker sessions vs task_runs durability.
-- `hermes-tools` — the kanban toolset's opt-in gating.
+- Rules (`.agents/rules/`): `kanban-log-watch`, `native-kanban-alignment`, `m2-m3-native-dispatch`,
+  `m2-plan-assignee-implementer`, `profile-home-contract`, `external-dirs-home-contract`,
+  `managed-scope-enforcement`, `k2-env-assignment-not-access`.
+- Skills: `hermes-configuration` (keys, models, context length and floor), `hermes-hooks`
+  (K2 wiring), `hermes-managed-scope`, `hermes-personality`, `hermes-skills`.
+- Upstream at the tag: [Delegation][delegation], [Goals][goals].
 
-## References
-
-- `references/source-capture.md`
-- `references/official-doc-extraction.md`
+[kanban]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/kanban.md
+[tutorial]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/kanban-tutorial.md
+[lanes]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/kanban-worker-lanes.md
+[cli]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/reference/cli-commands.md
+[tools]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/tools.md
+[sessions]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/sessions.md
+[env]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/reference/environment-variables.md
+[delegation]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/delegation.md
+[goals]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/goals.md

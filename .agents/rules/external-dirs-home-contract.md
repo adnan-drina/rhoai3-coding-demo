@@ -44,6 +44,6 @@ the dest-user skills path dest-init listed.
 4. Do not dest-cp dest-4 to land this. Lead lands golden dest-init +
    checker, then publish. Do not dest-wipe dest-4.
 
-Official cite: `.agents/skills/hermes-skills/` External Skill Directories
+Upstream at the pinned tag (v2026.8.19): [External Skill Directories](https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/skills.md#external-skill-directories); skill `hermes-skills`
 (`~` / `${VAR}` expansion; missing dirs are skipped by Hermes itself —
 our KEEP gate exists because skip is silent).

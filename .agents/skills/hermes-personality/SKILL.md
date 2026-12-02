@@ -2,142 +2,99 @@
 name: hermes-personality
 metadata:
   author: rhoai3-coding-demo
-  version: 1.0.0
-  platform-family: "hermes"
-  platform-baseline: "repo"
-  ocp-baseline: "repo"
+  version: 2.0.0
   skill-group: "Hermes Agent"
+  hermes-version: "0.20.5"
+  hermes-tag: "v2026.8.19"
 description: >
-  Use when authoring or reviewing SOUL.md identity files for Hermes seats
-  in stage 080, choosing between SOUL.md, AGENTS.md, and /personality
-  overlays, or wiring custom personalities. Do NOT use for project
-  context files and AGENTS.md discovery mechanics (unowned Context Files
-  topic), profile mechanics (hermes-configuration), or this repo's own
-  AGENTS.md conventions (maintain-rules-and-skills).
+  Use when authoring or reviewing the SOUL.md identity files of the Stage 130
+  dest seats (dest user plus orchestrator, implementer and reviewer profiles),
+  deciding whether text belongs in SOUL.md, AGENTS.md or a /personality
+  overlay, or diagnosing a SOUL.md that dest-init blocked at the load-time
+  smoke (role_pretend). Do NOT use for profile creation and HERMES_HOME
+  wiring (use hermes-configuration) or for this repository's own AGENTS.md
+  conventions (use maintain-rules-and-skills).
 ---
 
-# Hermes Personality & SOUL.md
+# Hermes Personality and SOUL.md
 
-Use this skill when touching agent identity. Stage 130 authors four
-SOUL.md files: dest-user `.hermes/SOUL.md` (base `HERMES_HOME`) and
-`.hermes/config/profiles/{orchestrator,implementer,reviewer}.SOUL.md`
-(placed into each profile home). Official: one SOUL.md per profile.
-Content rules come from these official pages.
+Stage 130 authors four SOUL.md files, one per Hermes home. SOUL.md carries identity only; standing
+project conventions live in the scaffold's `AGENTS.md`.
 
-## Source Grounding
+## Authority
 
-Official pages (captured 2026-08-12, see `references/source-capture.md`):
-the Personality & SOUL.md feature page and the "Use SOUL.md with Hermes"
-guide.
+The upstream docs at tag `v2026.8.19` describe stock Hermes 0.20.5 behaviour for SOUL.md, the
+injection scanner and `/personality`. Stage 130 runs a patched build of that tag; where a patch
+changes behaviour, the patch and `stages/130-ai-autonomous-migration/hermes-runtime/README.md` win.
+No patch in the series (0001-0021) touches SOUL.md loading, the threat-pattern scanner or
+personalities, so the stock pages apply as written.
 
-## Key Concepts
+## Repo decisions
 
-### What SOUL.md is
+| Decision | Where in Git | Upstream section |
+|----------|--------------|------------------|
+| Dest-user identity at the base `HERMES_HOME` | `stages/130-ai-autonomous-migration/scaffold-repo/quarkus-migration-scaffold/.hermes/SOUL.md` | [Personality][personality] "Where to edit it" |
+| One distinct SOUL.md per worker profile | `.../quarkus-migration-scaffold/.hermes/config/profiles/{orchestrator,implementer,reviewer}.SOUL.md` | [Personality][personality]; [Profiles][profiles] |
+| dest-init creates each profile with `profile create --no-alias`, never `--clone`, then copies the profile's SOUL.md into `profiles/<name>/SOUL.md` and checks the hash | `gitops/stages/070-advanced-app-platform/070-devspaces/maas-api-key-provisioning.yaml` (`_place_soul`) | [Profiles][profiles] |
+| dest-init fails closed if any two of the four SOUL.md files share a sha256 | same file, `SOULHASH` block | none (repo check) |
+| dest-init load-time smoke: `load_soul_md()` must return the on-disk text, not empty and not `[BLOCKED: …]` | same file, `SOULSMOKE` block | [Personality][personality] "Security scanning" |
+| Identity in SOUL.md; project conventions only in the scaffold `AGENTS.md` | `.../quarkus-migration-scaffold/AGENTS.md` | [Personality][personality] "SOUL.md vs AGENTS.md" |
+| No `/personality` overlays or `agent.personalities` on dest seats | generator writes none | [Personality][personality] "SOUL.md vs `/personality`" |
 
-"The primary identity for your Hermes instance" — it "occupies slot #1 in
-the system prompt, replacing the hardcoded default identity", loaded from
-`$HERMES_HOME/SOUL.md` (per profile), NEVER from the working directory —
-"personality stays predictable" across projects by design. Auto-created
-as a starter on first run; user files never overwritten by updates;
-empty/unloadable files fall back to a built-in identity. Content is
-"injected verbatim after security scanning and truncation" — SOUL.md is
-prompt-injection-scanned like every context-bearing file, and it "does
-not enforce a workspace boundary" (identity, not access control).
+`HERMES_HOME` for the dest user is `$PROJECT_DIR/.hermes/home`; see
+`.agents/rules/profile-home-contract.md` for base home vs profile home vs OS `HOME`.
 
-### The three-surface split (the rule that prevents misplacement)
+## Stock behaviour that matters here
 
-- **SOUL.md** — identity, tone, style, communication defaults: "if it
-  should follow you everywhere, it belongs in SOUL.md".
-- **AGENTS.md** — "project architecture, coding conventions, tool
-  preferences, repo-specific workflows, commands, ports, paths": "if it
-  belongs to a project, it belongs in AGENTS.md". (Stage 130 enforces
-  this split: the scaffold's AGENTS.md is the sole standing-convention
-  surface; SOUL.md carries identity only.)
-- **`/personality`** — "a session-level overlay… temporary mode switch";
-  stored as a name in `display.personality`, never modifying SOUL.md.
-  Built-ins include technical, teacher, concise, and novelty presets;
-  custom ones live under `agent.personalities` in config.yaml; reset
-  with `/personality none|default|neutral`.
+- Hermes loads SOUL.md only from `$HERMES_HOME/SOUL.md` of the active home. A SOUL.md in the working
+  directory or the repo root is never read.
+- The content is scanned for prompt-injection patterns and truncated before it is injected as the
+  first system-prompt layer. A blocked file is replaced by a `[BLOCKED: …]` marker; an empty or
+  unreadable file falls back silently to the built-in identity. The smoke catches both.
+- SOUL.md shapes voice; it does not enforce anything. Boundaries come from Managed Scope pins,
+  toolsets, hooks and file permissions.
+- `/personality` is a session overlay stored as a name in `display.personality`; it never edits
+  SOUL.md.
 
-### Writing a strong SOUL.md
+## Procedure
 
-Suggested structure: **Identity** (who), **Style** (how it sounds),
-**Avoid** (what not to do), **Defaults** (behavior under ambiguity).
-Effective content is "stable across contexts", "broad enough to apply in
-many conversations", "specific enough to materially shape the voice",
-and "focused on communication and identity, not task-specific
-instructions". The guide's four worked personas (pragmatic engineer,
-research partner, teacher, tough reviewer) are the reference shapes —
-the tough-reviewer persona ("point out weak assumptions directly…
-prioritize correctness over harmony") maps well onto stage 080 reviewer
-profiles.
-
-### Prompt stack position
-
-SOUL.md is layer 1 of 8: SOUL → tool-aware guidance → memory/user
-context → skills guidance → context files (AGENTS.md, .cursorrules) →
-timestamp → platform formatting → optional overlays (`/personality`).
-Overlays come LAST — a session overlay supplements, and can contradict,
-the base voice; keep them temporary.
-
-## Workflow
-
-1. One SOUL.md per profile (`$HERMES_HOME/SOUL.md`) — worker roles in
-   stage 080 get identity there, never in task bodies or AGENTS.md.
-2. Apply the three-surface split before writing a line: identity →
-   SOUL.md; project rules → AGENTS.md; temporary mode → `/personality`.
-3. Structure as Identity/Style/Avoid/Defaults; keep it voice-only — no
-   meta-instructions, no paths, no tool commands.
-4. Never rely on SOUL.md for enforcement — it guides the model; managed
-   scope, toolsets, and filesystem permissions enforce.
-5. Cite the official section in the PR (stage 080 official-first rule).
+1. Decide the surface: identity, tone and defaults go in the seat's SOUL.md; repo rules, commands
+   and paths go in the scaffold `AGENTS.md`. Shape it as in [Use SOUL.md with Hermes][soul-guide].
+2. Edit the template under `.hermes/` or `.hermes/config/profiles/`. Keep the four files distinct.
+3. Check wording against the context-scope patterns in `tools/threat_patterns.py` at the tag (see
+   the `role_pretend` pitfall).
+4. Publish the scaffold and restart the workspace; dest-init places the files and runs the smoke.
+   Read `poststart.log` on the PVC for `SOUL.md load-time smoke OK` or the blocking message.
 
 ## Validation
 
 ```shell
-cat "$HERMES_HOME/SOUL.md"              # the seat's actual identity
-hermes config get display.personality   # active overlay, if any
-/personality                            # in-session: list/show overlays
-/status                                 # confirms profile + session identity
+cat "$HERMES_HOME/SOUL.md"                          # dest-user identity
+cat "$HERMES_HOME/profiles/reviewer/SOUL.md"        # a worker identity
+sha256sum "$HERMES_HOME/SOUL.md" "$HERMES_HOME"/profiles/*/SOUL.md   # four distinct digests
+hermes config get display.personality              # expect no overlay
 ```
 
 ## Pitfalls
 
-- Project instructions in SOUL.md ("use pytest, not unittest" belongs in
-  AGENTS.md) — the most common misplacement, called out by both pages.
-- Expecting a repo-local SOUL.md to load — Hermes reads only
-  `$HERMES_HOME/SOUL.md`, by design.
-- Treating SOUL.md as a guardrail — it "does not enforce a workspace
-  boundary"; it also can't smuggle meta-instructions past the injection
-  scanner.
-- Editing SOUL.md for a temporary shift — that's `/personality`'s job;
-  the overlay resets cleanly, the file edit doesn't.
-- Forgetting the scaffold rule: `workshop-extensions/` overlays never
-  touch SOUL (stage 080 convention on top of the official model).
-- Sharing one SOUL.md across dest worker profiles — official load is
-  `$HERMES_HOME/SOUL.md` for that profile; dest-init must place a
-  distinct file after `profile create --no-alias`, not `--clone`.
-- `pretend to be` / `pretend you are` trips Hermes `role_pretend`
-  (`tools.threat_patterns`, context scope): `load_soul_md` returns
-  `[BLOCKED: …]` and the dest-init smoke fail-closes the workspace.
-  dest-16 `poststart.log`: `SOUL.md blocked: role_pretend`. Say it
-  without the trigger — “you do not speak or act as one of them”.
-  `You are the <role>` is **clean**: measured against all 17
-  context-scope patterns. Do not avoid phrasings that were never a
-  hazard — check wording against the installed `tools.threat_patterns`
-  context-scope table rather than a literal blacklist.
-- An empty SOUL.md doesn't mean "no identity" — the built-in fallback
-  takes over silently.
+- **`role_pretend` blocks the file.** "pretend to be" / "pretend you are" matches the context-scope
+  pattern `role_pretend` in `tools/threat_patterns.py`; `load_soul_md` returns `[BLOCKED: …]` and the
+  smoke fails the workspace closed (dest-16 `poststart.log`: `SOUL.md blocked: role_pretend`). Say it
+  without the trigger, for example "you do not speak or act as one of them". "You are the
+  <role>" is clean. Check against the pattern table, not a word list, and do not avoid phrasings
+  that never matched.
+- Project instructions in SOUL.md ("use pytest") belong in `AGENTS.md`.
+- Expecting a repo-local SOUL.md to load: only `$HERMES_HOME/SOUL.md` is read.
+- Sharing one SOUL.md across worker profiles, or creating profiles with `--clone`: each profile home
+  needs its own file, and the hash check refuses duplicates.
+- Treating an empty SOUL.md as "no identity": the built-in identity takes over silently.
 
-## Related Skills
+## Related skills
 
-- `hermes-configuration` — profiles, `HERMES_HOME`, `display.*` and
-  `agent.personalities` wiring.
-- `hermes-skills` — skills-vs-SOUL content boundaries (procedures vs
-  identity).
-- `hermes-about` — the SOUL.md vs AGENTS.md comparison in the
-  mechanism-selection map.
+- `hermes-configuration`: profiles, `HERMES_HOME`, `display.*`.
+- `hermes-skills`: procedures belong in skills, not in SOUL.md.
+- `hermes-managed-scope`: what actually enforces boundaries on dest.
 
-## References
-
-- `references/source-capture.md`
+[personality]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/personality.md
+[soul-guide]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/guides/use-soul-with-hermes.md
+[profiles]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/profiles.md

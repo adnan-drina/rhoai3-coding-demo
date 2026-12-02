@@ -18,6 +18,10 @@ AGENTS.md, and reports:
                   not its minimum (a stale copy)
   COPIED-MIN      the same, but the copy is current (report only: name
                   OPERATOR_POLICY instead of copying the value)
+  HERMES-PIN      a Hermes link in a skill or rule that is not at the pinned
+                  tag (the rolling docs site, or another ref of
+                  NousResearch/hermes-agent), or hermes-version / hermes-tag
+                  frontmatter that differs from the Stage 130 runtime pin
   NO-ROUTING      description without a "Do NOT use" clause (report only)
   ORPHAN          skill that no rule, skill, doc map, README or doc names;
                   the AGENTS.md table alone does not count (report only)
@@ -61,6 +65,13 @@ POLICY_RE = re.compile(r"^OPERATOR_POLICY='(\{.*?\})'", re.S | re.M)
 # before the next "|", ";" or ")", is a copied minimum ("minimum `3.5.1`", "minima: rhcl 1.4.4, authorino ...").
 MIN_KEYWORD_RE = re.compile(r"\bminim(?:um|ums|a)\b|\bat least\b", re.I)
 KEYWORD_WINDOW = 60
+HERMES_DOCKERFILE = Path("stages/130-ai-autonomous-migration/hermes-runtime/build-recipe/Dockerfile")
+HERMES_README = Path("stages/130-ai-autonomous-migration/hermes-runtime/README.md")
+HERMES_VERSION_RE = re.compile(r"^ARG HERMES_VERSION=(\S+)", re.M)
+HERMES_TAG_RE = re.compile(r"tag `(v[0-9.]+)`")
+HERMES_LINK_RE = re.compile(
+    r"https://(?:hermes-agent\.nousresearch\.com/docs|github\.com/NousResearch/hermes-agent/(?:blob|tree)/([^/\s)]+)"
+    r"|raw\.githubusercontent\.com/NousResearch/hermes-agent/([^/\s)]+))")
 VERSION_RE = re.compile(r"(?<![\w.-])(\d+)\.(\d+)\.\d+(?:-\d+)?(?![\w.])")
 # Paths and Markdown links are not package names or versions (`gitops/stages/...`).
 NOT_PROSE_RE = re.compile(r"`[^`]*/[^`]*`|\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])")
@@ -87,6 +98,28 @@ PACKAGE_ALIASES = {
 }
 PRODUCT_PACKAGE = {"rhoai": "rhods-operator", "rhcl": "rhcl-operator",
                    "odf": "odf-operator", "ocp_devspaces": "devspaces"}
+
+
+def hermes_pin(root: Path) -> tuple[str, str]:
+    """(version, tag) of the Stage 130 Hermes runtime, or empty strings."""
+    version = tag = ""
+    if (root / HERMES_DOCKERFILE).exists():
+        m = HERMES_VERSION_RE.search((root / HERMES_DOCKERFILE).read_text(encoding="utf-8"))
+        version = m.group(1) if m else ""
+    if (root / HERMES_README).exists():
+        m = HERMES_TAG_RE.search((root / HERMES_README).read_text(encoding="utf-8"))
+        tag = m.group(1) if m else ""
+    return version, tag
+
+
+def hermes_links(text: str, tag: str) -> list[str]:
+    """Hermes links that are not at the pinned tag."""
+    bad = []
+    for m in HERMES_LINK_RE.finditer(text):
+        ref = m.group(1) or m.group(2)
+        if ref is None or ref != tag:
+            bad.append(m.group(0))
+    return bad
 
 
 def policy_minimums(lib_text: str) -> dict[str, str]:
@@ -247,6 +280,7 @@ class Inventory:
         lib = self.root / LIB_SH
         minimums = policy_minimums(lib.read_text(encoding="utf-8")) if lib.exists() else {}
         on_disk = sorted(p.name for p in skills_dir.iterdir() if p.is_dir()) if skills_dir.is_dir() else []
+        h_version, h_tag = hermes_pin(self.root)
 
         for name in on_disk:
             folder = SKILLS / name
@@ -277,6 +311,12 @@ class Inventory:
                     self.add("COPIED-MIN", where, f"{pkg} {ver}: name OPERATOR_POLICY in {LIB_SH} instead")
                 else:
                     self.add("OPERATOR-MIN", where, f"{pkg} {ver} but {LIB_SH} OPERATOR_POLICY says {want}")
+            if h_tag:
+                for link in hermes_links(text, h_tag):
+                    self.add("HERMES-PIN", where, f"{link}: link Hermes docs at tag {h_tag}")
+                for key, want in (("metadata.hermes-version", h_version), ("metadata.hermes-tag", h_tag)):
+                    if fm.get(key) and want and fm[key] != want:
+                        self.add("HERMES-PIN", where, f"{key} is {fm[key]} but the runtime pin is {want}")
             needle = re.compile(rf"(?<![a-z0-9-]){re.escape(name)}(?![a-z0-9-])")
             referenced_by = [str(p) for p, body in refs.items()
                              if not str(p).startswith(f"{folder}/") and needle.search(body)]
@@ -306,8 +346,12 @@ class Inventory:
             rel = rule.relative_to(self.root)
             if rule.name != "README.md" and str(rel) not in agents:
                 self.add("RULE-UNLISTED", str(rel), "AGENTS.md never names this rule")
-            for path in self.dead_paths(rel, rule.read_text(encoding="utf-8", errors="replace")):
+            rule_text = rule.read_text(encoding="utf-8", errors="replace")
+            for path in self.dead_paths(rel, rule_text):
                 self.add("DEAD-PATH", str(rel), path)
+            if h_tag:
+                for link in hermes_links(rule_text, h_tag):
+                    self.add("HERMES-PIN", str(rel), f"{link}: link Hermes docs at tag {h_tag}")
         for path in sorted(set(RULE_PATH_RE.findall(agents))):
             if not self.exists(path):
                 self.add("RULE-GHOST", str(AGENTS), f"{path} does not exist")
