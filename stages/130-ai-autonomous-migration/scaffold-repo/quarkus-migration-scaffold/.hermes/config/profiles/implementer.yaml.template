@@ -3,11 +3,11 @@
 # `hermes -p implementer config set`. Identity: sibling implementer.SOUL.md
 # → profiles/implementer/SOUL.md. OBJECT: --clone (EX-4).
 #
-# BIND named a subset of the official `coding` composite (hermes-tools):
+# BIND named a subset of the official `coding` composite (hermes-kanban):
 #   file + terminal + code_execution + delegation + skills
 # Do not seat the `coding` posture name (adds web/browser/search/…).
 # Dispatcher-spawned workers still receive `kanban_*` via HERMES_KANBAN_TASK
-# even when `kanban` is not in this list (hermes-tools / model_tools).
+# even when `kanban` is not in this list (hermes-kanban / model_tools).
 #
 # Secrets stay Managed Scope. GitOps overwrites terminal.cwd with PROJECT_DIR.
 #
