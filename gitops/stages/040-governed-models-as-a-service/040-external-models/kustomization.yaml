@@ -1,4 +1,3 @@
-# External providers and models published to MaaS.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

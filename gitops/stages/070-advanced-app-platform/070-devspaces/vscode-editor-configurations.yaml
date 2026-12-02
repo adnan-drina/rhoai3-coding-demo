@@ -1,5 +1,3 @@
-# Che Code editor configuration for demo workspace namespaces.
-#
 # Red Hat OpenShift Dev Spaces applies this ConfigMap at workspace startup.
 # It keeps namespace-wide editor recommendations and terminal defaults
 # platform-managed. Workspace-specific VSIX extensions, such as Kilo Code

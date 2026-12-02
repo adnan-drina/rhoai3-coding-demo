@@ -154,15 +154,14 @@ spec:
           done
           [ -n "${up}" ] || { echo "ERROR: SonarQube did not come up"; exit 1; }
 
-          # --- 1. Admin password ---
           ADMIN_PASS=$(python3 /scripts/bootstrap-admin.py)
           echo "Admin password verified against its preserved secret"
           AUTH="admin:${ADMIN_PASS}"
 
-          # --- 2. Control token of the platform-provisioner technical user (Create Projects + Execute Analysis only) ---
+          # Control token of the platform-provisioner technical user (Create Projects + Execute Analysis only).
           ADMIN_PASS="${ADMIN_PASS}" python3 /scripts/ensure-provisioner.py ADMIN_PASS
 
-          # --- 3. Custom quality gate: fail on any new issue ---
+          # Custom quality gate: fail on any new issue.
           curl -s -u "${AUTH}" -X POST "${SONAR}/api/qualitygates/create" \
             --data-urlencode "name=${GATE}" >/dev/null || true
           conditions=$(curl -s -u "${AUTH}" \
@@ -181,7 +180,7 @@ spec:
             --data-urlencode "name=${GATE}" >/dev/null
           echo "'${GATE}' set as default quality gate"
 
-          # --- 4. Coolstore quality profile (Stage 110): Sonar way plus java:S2221 ---
+          # Coolstore quality profile (Stage 110): Sonar way plus java:S2221.
           # The Stage 110 prompt asks to "catch the exception and return an empty map"; every model writes that as
           # catch (Exception e), while it follows the other flawed instructions only sometimes. S2221 (catch
           # specific exceptions) makes the gate fail on it every run. Bound to the Coolstore project only, so other

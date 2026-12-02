@@ -1,4 +1,3 @@
-# PostgreSQL backing store for SonarQube.
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

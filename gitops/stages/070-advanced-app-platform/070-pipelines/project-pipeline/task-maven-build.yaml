@@ -1,4 +1,3 @@
-# Maven build task for Quarkus/Spring golden-path repositories.
 # Uses the image's preinstalled mvn (NOT the repo's mvnw: the wrapper
 # downloads a Maven tarball and the ubi9/openjdk image lacks gzip —
 # observed live). The maven-cache workspace persists the local repository

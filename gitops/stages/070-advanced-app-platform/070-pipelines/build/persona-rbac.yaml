@@ -1,4 +1,3 @@
-# Demo persona access to the build namespace.
 # ai-developer (via the GitOps-managed rhoai-developers group) can watch
 # pipeline runs and logs in the console — the demo's "gate catches the AI"
 # beat happens here. ai-admin administers the namespace (re-runs, secrets,

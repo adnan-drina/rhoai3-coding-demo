@@ -1,11 +1,7 @@
-# Post-deploy Job: writes the MTA hub URL into a ConfigMap in each workspace namespace.
-#
-# Factory migration destfiles set HUB_URL directly to the internal cluster
-# service URL (http://mta-ui.openshift-mta.svc.cluster.local:8080) which is stable
-# and never requires patching. No placeholder, no per-sync patching needed.
-#
-# This Job's only remaining responsibility is to keep the mta-hub-config ConfigMap
-# populated with the external route URL for scripts/documentation that reference it.
+# Keeps the mta-hub-config ConfigMap in each workspace namespace populated with the external
+# MTA route URL for scripts and documentation that reference it. Workspaces do not need it:
+# they set HUB_URL directly to the stable internal service URL
+# (http://mta-ui.openshift-mta.svc.cluster.local:8080).
 #
 # Hub connection behaviour (konveyor/editor-extensions hubConfigStorage.ts):
 #   HUB_URL             — MTA UI route URL (set directly in DevWorkspace spec)
@@ -14,12 +10,6 @@
 # NOTE: HUB_USERNAME is intentionally NOT set. Setting it without a matching
 # HUB_PASSWORD triggers a basic-auth attempt that always fails (401).
 # Users authenticate interactively through the extension's login UI.
-#
-# RBAC summary:
-#   - ClusterRole   job-mta-hub-workspace-config-reader : read routes (openshift-mta)
-#   - ClusterRoleBinding                                : bind SA to ClusterRole
-#   - SA + Role + RoleBinding in openshift-mta          : wave anchor for the Job SA
-#   - Role + RoleBinding in each wksp-* namespace       : ConfigMap write
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -61,7 +51,6 @@ roleRef:
   name: job-mta-hub-workspace-config-reader
   apiGroup: rbac.authorization.k8s.io
 ---
-# Role: write mta-hub-config ConfigMap in wksp-kubeadmin
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -98,7 +87,6 @@ roleRef:
   name: job-mta-hub-workspace-config
   apiGroup: rbac.authorization.k8s.io
 ---
-# Role: write mta-hub-config ConfigMap in wksp-ai-admin
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -135,7 +123,6 @@ roleRef:
   name: job-mta-hub-workspace-config
   apiGroup: rbac.authorization.k8s.io
 ---
-# Role: write mta-hub-config ConfigMap in wksp-ai-developer
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -197,7 +184,6 @@ spec:
         - |
           set -euo pipefail
 
-          # --- 1. Wait for MTA route ---
           echo "Waiting for MTA route..."
           MTA_HOST=""
           for i in $(seq 1 60); do
@@ -215,7 +201,6 @@ spec:
           MTA_URL="https://${MTA_HOST}"
           echo "MTA URL: ${MTA_URL}"
 
-          # --- 2. Write mta-hub-config ConfigMap in each workspace namespace ---
           for NS in wksp-kubeadmin wksp-ai-admin wksp-ai-developer; do
             echo "Provisioning mta-hub-config in ${NS}..."
             if oc get configmap mta-hub-config -n "${NS}" &>/dev/null; then

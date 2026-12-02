@@ -1,4 +1,3 @@
-# SonarQube scan with quality-gate enforcement.
 # Runs the Maven Sonar scanner against the platform SonarQube and waits for
 # the quality-gate result (-Dsonar.qualitygate.wait=true): the task — and
 # therefore the pipeline — fails when the gate fails. The custom platform

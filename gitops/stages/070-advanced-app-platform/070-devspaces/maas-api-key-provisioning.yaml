@@ -461,9 +461,7 @@ data:
     fi
     export MAAS_API_KEY
     export MAAS_API_BASE_URL="${MAAS_API_BASE_URL:-}"
-    # AD-008 — Qwen primary. The former Red Hat MiniMax escalation provider
-    # was removed on 2026-10-09; Qwen 3.6 retired on 2026-10-13. OpenCode enables
-    # only the platform Qwen 3.8 provider.
+    # AD-008 — OpenCode enables only the platform Qwen 3.8 provider.
     OPENCODE_ENABLED='["qwen38"]'
     OPENCODE_REDHAT_PROVIDER=""
 
@@ -619,7 +617,6 @@ data:
       # OBJECT: --clone / --clone-from / --clone-all (EX-4 isolated $HOME,
       # copied .env, missed kantra-ensure). OBJECT EX-4 analyzer/planner/
       # validator Cursor-seat names. Overlay v1 stays single-persona.
-      # OBJECT dest-apply onto dest-14.
       local hermes_bin="$1"
       local py="$2"
       local hermes_home="$3"
@@ -726,8 +723,7 @@ data:
     # Operator 151500Z: walker reads profile get_config_path(), not managed
     # config. hermes -p NAME config set skills.external_dirs is refused when
     # Managed Scope already pins the key. Write both roots onto the profile
-    # file. Not dest-patch 115611Z. Not a user-root over-grant of the whole
-    # tree as a dest workaround (130125Z WITHDRAWN).
+    # file, not a user-root over-grant of the whole tree.
     project_skills = os.path.join(project, ".hermes", "skills")
     human_skills = "/home/user/.hermes/skills"
     cfg_path = os.path.join(home, "profiles", name, "config.yaml")
@@ -1098,9 +1094,8 @@ data:
             # the server tokenizer (v9 t_a755c0a1: 122881 + 8192 > 131072).
             # Qwen 3.8 is served at 262144; 220000 keeps the same reserve as
             # the old 110000/131072 budget. This top-level value overrides the
-            # per-model setting and follows MODEL_PROFILES[DEFAULT_MODEL]
-            # (Qwen 3.6 retired 2026-10-13). Hermes unset max_tokens defaults to half the
-            # context (Deputy E-20260809T180800Z), hence max_tokens.
+            # per-model setting and follows MODEL_PROFILES[DEFAULT_MODEL].
+            # Hermes unset max_tokens defaults to half the context, hence max_tokens.
             "context_length": MODEL_PROFILES[DEFAULT_MODEL]["context_length"],
             "max_tokens": MODEL_PROFILES[DEFAULT_MODEL]["max_tokens"],
             # Echo reasoning_content back to the custom provider (run_agent.py
@@ -1119,7 +1114,7 @@ data:
             "hard_stop_enabled": True,
         },
         # AD-H §2.2 / §4 — typed Kanban metadata is the handoff channel.
-        # Official Memory page (fetched 2026-08-27): both stores false
+        # Official Memory page: both stores false
         # drops the memory tool and its prompt block. memory_enabled
         # false alone leaves USER.md on. This is dest posture A (honest
         # off), not the governed-on fleet recipe (posture B).
@@ -1147,8 +1142,8 @@ data:
         # Tip-bank B1 (Operator E-20260813T111910Z / v13 M1 evidence):
         # Headless Dev Spaces kanban workers have no human for interactive
         # terminal consent. Official approvals.mode=smart waits for a user
-        # (or aux model) and burned ~7m on a compound `ls` during M1
-        # (monitoring/20260812-v13-m1-dispatch.md). Factory default for this
+        # (or aux model) and burned ~7m on a compound `ls` during M1.
+        # Factory default for this
         # Managed Scope seat is therefore mode=off. skills.write_approval
         # (above) still gates skill writes; cron_mode=deny unchanged.
         # EX-5 L1: approvals.deny is checked BEFORE mode off / --yolo
@@ -1192,7 +1187,7 @@ data:
             "reconcile_orphans": True,
             "failure_limit": 2,
             "dispatch_stale_timeout_seconds": 14400,
-              # Native same-card review. Must stay true only while dest seats
+            # Native same-card review. Must stay true only while dest seats
             # the reviewer profile (kanban + terminal; write toolsets off).
             # Stock sdlc-review is not the audit — paved-road assert is.
             "review_dispatch": True,
@@ -1253,7 +1248,7 @@ data:
         },
         # Single-GPU: disable session-title aux calls contending with main.
         # Other aux slots stay official auto (use main / Qwen).
-        # Official Memory page (2026-08-27): background_review.enabled
+        # Official Memory page: background_review.enabled
         # false skips automatic post-turn self-improvement forks; /refine
         # still works. display.memory_notifications off is not this
         # switch. Keep this slot at auto / main (AD-008).
@@ -1299,8 +1294,7 @@ data:
         # display.streaming=true — official key (hermes_cli/config_defaults.py
         # display.streaming; tips.py). API path already prefers stream=True;
         # this asserts CLI/worker token display rather than relying on default
-        # False. Stage3 kill-test: client disconnect → engine Running:0
-        # (monitoring/20260812-stage3-disconnect-abort.md).
+        # False. Stage3 kill-test: client disconnect → engine Running:0.
         "display": {
             "streaming": True,
         },
@@ -1612,10 +1606,8 @@ data:
         fh.write("HERMES_STREAM_STALE_TIMEOUT=900\n")
     os.chmod(cfg_path, 0o644)
     os.chmod(env_path, 0o600)
-    # W1 remaining (Operator P1 / Architect 193639ZA): mvn test on a FRESH
-    # tree. dest-9 /projects/modernized is mid-chain (product tests are
-    # destructive or slow). Not dest-apply dest-9. Spec Kit is not
-    # installed in this workspace; do not specify init.
+    # mvn smoke test on a FRESH temp tree, never the project tree: product
+    # tests there are destructive or slow mid-chain.
     project = os.environ.get("HERMES_WRITE_SAFE_ROOT", "/projects/modernized")
     mvn_root = tempfile.mkdtemp(prefix="dest-init-mvn-smoke-")
     if os.path.abspath(mvn_root) == os.path.abspath(project):
@@ -1957,8 +1949,8 @@ data:
       fi
 
       # Operator GO 231808Z — dest orchestrator + implementer + reviewer.
-      # Stop C-2(a) skip. Create those three without --clone (EX-4). Secrets
-      # stay Managed Scope (check immediately below). OBJECT dest-14 apply.
+      # Create those three without --clone (EX-4). Secrets stay Managed
+      # Scope (check immediately below).
       if ! ensure_dest_worker_profiles \
         "${hermes_bin}" "${venv_py}" "${hermes_home}" "${managed_dir}" "${PROJECT_DIR}"; then
         echo "ERROR: dest worker profile seating failed (231808Z)." >&2
@@ -2183,7 +2175,6 @@ data:
     if [ -x "${KANTRA_HOME}/kantra" ]; then
       ready
     fi
-    # Migrate a prior /tmp install into the durable home when present.
     if [ -x /tmp/kantra/kantra ] && [ "${KANTRA_HOME}" != "/tmp/kantra" ]; then
       mkdir -p "${KANTRA_HOME}"
       cp -a /tmp/kantra/. "${KANTRA_HOME}/" 2>/dev/null || true
@@ -2348,7 +2339,7 @@ data:
       echo "OpenCode config removed — this is a Kilo workspace."
     fi
 
-    # Stage 080 migration workspaces (app-migration template + golden
+    # Stage 130 migration workspaces (app-migration template + golden
     # scaffold pass PROFILE=modernized): the harness orchestrator (Hermes)
     # and the lazy re-analysis sensor helper (kantra-ensure) ride on top of
     # the OpenCode worker tooling above.

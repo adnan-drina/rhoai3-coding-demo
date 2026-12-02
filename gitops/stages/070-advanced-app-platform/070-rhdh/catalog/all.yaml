@@ -61,11 +61,8 @@ spec:
   owner: ai-modernization-team
   domain: application-modernization
 ---
-# Catalog scope (2026-07-13 decision): coolstore-inventory-service is the
-# one and only Component — the getting-started-ai-coding onboarding entry
-# and the MCA Coolstore brownfield entry were removed; stage 080's entry
-# point is the app-migration golden-path template (registered below).
-# The MaaS model Resources stay as unattached AI assets.
+# coolstore-inventory-service is the one and only Component; the MaaS model
+# Resources stay as unattached AI assets.
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:

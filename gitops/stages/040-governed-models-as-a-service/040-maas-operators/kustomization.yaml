@@ -1,4 +1,3 @@
-# Operators MaaS needs: LeaderWorkerSet and Red Hat Connectivity Link.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

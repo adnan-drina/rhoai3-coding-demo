@@ -1,4 +1,3 @@
-# MaaS enablement in the DataScienceCluster, admin access, telemetry, monitoring and dashboards.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

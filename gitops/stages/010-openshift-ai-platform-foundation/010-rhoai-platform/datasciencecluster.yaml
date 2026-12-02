@@ -9,7 +9,6 @@ metadata:
   name: default-dsc
 spec:
   components:
-    # ---- Base platform (stage-010) ----
     dashboard:
       managementState: Managed
     workbenches:
@@ -20,12 +19,11 @@ spec:
       managementState: Removed
       registriesNamespace: rhoai-model-registries
 
-    # ---- Shared workload management integration (used by stage-020) ----
     kueue:
       # Stage 020 enables the standalone Red Hat build of Kueue integration.
       managementState: Removed
 
-    # ---- Deferred to future stages via DSC patches ----
+    # Deferred to later stages, which enable them via DSC patches.
     aipipelines:
       managementState: Removed
     feastoperator:

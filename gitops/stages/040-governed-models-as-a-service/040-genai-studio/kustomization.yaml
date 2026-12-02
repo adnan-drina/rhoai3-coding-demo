@@ -1,4 +1,3 @@
-# Gen AI studio playground: endpoints, agent profile, MCP server list and state PVC (data).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

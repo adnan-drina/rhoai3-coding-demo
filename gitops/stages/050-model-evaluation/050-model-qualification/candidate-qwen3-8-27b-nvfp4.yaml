@@ -1,10 +1,10 @@
 # Qwen 3.8 27B NVFP4 as a qualification candidate on one RTX PRO 6000: the format, revision, GPU type and serving
 # arguments of production MaaS (Stage 040 qwen3-8-27b in internal-models), so a result here carries over to the
 # production configuration. Added 2026-10-23 after the INT4 candidate on L40S missed the 2,000 ms first-token gate
-# (2,588 ms; the 2026-10-13 serving study measured 776 ms for NVFP4 on RTX PRO 6000); the INT4 candidate was removed
-# on 2026-10-26. Model registry: Qwen3.8-27B-NVFP4 (version id per environment). Uses the vllm-cuda-runtime
-# ServingRuntime of serving-runtime.yaml. Token authentication is on; evaluation jobs authenticate with their
-# ServiceAccount token (implicit authentication, bindings below).
+# (2,588 ms; the 2026-10-13 serving study measured 776 ms for NVFP4 on RTX PRO 6000). Model registry:
+# Qwen3.8-27B-NVFP4 (version id per environment). Uses the vllm-cuda-runtime ServingRuntime of serving-runtime.yaml.
+# Token authentication is on; evaluation jobs authenticate with their ServiceAccount token (implicit authentication,
+# bindings below).
 apiVersion: serving.kserve.io/v1beta1
 kind: InferenceService
 metadata:
@@ -16,12 +16,7 @@ metadata:
   annotations:
     openshift.io/display-name: Qwen3.8 27B NVFP4 (candidate)
     # Dashboard Stop/Start control. Runs on the RTX PRO 6000 pool (GPU_POOL=rtxpro6000 deploy.sh --gpus 1, or 2
-    # while production qwen3-8-27b also runs); set to "true" to hand the GPU back. Started 2026-10-23 for its
-    # onboarding qualification on the 3.5.2 runtime image; stopped again 2026-10-26 after run 20261026-3 (QUALIFIED).
-    # Started 2026-11-12 to re-run the qualification before the model lifecycle demo (baseline run 20261112-1);
-    # briefly stopped the same day, then started again for the risk assessment rerun with the new judge and guard;
-    # stopped 2026-11-13 after the full run 20261112-4 on pipeline v25 (QUALIFIED); started the same day to test
-    # pipelines v26 (model-trace-proxy traces) and v27 (bare and guarded reply counts) in one full run.
+    # while production qwen3-8-27b also runs); set to "true" to hand the GPU back.
     serving.kserve.io/stop: "true"
     serving.kserve.io/deploymentMode: RawDeployment
     security.opendatahub.io/enable-auth: "true"

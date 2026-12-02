@@ -1,4 +1,3 @@
-# MLflow enablement and the shared tracking service with its PostgreSQL and artifact bucket (data).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

@@ -1,4 +1,3 @@
-# MaaS subscriptions and auth policies: who can use which model.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

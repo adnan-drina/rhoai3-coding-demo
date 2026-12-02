@@ -14,9 +14,8 @@ metadata:
     opendatahub.io/dashboard: "true"
     opendatahub.io/genai-asset: "true"
     # Deployments tab on the model card. Ids are assigned by demo-registry.
-    # stages/040-governed-models-as-a-service/deploy.sh registers the NVFP4 artifact and stamps the ids.
-    # stages/040-governed-models-as-a-service/deploy.sh restamps these after a fresh registry, and
-    # Argo CD ignores drift on the three modelregistry labels.
+    # stages/040-governed-models-as-a-service/deploy.sh registers the NVFP4 artifact and stamps the ids (again
+    # after a fresh registry), and Argo CD ignores drift on the three modelregistry labels.
     modelregistry.opendatahub.io/name: demo-registry
   annotations:
     argocd.argoproj.io/sync-wave: "16"
@@ -39,7 +38,7 @@ spec:
     # This model is not a Red Hat validated model on RHOAI 3.5. A successful
     # local load is compatibility with the installed runtime, not validation.
     uri: hf://RedHatAI/Qwen3.8-27B-NVFP4:2889ddeeda282f17fc9e159a42125e535159a5e5
-  # Default coding model since 2026-10-13. Argo ignores replicas; scale with oc.
+  # Default coding model. Argo ignores replicas; scale with oc.
   replicas: 1
   router:
     gateway:

@@ -1,5 +1,4 @@
 ---
-# Observability operators and trace roles.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
