@@ -63,7 +63,7 @@ A constraint is enforced, not written, when a script can decide it and a miss is
 
 A hook that only prints a reminder is not a constraint. Remove it, or turn it into a check.
 
-Wire a hook on an event whose output reaches the agent. In Cursor, `afterFileEdit` has no documented output; `postToolUse` and the `before*` events do. Use the tool's fail-closed option (`failClosed: true` in Cursor) for a guard.
+Wire a hook on an event whose output reaches the agent. In Cursor, `afterFileEdit` has no documented output; `postToolUse` and the `before*` events do. A blocking hook exits 2 with the reason on stderr: Claude Code, Codex and Cursor all read that as a deny. Cursor's `failClosed: true` also blocks when the hook itself crashes; the cluster guard does not set it, because `scripts/lib.sh` checks the cluster again inside every stage script.
 
 ## Skill granularity and descriptions
 

@@ -1,6 +1,7 @@
 #!/bin/bash
-# sessionStart hook: report the cluster login (the harness-refactoring wake relays are retired).
-# Fail open. Never block the session. Drain stdin (Cursor sends JSON).
+# Session start hook: report the cluster login so the agent knows which cluster the guard will compare against.
+# Wired in .cursor/hooks.json (sessionStart) and .claude/settings.json (SessionStart).
+# Fail open. Never block the session. Drain stdin (the tool sends JSON).
 # No GNU timeout / bash 4 `wait -n` — those are missing on macOS /bin/bash 3.2.
 cat >/dev/null || true
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -35,5 +36,8 @@ except Exception:
         "WARNING: Not logged in to OpenShift. Run 'oc login' before cluster operations."
     )
 
-print(json.dumps({"additional_context": "\n".join(lines) + "\n"}))
+context = "\n".join(lines) + "\n"
+# One object, two shapes: additional_context (Cursor) and hookSpecificOutput (Claude Code).
+print(json.dumps({"additional_context": context,
+                  "hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": context}}))
 PY

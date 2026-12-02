@@ -1,0 +1,17 @@
+{
+  "description": "Command guard shared with Claude Code and Cursor. Implementation: .agents/hooks/.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.agents/hooks/guard-openshift-command.py\"",
+            "statusMessage": "Checking the command guard"
+          }
+        ]
+      }
+    ]
+  }
+}

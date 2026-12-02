@@ -1,17 +1,19 @@
 #!/bin/bash
-# afterFileEdit hook: validate kustomize build after GitOps YAML edits
+# After an agent edits a GitOps YAML file, run `kustomize build` on its component and tell the agent when it fails.
+# Wired after file edits: Claude Code PostToolUse (Edit|Write|MultiEdit) and Cursor postToolUse (Write).
+# Never blocks: the edit has already happened. Exit 0 with no output when there is nothing to say.
 
 input=$(cat)
-file_path=$(echo "$input" | jq -r '.file_path // empty' 2>/dev/null)
+file_path=$(echo "$input" | jq -r '.tool_input.file_path // .tool_input.path // .file_path // empty' 2>/dev/null)
 
-# Only validate gitops YAML files
-if [[ -z "$file_path" ]] || [[ "$file_path" != *gitops*/*.yaml ]]; then
+# Only GitOps YAML files, and only where kustomize is installed.
+if [[ -z "$file_path" ]] || [[ "$file_path" != *gitops*/*.yaml ]] || ! command -v kustomize >/dev/null 2>&1; then
     exit 0
 fi
 
 # Find the nearest kustomization.yaml
 dir=$(dirname "$file_path")
-while [[ "$dir" != "/" ]] && [[ ! -f "$dir/kustomization.yaml" ]]; do
+while [[ "$dir" != "/" ]] && [[ "$dir" != "." ]] && [[ ! -f "$dir/kustomization.yaml" ]]; do
     dir=$(dirname "$dir")
 done
 
@@ -19,9 +21,10 @@ if [[ ! -f "$dir/kustomization.yaml" ]]; then
     exit 0
 fi
 
-# Run kustomize build
 if ! kustomize build "$dir" > /dev/null 2>&1; then
-    echo "{\"additional_context\": \"WARNING: kustomize build failed for $dir after your edit. Run 'kustomize build $dir' to see errors.\"}"
-else
-    exit 0
+    message="WARNING: kustomize build failed for $dir after your edit. Run 'kustomize build $dir' to see errors."
+    # One object, two shapes: additional_context (Cursor) and hookSpecificOutput (Claude Code).
+    jq -cn --arg m "$message" \
+        '{additional_context: $m, hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $m}}'
 fi
+exit 0

@@ -1,12 +1,12 @@
 # Agent Guidance
 
-This directory contains tool-neutral shared agent guidance. It is the canonical source for rules, skills, hooks, and reference data. The `maintain-rules-and-skills` skill says what belongs in each artifact. Tool-specific configuration lives in thin bridge files (e.g. `.cursor/hooks.json`) that point here.
+This directory contains tool-neutral shared agent guidance. It is the canonical source for rules, skills, hooks, and reference data. The `maintain-rules-and-skills` skill says what belongs in each artifact. Tool-specific configuration lives in thin bridge files that point here.
 
 ## Layout
 
 | Path | Purpose |
 |------|---------|
-| `hooks/` | Shared hook implementations (cluster guard, YAML validation, doc consistency, session init) |
+| `hooks/` | Shared hook implementations (command guard, YAML validation, session init) and their unit tests |
 | `rules/*.md` | Short tool-neutral domain rules |
 | `skills/*/SKILL.md` | Canonical shared skills following the Agent Skills layout |
 | `references/` | Shared reference maps and supporting data |
@@ -14,21 +14,24 @@ This directory contains tool-neutral shared agent guidance. It is the canonical 
 
 ## Hooks inventory
 
-| Hook | Purpose | Used by |
-|------|---------|---------|
-| `guard-openshift-command.py` | Block mutating `oc`/`kubectl` commands unless cluster guard matches | `.cursor/hooks.json` (beforeShellExecution) |
-| `validate-yaml.sh` | Run `kustomize build` after GitOps YAML edits | `.cursor/hooks.json` (afterFileEdit) |
-| `check-docs-consistency.sh` | Remind when manifest edits lack companion README updates | `.cursor/hooks.json` (afterFileEdit) |
-| `session-init.sh` | Inject cluster login status on session start | `.cursor/hooks.json` (sessionStart) |
+| Hook | Purpose | Wired in |
+|------|---------|----------|
+| `guard-openshift-command.py` | Block a mutating `oc`/`kubectl` command or a stage `deploy.sh` unless the logged-in API server is the one `.env` names. Block `git commit -s`/`--signoff` and a forced push to `main` | `.claude/settings.json` (PreToolUse, Bash), `.codex/hooks.json` (PreToolUse, Bash), `.cursor/hooks.json` (beforeShellExecution) |
+| `validate-yaml.sh` | Run `kustomize build` after an edit to a GitOps YAML file and tell the agent when it fails | `.claude/settings.json` (PostToolUse), `.cursor/hooks.json` (postToolUse) |
+| `session-init.sh` | Report the cluster login at session start | `.claude/settings.json` (SessionStart), `.cursor/hooks.json` (sessionStart) |
+
+The guard reads `.env` from the checkout, or from the main checkout when the session runs in a linked Git worktree. A hook that blocks must be wired for every tool: `python3 .agents/tools/skill-inventory.py` fails with `HOOK-PARITY` otherwise.
 
 ## Tool-specific directories
 
-- `.cursor/` contains only `hooks.json` (event wiring), `mcp.json` (shared MCP
-  servers) and `agents/*.md` (thin subagent stubs that point to shared skills). It must not contain shared rules, skills, or hook implementations.
-- `.mcp.json` (repo root) is the Claude Code project MCP config; it lists the
-  same secret-free servers as `.cursor/mcp.json`.
-- `.claude/` and `.codex/` are gitignored — they hold local runtime preferences
-  only.
+Each tool directory tracks wiring only. Everything else in it is gitignored and local.
+
+- `.claude/settings.json` holds the Claude Code hook wiring. VS Code Copilot reads the same hooks (a Preview feature).
+- `.codex/hooks.json` holds the Codex hook wiring. Codex runs a project hook only after you review and trust it once.
+- `.cursor/` holds `hooks.json` (event wiring), `mcp.json` (shared MCP servers) and `agents/*.md` (thin subagent stubs that point to shared skills).
+- `.mcp.json` (repo root) is the Claude Code project MCP config; it lists the same secret-free servers as `.cursor/mcp.json`.
+
+Cursor also loads the hooks in `.claude/settings.json` by default, so a hook can run twice there. Every hook here is safe to run twice.
 
 ## MCP servers
 
@@ -40,6 +43,6 @@ Set up per the official [MCP server for Red Hat Documentation](https://docs.redh
 
 ## Adding a new hook
 
-1. Write the implementation in `.agents/hooks/`.
-2. Add a bridge entry in each tool's config file (e.g. `.cursor/hooks.json`).
+1. Write the implementation in `.agents/hooks/`, with a unit test beside it.
+2. Wire it in each tool's file, on an event whose output reaches the agent. A hook that blocks is wired in all three files.
 3. Update this README.
