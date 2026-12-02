@@ -58,7 +58,7 @@ around it. Command list: `references/diagnostic-commands.md`; symptom index:
 3. Gather state with `references/diagnostic-commands.md` for that component.
 4. Match the symptom in `references/diagnostic-patterns.md` and
    `docs/TROUBLESHOOTING.md`; for product behavior use the product skill of
-   the area (stage skill map in `AGENTS.md`).
+   the area (Shared Skills table in `AGENTS.md`).
 5. Apply the smallest fix in Git, publish, redeploy the stage, re-run
    `validate.sh`.
 6. A new issue gets a `docs/TROUBLESHOOTING.md` entry (symptom, cause,

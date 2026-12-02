@@ -1,99 +1,31 @@
 # AGENTS.md
 
-## Project identity
+`rhoai3-coding-demo` demonstrates a trusted enterprise AI development platform on Red Hat OpenShift AI: private models on OpenShift, approved external models behind a governed access layer (Models-as-a-Service), developer tools that consume both, and GitOps for every platform component. `README.md` tells the story.
 
-This repository is `rhoai3-coding-demo`.
+AI tools assist here. A human reviews the full diff and owns the change; disclose material AI assistance in the PR.
 
-It demonstrates a trusted enterprise AI development platform on Red Hat OpenShift AI. The demo shows how platform teams can provide private and governed AI coding assistance through Red Hat OpenShift AI, Models-as-a-Service, Red Hat OpenShift Dev Spaces, Continue, OpenCode, Migration Toolkit for Applications (MTA), Red Hat Developer Hub, and GitOps-managed platform components.
+## Where things are
 
-The main architectural idea is:
+| Path | Holds | Read before changing it |
+|---|---|---|
+| `gitops/` | Desired state: one Argo CD Application per component in `gitops/applications/`, its manifests under `gitops/stages/` | `gitops/AGENTS.md` |
+| `stages/` | The workshop path: per stage a README, one `deploy.sh` (platform stages), one `validate.sh`, and task scripts in named subfolders | `stages/AGENTS.md` |
+| `stages/130-ai-autonomous-migration/` | The Hermes runtime and the migration scaffold. Its dest-init generator lives under `gitops/` | `stages/130-ai-autonomous-migration/AGENTS.md` |
+| `scripts/` | The three files every stage shares: `lib.sh`, `stage-apps.sh`, `validate-stage-flow.sh` | `stages/AGENTS.md` |
+| `docs/` | Operations, troubleshooting and supporting documents | skill `project-documentation-authoring` |
+| `BACKLOG.md` | Known workarounds, limitations and planned work | |
+| `.agents/` | Skills, hooks, checkers and the documentation map | skill `maintain-rules-and-skills` |
 
-- Developers use familiar tools.
-- Sensitive code can use private models on OpenShift.
-- Approved external models can be exposed through a governed access layer.
-- MaaS is the control point for identity, API keys, rate limits, quotas, telemetry, and model access.
-- GitOps keeps platform state reproducible.
+Your tool may load a scoped `AGENTS.md` only while you work in its directory, or not at all. Read the one that matches the paths you change. An `AGENTS.md`, `SOUL.md` or `SKILL.md` below a `scaffold-repo/` directory instructs the workspace agent of a migration run, not you.
 
-## Human accountability
-
-AI tools may assist with this repository, but they do not own changes.
-
-For every AI-assisted contribution:
-
-- A human must review the full diff.
-- A human must verify the commands, manifests, scripts, and documentation.
-- A human must ensure no secrets, tokens, credentials, or private data are committed.
-- A human must take responsibility for correctness, security, maintainability, and licensing.
-- Material AI assistance must be disclosed in the PR.
-
-AI agents must not add `Signed-off-by` trailers on behalf of humans.
-
-## Repository map
-
-Important paths:
-
-- `README.md` — main workshop overview and architecture narrative.
-- `BACKLOG.md` — known workarounds, limitations, planned work, and validated status.
-- `env.example` — non-secret environment variable template.
-- `scripts/` — the three files every stage shares: `lib.sh` (environment, cluster guard, logging, validation checks, shared read-only prerequisites), `stage-apps.sh` (the Argo CD component engine) and `validate-stage-flow.sh` (the offline repository gate).
-- `gitops/` — desired state for Argo CD and OpenShift resources.
-- `gitops/applications/` — one Argo CD Application per component, flat; each file is named after its Application.
-- `gitops/stages/` — desired state for stage-specific OpenShift resources.
-- `stages/` — ordered workshop path: stage READMEs and exactly one complete `deploy.sh` and one complete `validate.sh` per stage, plus task-focused scripts for stage actions (demo load, showback, reset, rotation, image builds) in named subfolders with a README. `validate.sh` is required; missing `deploy.sh` means workflow-only (no Argo CD app). Stage 130 keeps its own solution architecture in that stage directory (not workshop architecture; not dest execution).
-- `docs/` — operations, troubleshooting, architecture, and supporting documentation.
-- `.agents/` — shared tool-neutral agent guidance (rules, skills, hooks, references).
-
-## Demo stages
-
-The workshop has two parts:
-
-- Stages 010–070 build the trusted AI development platform for platform engineers.
-- Stages 110 and later show enterprise developer workflows that consume that platform.
-
-Current source stages:
-
-1. 010 OpenShift AI Platform Foundation
-2. 020 GPU Infrastructure for Private AI
-3. 030 Private Model Serving
-4. 040 Governed Models-as-a-Service
-5. 050 Model Evaluation (EvalHub and TrustyAI on the shared Stage 010 MLflow; deployment qualification pending)
-6. 060 Agent Runtime and AgentOps (sandboxed native agent runtimes and governed model access)
-7. 070 Advanced Application Platform (Dev Spaces, RHDH, Pipelines, SonarQube, MTA, Coolstore)
-8. 110 AI-Assisted Development (Kilo Code, one-shot coding — workflow stage)
-9. 120 AI-Agentic Development (OpenCode, AGENTS.md, skills — workflow stage)
-10. 130 AI-Autonomous Migration (MTA + multi-agent migration — workflow stage)
-11. 140 Application Migration with MTA (MTA 8.3 VS Code extension + Developer Lightspeed agent mode — workflow stage)
-
-The stages renumbered when stage 040 absorbed the former external-model and MCP stages during the rhoai3-demo foundation import: 070/080/090/100 became 050/060/070/080.
-
-Developer workflow stages after 140 are deferred until each has a concrete implementation plan and validation path.
-
-When changing one stage, check whether related changes are also needed in:
-
-- `README.md`
-- files in that stage directory (README, deploy/validate; Stage 130 keeps its solution architecture there)
-- `docs/OPERATIONS.md`
-- `docs/TROUBLESHOOTING.md`
-- `BACKLOG.md`
-- GitOps manifests
-- deploy or validate scripts
-
-## Detailed Rules
-
-For Stage 130 (the Hermes runtime, the migration scaffold and the dest-init generator), read `stages/130-ai-autonomous-migration/AGENTS.md` before any change. After every dest card spawn, read `hermes kanban log <id>` in the same turn.
-
-For any change under `gitops/` (manifests, Kustomize structure, Argo CD Applications, hook Jobs), read `gitops/AGENTS.md`.
-
-For any change under `stages/` (stage scripts, task scripts, stage READMEs), read `stages/AGENTS.md`. Writing guidance for READMEs and operations documents is the skill `project-documentation-authoring`.
-
-For product guidance, use the product skills in the table under Shared Skills. Official Red Hat documentation is the product authority.
+Stages 010 to 070 build the platform and have a `deploy.sh` and a `validate.sh`. Stages 110 and later are developer workflows on the Stage 070 platform and have a `validate.sh` only. The directory names under `stages/` are the list, in order. A behaviour change updates its manifests, scripts, README and `docs/` in the same change.
 
 ## OpenShift Safety Guard
 
-- Open this repository as its own project; do not open `/Users/adrina/Sandbox` as the active project for live cluster work.
-- Before running live `oc`/`kubectl` commands, call `load_env` and `check_oc_logged_in` from `scripts/lib.sh`.
-- Set `RHOAI_EXPECTED_API_SERVER` in the local `.env` to a unique target API-server substring before deploy, validate, bootstrap, or resource-management scripts run.
-- Do not bypass the guard with `RHOAI_ALLOW_UNGUARDED_CLUSTER=true` unless the user explicitly confirms the current cluster and the command is low risk.
+- Open this repository as its own project for live cluster work, never a parent folder: the hooks and the guard are wired per project.
+- Before a live `oc` or `kubectl` command, call `load_env` and `check_oc_logged_in` from `scripts/lib.sh`.
+- Set `RHOAI_EXPECTED_API_SERVER` in the local `.env` to a unique substring of the target API server before any deploy, validate or resource-management script runs.
+- Do not bypass the guard with `RHOAI_ALLOW_UNGUARDED_CLUSTER=true` unless the user confirms the current cluster and the command is low risk.
 - A cluster-wide change outside Git (etcd, control plane, MachineConfig, cluster authentication, node drain or deletion, a storage mutation) needs the user's explicit go-ahead.
 
 ## Security posture
@@ -121,102 +53,43 @@ This is a demo with self-signed certificates and a deliberately simple security 
 - Do not rename a resource casually: OpenShift and Argo CD objects depend on names.
 - Do not remove a workaround or its documentation until the replacement behaviour is validated.
 
+## Validation
+
+Use the narrowest check that covers the change, and never report a check you did not run.
+
+- Any change: `scripts/validate-stage-flow.sh` (offline: layout, Applications, component READMEs, shell syntax). Add `--live` with a cluster.
+- One stage: its `validate.sh` (read-only; exit 0 pass, 1 fail, 2 ready but pending).
+- The harness (`.agents/`, an `AGENTS.md`, a tool bridge): the gate list in the skill `maintain-rules-and-skills`.
+
+If a change needs a live cluster and none is available, say: "Not validated against a live cluster. Static review only."
+
+For a PR summary, use the skill `prepare-pr-summary`.
+
+## Product documentation
+
+Official Red Hat documentation is the product authority. Product skills link its sections and do not copy them. `.agents/references/red-hat-doc-map.yaml` holds, per product, the one documentation version, the Git pin it must match, and the routes from each book to a skill. `python3 .agents/tools/check-doc-links.py` checks links against it: `--versions` prints the pins, and `--upgrade <family>` prints the worklist for a new version. Do not invent a CR field, channel, version or anchor: confirm it in the documentation or with `oc explain`.
+
+Read documentation through the `red-hat-documentation` MCP server (`redhat_docs_search`, `redhat_docs_fetch`), configured in `.mcp.json` and `.cursor/mcp.json` with Red Hat SSO on first use; docs.redhat.com often blocks automated fetches. A search result guides reading only: link the section at the map's version, never the version the search returned.
+
 ## Shared Skills
 
-Canonical skills live in `.agents/skills/`, the shared tool-neutral skill discovery path. Keep skill folders flat and use the prefix plus `metadata.skill-group` taxonomy for skill review:
+Skills live in `.agents/skills/<name>/SKILL.md`. If your tool does not list them, read the file from disk when a task matches a name below. `maintain-rules-and-skills` says what belongs in a skill, an `AGENTS.md`, a hook or a README. The two Cursor subagent stubs in `.cursor/agents/` give a review or an inspection its own context window; each points at a shared skill.
 
-| Group | Prefix | Skills | Purpose |
-|-------|--------|--------|---------|
-| Project Structure | `project-*` | `maintain-rules-and-skills`, `prepare-pr-summary`, `project-demo-stage-authoring`, `project-documentation-authoring`, `project-red-hat-doc-skill-authoring`, `project-rhoai-doc-chapter-skill-authoring` | Governance, PR output, stage lifecycle, documentation structure, thin product-skill authoring (links, not copies) |
-| GitOps & Manifests | | `review-gitops-change`, `gitops-move-applications` | Review a change or audit a stage (gates, cross-resource and security checks, official alignment, PR-ready findings); split, rename or re-point Argo CD Applications without deleting objects |
-| Documentation | | `update-demo-docs`, `demo-operations-docs` | Keep docs aligned, author operational docs |
-| Demo Environment | | `validate-demo-step`, `rhoai-troubleshoot`, `inspect-cluster`, `manage-devspaces`, `manage-resources`, `resume-gpu-demo`, `run-guidellm-load-test`, `workaround-review` | Deploy, validate, diagnose, scale |
-| RHOAI Platform | `rhoai-*` | `rhoai-architecture-overview`, `rhoai-release-and-support-posture`, `rhoai-platform-planning`, `rhoai-api-tiers`, `rhoai-self-managed-installation`, `rhoai-dsci-dsc-configuration`, `rhoai-distributed-workloads`, `rhoai-kueue-workload-management`, `rhoai-nvidia-gpu-accelerators`, `rhoai-hardware-profiles`, `rhoai-certificate-management`, `rhoai-observability`, `rhoai-logs-and-audit-records`, `rhoai-installation-troubleshooting`, `rhoai-uninstallation`, `rhoai-users-groups-access`, `rhoai-central-authentication-service`, `rhoai-dashboard-customization`, `rhoai-connection-types`, `rhoai-s3-object-storage-data`, `rhoai-project-workflows`, `rhoai-data-science-ide-workflows`, `rhoai-component-resource-customization`, `rhoai-basic-workbenches`, `rhoai-workbenches-custom-images`, `rhoai-model-serving-platform`, `rhoai-model-deployment`, `rhoai-maas-governance`, `rhoai-distributed-inference-llmd`, `rhoai-model-management-monitoring`, `rhoai-model-catalog-sources`, `rhoai-gen-ai-playground`, `rhoai-enterprise-rag`, `rhoai-model-registry`, `rhoai-model-registry-workflows`, `rhoai-llama-stack`, `rhoai-ai-pipelines`, `rhoai-mlflow`, `rhoai-evaluation`, `rhoai-guardrails-safety`, `rhoai-model-evaluation`, `rhoai-kfp-pipeline-authoring` | Thin skills on RHOAI 3.5: this repo's component decisions, procedures and pitfalls with links to official sections; areas the demo does not deploy say so (repo-specific `rhoai-kfp-pipeline-authoring`, `rhoai-model-evaluation`, `rhoai-enterprise-rag` carry repo routes) |
-| OpenShift Platform | `ocp-*` | `ocp-ai-workloads`, `ocp-authentication-identity-providers`, `ocp-cicd-builds`, `ocp-distributed-tracing`, `ocp-gitops-operator`, `ocp-image-registry-and-mirroring`, `ocp-ingress-gateway-routes`, `ocp-machine-management`, `ocp-node-feature-discovery`, `ocp-nodes`, `ocp-observability`, `ocp-security-rbac-scc`, `ocp-storage`, `ocp-web-console` | Thin skills on OCP 4.22 (and the separately versioned GitOps, monitoring, OpenTelemetry and distributed tracing documentation the map names): infrastructure, networking, auth, monitoring, GitOps, and storage integration |
-| OpenShift Dev Spaces | `ocp-devspaces-*` | `ocp-devspaces-install`, `ocp-devspaces-admin`, `ocp-devspaces-user-guide` | Official-doc-backed OpenShift Dev Spaces 3.31 cloud development environments, DevWorkspace operator, CheCluster CR, and workspace management |
-| OpenShift Lightspeed | `ocp-lightspeed-*` | `ocp-lightspeed-about`, `ocp-lightspeed-configure`, `ocp-lightspeed-troubleshoot` | Thin skills on the OpenShift Lightspeed "2.0" documentation set, which covers the installed operator (preinstalled by the provisioner; the OLSConfig is Stage 040 `040-openshift-lightspeed`): OLSConfig, LLM providers, RBAC, troubleshooting |
-| OpenShift Pipelines | `ocp-pipelines-*` | `ocp-pipelines-install-config`, `ocp-pipelines-security`, `ocp-pipelines-cicd` | Official-doc-backed OpenShift Pipelines 1.24: install and upgrade, the Tekton CI/CD delivery path, and build security; Pipelines as Code, Tekton Hub and Tekton Results are not used |
-| OpenShift Data Foundation | `odf-*` | `odf-storagecluster`, `odf-object-bucket-claims` | Thin skills on ODF 4.22: standalone MCG, ObjectBucketClaims, storage classes; repo decisions plus links to official sections |
-| Connectivity Link | `rhcl-*` | `rhcl-mcp-gateway`, `rhcl-install`, `rhcl-configure`, `rhcl-observability`, `rhcl-troubleshoot`, `rhcl-update` | Thin skills on Connectivity Link 1.4 (Stage 040 runs 1.4.x): MaaS policy layer install, update, policies, observability, troubleshooting; one skill for the MCP gateway, which is not deployed |
-| Migration Toolkit for Applications | `mta-*` | `mta-install`, `mta-lightspeed`, `mta-cli`, `mta-ui`, `mta-vscode`, `mta-rules` | Official-doc-backed MTA 8.3 application modernization: installation and version posture, Developer Lightspeed AI, CLI, UI and VS Code analysis (IntelliJ not used), and custom rule development |
-| Developer Hub | `rhdh-*` | `rhdh-about`, `rhdh-getting-started-navigate`, `rhdh-install-ocp`, `rhdh-upgrade`, `rhdh-configure`, `rhdh-customize`, `rhdh-authentication`, `rhdh-authorization`, `rhdh-git-integration`, `rhdh-techdocs`, `rhdh-develop`, `rhdh-telemetry`, `rhdh-dynamic-plugins-install`, `rhdh-dynamic-plugins-configure` | Official-doc-backed RHDH 1.10 developer portal as deployed by Stage 070: overview and first-instance routing, OpenShift install, upgrade and release notes, configuration (including Developer Lightspeed and Helm-value translation), customization, authentication, authorization, GitLab integration, catalog and templates, TechDocs, telemetry, and dynamic plugins; features the demo does not deploy are doc-map routes with status `not-deployed` |
-| Hermes Agent | `hermes-*` | `hermes-kanban` | One skill on the Hermes Agent runtime Stage 130 builds, with a reference per topic (configuration, hooks, Managed Scope, SOUL files, skills): upstream docs at the pinned tag (`ARG HERMES_VERSION` in `stages/130-ai-autonomous-migration/hermes-runtime/build-recipe/Dockerfile`), with the local patch series in `hermes-runtime/README.md` taking precedence |
-| Agent Skills Standard | `agentskills-*` | `agentskills-authoring`, `agentskills-descriptions`, `agentskills-evaluation` | agentskills.io guidance for writing a SKILL.md, its description field, and evaluating whether a skill improves output |
-| Assets & Miscellaneous | | `red-hat-quick-deck` | Red Hat-aligned presentations |
-
-Skills are invoked workflows. Rules are always-on behavior constraints.
-
-### Product documentation links
-
-Product skills link to official Red Hat documentation instead of copying it. Each product's single documentation version, the Git pin it must match (Subscription channel, `startingCSV` or operator policy), and the book → skill routes live in `.agents/references/red-hat-doc-map.yaml`. `.agents/tools/check-doc-links.py` checks skill frontmatter (`metadata.product`; a `metadata.docs-version` copy is refused), docs.redhat.com link versions in skills, component READMEs, stage READMEs (`stages/*/README.md`) and top-level docs (`docs/*.md`), pins and skill references; it fails only for the map's `converted_families` (currently `mta`, `ocp`, `ocp_devspaces`, `ocp_lightspeed`, `ocp_pipelines`, `odf`, `rhcl`, `rhdh`, `rhoai`) and for skills listed in `converted_skills` (a family converted skill by skill; empty now), and reports the rest. Author or convert product skills with `project-red-hat-doc-skill-authoring`; upgrade a product from the worklist of `check-doc-links.py --upgrade <family>`. A product with a reviewed `pin.none` reason (no Git pin) is reported, never failing.
-
-To read official documentation, prefer the MCP server for Red Hat Documentation (`red-hat-documentation`, `https://docs-mcp.api.redhat.com/mcp`) over web fetches, which docs.redhat.com often blocks for automated clients. It is configured per project in `.mcp.json` (Claude Code) and `.cursor/mcp.json` (Cursor), authenticates with Red Hat SSO on first use, and offers `redhat_docs_search` and `redhat_docs_fetch`. Search results guide reading only: link the section at the map's `docs_version`, never the version the search happened to return.
-
-## Subagents
-
-No shared subagents are currently tracked. Add tool-specific subagents only for genuinely tool-specific context isolation needs; shared workflows belong in `.agents/skills/`.
-
-## Stage deployment skill map
-
-When deploying, validating, or changing a stage, consult the matching doc-grounded skills BEFORE making decisions; their doc-backed procedures are authoritative for Red Hat alignment, while repo-specific defaults live in the stage READMEs:
-
-| Stage | Primary skills |
-|-------|----------------|
-| 010 foundation | `rhoai-mlflow`, `rhoai-self-managed-installation`, `rhoai-dsci-dsc-configuration`, `rhoai-users-groups-access`, `rhoai-observability`, `ocp-gitops-operator`, `ocp-authentication-identity-providers`, `odf-object-bucket-claims` |
-| 020 GPU infra | `rhoai-nvidia-gpu-accelerators`, `rhoai-hardware-profiles`, `rhoai-kueue-workload-management`, `rhoai-distributed-workloads`, `ocp-machine-management`, `ocp-node-feature-discovery` |
-| 030 serving | `rhoai-model-serving-platform`, `rhoai-model-deployment`, `rhoai-model-registry`, `rhoai-model-registry-workflows` |
-| 040 MaaS | `rhoai-maas-governance`, `rhoai-distributed-inference-llmd`, `rhoai-gen-ai-playground`, `rhoai-model-catalog-sources`, `ocp-ingress-gateway-routes` |
-| 050 evaluation | `rhoai-mlflow`, `rhoai-evaluation`, `rhoai-dsci-dsc-configuration` |
-| 070 advanced platform | `rhoai-data-science-ide-workflows`, `rhoai-gen-ai-playground`, `manage-devspaces`, `ocp-devspaces-install`, `ocp-devspaces-admin`, `ocp-pipelines-install-config`, `ocp-pipelines-cicd`, `ocp-pipelines-security`, `mta-install`, `mta-lightspeed`, `mta-ui`, `rhdh-install-ocp`, `rhdh-configure`, `rhdh-authentication`, `rhdh-authorization`, `rhdh-git-integration`, `rhdh-getting-started-navigate`, `rhdh-dynamic-plugins-configure`, `rhdh-dynamic-plugins-install`, `ocp-authentication-identity-providers`, `ocp-web-console` |
-| 110 assisted dev | `rhoai-maas-governance` (key consumption), `manage-devspaces` |
-| 120 agentic dev | `rhoai-maas-governance`, workspace-repo skills |
-| 130 migration | `rhoai-maas-governance`, `ocp-authentication-identity-providers` (Keycloak), `mta-cli`, `mta-rules`, `mta-vscode`, `ocp-devspaces-user-guide` |
-| 140 MTA migration | `mta-vscode`, `mta-lightspeed`, `mta-ui`, `ocp-devspaces-user-guide`, `rhoai-maas-governance` |
-
-Skill project-default sections were authored in rhoai3-demo; where this repo deliberately diverges (no GPU time-slicing, two GPU workers, two private models), the stage README is the source of truth and the skill defaults have been updated to match.
-
-## Validation expectations
-
-Use the most specific validation possible.
-
-Examples:
-
-```bash
-for script in scripts/*.sh stages/*/deploy.sh stages/*/validate.sh; do bash -n "$script" || exit; done
-scripts/validate-stage-flow.sh
-scripts/validate-stage-flow.sh --live
-
-./stages/010-openshift-ai-platform-foundation/validate.sh
-./stages/020-gpu-infrastructure-private-ai/validate.sh
-./stages/030-private-model-serving/validate.sh
-./stages/040-governed-models-as-a-service/validate.sh
-./stages/050-model-evaluation/validate.sh
-./stages/060-agent-runtime-and-agentops/validate.sh
-./stages/070-advanced-app-platform/validate.sh
-./stages/110-ai-assisted-development/validate.sh
-./stages/120-ai-agentic-development/validate.sh
-./stages/130-ai-autonomous-migration/validate.sh
-./stages/140-mta-assisted-migration/validate.sh
-```
-
-Stage 120 consumes the Stage 070 Dev Spaces platform and Stage 070 Developer Hub assets; its skills content lives in an external repository, so beyond its validate script use `scripts/validate-stage-flow.sh` and any specific commands documented in the Stage 120 README when a live workspace and cluster are available.
-
-If validation requires a live OpenShift cluster and one is not available, do not pretend validation passed. Say:
-
-> Not validated against a live cluster. Static review only.
-
-## Pull request output expected from agents
-
-When asked to prepare a PR summary, use this format:
-
-```markdown
-## Summary
-## Why
-## Changed files
-## Validation
-## Risk
-## Rollback
-## AI assistance
-Tool/model used:
-Human review performed:
-```
+| Group | Prefix | Skills |
+|-------|--------|--------|
+| Project Structure | `project-*` | `maintain-rules-and-skills`, `prepare-pr-summary`, `project-demo-stage-authoring`, `project-documentation-authoring`, `project-red-hat-doc-skill-authoring`, `project-rhoai-doc-chapter-skill-authoring` |
+| GitOps & Manifests |  | `review-gitops-change`, `gitops-move-applications` |
+| Documentation |  | `update-demo-docs`, `demo-operations-docs` |
+| Demo Environment |  | `validate-demo-step`, `rhoai-troubleshoot`, `inspect-cluster`, `manage-devspaces`, `manage-resources`, `resume-gpu-demo`, `run-guidellm-load-test`, `workaround-review` |
+| RHOAI Platform | `rhoai-*` | `rhoai-architecture-overview`, `rhoai-release-and-support-posture`, `rhoai-platform-planning`, `rhoai-api-tiers`, `rhoai-self-managed-installation`, `rhoai-dsci-dsc-configuration`, `rhoai-distributed-workloads`, `rhoai-kueue-workload-management`, `rhoai-nvidia-gpu-accelerators`, `rhoai-hardware-profiles`, `rhoai-certificate-management`, `rhoai-observability`, `rhoai-logs-and-audit-records`, `rhoai-installation-troubleshooting`, `rhoai-uninstallation`, `rhoai-users-groups-access`, `rhoai-central-authentication-service`, `rhoai-dashboard-customization`, `rhoai-connection-types`, `rhoai-s3-object-storage-data`, `rhoai-project-workflows`, `rhoai-data-science-ide-workflows`, `rhoai-component-resource-customization`, `rhoai-basic-workbenches`, `rhoai-workbenches-custom-images`, `rhoai-model-serving-platform`, `rhoai-model-deployment`, `rhoai-maas-governance`, `rhoai-distributed-inference-llmd`, `rhoai-model-management-monitoring`, `rhoai-model-catalog-sources`, `rhoai-gen-ai-playground`, `rhoai-enterprise-rag`, `rhoai-model-registry`, `rhoai-model-registry-workflows`, `rhoai-llama-stack`, `rhoai-ai-pipelines`, `rhoai-mlflow`, `rhoai-evaluation`, `rhoai-guardrails-safety`, `rhoai-model-evaluation`, `rhoai-kfp-pipeline-authoring` |
+| OpenShift Platform | `ocp-*` | `ocp-ai-workloads`, `ocp-authentication-identity-providers`, `ocp-cicd-builds`, `ocp-distributed-tracing`, `ocp-gitops-operator`, `ocp-image-registry-and-mirroring`, `ocp-ingress-gateway-routes`, `ocp-machine-management`, `ocp-node-feature-discovery`, `ocp-nodes`, `ocp-observability`, `ocp-security-rbac-scc`, `ocp-storage`, `ocp-web-console` |
+| OpenShift Dev Spaces | `ocp-devspaces-*` | `ocp-devspaces-install`, `ocp-devspaces-admin`, `ocp-devspaces-user-guide` |
+| OpenShift Lightspeed | `ocp-lightspeed-*` | `ocp-lightspeed-about`, `ocp-lightspeed-configure`, `ocp-lightspeed-troubleshoot` |
+| OpenShift Pipelines | `ocp-pipelines-*` | `ocp-pipelines-install-config`, `ocp-pipelines-security`, `ocp-pipelines-cicd` |
+| OpenShift Data Foundation | `odf-*` | `odf-storagecluster`, `odf-object-bucket-claims` |
+| Connectivity Link | `rhcl-*` | `rhcl-mcp-gateway`, `rhcl-install`, `rhcl-configure`, `rhcl-observability`, `rhcl-troubleshoot`, `rhcl-update` |
+| Migration Toolkit for Applications | `mta-*` | `mta-install`, `mta-lightspeed`, `mta-cli`, `mta-ui`, `mta-vscode`, `mta-rules` |
+| Developer Hub | `rhdh-*` | `rhdh-about`, `rhdh-getting-started-navigate`, `rhdh-install-ocp`, `rhdh-upgrade`, `rhdh-configure`, `rhdh-customize`, `rhdh-authentication`, `rhdh-authorization`, `rhdh-git-integration`, `rhdh-techdocs`, `rhdh-develop`, `rhdh-telemetry`, `rhdh-dynamic-plugins-install`, `rhdh-dynamic-plugins-configure` |
+| Hermes Agent | `hermes-*` | `hermes-kanban` |
+| Agent Skills Standard | `agentskills-*` | `agentskills-authoring`, `agentskills-descriptions`, `agentskills-evaluation` |
+| Assets & Miscellaneous |  | `red-hat-quick-deck` |

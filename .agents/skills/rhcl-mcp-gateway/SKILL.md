@@ -42,7 +42,7 @@ Link 1.4 MCP gateway books at task time; verify them there, not from memory.
 | Record the decision in the owning stage README first; ship a new GitOps component with its own Argo CD Application, README (why/what/how, alignment table) and validate step | `gitops/AGENTS.md`, `stages/<stage>/validate.sh` | [Install the MCP gateway][install] |
 | Add the operator's channel and minimum as an `OPERATOR_POLICY` entry checked by `check_operator_policy` | `scripts/lib.sh` | [Install with OLM][olm] |
 | Reuse the MaaS Gateway pattern (OpenShift Gateway controller, TLS terminate) rather than a second ingress design | `gitops/stages/040-governed-models-as-a-service/040-gateway-governance/gateway/` | [Create a Gateway][gateway], [Configure listeners][listeners] |
-| Credentials never in Git: MCP credential Secrets are created at runtime | `AGENTS.md` (Security and privacy) | [Register an MCP server][register] |
+| Credentials never in Git: MCP credential Secrets are created at runtime | `AGENTS.md` (Security posture) | [Register an MCP server][register] |
 | Use the existing platform Keycloak (RHBK) as the OIDC issuer, not a new identity provider | `gitops/stages/070-advanced-app-platform/070-identity/README.md` | [Authentication][authn] |
 | Today's per-server controls (caller-token passthrough, Secret denial, local rate limit) are the baseline a gateway must not weaken | `gitops/stages/060-agent-runtime-and-agentops/060-agent-tools/README.md` | — |
 

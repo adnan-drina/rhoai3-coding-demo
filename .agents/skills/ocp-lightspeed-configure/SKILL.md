@@ -42,7 +42,7 @@ sections. Take field names from the OLSConfig API reference, never from memory.
 2. For a sanctioned change, follow the linked section and the API reference;
    then verify per [Verifying the deployment][verify].
 3. Treat provider credentials, RBAC and MCP server settings as sensitive
-   (`AGENTS.md`, Security and privacy): placeholders only in Git and chat.
+   (`AGENTS.md`, Security posture): placeholders only in Git and chat.
 
 ## Pitfalls
 

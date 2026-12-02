@@ -71,13 +71,13 @@ REPORT_ONLY = {"ORPHAN", "COPIED-MIN",
 # budget (named in the comment) is a ratchet: it records the measured size
 # while a refactor is under way. Lower it in the commit that shrinks the text;
 # never raise one.
-ROOT_MAX_LINES = 222          # guide: 150
-ROOT_MAX_CHARS = 21074        # guide: 12000
+ROOT_MAX_LINES = 150
+ROOT_MAX_CHARS = 12000
 SCOPED_MAX_LINES = 120
 STAGE_SCOPED_MAX_LINES = 60   # stages/<stage>/AGENTS.md
 SCOPED_MAX_FILES = 4
 DESC_MAX_CHARS = 887          # guide: 300
-DESC_TOTAL_MAX_CHARS = 69843  # guide: 16000
+DESC_TOTAL_MAX_CHARS = 69810  # guide: 16000
 SCOPED_TOPS = ("gitops", "stages")
 SCOPED_SKIP = "scaffold-repo"  # a scaffold's AGENTS.md is a deliverable, not harness text
 RUN_REF_RE = re.compile(r"\b\d{6}Z[A-Z]{0,2}\b|\bE-\d{8}T\d{6}Z[A-Z]*|\bdest-\d+\b")
