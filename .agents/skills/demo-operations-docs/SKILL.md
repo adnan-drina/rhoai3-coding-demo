@@ -2,7 +2,7 @@
 name: demo-operations-docs
 metadata:
   author: rhoai3-coding-demo
-  version: 1.1.0
+  version: 1.2.0
   platform-family: "rhoai"
   platform-baseline: "repo"
   ocp-baseline: "repo"
@@ -52,23 +52,9 @@ Use this skill to maintain the runbook layer of the repository.
 
 ## Troubleshooting Entry Template
 
-````markdown
-## Symptom
-
-**Affected stage:** Stage NNN
-
-**Likely cause:** Explain the most common cause.
-
-**Diagnose:**
-```bash
-oc get ...
-```
-
-**Recover:**
-```bash
-oc ...
-```
-````
+Use the template in `.agents/rules/docs.md` ("Troubleshooting Entry Template"):
+the symptom as the heading, then Affected stage, Likely cause, Diagnose and
+Recover.
 
 ## Verification Checklist
 

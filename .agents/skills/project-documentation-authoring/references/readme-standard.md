@@ -16,31 +16,9 @@ Each stage README should let an enterprise architect, platform engineer, or deve
 
 ## Required README Shape
 
-Use this shape for stage READMEs:
-
-```markdown
-# Stage NNN: Capability Name
-
-## Why This Matters
-
-## Architecture
-
-## What This Stage Adds
-
-## What To Notice And Why It Matters
-
-## How Red Hat And Open Source Make It Work
-
-## Trust Boundaries
-
-## Red Hat Products Used
-
-## Deploy And Validate
-
-## Next Stage
-```
-
-The `## Demo` section is optional but recommended for all implemented stages with a live environment. When present, place it after `## Architecture`. It provides visual evidence of the stage working on a real cluster.
+The heading list for platform stages (010–070) and workflow stages (110 and
+later) lives once, in `.agents/rules/docs.md` ("Stage README Standard"). The
+sections below explain what goes in the platform-stage sections.
 
 ## Why This Matters
 

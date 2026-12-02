@@ -17,7 +17,7 @@ description: >
   Red Hat "OpenShift AI: API Tiers" article. Do NOT use for feature support
   posture (use rhoai-release-and-support-posture), field-level schemas (use
   oc explain and the component skill), or manifest structure review (use
-  review-manifest-compliance).
+  review-gitops-change).
 ---
 
 # RHOAI API Tiers
@@ -100,7 +100,7 @@ API inventory (kinds this repo writes; one example path each):
 ## Related skills
 
 `rhoai-release-and-support-posture`, `rhoai-dsci-dsc-configuration`,
-`review-manifest-compliance`, `review-gitops-change`.
+`review-gitops-change`.
 
 [tiers]: https://access.redhat.com/articles/7047935
 [comp-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#installing-openshift-ai-components-using-cli_component-install

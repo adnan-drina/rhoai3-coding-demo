@@ -13,7 +13,7 @@ description: >
   gathering diagnostic information. Must be used in readonly mode — no
   mutations. Do NOT use for remediation (use rhoai-troubleshoot), resource
   scaling (use manage-resources), or manifest review (use
-  review-manifest-compliance or review-doc-alignment).
+  review-gitops-change).
 ---
 
 # Inspect Cluster

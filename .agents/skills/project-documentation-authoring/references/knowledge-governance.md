@@ -47,15 +47,7 @@ When fixing a bug or discovering a pattern, update the relevant documentation:
 
 ## Recommended Snippets
 
-Troubleshooting:
-
-```markdown
-### <Symptom or error message>
-
-**Root Cause:** <short explanation>
-
-**Solution:** <safe verification or repair steps>
-```
+Troubleshooting: use the entry template in `.agents/rules/docs.md`.
 
 Design decision:
 

@@ -92,7 +92,7 @@ official guidance" table.
 ## Related skills
 
 `rhoai-self-managed-installation`, `rhoai-api-tiers`, `rhoai-platform-planning`,
-`review-doc-alignment`, `update-demo-docs`.
+`review-gitops-change`, `update-demo-docs`.
 
 [overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/release_notes/index#overview-of-openshift-ai_relnotes
 [new]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/release_notes/index#new-features-and-enhancements_relnotes

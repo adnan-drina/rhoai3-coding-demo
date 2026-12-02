@@ -2,139 +2,152 @@
 name: review-gitops-change
 metadata:
   author: rhoai3-coding-demo
-  version: 1.1.1
+  version: 2.0.0
   platform-family: "rhoai"
   platform-baseline: "repo"
   ocp-baseline: "repo"
   skill-group: "GitOps & Manifests"
 description: >
-  Review GitOps and platform manifest changes for safety, consistency, and
-  completeness. Use when a contributor changes anything under gitops/, platform
-  YAML, or Argo CD applications.   Complements review-manifest-compliance (label/selector/YAML checks) and
-  review-doc-alignment (official doc verification) with a workflow-level review
-  that includes security impact, MaaS implications, and PR-ready output.
-  Do NOT use for educational README writing (use README rules), live
-  troubleshooting (use rhoai-troubleshoot), or deep manifest schema validation
-  (use review-manifest-compliance or review-doc-alignment).
+  Review a change under gitops/, an Argo CD Application or any OpenShift YAML
+  in this repo: run the mechanical gates, then check what they cannot
+  (cross-resource references, labels, security-sensitive kinds, MaaS bypass,
+  alignment with the official Red Hat docs, BACKLOG workarounds, docs to
+  update) and write PR-ready findings. Also use for a periodic manifest or
+  doc-alignment audit of a stage. Do NOT use for README writing (use
+  project-documentation-authoring) or live troubleshooting (use
+  rhoai-troubleshoot or inspect-cluster).
 ---
 
 # Review GitOps Change
 
-Use this skill when reviewing changes to files under `gitops/`, Argo CD applications, or any Kubernetes/OpenShift YAML in the repository.
+Read-only review of manifests, Argo CD Applications and Kustomize structure.
+The rules live in `.agents/rules/gitops.md` (structure, labels, YAML style)
+and `.agents/rules/env.md` (security posture); this skill does not restate
+them. Do not modify files while reviewing.
 
-## When to invoke
+## Inputs
 
-- A PR or change touches `gitops/**/*.yaml`
-- Argo CD application definitions change
-- Kustomize structure changes (new resources, patches, overlays)
-- RBAC, NetworkPolicy, AuthPolicy, or gateway resources change
-- Model-serving or MaaS resources change
+- Changed files (`git diff --name-only`), or the stage for an audit.
+- Whether a live cluster is available (then follow the safety guard in
+  `AGENTS.md`).
 
-## Inputs needed
-
-- List of changed files (from `git diff --name-only`)
-- Whether a live cluster is available for validation
-
-## Review checklist
-
-### 1. Argo CD application structure
-
-- Application uses `project: rhoai-demo`
-- Required labels present: `app.kubernetes.io/part-of`, `demo.rhoai.io/stage`
-- `manifest-generate-paths` annotation points at the stage directory (`gitops/stages/NNN-name`, per `.agents/rules/gitops.md`)
-- Sync waves are ordered correctly relative to other stages
-- No destructive `resources-finalizer.argocd.argoproj.io` finalizer
-
-### 2. Kustomize structure
-
-- `kustomization.yaml` lists all resource files in the directory
-- No orphaned YAML files (listed in directory but not in kustomization)
-- `kustomize build <path>` renders without errors
-- Components vs resources used appropriately
-
-### 3. Security-sensitive changes
-
-Flag and describe any changes to:
-
-- RBAC (Role, ClusterRole, RoleBinding, ClusterRoleBinding)
-- NetworkPolicy
-- AuthPolicy or RateLimitPolicy
-- TokenRateLimitPolicy
-- Gateway, HTTPRoute, or EnvoyFilter
-- Secrets or credential references
-- ExternalModel resources
-- ServiceAccount permissions
-- MCP server configurations
-
-### 4. MaaS and model access impact
-
-- Does the change bypass MaaS? (should not unless explicitly documented)
-- Does it change model routing or gateway behavior?
-- Does it affect trust boundaries (private vs external model paths)?
-- Are ExternalModel credentials handled safely?
-
-### 5. Namespace and naming
-
-- Namespaces are explicit (not relying on defaults)
-- Resource names preserved (renaming breaks Argo CD tracking)
-- Labels consistent with `.agents/rules/gitops.md` conventions
-
-### 6. Workaround awareness
-
-- Check `BACKLOG.md` for relevant workarounds
-- If removing workaround code, confirm the platform gap is resolved
-- If adding a workaround, document it in `BACKLOG.md`
-
-### 7. Documentation impact
-
-- Does this change require updates to `docs/OPERATIONS.md`?
-- Does this change require updates to `docs/TROUBLESHOOTING.md`?
-- Does it change the stage README architecture story?
-
-## Validation commands
+## 1. Mechanical gates first
 
 ```bash
-scripts/stage-apps.sh check-static NNN   # components disjoint, union == stage kustomization
-kustomize build gitops/stages/NNN-name/ | oc apply --dry-run=server -f -
-bash -n stages/NNN-name/deploy.sh
-bash -n stages/NNN-name/validate.sh
+scripts/validate-stage-flow.sh            # names, labels, placement, READMEs, disjoint renders, delegations, sync options, parse
+scripts/stage-apps.sh check-static NNN    # one stage: components disjoint, union == stage kustomization
+python3 .agents/tools/check-doc-links.py --report   # docs.redhat.com link versions in READMEs and skills
+kustomize build gitops/stages/NNN-name/ | oc apply --dry-run=server -f -   # live cluster only
 ```
 
-## Output format
+Report gate failures as findings and do not re-check by hand what a gate
+already proved.
 
-Produce this structured output:
+## 2. What the gates cannot check
+
+### Cross-resource consistency
+
+- Service selectors match the Pod template labels exactly; Service
+  `targetPort` matches a container port.
+- ConfigMap, Secret and ServiceAccount names in volumes, `envFrom` and
+  `serviceAccountName` resolve to resources in Git (or a documented
+  operator-created object).
+- Route and HTTPRoute backends point to existing Services.
+- Resource names are unchanged (a rename breaks Argo CD tracking) and
+  namespaces are explicit.
+- Labels follow the label table in `.agents/rules/gitops.md` (required vs
+  optional topology labels as that table says).
+
+### Security-sensitive changes
+
+Flag and describe any change to: Role, ClusterRole and their bindings;
+ServiceAccount permissions; NetworkPolicy and AdminNetworkPolicy; AuthPolicy,
+RateLimitPolicy and TokenRateLimitPolicy; Gateway, HTTPRoute, EnvoyFilter;
+Secrets and credential references; external models; MCP servers; SCC grants.
+Apply the posture in `.agents/rules/env.md` (no `privileged`, no `hostPath`,
+`DEMO VALUES ONLY` header, no real credentials). This is a demo with a simple
+documented security posture: flag, do not demand extra hardening.
+
+### MaaS and model access
+
+- Does the change bypass MaaS for model access? Only with a documented reason.
+- Does it change model routing, gateway behaviour or the private vs external
+  trust boundary?
+- Are external-model credentials kept out of Git?
+
+### Alignment with official documentation
+
+1. Find the product's `docs_version` in
+   `.agents/references/red-hat-doc-map.yaml` and the skill that owns the
+   resource kind (table below, or the map's routes).
+2. Read the pinned section through the Red Hat Documentation MCP
+   (`redhat_docs_search`, `redhat_docs_fetch`). Product skills are thin and
+   hold no field lists.
+3. Check `apiVersion` and each top-level spec field: on a live cluster with
+   `oc explain <kind>.spec`, otherwise against the section. Mark anything you
+   could not confirm.
+4. Subscription channel and minimum: the channel in Git and the
+   `OPERATOR_POLICY` entry in `scripts/lib.sh` move together with the map.
+5. Images come from `registry.redhat.io` or an approved source and are pinned
+   (tag or digest; no `:latest`).
+
+| Resource | Owning skill |
+|---|---|
+| DataScienceCluster, DSCInitialization | `rhoai-dsci-dsc-configuration` |
+| HardwareProfile | `rhoai-hardware-profiles` |
+| InferenceService | `rhoai-model-deployment` |
+| LLMInferenceService | `rhoai-distributed-inference-llmd` |
+| ServingRuntime | `rhoai-model-serving-platform` |
+| ModelRegistry | `rhoai-model-registry` |
+| DataSciencePipelinesApplication | `rhoai-ai-pipelines` |
+| MaaS objects, Gateway policies | `rhoai-maas-governance`, `rhcl-configure` |
+| Kueue queues and flavors | `rhoai-kueue-workload-management` |
+
+### Workarounds and documentation
+
+- Check `BACKLOG.md` for workarounds the change touches. Removing one needs
+  the platform gap confirmed resolved; adding one needs a BACKLOG entry.
+- Does the change need `docs/OPERATIONS.md`, `docs/TROUBLESHOOTING.md`, the
+  component README or the stage README updated?
+
+## Output
 
 ```markdown
 ## GitOps review
 
-### Changed resources
-- [list of resources changed with kind/name/namespace]
+### Gates
+- [each command and its result]
+
+### Findings
+- [KIND] file: finding (cross-resource, label, security, alignment)
 
 ### Security-sensitive changes
 - [list, or "None"]
 
 ### MaaS or model-access impact
-- [describe impact, or "No MaaS impact"]
+- [impact, or "No MaaS impact"]
 
-### Workaround status
-- [any BACKLOG.md items affected, or "No workarounds affected"]
+### Official alignment
+- [aligned / misaligned / not confirmed, with the section read]
 
-### Documentation updates needed
-- [list of docs that need updating, or "None"]
+### Workarounds and docs
+- [BACKLOG items and docs to update, or "None"]
 
-### Validation required
-- [commands to run, or "Static review only — no live cluster available"]
+### Validation
+- [commands run, or "Not validated against a live cluster. Static review only."]
 
-### Risk
-- [Low/Medium/High with explanation]
-
-### Rollback
-- [how to revert this change safely]
+### Risk and rollback
+- [Low/Medium/High with the reason; how to revert]
 ```
 
-## What this skill must never do
+## Never
 
-- Approve changes to security-sensitive resources without flagging them
-- Ignore MaaS bypass without explicit justification
-- Claim validation passed without evidence
-- Remove workaround documentation without confirming resolution
+- Approve a security-sensitive change without flagging it.
+- Accept a MaaS bypass without a documented reason.
+- Claim validation passed without evidence.
+- Remove workaround documentation without confirming the gap is resolved.
+
+## Related skills
+
+`gitops-move-applications`, `inspect-cluster`, `update-demo-docs`,
+`prepare-pr-summary`.

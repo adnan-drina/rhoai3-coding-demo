@@ -19,7 +19,7 @@ applies-to:
 
 # Demo Environment
 
-Use the `env-*` skills as the source of truth for work with live OpenShift demo environments:
+Use the Demo Environment skills (AGENTS.md "Shared Skills") as the source of truth for work with live OpenShift demo environments:
 
 - `.agents/skills/rhoai-troubleshoot/SKILL.md`
 - `.agents/skills/resume-gpu-demo/SKILL.md`

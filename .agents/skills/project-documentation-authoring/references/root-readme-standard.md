@@ -29,41 +29,17 @@ These principles are drawn from Red Hat's showroom content standard (the `adv-ap
 
 ## Required Shape
 
-```markdown
-# <Project Title>
+The section order lives once, in `.agents/rules/docs.md` ("Root README
+Standard"), and matches `README.md`: narrative first (the three platform
+questions, the maturity ladder, Architecture, What The Demo Shows, How Red Hat
+And Open Source Make It Work), then operational sections (Running The
+Workshop, Repository Map, This Repository Practices What It Demonstrates, Demo
+Personas), then reference tables (Red Hat Products Demonstrated, References).
 
-## Why This Workshop Exists
+### Opening: The Three Platform Questions And The Maturity Ladder
 
-## Architecture
-
-## What We Are Building
-
-## What The Demo Shows
-
-## Why This Is Worth Knowing
-
-## How Red Hat And Open Source Make It Work
-
-## Trust Boundaries
-
-## Running The Workshop
-
-## Repository Map
-
-## Demo Personas
-
-## Red Hat Products Demonstrated
-
-## Open Source Projects You Will Meet
-
-## References
-```
-
-Not every section needs to be long. Some are a single paragraph or a compact table. The ordering is intentional: Why/What/How narrative first, then operational sections (Running, Repository Map, Personas), then reference tables (Products, OSS, References) last.
-
-### Why This Workshop Exists
-
-The opening section. Lead with the business problem, not the technology. Name the two or three enterprise concerns the demo addresses (e.g., control, maturity, governance, cost, compliance). Use the demo's own language for the core thesis.
+The opening sections (Where Do We Run It?, How Do We Serve And Govern AI?,
+How Do Developers Consume It?, The Demo: An AI Development Maturity Ladder). Lead with the business problem, not the technology. Name the two or three enterprise concerns the demo addresses (e.g., control, maturity, governance, cost, compliance). Use the demo's own language for the core thesis.
 
 Structure:
 
@@ -102,10 +78,6 @@ One architecture diagram (preferably the layered capability map SVG) plus a brie
 ### Red Hat Products Demonstrated
 
 A compact table: product name (linked) and role in the workshop. This is reference material — it belongs late in the document.
-
-### Open Source Projects You Will Meet
-
-A compact table: project name (linked), where it appears, and what it contributes. This is reference material.
 
 ### Running The Workshop
 

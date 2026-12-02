@@ -60,12 +60,19 @@ Enterprise architects, solution architects, platform engineers, and developer ex
 
 ### Required Structure
 
+This list is the one source of the stage README headings; the authoring
+references explain what goes in each section.
+
+Platform stages (010–070):
+
 ```markdown
 # Stage NNN: Capability Name
 
 ## Why This Matters
 
 ## Architecture
+
+## Demo                                    (optional; live-environment evidence)
 
 ## What This Stage Adds
 
@@ -77,7 +84,7 @@ Enterprise architects, solution architects, platform engineers, and developer ex
 
 ## Red Hat Products Used
 
-## Open Source Projects To Know
+## Open Source Projects To Know            (when the stage introduces upstream projects)
 
 ## Deploy And Validate
 
@@ -85,6 +92,29 @@ Enterprise architects, solution architects, platform engineers, and developer ex
 
 ## Next Stage
 ```
+
+Workflow stages (110 and later) are hands-on exercises:
+
+```markdown
+# Stage NNN: Capability Name
+
+## What You'll Do
+
+## Step 1: <action>                        (one section per step)
+
+## Wrap-up
+
+## Red Hat Products Used
+
+## Open Source Projects To Know
+
+## References
+
+## Next Stage                              (## Previous Stage on the last stage)
+```
+
+Stage-specific sections (for example Stage 040 "Usage And Showback") go
+before `## References`.
 
 ### Narrative Principles
 
@@ -111,7 +141,13 @@ Avoid:
 
 The root README is a workshop landing article. It must explain the enterprise platform pattern before operational details.
 
-Required sections: Why This Workshop Exists, Architecture, What We Are Building, What The Demo Shows, Why This Is Worth Knowing, How Red Hat And Open Source Make It Work, Trust Boundaries, Red Hat Products Demonstrated, Open Source Projects, Running The Workshop, Repository Map, References.
+Required sections, in this order (matching `README.md`): the three platform
+questions (Where Do We Run It?, How Do We Serve And Govern AI?, How Do
+Developers Consume It?), The Demo: An AI Development Maturity Ladder,
+Architecture, What The Demo Shows, How Red Hat And Open Source Make It Work,
+Running The Workshop, Repository Map, This Repository Practices What It
+Demonstrates, Demo Personas, Red Hat Products Demonstrated, References. Trust
+boundaries and upstream projects are covered per stage, not in the root README.
 
 ## Operations Documentation
 
@@ -122,21 +158,26 @@ Required sections: Why This Workshop Exists, Architecture, What We Are Building,
 
 ### Troubleshooting Entry Template
 
-```markdown
-## <Symptom>
+The one template for `docs/TROUBLESHOOTING.md`; skills and references point
+here instead of carrying their own.
 
-**Where it appears:** <stage/component>
+````markdown
+## <Symptom as the reader sees it>
+
+**Affected stage:** Stage NNN (`<component>`)
 
 **Likely cause:** <short explanation>
 
-**Check:**
-<diagnostic command>
+**Diagnose:**
 
-**Recover:**
-<safe recovery command>
-
-**Related docs:** <link>
+```bash
+<read-only command>
 ```
+
+**Recover:** <safe recovery, with commands>
+
+**Related docs:** <link>                   (optional)
+````
 
 ## Version-Sensitive Notes
 
