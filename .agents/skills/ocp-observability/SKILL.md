@@ -2,7 +2,7 @@
 name: ocp-observability
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 3.0.1
   product: ocp
   skill-group: "OpenShift Platform"
 description: >
@@ -32,7 +32,7 @@ and `gitops/stages/010-openshift-ai-platform-foundation/010-console-observabilit
   folder, or `010-console-observability/monitoring-uiplugin.yaml`.
 - A workload needs scraping, an alert rule, or a console/Perses dashboard.
 - A plan mentions Grafana, `GrafanaDashboard`, `GrafanaDatasource` or a
-  Grafana Route, or someone follows a "MaaS Grafana ..." troubleshooting entry.
+  Grafana Route.
 - Prometheus PVCs fill, workers evict pods, or dashboards are empty.
 
 ## Repo decisions
@@ -77,9 +77,8 @@ Paths are relative to `gitops/stages/010-openshift-ai-platform-foundation/` unle
   before resizing a live Prometheus volume.
 - A rolling `stable` channel can deliver a new COO minor; `deploy.sh` fails
   closed until `check_operator_policy` is updated.
-- The four `docs/TROUBLESHOOTING.md` "MaaS Grafana ..." entries (Route,
-  OAuth 403, 401, No Data) describe a retired Grafana deployment; nothing in
-  Git creates those objects, and Grafana docs are not Red Hat product authority.
+- Grafana was retired from this repo: nothing in Git creates Grafana objects,
+  and Grafana docs are not Red Hat product authority.
 - Known symptoms: `docs/TROUBLESHOOTING.md#worker-nodes-evict-pods-after-a-cluster-resume-kubenodeeviction`,
   `docs/TROUBLESHOOTING.md#observability-dashboard-shows-no-dashboards-found`,
   `docs/TROUBLESHOOTING.md#usage-dashboard-shows-zeros-or-gaps-limitador-podmonitor-churn`,

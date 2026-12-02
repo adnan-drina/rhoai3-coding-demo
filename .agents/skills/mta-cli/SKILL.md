@@ -2,12 +2,12 @@
 name: mta-cli
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   product: mta
   skill-group: "Application Modernization"
 description: >
   Use when running or reviewing MTA command-line analysis in this demo: the
-  digest-locked mta-cli 8.3.0 in the Stage 070 workspace image, the Stage 130
+  digest-locked mta-cli in the Stage 070 workspace image, the Stage 130
   scan-with-mta analyze invocation (targets, custom rules with the canary, no
   --source, containerless Java 21), the kantra fallback and its provenance
   receipt, Hub profiles from a workspace, and analysis report review. Do NOT
@@ -34,7 +34,7 @@ and the Stage 130 scaffold skill
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| `mta-cli` 8.3.0 at `/opt/mta-cli` (symlinked to `/usr/local/bin`), archive and binary SHA-256 locked; `MTA_CLI_HOME=/opt/mta-cli` | `stages/070-advanced-app-platform/workspace-image/Dockerfile`, `artifacts.lock.json` | [Install the CLI from a .zip][zip] |
+| `mta-cli` at `/opt/mta-cli` (version in the lock file) (symlinked to `/usr/local/bin`), archive and binary SHA-256 locked; `MTA_CLI_HOME=/opt/mta-cli` | `stages/070-advanced-app-platform/workspace-image/Dockerfile`, `artifacts.lock.json` | [Install the CLI from a .zip][zip] |
 | Image check proves hashes, the Java external provider, the analyzer bundle, `mta-cli version` and Java 21 | `stages/070-advanced-app-platform/workspace-image/verify-image.py`, run by `workspace-image/build.sh` | — |
 | Containerless Java analysis on Java 21 (the 8.3 guide requires JDK 17 or later; the wedge on 17 is a repo observation) | `.../scan-with-mta/scripts/mta-analyze-legacy.sh` | [Containerless mode][containerless] |
 | Migration workspaces set `JVM_MAX_MEM=8G` (below the 12Gi container limit), `HUB_URL` from the template, `HUB_INSECURE=false` | `gitops/stages/070-advanced-app-platform/070-rhdh/templates/app-migration/skeleton/devfile.yaml` | [Containerless mode][containerless] |
@@ -46,7 +46,8 @@ and the Stage 130 scaffold skill
 ## Procedure
 
 1. Change the CLI only through the workspace image lock and verifier; the
-   operator (8.3.3) and the workspace CLI (8.3.0) are qualified separately
+   operator (`startingCSV` in `070-mta/mta-operator/`) and the workspace CLI
+   (`artifacts.lock.json`) are pinned and qualified separately
    (`docs/OPERATIONS.md#stage-070--mta-mta-component`).
 2. In a workspace, prove usability, not presence:
 

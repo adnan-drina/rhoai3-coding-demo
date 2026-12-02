@@ -2,7 +2,7 @@
 name: mta-vscode
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 3.0.1
   product: mta
   skill-group: "Application Modernization"
 description: >
@@ -32,7 +32,7 @@ workspaces created from the Developer Hub `app-migration` template.
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| VSIX files `mta-vscode-extension`, `mta-core`, `mta-java` 8.3.1 and the Red Hat Java extension are SHA-256 locked and baked to `/opt/rhoai3/extensions/` | `stages/070-advanced-app-platform/workspace-image/artifacts.lock.json`, `Dockerfile` | [Install the extension][install] |
+| VSIX files `mta-vscode-extension`, `mta-core`, `mta-java` and the Red Hat Java extension are SHA-256 locked and baked to `/opt/rhoai3/extensions/` | `stages/070-advanced-app-platform/workspace-image/artifacts.lock.json`, `Dockerfile` | [Install the extension][install] |
 | Loaded through `DEFAULT_EXTENSIONS` (Java extension before `mta-java`); postStart asserts each VSIX is non-empty | `gitops/stages/070-advanced-app-platform/070-rhdh/templates/app-migration/skeleton/devfile.yaml` | see `ocp-devspaces-user-guide` |
 | Workspace settings: JDT.LS `Standard` launch mode (so `mta-java` registers its provider), `mta-core.genai.enabled: true`, `mta-core.hub.auth.method: oidc` | same devfile (postStart) | [IDE settings][ide], [Hub OIDC][oidc] |
 | Hub connection: `HUB_URL` from the template, `HUB_INSECURE=false`, `HUB_PROFILE_SYNC_ENABLED=true` | same devfile | [Hub OIDC][oidc], [Hub profile analysis][profile] |
@@ -45,8 +45,8 @@ extension pack, in its own image and template:
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| MTA Core and MTA Java 8.3.3 with Red Hat Java 1.58.0 (no `mta-vscode-extension` pack, no C#, Go or JavaScript extensions), SHA-256 locked and baked to `/opt/rhoai3/extensions/` | `stages/140-mta-assisted-migration/workspace-image/` | [Install the extension][install] |
-| The 8.3.3 analyzer RPC binary baked to `/opt/mta-analyzer-rpc/mta-analyzer-rpc` and set as `mta-core.analyzerPath` | same image; skeleton `.code-workspace` | [Analyzer RPC binary][rpc] |
+| MTA Core, MTA Java and Red Hat Java (no `mta-vscode-extension` pack, no C#, Go or JavaScript extensions), SHA-256 locked and baked to `/opt/rhoai3/extensions/` | `stages/140-mta-assisted-migration/workspace-image/` | [Install the extension][install] |
+| The matching analyzer RPC binary baked to `/opt/mta-analyzer-rpc/mta-analyzer-rpc` and set as `mta-core.analyzerPath` | same image; skeleton `.code-workspace` | [Analyzer RPC binary][rpc] |
 | Settings live in the project's committed `.code-workspace` (single-project devfile, so Che Code opens `/projects/<project>/.code-workspace`); no postStart patch | `070-rhdh/templates/migrate-with-mta/skeleton/.code-workspace` | [IDE settings][ide] |
 | The project repository is the only, writable folder (MTA Core writes `.vscode/` under the first folder) | `migrate-with-mta/template.yaml` | [Install the extension][install] |
 | No MTA Hub connection (no `HUB_*` variables, so no Sign In): Developer Lightspeed runs agent mode (`mta-core.genai.agentMode: true`) on the developer's MaaS key, with provider settings written at start (see `mta-lightspeed`). The template adds `.konveyor/profiles/migration-target`, rendered for the target picked in the template (Quarkus, Spring Boot on Red Hat Runtimes, Spring Boot 3, Jakarta EE 9, OpenJDK 21, Camel 4 or cloud readiness; `konveyor.io/target` labels plus `discovery`, unversioned except `spring-boot3`, which keeps the Spring Boot 2 to 3 rules apart from the 3 to 4 ones); the source is any Java Maven Git URL | skeleton `devfile.yaml`, `.code-workspace` | [IDE settings][ide], [Profile settings][profiles] |
@@ -69,7 +69,8 @@ extension pack, in its own image and template:
 
 ## Pitfalls
 
-- Image, CLI (8.3.0) and VSIX (8.3.1) versions are pinned separately; a
+- Operator, CLI and VSIX versions are pinned separately (each in its own
+  manifest or `artifacts.lock.json`); a
   version string alone is not qualification:
   `docs/TROUBLESHOOTING.md#stage-070-workspace-tools-or-mta-ai-are-unavailable`.
 - Without JDT.LS `Standard` mode the Java provider does not register and the
