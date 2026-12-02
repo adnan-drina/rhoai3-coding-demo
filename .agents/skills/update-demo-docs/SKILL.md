@@ -102,7 +102,7 @@ When checking a stage README:
 - `Red Hat Products Used` should list only products or productized components used by the current stage.
 - `Red Hat Products Used` should avoid downstream consumers, future-stage integrations, and products mentioned only for platform context.
 - `Red Hat Products Used` should link product names to official Red Hat product pages when available, or official Red Hat documentation for productized components.
-- The section order should follow `.agents/rules/docs.md`, including `What To Notice And Why It Matters` immediately after `What This Stage Adds`.
+- The section order should follow `stages/AGENTS.md` ("Stage READMEs"), including `What To Notice And Why It Matters` immediately after `What This Stage Adds`.
 - `Trust Boundaries`, when present, should appear before `Red Hat Products Used`.
 - The merged `What To Notice And Why It Matters` section should preserve essential demo proof points and the enterprise WHY without excessive length.
 - The merged section should be clear for enterprise architects and platform engineers in regulated hybrid cloud environments.
@@ -123,9 +123,9 @@ When checking architecture diagrams in READMEs:
 2. Check each document in the table above for staleness.
 3. For each stale section, determine the correct content from manifests/scripts.
 4. Update the document following its rules:
-   - READMEs: educational, blog-like (`.agents/rules/docs.md`)
-   - OPERATIONS.md: operational, copy-pastable (`.agents/rules/docs.md`)
-   - TROUBLESHOOTING.md: symptom-driven (`.agents/rules/docs.md`)
+   - READMEs: educational, blog-like (`stages/AGENTS.md`, "Stage READMEs")
+   - OPERATIONS.md: operational, copy-pastable
+   - TROUBLESHOOTING.md: symptom-driven, one entry template (skill `project-documentation-authoring`, `references/knowledge-governance.md`)
    - BACKLOG.md: status tracking with removal conditions
 5. Run `git diff --check` after edits.
 

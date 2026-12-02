@@ -47,7 +47,25 @@ When fixing a bug or discovering a pattern, update the relevant documentation:
 
 ## Recommended Snippets
 
-Troubleshooting: use the entry template in `.agents/rules/docs.md`.
+Troubleshooting entry, the one template for `docs/TROUBLESHOOTING.md`:
+
+````markdown
+## <Symptom as the reader sees it>
+
+**Affected stage:** Stage NNN (`<component>`)
+
+**Likely cause:** <short explanation>
+
+**Diagnose:**
+
+```bash
+<read-only command>
+```
+
+**Recover:** <safe recovery, with commands>
+
+**Related docs:** <link>                   (optional)
+````
 
 Design decision:
 

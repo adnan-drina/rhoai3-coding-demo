@@ -34,7 +34,7 @@ Use this skill to maintain the runbook layer of the repository.
 
 ## Workflow
 
-1. Read `.agents/rules/docs.md`.
+1. Read `stages/AGENTS.md` ("Stage READMEs") for what belongs in a stage README and what belongs in `docs/`.
 2. Inspect the relevant `deploy.sh` and `validate.sh` scripts before documenting behavior.
 3. Inspect `gitops/applications/` before documenting Argo CD app names or sync behavior.
 4. Keep commands copy-pastable and scoped.
@@ -52,7 +52,7 @@ Use this skill to maintain the runbook layer of the repository.
 
 ## Troubleshooting Entry Template
 
-Use the template in `.agents/rules/docs.md` ("Troubleshooting Entry Template"):
+Use the template in `.agents/skills/project-documentation-authoring/references/knowledge-governance.md`:
 the symptom as the heading, then Affected stage, Likely cause, Diagnose and
 Recover.
 

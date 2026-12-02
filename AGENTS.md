@@ -88,9 +88,7 @@ For Stage 130 (the Hermes runtime, the migration scaffold and the dest-init gene
 
 For any change under `gitops/` (manifests, Kustomize structure, Argo CD Applications, hook Jobs), read `gitops/AGENTS.md`.
 
-For operator scripts (one complete `deploy.sh` and one complete `validate.sh` per stage, task scripts in named stage subfolders, shell only except the Stage 050 KFP pipeline, `scripts/` limited to `lib.sh`, `stage-apps.sh` and `validate-stage-flow.sh`), read `.agents/rules/scripts.md`.
-
-For documentation standards, README structure, and operations docs, read `.agents/rules/docs.md`.
+For any change under `stages/` (stage scripts, task scripts, stage READMEs), read `stages/AGENTS.md`. Writing guidance for READMEs and operations documents is the skill `project-documentation-authoring`.
 
 For product guidance, use the product skills in the table under Shared Skills. Official Red Hat documentation is the product authority.
 

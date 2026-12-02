@@ -29,12 +29,14 @@ These principles are drawn from Red Hat's showroom content standard (the `adv-ap
 
 ## Required Shape
 
-The section order lives once, in `.agents/rules/docs.md` ("Root README
-Standard"), and matches `README.md`: narrative first (the three platform
-questions, the maturity ladder, Architecture, What The Demo Shows, How Red Hat
-And Open Source Make It Work), then operational sections (Running The
-Workshop, Repository Map, This Repository Practices What It Demonstrates, Demo
-Personas), then reference tables (Red Hat Products Demonstrated, References).
+The section order lives once, here, and matches `README.md`: narrative first
+(the three platform questions Where Do We Run It?, How Do We Serve And Govern
+AI?, How Do Developers Consume It?; The Demo: An AI Development Maturity
+Ladder; Architecture; What The Demo Shows; How Red Hat And Open Source Make It
+Work), then operational sections (Running The Workshop, Repository Map, This
+Repository Practices What It Demonstrates, Demo Personas), then reference
+tables (Red Hat Products Demonstrated, References). Trust boundaries and
+upstream projects are covered per stage, not in the root README.
 
 ### Opening: The Three Platform Questions And The Maturity Ladder
 

@@ -17,7 +17,7 @@ Each stage README should let an enterprise architect, platform engineer, or deve
 ## Required README Shape
 
 The heading list for platform stages (010–070) and workflow stages (110 and
-later) lives once, in `.agents/rules/docs.md` ("Stage README Standard"). The
+later) lives once, in `stages/AGENTS.md` ("Stage READMEs"). The
 sections below explain what goes in the platform-stage sections.
 
 ## Why This Matters
