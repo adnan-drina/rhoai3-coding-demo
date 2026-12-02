@@ -1560,7 +1560,7 @@ oc exec -n "$NS" "$POD" -c development-tooling -- \
 - Re-run dest-init (or replace `~/.local/bin/kantra-assert-exec` from that ConfigMap) so the live helper skips `rulesets/` shebangs. Then `kantra-assert-exec /opt/mta-cli` exits 0.
 - Re-run isolated `rehearse-legacy.sh` (or a new M1 on a fresh destination). Do not rewrite the failed M1 `mta.json`. Do not `hermes kanban create|link` by hand.
 
-**Related docs:** `.agents/rules/ensure-cli-capability.md`, `gitops/stages/070-advanced-app-platform/070-devspaces/maas-api-key-provisioning.yaml`
+**Related docs:** `stages/130-ai-autonomous-migration/AGENTS.md`, `gitops/stages/070-advanced-app-platform/070-devspaces/maas-api-key-provisioning.yaml`
 
 ## Stage 130 rehearsal dies on yamlite `[id]` under UDI python3.9
 

@@ -32,11 +32,11 @@ scaffold is the index; read it before adding a skill.
 
 | Decision | Where in Git | Upstream section |
 |---|---|---|
-| `skills.external_dirs` = project `/projects/modernized/.hermes/skills` and dest-user `/home/user/.hermes/skills`, in the managed config and written into each profile `config.yaml` | dest-init in `gitops/stages/070-advanced-app-platform/070-devspaces/maas-api-key-provisioning.yaml`; `.agents/rules/external-dirs-home-contract.md` | [Skills][skills] (external skill directories) |
+| `skills.external_dirs` = project `/projects/modernized/.hermes/skills` and dest-user `/home/user/.hermes/skills`, in the managed config and written into each profile `config.yaml` | dest-init in `gitops/stages/070-advanced-app-platform/070-devspaces/maas-api-key-provisioning.yaml`; checker `.hermes/lib/check-external-dirs.py` | [Skills][skills] (external skill directories) |
 | dest-init asserts every `external_dirs` path exists and is readable (A1), and the KEEP gate re-checks the dest-user literal, because Hermes skips a missing path silently | same generator; scaffold `.hermes/lib/check-external-dirs.py` | [Skills][skills] |
 | Pins: `skills.write_approval: true`, `skills.guard_agent_created: true`, `skills.inline_shell: false`, `curator.enabled: false` | same generator (managed config) | [Skills][skills]; [Configuration][config] |
 | K2 matcher includes `skill_manage`, so skill writes also pass the hook | same generator; see `hooks.md` | [Hooks][hooks] |
-| `HERMES_HOME` is relocated to `/projects/modernized/.hermes/home` so profile state is in the repo; it is separate from the scaffold skills root | same generator; `.agents/rules/profile-home-contract.md` | [Configuration][config] |
+| `HERMES_HOME` is relocated to `/projects/modernized/.hermes/home` so profile state is in the repo; it is separate from the scaffold skills root | same generator | [Configuration][config] |
 | Kanban cards pin a paved-road index skill; workers preload it with `--skills` and open sub-skills with `skill_view`; gates read the 0016 `preload` row, not the argv | `.hermes/LAYOUT.md`; `.hermes/lib/paved_road.py` (`preloaded_skill`) | [Skills][skills] |
 
 ## Procedure
@@ -69,7 +69,7 @@ root, and the task's `preload` ledger row after a worker run.
 
 - A mistyped or missing `external_dirs` path produces no error; the skills
   just vanish. Validate by listing skills, and keep the A1 assert and the KEEP
-  gate (rule `external-dirs-home-contract.md`).
+  gate (`.hermes/lib/check-external-dirs.py`; exit 1 ends the card with `kanban_block`).
 - The KEEP gate compares against the dest-user literal
   `/home/user/.hermes/skills`, not `Path.home()` of the worker; inside
   `hermes -p <profile>` those differ. Do not retarget dest-init at the profile

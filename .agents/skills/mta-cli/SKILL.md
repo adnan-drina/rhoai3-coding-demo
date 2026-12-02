@@ -40,7 +40,7 @@ and the Stage 130 scaffold skill
 | Migration workspaces set `JVM_MAX_MEM=8G` (below the 12Gi container limit), `HUB_URL` from the template, `HUB_INSECURE=false` | `gitops/stages/070-advanced-app-platform/070-rhdh/templates/app-migration/skeleton/devfile.yaml` | [Containerless mode][containerless] |
 | Invocation: `analyze --input <frozen copy> --output … --target <each> --rules <custom ruleset> --json-output --overwrite`; never `--source` | `.../scan-with-mta/scripts/mta-analyze-legacy.sh` | [analyze options][flags] |
 | Targets come from `migration.yaml` `analysis.targets`; the custom ruleset carries a canary rule that must fire | `.../.hermes/planning/mta-rules/rhoai3-canary.yaml` | see `mta-rules` |
-| Community kantra is a provisional fallback only: receipt `provenance: kantra-fallback` is non-admissible | `.../scan-with-mta/scripts/emit-mta-receipt.py`, `.agents/rules/ensure-cli-capability.md` | — |
+| Community kantra is a provisional fallback only: receipt `provenance: kantra-fallback` is non-admissible | `.../scan-with-mta/scripts/emit-mta-receipt.py`, `stages/130-ai-autonomous-migration/AGENTS.md` | — |
 | Workspaces get the Hub URL from ConfigMap `mta-hub-config` (`MTA_HUB_URL`); TLS verification stays on | `gitops/stages/070-advanced-app-platform/070-mta/jobs/mta-hub-workspace-config.yaml` | [Connect the CLI to the Hub][hub] |
 
 ## Procedure

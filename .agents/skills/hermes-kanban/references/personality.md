@@ -26,7 +26,7 @@ personalities, so the stock pages apply as written.
 | No `/personality` overlays or `agent.personalities` on dest seats | generator writes none | [Personality][personality] "SOUL.md vs `/personality`" |
 
 `HERMES_HOME` for the dest user is `$PROJECT_DIR/.hermes/home`; see
-`.agents/rules/profile-home-contract.md` for base home vs profile home vs OS `HOME`.
+`stages/130-ai-autonomous-migration/AGENTS.md` ("Homes") for base home vs profile home vs OS `HOME`.
 
 ## Stock behaviour that matters here
 

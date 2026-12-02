@@ -44,7 +44,7 @@ that touch configuration:
 | `approvals.mode: off` for headless workers, with an explicit `approvals.deny` list | generator, `cfg["approvals"]` | [Security][security] |
 | Worker profiles from templates: `profile create --no-alias`, then `config set`; never `--clone` | `stages/130-ai-autonomous-migration/scaffold-repo/quarkus-migration-scaffold/.hermes/config/profiles/*.yaml.template` | [Profiles][profiles] |
 | Seat template for the dest user | `.../quarkus-migration-scaffold/.hermes/config/config.yaml.template` | [Configuration][config] |
-| `HERMES_HOME` is `$PROJECT_DIR/.hermes/home`, not OS `HOME` | generator; `.agents/rules/profile-home-contract.md` | [Profiles][profiles] |
+| `HERMES_HOME` is `$PROJECT_DIR/.hermes/home`, not OS `HOME` | generator; `stages/130-ai-autonomous-migration/AGENTS.md` ("Homes") | [Profiles][profiles] |
 
 The generator still writes the `providers:` key and `model_aliases` entry by name, so adding a second
 profile to `model-profiles.json` also needs a generator change. Do not copy model names, windows or
@@ -57,7 +57,7 @@ product default is 0644). The managed directory falls back to `/projects/.platfo
 the workspace user, so the agent's own uid can read the key. That is accepted demo posture
 (`.agents/rules/env.md`, "Security Posture"): the key is the developer's own MaaS key, which the
 workspace already receives as `MAAS_API_KEY` through `workspace-maas-credentials`. The file is not
-world-readable, which is what `.agents/rules/managed-scope-enforcement.md` asks. Containment claims
+world-readable, as the stage constraints require. Containment claims
 stay with that rule: the PVC managed scope is precedence, not a boundary.
 
 ### Self-improvement posture

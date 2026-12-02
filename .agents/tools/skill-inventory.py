@@ -37,9 +37,9 @@ wiring files, and reports:
   HOOK-PARITY     a hook script wired on a blocking event in one tool's
                   wiring file and missing from another's
 
-The budgets come from the maintain-rules-and-skills skill. RUN-REF,
-LOCAL-PATH and VERSION-COPY are report-only until the harness refactor has
-cleared the existing findings.
+The budgets come from the maintain-rules-and-skills skill. LOCAL-PATH and
+VERSION-COPY are report-only until the harness refactor has cleared the
+existing findings.
 
 Default exit status is 1 when a finding is not report-only; --report always
 exits 0. --csv PATH writes one row per skill (generated on demand, not
@@ -65,13 +65,13 @@ RULES = Path(".agents/rules")
 AGENTS = Path("AGENTS.md")
 REPORT_ONLY = {"ORPHAN", "COPIED-MIN",
                # Until the harness refactor has cleared the existing findings:
-               "RUN-REF", "LOCAL-PATH", "VERSION-COPY"}
+               "LOCAL-PATH", "VERSION-COPY"}
 # Budgets from the maintain-rules-and-skills skill. A value above the guide's
 # budget (named in the comment) is a ratchet: it records the measured size
 # while a refactor is under way. Lower it in the commit that shrinks the text;
 # never raise one.
-ROOT_MAX_LINES = 291          # guide: 150
-ROOT_MAX_CHARS = 23001        # guide: 12000
+ROOT_MAX_LINES = 279          # guide: 150
+ROOT_MAX_CHARS = 21762        # guide: 12000
 SCOPED_MAX_LINES = 120
 STAGE_SCOPED_MAX_LINES = 60   # stages/<stage>/AGENTS.md
 SCOPED_MAX_FILES = 4

@@ -53,8 +53,8 @@ Thin skill: repo decisions and pitfalls here, rule syntax in the linked MTA
 - Wrong target label, missing `--rules`, or a kantra fallback without custom
   rules all end in `CANARY_MISSING` (comment in `rhoai3-canary.yaml`).
 - A canary that matches nothing passes vacuously elsewhere; keep it on a
-  pattern every Java application has (`.agents/rules/ensure-cli-capability.md`
-  states presence is not capability).
+  pattern every Java application has (`stages/130-ai-autonomous-migration/AGENTS.md`:
+  presence is not capability).
 - Wildcard-import annotation incidents can be missed by the Java provider
   (MTA-6530 in the 8.3.0 [known issues][known]); do not rely on such a rule as
   a gate.

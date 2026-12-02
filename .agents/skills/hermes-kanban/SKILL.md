@@ -34,7 +34,7 @@ qualified local fork of that tag (`ARG HERMES_VERSION` in
 `stages/130-ai-autonomous-migration/hermes-runtime/build-recipe/Dockerfile`).
 Where a patch changes behaviour, the patch and the "Patch responsibilities"
 table in `stages/130-ai-autonomous-migration/hermes-runtime/README.md` win.
-Dest facts live in the rules under Related; this skill points to them.
+The standing constraints are in `stages/130-ai-autonomous-migration/AGENTS.md`; this skill says how to work inside them.
 
 Patches that change how a Kanban run ends or what it records:
 
@@ -57,8 +57,8 @@ guardrails and tool output inside a run.
 |------|-------------|-----|
 | Phase or story work (M1-M5) | Kanban card | Durable, audited, recoverable; Hermes owns orchestration (Stage 130 README, Act D) |
 | Fork-join sub-agent ([Delegation][delegation]) | Not used | `delegate_task` is denied by K2 (`.hermes/kernel/pre_tool_call.sh`) and the dest-init `pre_tool_call` matcher includes it |
-| Open-ended goal loop ([Goals][goals]) | Not used | No `--goal` on dest mint: `.agents/rules/native-kanban-alignment.md` item 12 |
-| Card graph creation | `k4_mint.py` CLI translation | Workers never create or link cards (K2 graph-mutation veto); swarm/decompose-as-mint is banned (same rule, item 4) |
+| Open-ended goal loop ([Goals][goals]) | Not used | No `--goal` on dest mint (`.hermes/kernel/k4_mint.py`); the stage constraints forbid it |
+| Card graph creation | `k4_mint.py` CLI translation | Workers never create or link cards (K2 graph-mutation veto); `kanban swarm` and `kanban decompose` never mint dest cards (stage constraints) |
 
 ## Repo decisions
 
@@ -67,12 +67,12 @@ guardrails and tool output inside a run.
 | Dispatcher pins (`dispatch_in_gateway`, `review_dispatch`, `failure_limit`, `max_in_progress`, `dispatch_interval_seconds`, `auto_decompose: false`) and their refusal checks | `gitops/stages/070-advanced-app-platform/070-devspaces/maas-api-key-provisioning.yaml` (dest-init `kanban` block) | [Kanban][kanban] |
 | Three profiles: `orchestrator`, `implementer`, `reviewer`, created `--no-alias`, never `--clone` | `stages/130-ai-autonomous-migration/scaffold-repo/quarkus-migration-scaffold/.hermes/config/profiles/*.yaml.template` | [Kanban][kanban] |
 | Profile toolsets and `agent.disabled_toolsets` per profile | same templates | [Tools][tools] |
-| Implementer ends with `kanban_request_review`; reviewer `kanban_complete` is hook-refused until the paved-road audit is green | `.agents/rules/native-kanban-alignment.md` items 2 and 6; `.hermes/kernel/pre_tool_call.sh` | [Kanban][kanban] |
-| Cards minted by K4, stories parent to M2, implementer stories carry `--skill` and `--workspace dir:/projects/modernized` | `.hermes/kernel/k4_mint.py`; `native-kanban-alignment.md` items 13, 16, 17 | [CLI][cli] |
-| M2 to M3 is native dispatch, no second gate; M2 PLAN assignee | `.agents/rules/m2-m3-native-dispatch.md`, `.agents/rules/m2-plan-assignee-implementer.md` | [Kanban][kanban] |
-| Dest M1-M4 cards use `--max-retries 1` | `native-kanban-alignment.md` item 12 | [Kanban][kanban] |
+| Implementer ends with `kanban_request_review`; reviewer `kanban_complete` is hook-refused until the paved-road audit is green | `.hermes/kernel/pre_tool_call.sh`; scaffold `AGENTS.md` ("Native worker protocol") | [Kanban][kanban] |
+| Cards minted by K4, stories parent to M2, implementer stories carry `--skill` and `--workspace dir:/projects/modernized` | `.hermes/kernel/k4_mint.py` | [CLI][cli] |
+| M2 to M3 is native dispatch, no second gate; M2 PLAN runs as `implementer` | scaffold `AGENTS.md` ("Native worker protocol"); stage constraints | [Kanban][kanban] |
+| Minted cards carry `--max-retries` from `LOOP_MAX_RETRIES` | `.hermes/kernel/k4_mint.py` | [Kanban][kanban] |
 | Per-run prompt-token budget ends a run through the native failure path | `.hermes/kernel/run_budget.py` | [Kanban][kanban] |
-| Board, logs and DBs under the run's `HERMES_HOME` | `.agents/rules/profile-home-contract.md` | [Environment variables][env] |
+| Board, logs and DBs under the run's `HERMES_HOME` | dest-init generator; `references/configuration.md` | [Environment variables][env] |
 
 `.hermes/` is `stages/130-ai-autonomous-migration/scaffold-repo/quarkus-migration-scaffold/.hermes/`.
 
@@ -97,11 +97,11 @@ guardrails and tool output inside a run.
 
 ## Procedure
 
-1. Read the rule that owns the area first (Related), then the patch table.
+1. Read the stage constraints first (`stages/130-ai-autonomous-migration/AGENTS.md`), then the patch table.
 2. Start `hermes kanban watch` before creating any card (Stage 130 README, Act D).
 3. Mint through `k4_mint.py`; the only hand `kanban create` is the README's M1 seed.
 4. After every spawn, read the worker log in the same turn
-   (`.agents/rules/kanban-log-watch.md`). A `running` or `done` row is not observation.
+   (`hermes kanban log <task_id>`, or `$HERMES_HOME/kanban/logs/<task_id>.log`). A `running` or `done` row is not observation.
 5. Name a run ending by its event or patch reason (`rate_limited`,
    `context_ceiling_unreachable`, guardrail halt, `gave_up`, `stale`,
    `protocol_violation`), never "the task failed".
@@ -133,11 +133,6 @@ hermes hooks doctor                    # run by dest-init after seeding hooks
 - Do not dest-apply review settings onto boards that predate the reviewer profile.
 - No secrets, tokens or PII in card summaries or metadata; rows are durable.
 - The Hermes dashboard (`:9119`) is operator-only, not part of the demo acts.
-
-## Related
-
-Rules (`.agents/rules/`): `kanban-log-watch`, `native-kanban-alignment`, `m2-m3-native-dispatch`, `m2-plan-assignee-implementer`,
-`profile-home-contract`, `external-dirs-home-contract`, `managed-scope-enforcement`, `k2-env-assignment-not-access`.
 
 [kanban]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/kanban.md
 [tutorial]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/kanban-tutorial.md

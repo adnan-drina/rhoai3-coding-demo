@@ -30,7 +30,7 @@ Read the README rows for detail; do not restate them in hook code comments.
 | `hooks_auto_accept: true` at the top level of the managed config, so non-TTY Kanban workers register the shell hooks without the consent prompt; nested under `hooks:` it is read as an unknown event and never approves | same generator | [Hooks][hooks] (consent); [`agent/shell_hooks.py`][shellhooks] |
 | `post_tool_call` observer `.hermes/kernel/post_tool_call.py` for `terminal`, copied beside K2, no `fail_closed` (only blocking events honour it) | same generator ("post-tool-call observer" block); scaffold `.hermes/kernel/` | [Hooks][hooks] |
 | outcome-board/v1 (retired for new runs) adds an `on_kanban_dispatch_tick` reconciler (`.hermes/kernel/outcome_reconcile.py`); v2 registers none | same generator | [Hooks][hooks] |
-| K2 is instrumentation against accidents, not a write fence or claimed control: the script sits in a workspace-writable managed dir | `.agents/rules/managed-scope-enforcement.md`, `.agents/rules/k2-env-assignment-not-access.md`, `.agents/rules/k2-opaque-not-pathless.md` | [Security][security] |
+| K2 is instrumentation against accidents, not a write fence or claimed control: the script sits in a workspace-writable managed dir | `stages/130-ai-autonomous-migration/AGENTS.md` ("The fence (K2) and the managed scope") | [Security][security] |
 
 The older v1 branch (`write-set-hook.py` from
 `.hermes/skills/harness/enforce-authority-boundary/`) only runs when those
@@ -87,7 +87,7 @@ registered.
   `pre_tool_call`.
 - The consent allowlist keys on the command string, not a file hash: an edited
   K2 script stays trusted. Combined with the writable managed dir, the agent
-  can rewrite the hook (rule `managed-scope-enforcement.md`).
+  can rewrite the hook (see `managed-scope.md`).
 - Gateway hooks (`HOOK.yaml`) do not load in CLI or Kanban worker processes;
   dest uses shell hooks only.
 - `ctx._cli_ref` is `None` in Kanban workers; plugin logic that reaches
