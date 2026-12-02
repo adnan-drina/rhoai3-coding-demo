@@ -19,7 +19,7 @@ wiring files, and reports:
                   not its minimum (a stale copy)
   COPIED-MIN      the same, but the copy is current (report only: name
                   OPERATOR_POLICY instead of copying the value)
-  HERMES-PIN      a Hermes link in a skill or rule that is not at the pinned
+  HERMES-PIN      a Hermes link in a skill, skill reference or rule that is not at the pinned
                   tag (the rolling docs site, or another ref of
                   NousResearch/hermes-agent), or hermes-version / hermes-tag
                   frontmatter that differs from the Stage 130 runtime pin
@@ -71,12 +71,12 @@ REPORT_ONLY = {"ORPHAN", "COPIED-MIN",
 # while a refactor is under way. Lower it in the commit that shrinks the text;
 # never raise one.
 ROOT_MAX_LINES = 291          # guide: 150
-ROOT_MAX_CHARS = 23105        # guide: 12000
+ROOT_MAX_CHARS = 23001        # guide: 12000
 SCOPED_MAX_LINES = 120
 STAGE_SCOPED_MAX_LINES = 60   # stages/<stage>/AGENTS.md
 SCOPED_MAX_FILES = 4
 DESC_MAX_CHARS = 887          # guide: 300
-DESC_TOTAL_MAX_CHARS = 72884  # guide: 16000
+DESC_TOTAL_MAX_CHARS = 69843  # guide: 16000
 SCOPED_TOPS = ("gitops", "stages")
 SCOPED_SKIP = "scaffold-repo"  # a scaffold's AGENTS.md is a deliverable, not harness text
 RUN_REF_RE = re.compile(r"\b\d{6}Z[A-Z]{0,2}\b|\bE-\d{8}T\d{6}Z[A-Z]*|\bdest-\d+\b")
@@ -374,7 +374,10 @@ class Inventory:
                 self.add("VERSION-COPY", where, f"description names a product version: {m.group(0)!r}")
             self.guidance_refs(where, text)
             for ref in sorted((self.root / folder).glob("references/*.md")):
-                self.guidance_refs(str(ref.relative_to(self.root)), ref.read_text(encoding="utf-8", errors="replace"))
+                ref_where, ref_text = str(ref.relative_to(self.root)), ref.read_text(encoding="utf-8", errors="replace")
+                self.guidance_refs(ref_where, ref_text)
+                for link in hermes_links(ref_text, h_tag) if h_tag else []:
+                    self.add("HERMES-PIN", ref_where, f"{link}: link Hermes docs at tag {h_tag}")
             if name not in table:
                 self.add("UNLISTED", where, "missing from the AGENTS.md Shared Skills table")
             dead = self.dead_paths(folder / "SKILL.md", text)

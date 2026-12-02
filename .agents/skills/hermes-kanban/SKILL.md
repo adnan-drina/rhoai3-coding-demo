@@ -2,23 +2,29 @@
 name: hermes-kanban
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 3.0.0
   skill-group: "Hermes Agent"
   hermes-version: "0.20.5"
   hermes-tag: "v2026.8.19"
 description: >
-  Entry point for the Stage 130 dest Hermes runtime: Kanban cards, runs and
-  run endings on the patched 0.20.5 fork, the dispatcher pins, worker
-  profiles and toolsets, the dest CLI verbs, how a run's session is found,
-  and which primitive to use (Kanban, not delegate_task or /goal). Use when
-  designing, minting, watching or reviewing dest cards, or diagnosing why a
-  worker run ended. Do NOT use for config keys, model wiring or context
-  length (use hermes-configuration), hook wiring (use hermes-hooks), managed
-  pins (use hermes-managed-scope), SOUL files (use hermes-personality) or
-  skill discovery (use hermes-skills).
+  Work on the Stage 130 Hermes runtime: Kanban cards, runs and run endings on
+  the patched fork, worker profiles and the dest CLI. References cover
+  configuration, hooks, Managed Scope, SOUL files and skill discovery. Use
+  when designing, minting, watching or reviewing dest cards, or changing
+  dest-init.
 ---
 
 # Hermes Kanban (Stage 130 dest)
+
+This is the one skill for the Stage 130 Hermes runtime. Kanban is here; each other topic is a reference:
+
+| Read | When | Cited in runtime comments as |
+|------|------|------------------------------|
+| `references/configuration.md` | Changing config keys, model wiring, context length, compression or worker profiles | `hermes-configuration` |
+| `references/hooks.md` | Changing the K2 hook, its matcher or hook consent | `hermes-hooks` |
+| `references/managed-scope.md` | Changing pins, the managed directory, or a claim about enforcement | `hermes-managed-scope` |
+| `references/personality.md` | Authoring or debugging a SOUL.md | `hermes-personality` |
+| `references/skills.md` | Adding a dest skill, `skills.external_dirs`, the `--skills` preload | `hermes-skills` |
 
 ## Authority
 
@@ -50,11 +56,9 @@ guardrails and tool output inside a run.
 | Need | Dest choice | Why |
 |------|-------------|-----|
 | Phase or story work (M1-M5) | Kanban card | Durable, audited, recoverable; Hermes owns orchestration (Stage 130 README, Act D) |
-| Fork-join sub-agent | Not used | `delegate_task` is denied by K2 (`.hermes/kernel/pre_tool_call.sh`) and the dest-init `pre_tool_call` matcher includes it |
-| Open-ended goal loop | Not used | No `--goal` on dest mint: `.agents/rules/native-kanban-alignment.md` item 12 |
+| Fork-join sub-agent ([Delegation][delegation]) | Not used | `delegate_task` is denied by K2 (`.hermes/kernel/pre_tool_call.sh`) and the dest-init `pre_tool_call` matcher includes it |
+| Open-ended goal loop ([Goals][goals]) | Not used | No `--goal` on dest mint: `.agents/rules/native-kanban-alignment.md` item 12 |
 | Card graph creation | `k4_mint.py` CLI translation | Workers never create or link cards (K2 graph-mutation veto); swarm/decompose-as-mint is banned (same rule, item 4) |
-
-Spec Kit is removed (Stage 130 README), so no "SDD" naming applies.
 
 ## Repo decisions
 
@@ -132,12 +136,8 @@ hermes hooks doctor                    # run by dest-init after seeding hooks
 
 ## Related
 
-- Rules (`.agents/rules/`): `kanban-log-watch`, `native-kanban-alignment`, `m2-m3-native-dispatch`,
-  `m2-plan-assignee-implementer`, `profile-home-contract`, `external-dirs-home-contract`,
-  `managed-scope-enforcement`, `k2-env-assignment-not-access`.
-- Skills: `hermes-configuration` (keys, models, context length and floor), `hermes-hooks`
-  (K2 wiring), `hermes-managed-scope`, `hermes-personality`, `hermes-skills`.
-- Upstream at the tag: [Delegation][delegation], [Goals][goals].
+Rules (`.agents/rules/`): `kanban-log-watch`, `native-kanban-alignment`, `m2-m3-native-dispatch`, `m2-plan-assignee-implementer`,
+`profile-home-contract`, `external-dirs-home-contract`, `managed-scope-enforcement`, `k2-env-assignment-not-access`.
 
 [kanban]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/kanban.md
 [tutorial]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/kanban-tutorial.md

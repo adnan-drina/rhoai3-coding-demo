@@ -1,22 +1,6 @@
----
-name: hermes-personality
-metadata:
-  author: rhoai3-coding-demo
-  version: 2.0.0
-  skill-group: "Hermes Agent"
-  hermes-version: "0.20.5"
-  hermes-tag: "v2026.8.19"
-description: >
-  Use when authoring or reviewing the SOUL.md identity files of the Stage 130
-  dest seats (dest user plus orchestrator, implementer and reviewer profiles),
-  deciding whether text belongs in SOUL.md, AGENTS.md or a /personality
-  overlay, or diagnosing a SOUL.md that dest-init blocked at the load-time
-  smoke (role_pretend). Do NOT use for profile creation and HERMES_HOME
-  wiring (use hermes-configuration) or for this repository's own AGENTS.md
-  conventions (use maintain-rules-and-skills).
----
+# Hermes personality and SOUL.md (Stage 130 dest runtime)
 
-# Hermes Personality and SOUL.md
+Read this when authoring a SOUL.md, deciding between SOUL.md and the scaffold `AGENTS.md`, or diagnosing a SOUL.md that dest-init blocked.
 
 Stage 130 authors four SOUL.md files, one per Hermes home. SOUL.md carries identity only; standing
 project conventions live in the scaffold's `AGENTS.md`.
@@ -79,7 +63,7 @@ hermes config get display.personality              # expect no overlay
 
 - **`role_pretend` blocks the file.** "pretend to be" / "pretend you are" matches the context-scope
   pattern `role_pretend` in `tools/threat_patterns.py`; `load_soul_md` returns `[BLOCKED: …]` and the
-  smoke fails the workspace closed (dest-16 `poststart.log`: `SOUL.md blocked: role_pretend`). Say it
+  smoke fails the workspace closed (`poststart.log` shows `SOUL.md blocked: role_pretend`). Say it
   without the trigger, for example "you do not speak or act as one of them". "You are the
   <role>" is clean. Check against the pattern table, not a word list, and do not avoid phrasings
   that never matched.
@@ -89,11 +73,6 @@ hermes config get display.personality              # expect no overlay
   needs its own file, and the hash check refuses duplicates.
 - Treating an empty SOUL.md as "no identity": the built-in identity takes over silently.
 
-## Related skills
-
-- `hermes-configuration`: profiles, `HERMES_HOME`, `display.*`.
-- `hermes-skills`: procedures belong in skills, not in SOUL.md.
-- `hermes-managed-scope`: what actually enforces boundaries on dest.
 
 [personality]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/personality.md
 [soul-guide]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/guides/use-soul-with-hermes.md

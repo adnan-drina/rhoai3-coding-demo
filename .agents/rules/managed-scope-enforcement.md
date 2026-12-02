@@ -8,7 +8,7 @@ applies-to:
 
 # PVC Managed Scope is precedence, not enforcement
 
-Upstream [Managed scope](https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/managed-scope.md) at the pinned tag v2026.8.19 (skill `hermes-managed-scope`): enforcement is **filesystem
+Upstream [Managed scope](https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/managed-scope.md) at the pinned tag v2026.8.19 (skill `hermes-kanban`, `references/managed-scope.md`): enforcement is **filesystem
 permissions**; default `/etc/hermes` is root-owned. Relocate with
 `HERMES_MANAGED_DIR` baked into the **image or unit** — a user who can
 set it can repoint managed scope.
@@ -49,5 +49,5 @@ still: the agent can rewrite the hook, not only encode around it.
    block Gate K. Architect does **not** grant `GO-cut-dest-5`
    (Operator’s). Lead does **not** start the split this sitting.
 
-Upstream at the pinned tag (v2026.8.19): [Managed scope](https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/managed-scope.md) enforcement (skill `hermes-managed-scope`)
+Upstream at the pinned tag (v2026.8.19): [Managed scope](https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/managed-scope.md) enforcement (skill `hermes-kanban`, `references/managed-scope.md`)
 ceiling and `HERMES_MANAGED_DIR`.

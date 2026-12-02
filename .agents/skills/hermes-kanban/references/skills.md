@@ -1,24 +1,7 @@
----
-name: hermes-skills
-metadata:
-  author: rhoai3-coding-demo
-  version: 2.0.0
-  skill-group: "Hermes Agent"
-  hermes-version: "0.20.5"
-  hermes-tag: "v2026.8.19"
-description: >
-  Use when authoring, placing or reviewing the Hermes skills Stage 130 dest
-  workers load: the scaffold skill tree under .hermes/skills/<category>/,
-  skills.external_dirs (project plus dest-user roots) and its silent skip of
-  missing paths, the write-approval and guard pins, the --skills preload and
-  its ledger row (patch 0016), and HERMES_HOME relocation. Do NOT use for this
-  repo's own .agents/skills (use maintain-rules-and-skills or
-  agentskills-authoring) or which skills a Kanban card pins (use hermes-kanban).
----
+# Hermes skills (Stage 130 dest runtime)
 
-# Hermes Skills (Stage 130 dest runtime)
-
-Thin skill: repo layout and pitfalls here, product behaviour in the upstream
+Read this when adding or placing a skill the dest workers load, or changing `skills.external_dirs`, the skill write pins or the `--skills` preload.
+Repo layout and pitfalls here, product behaviour in the upstream
 pages at tag `v2026.8.19`. Those pages describe stock Hermes. Stage 130 runs a
 patched fork (version 0.20.5); where a local patch changes behaviour, the patch
 and `stages/130-ai-autonomous-migration/hermes-runtime/README.md` win.
@@ -52,7 +35,7 @@ scaffold is the index; read it before adding a skill.
 | `skills.external_dirs` = project `/projects/modernized/.hermes/skills` and dest-user `/home/user/.hermes/skills`, in the managed config and written into each profile `config.yaml` | dest-init in `gitops/stages/070-advanced-app-platform/070-devspaces/maas-api-key-provisioning.yaml`; `.agents/rules/external-dirs-home-contract.md` | [Skills][skills] (external skill directories) |
 | dest-init asserts every `external_dirs` path exists and is readable (A1), and the KEEP gate re-checks the dest-user literal, because Hermes skips a missing path silently | same generator; scaffold `.hermes/lib/check-external-dirs.py` | [Skills][skills] |
 | Pins: `skills.write_approval: true`, `skills.guard_agent_created: true`, `skills.inline_shell: false`, `curator.enabled: false` | same generator (managed config) | [Skills][skills]; [Configuration][config] |
-| K2 matcher includes `skill_manage`, so skill writes also pass the hook | same generator; see `hermes-hooks` | [Hooks][hooks] |
+| K2 matcher includes `skill_manage`, so skill writes also pass the hook | same generator; see `hooks.md` | [Hooks][hooks] |
 | `HERMES_HOME` is relocated to `/projects/modernized/.hermes/home` so profile state is in the repo; it is separate from the scaffold skills root | same generator; `.agents/rules/profile-home-contract.md` | [Configuration][config] |
 | Kanban cards pin a paved-road index skill; workers preload it with `--skills` and open sub-skills with `skill_view`; gates read the 0016 `preload` row, not the argv | `.hermes/LAYOUT.md`; `.hermes/lib/paved_road.py` (`preloaded_skill`) | [Skills][skills] |
 
@@ -103,12 +86,6 @@ root, and the task's `preload` ledger row after a worker run.
 - Curator is pinned off; agent-created skills are not archived, and nothing
   cleans them up automatically.
 
-## Related skills
-
-- `hermes-kanban`: card skill pins and worker runs.
-- `hermes-configuration`: the generated config these pins live in.
-- `hermes-managed-scope`: why pinned keys refuse per-profile `config set`.
-- `maintain-rules-and-skills`: this repo's own `.agents/skills`.
 
 [skills]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/skills.md
 [creating]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/developer-guide/creating-skills.md

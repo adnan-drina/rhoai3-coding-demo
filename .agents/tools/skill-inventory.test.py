@@ -128,6 +128,22 @@ class HermesPinTest(unittest.TestCase):
             self.assertEqual(inv.hermes_pin(root / "nowhere"), ("", ""))
 
 
+    def test_links_in_a_skill_reference_are_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / inv.HERMES_DOCKERFILE).parent.mkdir(parents=True)
+            (root / inv.HERMES_DOCKERFILE).write_text("ARG HERMES_VERSION=0.20.5\n")
+            (root / inv.HERMES_README).write_text("tag `v2026.8.19`\n")
+            ref = root / ".agents/skills/hermes-x/references/hooks.md"
+            ref.parent.mkdir(parents=True)
+            (ref.parent.parent / "SKILL.md").write_text(skill("hermes-x"))
+            ref.write_text("[a](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/x.md)\n")
+            i = inv.Inventory(root)
+            i.run()
+            self.assertEqual([w for c, w, _ in i.findings if c == "HERMES-PIN"],
+                             [".agents/skills/hermes-x/references/hooks.md"])
+
+
 class InventoryTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

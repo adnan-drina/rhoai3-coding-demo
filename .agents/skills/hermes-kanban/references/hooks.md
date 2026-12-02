@@ -1,25 +1,7 @@
----
-name: hermes-hooks
-metadata:
-  author: rhoai3-coding-demo
-  version: 2.0.0
-  skill-group: "Hermes Agent"
-  hermes-version: "0.20.5"
-  hermes-tag: "v2026.8.19"
-description: >
-  Use when changing or reviewing the Hermes hooks of the Stage 130 dest runtime:
-  the K2 pre_tool_call shell hook (.hermes/kernel/pre_tool_call.sh) that dest-init
-  copies into Managed Scope with fail_closed, its tool-name matcher (native
-  kanban_complete and the outcome-board v2 tools), hooks_auto_accept for headless
-  workers, the post_tool_call terminal observer, the hook event set at the pinned
-  tag, and how the local guardrail patches count hook refusals. Do NOT use for
-  Kanban run endings, dispatch or review handoff (use hermes-kanban) or other
-  config keys (use hermes-configuration).
----
+# Hermes hooks (Stage 130 dest runtime)
 
-# Hermes Hooks (Stage 130 dest runtime)
-
-Thin skill: repo wiring and pitfalls here, product behaviour in the upstream
+Read this when changing the K2 `pre_tool_call` hook, its matcher, `hooks_auto_accept` or the `post_tool_call` observer.
+Repo wiring and pitfalls here, product behaviour in the upstream
 pages at tag `v2026.8.19`. Those pages describe stock Hermes. Stage 130 runs a
 patched fork (version 0.20.5, `ARG HERMES_VERSION` in
 `stages/130-ai-autonomous-migration/hermes-runtime/build-recipe/Dockerfile`);
@@ -73,7 +55,7 @@ event; do not trust a count in prose.
    generator.
 2. When a new tool must pass through K2, add it to the matcher regex in both
    branches of the generator; a tool missing from the matcher never reaches the
-   hook (dest-14: `kanban_complete` ran with the hook never invoked).
+   hook (`kanban_complete` once ran with the hook never invoked).
 3. Keep `fail_closed: true` on `pre_tool_call` only; on other events the
    runtime ignores it with a warning.
 4. Remember 0012: a worker that repeats a call K2 refuses halts on the third
@@ -81,7 +63,7 @@ event; do not trust a count in prose.
    worker changes course instead.
 5. dest-init copies the script and writes the registration at workspace
    postStart, so a hook change reaches a dest only after publish and the next
-   workspace start (see `hermes-kanban` and the Stage 130 README).
+   workspace start (see the skill's `SKILL.md` and the Stage 130 README).
 
 ## Validation
 
@@ -113,12 +95,6 @@ registered.
 - Kanban lifecycle hooks fire after the board commit, in different processes:
   `kanban_task_claimed` in the dispatcher, completed/blocked in the worker.
 
-## Related skills
-
-- `hermes-kanban`: run endings, dispatch, review handoff, worker launch.
-- `hermes-configuration`: the rest of the generated managed config.
-- `hermes-managed-scope`: where the hook script lives and why that is not a
-  boundary.
 
 [hooks]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/features/hooks.md
 [security]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/security.md

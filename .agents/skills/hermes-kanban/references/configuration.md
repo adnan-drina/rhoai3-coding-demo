@@ -1,24 +1,6 @@
----
-name: hermes-configuration
-metadata:
-  author: rhoai3-coding-demo
-  version: 2.0.0
-  skill-group: "Hermes Agent"
-  hermes-version: "0.20.5"
-  hermes-tag: "v2026.8.19"
-description: >
-  Use when changing or reviewing the Hermes configuration the Stage 130 dest
-  runtime runs with: the dest-init generated Managed Scope config.yaml and
-  .env, model and provider wiring from MODEL_PROFILES, context_length and
-  max_tokens, compression (including patch 0021 run_scoped), auxiliary
-  slots, the self-improvement posture (memory, user profile, background
-  review, curator, skill write approval), and worker profiles. Do NOT use
-  for Managed Scope enforcement and the /etc/hermes split (use
-  hermes-managed-scope), hook wiring (use hermes-hooks) or Kanban dispatch
-  and run endings (use hermes-kanban).
----
+# Hermes configuration (Stage 130 dest runtime)
 
-# Hermes Configuration
+Read this when changing the configuration the dest runtime runs with: the generated Managed Scope `config.yaml` and `.env`, model and provider wiring, `context_length` and `max_tokens`, compression, auxiliary slots, the self-improvement posture and worker profiles.
 
 Stage 130 does not hand-author `~/.hermes/config.yaml`. dest-init generates the Managed Scope
 `config.yaml` and `.env` from one Python block, and every model-dependent value comes from the model
@@ -66,7 +48,7 @@ that touch configuration:
 
 The generator still writes the `providers:` key and `model_aliases` entry by name, so adding a second
 profile to `model-profiles.json` also needs a generator change. Do not copy model names, windows or
-limits into this skill or a README; name `model-profiles.json`.
+limits into this file or a README; name `model-profiles.json`.
 
 ### Secrets in the managed `.env`
 
@@ -132,12 +114,6 @@ cat "$HERMES_MANAGED_DIR/model-profile.json"   # the profile dest-init resolved
 - A YAML anchor or a wrapped long scalar in the generated config makes the harness refuse it
   (`MODEL_PROFILE_MISMATCH`); the generator dumps with `width=1000000`.
 
-## Related skills
-
-- `hermes-managed-scope`: the `/etc/hermes` split and what the relocated directory does not enforce.
-- `hermes-hooks`: the `pre_tool_call` matchers named above.
-- `hermes-kanban`: run endings the patches add (`rate_limited`, `WORKER_CONTEXT_CEILING`).
-- `hermes-skills`: `external_dirs` and skill write approval.
 
 [config]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/configuration.md
 [models]: https://github.com/NousResearch/hermes-agent/blob/v2026.8.19/website/docs/user-guide/configuring-models.md
