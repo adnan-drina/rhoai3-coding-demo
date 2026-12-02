@@ -14,7 +14,7 @@ description: >
   deprecated `llamastackoperator` field kept Removed in Stage 010, or planning
   an OGX server, vector store, OpenAI-compatible API, auth or ABAC change. Do
   NOT use for playground user workflows, custom endpoints and MCP lists (use
-  rhoai-gen-ai-playground), AutoRAG runs (use rhoai-autorag), RAG application
+  rhoai-gen-ai-playground), AutoRAG runs (use rhoai-dashboard-customization), RAG application
   design (use rhoai-enterprise-rag), or NeMo Guardrails (use
   rhoai-guardrails-safety).
 ---
@@ -103,7 +103,7 @@ its old name. Detailed record:
 
 ## Related skills
 
-`rhoai-gen-ai-playground`, `rhoai-enterprise-rag`, `rhoai-autorag`,
+`rhoai-gen-ai-playground`, `rhoai-enterprise-rag`, `rhoai-dashboard-customization`,
 `rhoai-guardrails-safety`, `rhoai-maas-governance`, `rhoai-api-tiers`,
 `rhoai-dsci-dsc-configuration`.
 

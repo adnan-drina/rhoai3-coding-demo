@@ -2,21 +2,21 @@
 name: rhoai-maas-governance
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 3.0.0
   product: rhoai
   docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when changing, reviewing, or debugging Stage 040 Models-as-a-Service
-  governance: MaaS enablement on default-dsc (aigateway, modelsAsAService),
-  MaaSTenantConfig telemetry, the maas-db-config database Secret, Gateway
+  governance: MaaS enablement on default-dsc, MaaSTenantConfig telemetry
+  (captureUser, Usage tab, CSV export), the maas-db-config Secret, Gateway
   maas-default-gateway and Authorino TLS, MaaSModelRef publication of
   qwen3-8-27b and external models (ExternalProvider, ExternalModel),
-  MaaSSubscription and MaaSAuthPolicy in models-as-a-service, API keys, token
-  limits, 401/403/429, usage export, internal vs external model endpoints. Do NOT use for
-  the llm-d serving spec (use rhoai-distributed-inference-llmd), generated
-  Kuadrant policies (use rhcl-configure), Connectivity Link upgrades (use
-  rhcl-update), or playground setup (use rhoai-gen-ai-playground).
+  MaaSSubscription and MaaSAuthPolicy, API keys, token limits, 401/403/429,
+  internal vs external model endpoints. Do NOT use for the llm-d serving spec
+  (use rhoai-distributed-inference-llmd), generated Kuadrant policies (use
+  rhcl-configure), Connectivity Link upgrades (use rhcl-update), or
+  playground setup (use rhoai-gen-ai-playground).
 ---
 
 # RHOAI Models-as-a-Service Governance
@@ -40,7 +40,7 @@ repo lessons not in Git live in `references/working-configuration.md`.
 |---|---|---|
 | MaaS is enabled by a Sync-hook Job patching delegated `default-dsc` fields (`aigateway`, `aigateway.modelsAsAService`, `ogx` Managed; `batchGateway` Removed), not the deprecated `kserve.modelsAsService` | `gitops/stages/040-governed-models-as-a-service/040-maas-platform/jobs/enable-maas-job.yaml` | [MaaS configuration][config] |
 | Dashboard flags `modelAsService`, `vLLMDeploymentOnMaaS`, `externalModels`, `genAiStudio` and others are set by the same Job; Stage 010 owns `odh-dashboard-config` | same Job; `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml` | [Dashboard configuration][dash] |
-| Telemetry on the controller-owned `MaaSTenantConfig` `default-tenant` with `captureUser: true` (product default `false`) for per-user showback | same Job | [Enable telemetry][telemetry] |
+| Telemetry on the controller-owned `MaaSTenantConfig` `default-tenant` with `captureUser: true` (product default `false`) for per-user showback; patch guard, capture fields and showback in `references/working-configuration.md` | same Job | [Enable telemetry][telemetry], [Observability dashboard][maas-dashboard] |
 | In-cluster PostgreSQL 16 in `models-as-a-service-db`; `maas-db-config` (`DB_CONNECTION_URL`) in `redhat-ai-gateway-infra` is created by script, `sslmode=disable` behind a NetworkPolicy | `gitops/stages/040-governed-models-as-a-service/040-maas-database/`, `stages/040-governed-models-as-a-service/deploy.sh` | [Database secret][db] |
 | Gateway `maas-default-gateway` in `openshift-ingress`, class `data-science-gateway-class`, both required annotations, listeners `api` and `qwen3-8` on the cert-manager ingress certificate; hostnames patched at deploy time | `gitops/stages/040-governed-models-as-a-service/040-gateway-governance/gateway/` | [Gateway requirements][gw], [Configure TLS][tls] |
 | Authorino TLS: serving-cert annotation by hook Job, TLS listener and CA mount declared on the Authorino CR instead of `oc set env` | `gitops/stages/040-governed-models-as-a-service/040-gateway-governance/governance/`, `.../gateway-governance/jobs/` | [Configure TLS][tls] |
@@ -94,8 +94,7 @@ repo lessons not in Git live in `references/working-configuration.md`.
   and `openai-responses` models are not metered ([apiFormat values][apiformat]).
 - `ExternalProvider`/`ExternalModel` are `inference.opendatahub.io/v1alpha1`;
   the MaaS kinds are `maas.opendatahub.io/v1alpha1`. Check with `oc explain`.
-- `Tenant` is deprecated in 3.5 in favour of `AITenant` and `MaasTenantConfig`;
-  do not author a `Tenant` ([Multi-tenancy][tenancy]).
+- Do not author a deprecated `Tenant` ([Multi-tenancy][tenancy]); the doc naming conflict is in `references/working-configuration.md`.
 - Native Messages responses hang on Connectivity Link 1.4.3:
   `docs/TROUBLESHOOTING.md#maas-gateway-holds-a-response-open-until-the-client-times-out`.
 - 429 is an exhausted hourly budget:
@@ -123,7 +122,7 @@ repo lessons not in Git live in `references/working-configuration.md`.
 ## Related skills
 
 `rhoai-distributed-inference-llmd`, `rhcl-configure`, `rhcl-update`,
-`rhoai-gen-ai-playground`, `rhoai-telemetry-admin-settings`,
+`rhoai-gen-ai-playground`, `rhoai-dashboard-customization`,
 `ocp-ingress-gateway-routes`, `manage-devspaces`, `rhoai-troubleshoot`.
 
 [prereq]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#maas-prerequisites_maas-deploy
@@ -142,6 +141,7 @@ repo lessons not in Git live in `references/working-configuration.md`.
 [api]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#access-maas-api_maas-deploy
 [kobs]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#enable-kuadrant-observability-maas_maas-deploy
 [telemetry]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#enable-maas-telemetry_maas-deploy
+[maas-dashboard]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#view-maas-observability-dashboard_maas-deploy
 [export]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#export-maas-usage-data_maas-deploy
 [tenancy]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#managing-maas-multi-tenancy
 [ext]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#configuring-maas-external-models_maas-deploy

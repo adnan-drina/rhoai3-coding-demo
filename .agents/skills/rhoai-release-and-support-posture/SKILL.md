@@ -14,7 +14,7 @@ description: >
   or minor upgrade of the stable-3.5 Subscription; or when labelling a demo
   feature such as MaaS, external models, the MCP Lifecycle Operator, AgentOps or
   Kueue dashboard support. Do NOT use for Subscription channel mechanics (use
-  rhoai-update-channels), API version stability (use rhoai-api-tiers), supported
+  rhoai-self-managed-installation), API version stability (use rhoai-api-tiers), supported
   OCP versions and hardware (use rhoai-platform-planning), or component
   configuration (use the component rhoai-* skill).
 ---
@@ -37,7 +37,7 @@ official guidance" table.
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| The demo follows `stable-3.5` with `Automatic` approval, bounded by a minimum installed version (`OPERATOR_POLICY["rhods-operator"]`) | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-operator/subscription.yaml`, `check_operator_policy` in `scripts/lib.sh` | [Lifecycle][lifecycle]; see `rhoai-update-channels` |
+| The demo follows `stable-3.5` with `Automatic` approval, bounded by a minimum installed version (`OPERATOR_POLICY["rhods-operator"]`) | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-operator/subscription.yaml`, `check_operator_policy` in `scripts/lib.sh` | [Lifecycle][lifecycle]; see `rhoai-self-managed-installation` |
 | TP and DP features may be shown, labelled as such where they are used; posture lives in the component README Alignment table, not in this skill | component READMEs under `gitops/stages/` | [Technology Preview features][tp], [Developer Preview features][dp] |
 | Dashboard flags that enable preview UI: `connectionTest` (TP), `disableKueue: false` (DP), `modelAsService` (TP, Stage 040) | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/README.md` (OdhDashboardConfig) | [3.5 GA TP features][tp35] |
 | Core MaaS governance is GA; external models, vLLM deployment on MaaS, multi-tenancy, multi-provider passthrough and the MaaS observability dashboard are labelled TP | `gitops/stages/040-governed-models-as-a-service/040-local-models/README.md` | [3.5 GA TP features][tp35] |
@@ -91,7 +91,7 @@ official guidance" table.
 
 ## Related skills
 
-`rhoai-update-channels`, `rhoai-api-tiers`, `rhoai-platform-planning`,
+`rhoai-self-managed-installation`, `rhoai-api-tiers`, `rhoai-platform-planning`,
 `review-doc-alignment`, `update-demo-docs`.
 
 [overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/release_notes/index#overview-of-openshift-ai_relnotes

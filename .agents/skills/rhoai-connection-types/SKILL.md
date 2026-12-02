@@ -14,7 +14,7 @@ description: >
   demo-sandbox and evaluated-models, the deprecated connection-type-ref on the
   Stage 050 ones). Do NOT use for creating or attaching project connections
   (use rhoai-project-workflows), S3 data access from a notebook (use
-  rhoai-s3-object-storage-data) or storage classes (use rhoai-storage-classes).
+  rhoai-s3-object-storage-data) or storage classes (use rhoai-basic-workbenches).
 ---
 
 # RHOAI Connection Types
@@ -74,7 +74,7 @@ OpenShift AI 3.5 sections. Detailed record:
 ## Related skills
 
 `rhoai-project-workflows`, `rhoai-s3-object-storage-data`,
-`rhoai-dashboard-customization`, `odf-object-bucket-claims`, `rhoai-storage-classes`.
+`rhoai-dashboard-customization`, `odf-object-bucket-claims`, `rhoai-basic-workbenches`.
 
 [types]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#managing-connection-types
 [view]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#viewing-connection-types_resource-mgmt

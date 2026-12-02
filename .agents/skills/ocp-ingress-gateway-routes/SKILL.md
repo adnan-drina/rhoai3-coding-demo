@@ -16,7 +16,7 @@ description: >
   certificate or ELB timeout, or "gateway not reachable" and stream-cut
   symptoms. Do NOT use for MaaS AuthPolicy, rate limits or model routing (use
   rhoai-maas-governance and rhcl-configure) or workbench Gateway API image
-  compatibility (use rhoai-workbench-gateway-api-migration).
+  compatibility (use rhoai-workbenches-custom-images).
 ---
 
 # OpenShift ingress, Routes and Gateway API
@@ -91,7 +91,7 @@ Paths starting with `gateway/` are under
 
 ## Related skills
 
-`rhoai-maas-governance`, `rhcl-configure`, `rhoai-workbench-gateway-api-migration`,
+`rhoai-maas-governance`, `rhcl-configure`, `rhoai-workbenches-custom-images`,
 `rhoai-certificate-management`, `ocp-security-rbac-scc`.
 
 [gw]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/ingress_and_load_balancing/index#configuring-gateway-api

@@ -2,7 +2,7 @@
 name: rhoai-gen-ai-playground
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 3.0.0
   product: rhoai
   docs-version: "3.5"
   skill-group: "RHOAI Platform"
@@ -12,7 +12,8 @@ description: >
   gen-ai-aa-mcp-servers (OpenShift-MCP, OpenShift-MCP-ReadWrite), the GPT-6
   Luna custom endpoint workaround, the saved agent OpenShift Ops Assistant and
   its MLflow prompt, the genai-playground-state PVC, playground dashboard flags,
-  or a playground that gets no answer from a governed model. Do NOT use for
+  a playground that gets no answer from a governed model, or a request to
+  customize "the chatbot" that cites the former Stage 230 chatbot. Do NOT use for
   MaaS subscriptions and API keys (use rhoai-maas-governance), MCP server
   runtimes in Stage 060, or MLflow itself (use rhoai-mlflow).
 ---
@@ -45,6 +46,7 @@ OpenShift AI 3.5 sections. Detailed record:
 | Agent system prompt registered in the project's MLflow prompt registry by a hook Job | `gitops/stages/040-governed-models-as-a-service/040-genai-studio/openshift-ops-assistant-prompt.yaml`, `agent-prompt-provisioner-job.yaml` | [Reusable system instructions][prompts] |
 | Retained 1 Gi state PVC `genai-playground-state`, mounted by the `playground-state-attacher` CronJob into a newly created playground (or re-attached when it already holds state) | `gitops/stages/040-governed-models-as-a-service/040-genai-studio/genai-playground-state-pvc.yaml` | [Resources created][resources] |
 | Guardrails: Git-managed `NemoGuardrails` `nemoguardrails` with a real MaaS judge, and a demo adapter behind Service `nemoguardrails` that swaps the playground's inline config (refused by the 3.5.2 server) for the server config, so the toggles block while Qwen 3.8 runs; see `rhoai-guardrails-safety` | `gitops/stages/040-governed-models-as-a-service/040-genai-studio/nemoguardrails.yaml` | [Guardrails][guardrails] |
+| No custom chatbot: the former Stage 230 Llama Stack UI RAG chatbot stayed in the predecessor repo (`llamastackoperator` `Removed`); chat requests use this playground or its saved agent, IDE chat uses Dev Spaces (`manage-devspaces`), RAG has no surface (`rhoai-enterprise-rag`); a new chatbot is a new stage (`project-demo-stage-authoring`) | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml` | [Saved agents][agents] |
 | Tracing (Technology Preview) only per session, by explicit user choice | `stages/040-governed-models-as-a-service/README.md` ("Optional Studio Tracing") | [How tracing works][tracing] |
 
 ## Procedure

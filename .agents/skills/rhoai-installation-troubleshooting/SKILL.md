@@ -106,7 +106,7 @@ After the OpenShift safety guard in `AGENTS.md`:
 
 ## Related skills
 
-`rhoai-self-managed-installation`, `rhoai-update-channels`,
+`rhoai-self-managed-installation`,
 `rhoai-logs-and-audit-records`, `rhoai-troubleshoot`, `inspect-cluster`,
 `rhoai-uninstallation`.
 

@@ -14,7 +14,7 @@ description: >
   the skill states what exists and where a RAG stage would go. Do NOT use for
   OGX platform enablement and the playground server (use rhoai-llama-stack),
   playground RAG uploads (use rhoai-gen-ai-playground), AutoRAG (use
-  rhoai-autorag), or MaaS access (use rhoai-maas-governance).
+  rhoai-dashboard-customization), or MaaS access (use rhoai-maas-governance).
 ---
 
 # RHOAI Enterprise RAG
@@ -64,9 +64,9 @@ No embedding model or reranker is served by this repo.
 
 ## Related skills
 
-`rhoai-llama-stack`, `rhoai-gen-ai-playground`, `rhoai-autorag`,
+`rhoai-llama-stack`, `rhoai-gen-ai-playground`, `rhoai-dashboard-customization`,
 `rhoai-ai-pipelines`, `rhoai-maas-governance`,
-`rhoai-model-customization-training`, `project-demo-stage-authoring`.
+`rhoai-distributed-workloads`, `project-demo-stage-authoring`.
 
 [overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_ogx/index#overview-of-ogx_rag
 [openai]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_ogx/index#openai-compatible-apis-in-ogx_rag

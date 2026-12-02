@@ -14,7 +14,7 @@ description: >
   expansion, or nodes evicting pods for ephemeral storage. Do NOT use for ODF,
   NooBaa or ObjectBucketClaims (use odf-storagecluster, odf-storage-classes,
   odf-object-bucket-claims) or OpenShift AI workbench storage settings (use
-  rhoai-storage-classes, rhoai-cluster-pvc-size).
+  rhoai-basic-workbenches).
 ---
 
 # OpenShift storage
@@ -81,7 +81,7 @@ object storage is ODF Multicloud Object Gateway (see the `odf-*` skills).
 ## Related skills
 
 `odf-storagecluster`, `odf-storage-classes`, `odf-object-bucket-claims`,
-`rhoai-storage-classes`, `rhoai-cluster-pvc-size`, `ocp-machine-management`.
+`rhoai-basic-workbenches`, `ocp-machine-management`.
 
 [overview]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/storage/index#storage-overview
 [pv]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/storage/index#understanding-persistent-storage

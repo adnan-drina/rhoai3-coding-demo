@@ -15,7 +15,7 @@ description: >
   kueue.openshift.io/managed namespaces, queue-name labels on model servers,
   disableKueue, and Kueue admission errors. Do NOT use for HardwareProfile
   objects (use rhoai-hardware-profiles), Ray/training quota examples or RDMA
-  (use rhoai-distributed-workload-operations), or the OCP Kueue API itself
+  (use rhoai-distributed-workloads), or the OCP Kueue API itself
   (use ocp-ai-workloads).
 ---
 
@@ -102,7 +102,7 @@ OpenShift AI 3.5 sections. Detailed record:
 ## Related skills
 
 `rhoai-hardware-profiles`, `rhoai-distributed-workloads`,
-`rhoai-distributed-workload-operations`, `ocp-ai-workloads`,
+`rhoai-distributed-workloads`, `ocp-ai-workloads`,
 `rhoai-dsci-dsc-configuration`, `rhoai-dashboard-customization`.
 
 [kueue]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#overview-of-managing-workloads-with-kueue_kueue

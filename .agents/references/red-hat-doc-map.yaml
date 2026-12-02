@@ -83,6 +83,7 @@ products:
     rule: .agents/rules/rhoai.md
     docs_slug: red_hat_openshift_ai_self-managed
     docs_version: "3.5"
+    # 2026-11-29: pruned to 43 skills (20 merged into their owners; every route repointed to the owner, none set not-deployed).
     # MCP verification 2026-11-10: 64 rhoai skills, every linked 3.5 book read through the Red Hat Documentation MCP. Embedded Kueue removed in 3.0; centralized observability, OGX, MLflow global prompt workspaces, vLLMDeploymentOnMaaS TP; Kubeflow Spark Operator DP. Open: the 3.5 docs use both kubeflowsparkoperator and sparkoperator for the DSC field; MaaS core has no TP label in 3.5. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
@@ -181,7 +182,7 @@ products:
             topics:
               - update_channels
             status: active
-            skill: rhoai-update-channels
+            skill: rhoai-self-managed-installation
             sections:
               - understanding-update-channels_install
               - installing-openshift-ai-operator-using-cli_operator-install
@@ -384,7 +385,7 @@ products:
             topics:
               - dashboard_applications
             status: active
-            skill: rhoai-dashboard-applications
+            skill: rhoai-dashboard-customization
             sections:
               - managing-applications-that-show-in-the-dashboard
               - adding-an-application-to-the-dashboard_dashboard
@@ -397,7 +398,7 @@ products:
             topics:
               - project_scoped_resources
             status: active
-            skill: rhoai-project-scoped-resources
+            skill: rhoai-project-workflows
             sections:
               - creating-project-scoped-resources_managing-rhoai
               - allocating-additional-resources-to-users_managing-rhoai
@@ -435,7 +436,7 @@ products:
             topics:
               - distributed_workloads
             status: active
-            skill: rhoai-distributed-workload-operations
+            skill: rhoai-distributed-workloads
             sections:
               - managing-distributed-workloads_managing-rhoai
               - configuring-quota-management-for-distributed-workloads_managing-rhoai
@@ -507,7 +508,7 @@ products:
               - admin_groups
               - user_groups
             status: active
-            skill: rhoai-access-group-selection
+            skill: rhoai-users-groups-access
             sections:
               - selecting-admin-and-user-groups_resource-mgmt
               - ref-dashboard-configuration-options_dashboard
@@ -527,7 +528,7 @@ products:
             topics:
               - custom_workbench_image_import
             status: active
-            skill: rhoai-workbench-image-import
+            skill: rhoai-workbenches-custom-images
             sections:
               - importing-a-custom-workbench-image_resource-mgmt
             reviewed: { version: "3.5", date: 2026-10-15, note: "Not deployed in this demo. The 3.5 import form has an optional 'Hardware profile identifier' (no accelerator field; old 3.4 skill text was stale). Also links managing_openshift_ai#importing-a-custom-workbench-image_custom-images." }
@@ -535,7 +536,7 @@ products:
             topics:
               - gateway_api
             status: active
-            skill: rhoai-workbench-gateway-api-migration
+            skill: rhoai-workbenches-custom-images
             sections:
               - introducing-kubernetes-gateway-api_resource-mgmt
               - understanding-path-based-routing_resource-mgmt
@@ -546,7 +547,7 @@ products:
             topics:
               - cluster_pvc_size
             status: active
-            skill: rhoai-cluster-pvc-size
+            skill: rhoai-basic-workbenches
             sections:
               - managing-cluster-pvc-size
               - configuring-the-default-pvc-size-for-your-cluster_resource-mgmt
@@ -571,7 +572,7 @@ products:
             topics:
               - storage_classes
             status: active
-            skill: rhoai-storage-classes
+            skill: rhoai-basic-workbenches
             sections:
               - managing-storage-classes
               - about-persistent-storage_resource-mgmt
@@ -606,7 +607,7 @@ products:
               - telemetry
               - disable_tracking
             status: active
-            skill: rhoai-telemetry-admin-settings
+            skill: rhoai-dashboard-customization
             sections:
               - managing-collection-of-usage-data
               - usage-data-collection-notice-for-openshift-ai
@@ -618,7 +619,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15, note: "CLI disable is odh-segment-key-config segmentKeyEnabled; disableTracking only hides the UI section" }
           - book: managing_openshift_ai
             status: active
-            skill: rhoai-access-group-selection
+            skill: rhoai-users-groups-access
             sections:
               - selecting-admin-and-user-groups_managing-rhoai
             reviewed: { version: "3.5", date: 2026-10-15, note: "same procedure also in the access chapter" }
@@ -630,13 +631,13 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15, note: "secondary link only" }
           - book: managing_resources
             status: active
-            skill: rhoai-dashboard-applications
+            skill: rhoai-dashboard-customization
             sections:
               - ref-dashboard-configuration-options_dashboard
             reviewed: { version: "3.5", date: 2026-10-15, note: "field defaults" }
           - book: managing_resources
             status: active
-            skill: rhoai-project-scoped-resources
+            skill: rhoai-project-workflows
             sections:
               - ref-dashboard-configuration-options_dashboard
             reviewed: { version: "3.5", date: 2026-10-15, note: "disableProjectScoped default, Developer Preview" }
@@ -660,7 +661,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15, note: "Notebook CRD API version is not stated on the 3.5 page (skill says oc explain)." }
           - book: working_with_machine_learning_features
             status: active
-            skill: rhoai-feature-store
+            skill: rhoai-distributed-workloads
             sections:
               - overview-of-feature-store_featurestore
               - feature-store-workflow_featurestore
@@ -702,7 +703,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15 }
           - book: working_with_the_model_catalog
             status: active
-            skill: rhoai-model-catalog-workflows
+            skill: rhoai-model-catalog-sources
             sections:
               - overview-of-model-registries_working-model-catalog
               - viewing-models-in-the-catalog_working-model-catalog
@@ -743,7 +744,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15, note: "the gen-ai-aa-custom-model-endpoints ConfigMap format is not documented (dashboard backend internal)" }
           - book: working_with_distributed_workloads
             status: active
-            skill: rhoai-distributed-workload-workflows
+            skill: rhoai-distributed-workloads
             sections:
               - overview-of-distributed-workloads_distributed-workloads
               - preparing-the-distributed-training-environment_distributed-workloads
@@ -839,7 +840,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15, note: "anchors from the 3.5 multi-page TOC; chapter anchors confirmed in html-single. Repo claims (default DB dev/test only, 3.5.1 MLflow CA gap) come from the model-qualification README and TROUBLESHOOTING, not re-read in the guide body" }
           - book: working_with_connected_applications
             status: active
-            skill: rhoai-connected-applications
+            skill: rhoai-dashboard-customization
             sections:
               - viewing-connected-applications_connected-apps
               - enabling-applications-connected_connected-apps
@@ -854,7 +855,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15, note: "No connected application added in Git. Also links managing_openshift_ai#hiding-the-default-basic-workbench-application_dashboard and #disabling-applications-connected_dashboard." }
           - book: creating_distributed_data_processing_applications_with_the_kubeflow_spark_operator
             status: active
-            skill: rhoai-kubeflow-spark-operator
+            skill: rhoai-distributed-workloads
             sections:
               - overview-of-kubeflow-operator_data-processing
               - kubeflow_spark_operator_kso_architecture
@@ -866,7 +867,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed (sparkoperator Removed). 3.5 guide is inconsistent: activate chapter names DSC field kubeflowsparkoperator, workbench chapter and repo DSC v2 use sparkoperator; marked Unresolved in the skill. Guide states no support status" }
           - book: working_with_automl
             status: active
-            skill: rhoai-automl
+            skill: rhoai-dashboard-customization
             sections:
               - automl-overview_automl
               - automl-workflow_automl
@@ -881,7 +882,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed (dashboard automl false, excluded from scope). Technology Preview posture inferred from the section title 'Technology Preview limitations' only" }
           - book: working_with_autorag
             status: active
-            skill: rhoai-autorag
+            skill: rhoai-dashboard-customization
             sections:
               - autorag-overview_autorag
               - autorag_workflow
@@ -995,7 +996,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15, note: "guide names the Role registry-users-<name>; the live operator created registry-user-demo-registry" }
           - book: customize_models_for_gen_ai_and_agentic_ai_applications
             status: active
-            skill: rhoai-model-customization-training
+            skill: rhoai-distributed-workloads
             sections:
               - overview-of-the-model-customization-workflow_custom-models
               - end-to-end-model-customization-workflow_custom-models
@@ -1070,7 +1071,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15, note: "also links working_with_ogx#ogx-guardrails-security-int_rag; the book pages read state no support level and do not use the word deprecated for FMS, so the skill says only that 3.5 documents migrating from FMS to NeMo; no guardrail CR in Git, only the Stage 040 dashboard flag and the studio-api.sh initialization helper" }
           - book: monitoring_your_ai_systems
             status: active
-            skill: rhoai-monitoring-trustyai
+            skill: rhoai-evaluation
             sections:
               - overview-of-monitoring-your-ai-systems_monitor
               - configuring-trustyai_monitor
@@ -1147,7 +1148,7 @@ products:
               - usage_dashboard
               - csv_export
             status: active
-            skill: rhoai-telemetry-admin-settings
+            skill: rhoai-dashboard-customization
             sections:
               - maas-observability_maas-deploy
               - maas-observability-overview_maas-deploy
@@ -1221,7 +1222,7 @@ products:
           - book: repo_chatbot_customization
             source_type: repo_specific
             status: active
-            skill: rhoai-chatbot-customization
+            skill: rhoai-gen-ai-playground
             reviewed: { version: "3.5", date: 2026-10-15, note: "former Stage 230 Streamlit chatbot (predecessor repo) not present; skill now redirects to the Gen AI playground and saved agent; links experimenting_with_models_in_the_gen_ai_playground#saved-agents-in-the-gen-ai-playground_rhoai-user (from the converted playground route) and working_with_ogx#openai-compatible-apis-in-ogx_rag" }
           - book: repo_enterprise_rag
             source_type: repo_specific

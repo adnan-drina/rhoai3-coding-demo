@@ -16,7 +16,7 @@ description: >
   runtimes. Do NOT use for GPU nodes, NFD or the NVIDIA GPU Operator (use
   rhoai-nvidia-gpu-accelerators), Kueue queues and DSC integration (use
   rhoai-kueue-workload-management), or project-scoped profile copies (use
-  rhoai-project-scoped-resources).
+  rhoai-project-workflows).
 ---
 
 # RHOAI Hardware Profiles
@@ -95,8 +95,8 @@ The `default-profile` HardwareProfile is created by OpenShift AI and is not in G
 ## Related skills
 
 `rhoai-nvidia-gpu-accelerators`, `rhoai-kueue-workload-management`,
-`rhoai-project-scoped-resources`, `rhoai-model-deployment`,
-`rhoai-workbench-image-import`, `rhoai-model-serving-platform`.
+`rhoai-project-workflows`, `rhoai-model-deployment`,
+`rhoai-workbenches-custom-images`, `rhoai-model-serving-platform`.
 
 [hwp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_accelerators/index#working-with-hardware-profiles_accelerators
 [hwp-create]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_accelerators/index#creating-a-hardware-profile_accelerators

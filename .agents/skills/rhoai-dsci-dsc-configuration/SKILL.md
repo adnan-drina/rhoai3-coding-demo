@@ -13,7 +13,7 @@ description: >
   component managementState values, the delegation model where Stages
   020-060 enable components through Sync hook Jobs and ignoreDifferences
   pointers (scripts/stage-apps.sh delegated), or a DSC/DSCI not Ready.
-  Do NOT use for the operator Subscription (use rhoai-update-channels or
+  Do NOT use for the operator Subscription (use
   rhoai-self-managed-installation), DSCI monitoring fields (use
   rhoai-observability), or the trusted CA bundle (use
   rhoai-certificate-management).

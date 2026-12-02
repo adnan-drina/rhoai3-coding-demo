@@ -15,7 +15,7 @@ description: >
   docs/OPERATIONS.md, the node-sizing and operator-policy guards, and the
   supported-configurations sources. Do NOT use for DSC/DSCI fields (use
   rhoai-dsci-dsc-configuration), GPU manifests (use
-  rhoai-nvidia-gpu-accelerators), update channels (use rhoai-update-channels),
+  rhoai-nvidia-gpu-accelerators), update channels (use rhoai-self-managed-installation),
   feature support posture (use rhoai-release-and-support-posture), or live
   inventory (use inspect-cluster).
 ---
@@ -89,8 +89,7 @@ Product versions and documentation versions: `.agents/references/red-hat-doc-map
 
 ## Related skills
 
-`rhoai-release-and-support-posture`, `rhoai-update-channels`,
-`rhoai-self-managed-installation`, `rhoai-nvidia-gpu-accelerators`,
+`rhoai-release-and-support-posture`, `rhoai-self-managed-installation`, `rhoai-nvidia-gpu-accelerators`,
 `odf-multicloud-gateway`, `inspect-cluster`.
 
 [req]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#requirements-for-openshift-ai-self-managed_install

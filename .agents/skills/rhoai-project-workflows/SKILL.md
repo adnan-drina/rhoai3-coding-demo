@@ -2,21 +2,21 @@
 name: rhoai-project-workflows
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 3.0.0
   product: rhoai
   docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
-  Use when working with OpenShift AI projects of this demo (demo-sandbox "AI
-  Coding Sandbox", evaluated-models, internal-models and the other
-  dashboard-labelled namespaces): creating or reviewing a project in Git,
-  project workbench create/start/stop/update/delete, attaching connections and
-  the connections API annotations, cluster storage, Kueue scheduling status, and
-  project access (Contributor = edit, Admin = admin RoleBindings). Do NOT use for
-  dashboard group membership (use rhoai-users-groups-access), connection type
-  templates (use rhoai-connection-types), S3 calls from a notebook (use
-  rhoai-s3-object-storage-data), IDE usage (use rhoai-data-science-ide-workflows)
-  or project-scoped images, profiles and runtimes (use rhoai-project-scoped-resources).
+  Use when working with OpenShift AI projects of this demo (demo-sandbox,
+  evaluated-models, internal-models and the other dashboard-labelled
+  namespaces): creating a project in Git, project workbenches, attaching
+  connections and the connections API annotations, cluster storage, Kueue
+  scheduling status, project access, or a workbench image, hardware profile or
+  serving-runtime template visible in one project only (project-scoped vs
+  global, disableProjectScoped). Do NOT use for dashboard group membership
+  (use rhoai-users-groups-access), connection type templates (use rhoai-
+  connection-types) or the global Stage 020 profiles (use rhoai-hardware-
+  profiles).
 ---
 
 # RHOAI Project Workflows
@@ -30,6 +30,7 @@ OpenShift AI 3.5 sections. Detailed record:
 - Adding a project, or changing who can use one.
 - A user creates or troubleshoots a project workbench, connection or cluster storage.
 - A model or workbench manifest must reference a connection.
+- One project needs its own workbench image, hardware profile or runtime template.
 
 ## Repo decisions
 
@@ -41,6 +42,7 @@ OpenShift AI 3.5 sections. Detailed record:
 | `demo-sandbox`, `internal-models`, `models-as-a-service` and `evaluated-models` carry `kueue.openshift.io/managed: "true"`; workbenches need a profile whose LocalQueue exists in the project (`lq-cpu-default` in `demo-sandbox` and `evaluated-models`) | `namespace-demo-sandbox.yaml`, `gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-quotas/queues/` | [Kueue scheduling status][kueue] |
 | Connections are Git-declared Secret skeletons filled by hook Jobs (see `rhoai-s3-object-storage-data`) | `gitops/stages/010-openshift-ai-platform-foundation/010-sandbox-storage/`, `gitops/stages/050-model-evaluation/050-model-qualification/storage/` | [Connections API][api] |
 | Models do not use the `opendatahub.io/connections` annotation; the Stage 050 candidate pulls `hf://` directly | `gitops/stages/050-model-evaluation/050-model-qualification/candidate-qwen3-8-27b-nvfp4.yaml` | [Annotations by workload type][annot] |
+| No project-scoped resources: every hardware profile, workbench image and serving-runtime template the dashboard offers is global in `redhat-ods-applications`. The Stage 050 `ServingRuntime` in `evaluated-models` is a plain runtime beside its InferenceServices, not a dashboard template; `disableProjectScoped` (Developer Preview) is unset | `gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-quotas/hardware-profiles/`, `gitops/stages/050-model-evaluation/050-model-qualification/serving-runtime.yaml`, `odhdashboardconfig.yaml` in `010-rhoai-platform/` (field absent) | [Create project-scoped resources][scoped], [Dashboard configuration options][options] |
 | No cluster storage is pre-created in `evaluated-models`; a workbench adds its own (`gp3-csi` binds on first use, so an unused claim stays Pending) | (not in Git) | [Add cluster storage][storage-add] |
 
 ## Procedure
@@ -51,7 +53,12 @@ OpenShift AI 3.5 sections. Detailed record:
    the dashboard for anything a stage depends on.
 2. Workbench: create, start, stop and delete follow [Use project
    workbenches][workbenches]; attach the project's S3 connection at creation.
-3. Validate after the OpenShift safety guard in `AGENTS.md`:
+3. Project-scoped copy: put it in the GitOps component that owns the project
+   (not Stage 010), set `metadata.namespace` and a name unique there; a
+   `Queue` profile also needs its LocalQueue in that project. Showing them in
+   the dashboard needs `disableProjectScoped` set explicitly in
+   `odhdashboardconfig.yaml`, with the Developer Preview status in its README.
+4. Validate after the OpenShift safety guard in `AGENTS.md`:
 
    ```bash
    ./stages/010-openshift-ai-platform-foundation/validate.sh
@@ -69,6 +76,8 @@ OpenShift AI 3.5 sections. Detailed record:
 - Connections cannot be used across namespaces; a Notebook lists them as
   `namespace/name`, an InferenceService or LLMInferenceService by plain name
   ([Annotations by workload type][annot]).
+- Editing a global resource in `redhat-ods-applications` changes every
+  project; users see a project-scoped one only where they have permissions.
 - Developers have `edit`, so they cannot change RoleBindings; access changes go through Git.
 
 ## Official documentation (OpenShift AI 3.5)
@@ -79,14 +88,16 @@ OpenShift AI 3.5 sections. Detailed record:
 | Workbenches | [Use project workbenches][workbenches], [Create][wb-create], [Env vars][env], [Kueue status][kueue], [Stop (CLI)][wb-stop] |
 | Connections | [Use connections][conn], [Connections API][api], [Annotations][annot] |
 | Storage | [Configure cluster storage][storage], [Add][storage-add] |
+| Project-scoped resources | [Create project-scoped resources][scoped], [`disableProjectScoped`][options], [Allocate additional resources][allocate] |
 | Access | [Manage access][access], [Default project roles][roles], [Custom workbench roles][custom-roles] |
 
 ## Related skills
 
 `rhoai-users-groups-access`, `rhoai-connection-types`,
 `rhoai-s3-object-storage-data`, `rhoai-data-science-ide-workflows`,
-`rhoai-project-scoped-resources`, `rhoai-hardware-profiles`,
-`rhoai-storage-classes`, `rhoai-cluster-pvc-size`, `rhoai-ai-pipelines`.
+`rhoai-hardware-profiles`, `rhoai-basic-workbenches`,
+`rhoai-model-serving-platform`, `rhoai-workbenches-custom-images`,
+`rhoai-ai-pipelines`.
 
 [projects]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_on_projects/index#using-projects_projects
 [p-create]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_on_projects/index#creating-a-project_projects
@@ -104,3 +115,6 @@ OpenShift AI 3.5 sections. Detailed record:
 [access]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_on_projects/index#managing-access-to-projects_projects
 [roles]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_on_projects/index#default_project_roles
 [custom-roles]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_on_projects/index#workbench-custom-roles-overview_projects
+[scoped]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#creating-project-scoped-resources_managing-rhoai
+[allocate]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#allocating-additional-resources-to-users_managing-rhoai
+[options]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#ref-dashboard-configuration-options_dashboard

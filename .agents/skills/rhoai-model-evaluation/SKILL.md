@@ -2,7 +2,7 @@
 name: rhoai-model-evaluation
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 3.0.0
   product: rhoai
   docs-version: "3.5"
   skill-group: "RHOAI Platform"
@@ -11,10 +11,9 @@ description: >
   the evaluation-driven development criteria (versioned `agentic-coding-*`
   collections and their gates), adding or changing a criterion as a new `-vN`
   collection, the qualification verdict (QUALIFIED or NOT QUALIFIED against
-  fixed gates, recorded on the model registry version), onboarding a candidate
-  model such as `qwen3-8-27b-nvfp4`, or reading and recording qualification
-  results. Do NOT
-  use for running and debugging EvalHub jobs, providers and access (use
+  fixed gates, recorded on the registry version), onboarding a candidate such
+  as `qwen3-8-27b-nvfp4` or a fine-tuned model, or reading and recording
+  qualification results. Do NOT use for running and debugging EvalHub jobs, providers and access (use
   rhoai-evaluation), pipeline code (use rhoai-kfp-pipeline-authoring), the
   pipeline server and runs (use rhoai-ai-pipelines), or MLflow (use
   rhoai-mlflow).
@@ -47,6 +46,7 @@ skill are not in this repo and are not used (LM-Eval is deprecated in 3.5).
 | One candidate per pipeline run, judged on fixed gates only (no production baseline, decision 2026-10-23); the report reads only this run's jobs (tag `run=<pipeline run id>`); QUALIFIED needs every evaluation run and passed plus capability 3:2:1 at least 0.50 | `stages/050-model-evaluation/qualification/pipeline.py` | not product guidance |
 | The verdict and each benchmark's result, evaluation page, MLflow run and pipeline run are recorded on the model registry version (`model_version_id` run parameter); `record.sh` does the same for a manual job | `stages/050-model-evaluation/qualification/pipeline.py`, `stages/050-model-evaluation/evaluation/record.sh` | not product guidance |
 | A candidate is a project `InferenceService` with the same revision and serving arguments as production, so a pass carries over on promotion; it is stopped in Git between runs | `gitops/stages/050-model-evaluation/050-model-qualification/candidate-qwen3-8-27b-nvfp4.yaml` | [Compare evaluation runs][compare] |
+| A model reaches the coding tools only through Stage 050 qualification, including a customized or fine-tuned one (no customization stage; training components are `Removed`, see `rhoai-distributed-workloads`): candidate in `evaluated-models`, QUALIFIED on the registry version, then a Stage 040 change | `gitops/stages/050-model-evaluation/050-model-qualification/README.md` | not product guidance |
 | CI gating uses the EvalHub CLI with the job body `submit.sh --dry-run` prints; no template is kept | `stages/050-model-evaluation/evaluation/README.md` | [Install the SDK and CLI][cli] |
 
 ## Procedure

@@ -15,7 +15,7 @@ description: >
   Guardrails, detectors, PII masking or prompt-injection rails. Do NOT use for
   playground guardrail toggles (use rhoai-gen-ai-playground), Garak risk scans
   and EvalHub (use rhoai-evaluation), TrustyAI bias and drift (use
-  rhoai-monitoring-trustyai), or the Hermes tool-loop guardrails of Stage 130.
+  rhoai-evaluation), or the Hermes tool-loop guardrails of Stage 130.
 ---
 
 # RHOAI Guardrails Safety
@@ -117,7 +117,7 @@ qualification candidate) are declared in Git; see Repo decisions. Detailed recor
 ## Related skills
 
 `rhoai-gen-ai-playground`, `rhoai-llama-stack`, `rhoai-evaluation`,
-`rhoai-monitoring-trustyai`, `rhoai-maas-governance`.
+`rhoai-evaluation`, `rhoai-maas-governance`.
 
 [nemo]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/enabling_ai_safety_with_guardrails/index#enabling-ai-safety-with-nemo-guardrails_nemo-guardrails
 [quickstart]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/enabling_ai_safety_with_guardrails/index#nemo-guardrails-standalone-quick-start_nemo-guardrails

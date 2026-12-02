@@ -2,7 +2,7 @@
 name: rhoai-evaluation
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 3.0.0
   product: rhoai
   docs-version: "3.5"
   skill-group: "RHOAI Platform"
@@ -11,10 +11,11 @@ description: >
   `EvalHub` CR in namespace `evalhub`, the single tenant `evaluated-models`,
   the MaaS key Secret `evalhub-model-auth-maas`, Kueue queue `lq-cpu-default`,
   custom `agentic-coding-*` collections and `inspect-coding`/`swebench`
-  providers, `garak-kfp` pipeline-mode jobs and their Secret `garak-kfp-model-auth`, the EvalHub MCP server, or OCI result export
-  (gitops/stages/050-model-evaluation/). Do NOT use for the MLflow server (use
-  rhoai-mlflow), the qualification pipeline server (use rhoai-ai-pipelines),
-  or TrustyAI bias and drift monitoring (use rhoai-monitoring-trustyai).
+  providers, `garak-kfp` pipeline-mode jobs and their Secret `garak-kfp-model-auth`, the EvalHub MCP server, OCI result export
+  (gitops/stages/050-model-evaluation/), the `trustyai` component, or a
+  proposed TrustyAIService (bias, drift). Do NOT use for the
+  MLflow server (use rhoai-mlflow), the qualification criteria and verdict
+  (use rhoai-model-evaluation), or the pipeline server (use rhoai-ai-pipelines).
 ---
 
 # RHOAI Evaluation (EvalHub)
@@ -43,6 +44,8 @@ OpenShift AI 3.5 sections. Detailed record:
 | OCI export to the internal registry default route, Secret `evalhub-oci-registry` (`kubernetes.io/dockerconfigjson`) | `gitops/stages/050-model-evaluation/050-oci-export/oci-export.yaml` | [Export results to OCI][oci] |
 | Catalog safety-insights tab: `get` on `evaluations` in `rhoai-model-registries` for `rhods-admins`, `rhoai-developers`; not a tenant | `gitops/stages/050-model-evaluation/050-evalhub/tenant/` | [Grant access][grant] |
 | No LMEvalJob use; LM-Eval is deprecated in 3.5 | none | [Evaluation of AI systems][overview] |
+| `trustyai` is set `Managed` by the `enable-model-evaluation` Sync hook (delegated DSC field) because EvalHub runs on the TrustyAI operator; `Removed` would remove EvalHub | `gitops/stages/050-model-evaluation/050-model-qualification/evaluation-enablement/enable-job.yaml` | [Enable the TrustyAI component][trustyenable] |
+| No `TrustyAIService`, bias or drift metric: the models are vLLM and TrustyAI monitoring supports only OVMS models; never put a `TrustyAIService` in `internal-models` or `evaluated-models` (non-OVMS models in its namespace cause errors) | `gitops/stages/040-governed-models-as-a-service/040-local-models/` | [Install the TrustyAI service][trustyinstall] |
 
 ## Procedure
 
@@ -106,6 +109,7 @@ OpenShift AI 3.5 sections. Detailed record:
 | Dashboard | [Evaluate with the dashboard][dashboard] |
 | Evaluation cards | [Evaluation cards][cards] |
 | Risk assessment (Garak) | [Automated risk assessment][risk] |
+| TrustyAI bias and drift monitoring | [Enable][trustyenable], [Install the service][trustyinstall] |
 
 ## Related skills
 
@@ -141,3 +145,5 @@ OpenShift AI 3.5 sections. Detailed record:
 [mcp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/evaluating_ai_systems/index#evalhub-deploy-mcp-server_evaluate
 [cards]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/evaluating_ai_systems/index#evalhub-evaluation-cards_evaluate
 [risk]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/evaluating_ai_systems/index#test-model-safety-with-automated-risk-assessment_evaluate
+[trustyenable]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/monitoring_your_ai_systems/index#enabling-trustyai-component_monitor
+[trustyinstall]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/monitoring_your_ai_systems/index#installing-trustyai-service_monitor

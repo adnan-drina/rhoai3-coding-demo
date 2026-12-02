@@ -17,7 +17,7 @@ description: >
   a model (use rhoai-model-deployment), llm-d topology (use
   rhoai-distributed-inference-llmd), MaaS usage dashboards and quotas (use
   rhoai-maas-governance), or TrustyAI bias and drift (use
-  rhoai-monitoring-trustyai).
+  rhoai-evaluation).
 ---
 
 # RHOAI Model Management And Monitoring

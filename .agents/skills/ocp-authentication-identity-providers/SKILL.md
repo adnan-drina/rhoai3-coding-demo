@@ -88,7 +88,7 @@ Detailed records: `gitops/stages/010-openshift-ai-platform-foundation/010-access
 
 ## Related skills
 
-`ocp-security-rbac-scc`, `rhoai-users-groups-access`, `rhoai-access-group-selection`,
+`ocp-security-rbac-scc`, `rhoai-users-groups-access`,
 `ocp-gitops-operator`, `rhdh-authentication`, `ocp-devspaces-admin`.
 
 [understanding]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/authentication_and_authorization/index#understanding-authentication

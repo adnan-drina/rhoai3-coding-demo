@@ -15,7 +15,7 @@ description: >
   demo workloads live instead (demo-sandbox, internal-models, evaluated-models,
   external-models, Stage 070 namespaces). Do NOT use for DSC/DSCI fields (use
   rhoai-dsci-dsc-configuration), operator install or channels (use
-  rhoai-self-managed-installation, rhoai-update-channels), or the Stage 130
+  rhoai-self-managed-installation), or the Stage 130
   solution architecture (read stages/130-ai-autonomous-migration/SOLUTION-ARCHITECTURE.md).
 ---
 

@@ -15,7 +15,7 @@ description: >
   registry tasks (versions, metadata, transfer jobs, archive, restore). Do NOT
   use for the registry service, database or permissions (use
   rhoai-model-registry), deploying models (use rhoai-model-deployment), or
-  catalog discovery (use rhoai-model-catalog-workflows).
+  catalog discovery (use rhoai-model-catalog-sources).
 ---
 
 # RHOAI Model Registry Workflows
@@ -95,7 +95,7 @@ records).
 ## Related skills
 
 `rhoai-model-registry`, `rhoai-model-deployment`, `rhoai-evaluation`,
-`rhoai-model-catalog-workflows`, `rhoai-maas-governance`.
+`rhoai-model-catalog-sources`, `rhoai-maas-governance`.
 
 [work]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_model_registries/index#working-with-model-registries_model-registry
 [register]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_model_registries/index#registering-a-model_model-registry
