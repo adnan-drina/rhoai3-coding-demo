@@ -746,7 +746,7 @@ products:
             reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; ray, trainingoperator and trainer are Removed in default-dsc; no training job, runtime or RoCE networking in Git" }
           - book: working_with_data_in_an_s3-compatible_object_store
             status: active
-            skill: rhoai-s3-object-storage-data
+            skill: odf-object-bucket-claims
             sections:
               - s3-prerequisites_s3
               - creating-an-s3-client_s3
@@ -1792,7 +1792,7 @@ products:
         routes:
           - book: securing_openshift_pipelines
             status: active
-            skill: ocp-pipelines-security
+            skill: ocp-pipelines-cicd
             sections:
               - using-tekton-chains-for-openshift-pipelines-supply-chain-security
               - using-tekton-chains-to-sign-and-verify-image-and-provenance_using-tekton-chains-for-openshift-pipelines-supply-chain-security
@@ -1808,21 +1808,19 @@ products:
         description: Tekton Results, metrics, log forwarding, and opc CLI queries.
         routes:
           - book: observability_in_openshift_pipelines
-            status: active
-            skill: ocp-pipelines-cicd
+            status: not-deployed
             sections:
               - using-tekton-results-for-openshift-pipelines-observability
               - configuring-results_using-tekton-results-for-openshift-pipelines-observability
               - querying-using-opc_using-tekton-results-for-openshift-pipelines-observability
               - understanding-the-tekton-results-retention-policy
               - op-observability-metrics-reference
-            reviewed: { version: "1.24", date: 2026-10-15, note: "stub: Tekton Results not used in this repo" }
+            reviewed: { version: "1.24", date: 2026-10-15, note: "not deployed; no Tekton Results: delivery evidence is the digest in the delivery repo plus the Argo CD runtime Application" }
       pipelines_as_code:
         description: Repository CR, GitHub App, webhooks, .tekton conventions, CEL expressions, and PAC administration.
         routes:
           - book: pipelines_as_code
-            status: active
-            skill: ocp-pipelines-cicd
+            status: not-deployed
             sections:
               - about-pipelines-as-code
               - install-config-pipelines-as-code
@@ -1831,7 +1829,7 @@ products:
               - creating-pipeline-runs-pac
               - pipelines-as-code-resolver-annotations_creating-pipeline-runs-pac
               - pipelines-as-code-command-reference_pac-command-reference
-            reviewed: { version: "1.24", date: 2026-10-15, note: "stub: not used in this repo (plain Triggers)" }
+            reviewed: { version: "1.24", date: 2026-10-15, note: "not used; plain Triggers per project, rendered by gitops/stages/070-advanced-app-platform/070-pipelines/gitlab/reconcile.py" }
       creating_cicd_pipelines:
         description: CI/CD solution creation, triggers, resolvers, pipeline templates, and image mirroring.
         routes:
@@ -1854,18 +1852,16 @@ products:
           - book: release_notes
             topics:
               - tekton-hub-removal
-            status: active
-            skill: ocp-pipelines-cicd
+            status: not-deployed
             sections:
               - removed-features-1-24-0_op-release-notes-1-24
               - deprecated-features-1-24-0_op-release-notes-1-24
-            reviewed: { version: "1.24", date: 2026-10-15, note: "stub: not used in this repo; also links the Artifact Hub migration (installing_and_configuring), the hub resolver (creating_cicd_pipelines) and tkn hub (pipelines_cli_tkn_reference)" }
+            reviewed: { version: "1.24", date: 2026-10-15, note: "not used; Tasks are local namespaced Tasks in 070-pipelines/project-pipeline, no hub, bundle or git resolver" }
       reference:
         description: tkn CLI command reference and opc Technology Preview CLI.
         routes:
           - book: pipelines_cli_tkn_reference
-            status: active
-            skill: ocp-pipelines-cicd
+            status: not-deployed
             sections:
               - installing-tkn
               - op-configuring-tkn
@@ -1874,7 +1870,7 @@ products:
               - op-tkn-task-run_op-tkn-reference
               - op-tkn-trigger-management_op-tkn-reference
               - op-tkn-hub-interaction_op-tkn-reference
-            reviewed: { version: "1.24", date: 2026-10-15, note: "stub: repo automation uses oc, not tkn" }
+            reviewed: { version: "1.24", date: 2026-10-15, note: "not used; stage scripts and runbooks use oc, no tkn in automation" }
 
   odf:
     name: Red Hat OpenShift Data Foundation
@@ -1936,20 +1932,18 @@ products:
       storage_classes:
         routes:
           - book: managing_and_allocating_storage_resources
-            status: active
-            skill: odf-storagecluster
+            status: not-deployed
             sections:
               - storage-classes_rhodf
               - creating-storage-classes-and-pools_rhodf
-            reviewed: { version: "4.22", date: 2026-10-15 }
+            reviewed: { version: "4.22", date: 2026-10-15, note: "not deployed; standalone MCG only: no Ceph pools or ODF block and file classes, the repo creates no StorageClass (gitops/AGENTS.md)" }
           - book: managing_and_allocating_storage_resources
             topics:
               - noobaa_db_backup
-            status: active
-            skill: odf-storagecluster
+            status: not-deployed
             sections:
               - enabling-automatic-backup-of-multicloud-object-gateway-metadata-database_rhodf
-            reviewed: { version: "4.22", date: 2026-10-15 }
+            reviewed: { version: "4.22", date: 2026-10-15, note: "not configured; the StorageCluster in gitops/stages/010-openshift-ai-platform-foundation/010-odf sets no MCG database backup" }
       object_storage:
         routes:
           - book: managing_hybrid_and_multicloud_resources
@@ -1965,9 +1959,8 @@ products:
               - multicloud_gateway
               - backing_stores
               - bucket_classes
-            status: active
-            skill: odf-storagecluster
-            reviewed: { version: "4.22", date: 2026-10-15, note: "book index only; page timed out on review" }
+            status: not-deployed
+            reviewed: { version: "4.22", date: 2026-10-15, note: "no BackingStore, BucketClass or namespace bucket in Git; the operator-owned default pv-pool store serves every claim (010-odf README). Review: page timed out on review" }
       monitoring_and_troubleshooting:
         routes:
           - book: monitoring_openshift_data_foundation

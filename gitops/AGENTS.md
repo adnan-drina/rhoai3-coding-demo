@@ -39,7 +39,7 @@ Run `scripts/validate-stage-flow.sh` after every change here. It checks what a s
 ## Operator-owned state
 
 - CSVs, `relatedImages`, operator Deployments and the operands a controller generates (monitoring, KServe, gateway and dashboard resources) belong to the operator. Do not copy them into Git and do not patch their image fields as a fix. Change the owning custom resource or the Subscription.
-- An operator version is the Subscription channel and approval mode in Git, together with `OPERATOR_POLICY` in `scripts/lib.sh`. Change both in one commit.
+- An operator version is the Subscription channel and approval mode in Git, together with the operator's entry in `OPERATOR_POLICY` in `scripts/lib.sh` when it has one. Change both in one commit. The Stage 070 operators other than Dev Spaces have no entry: their pin is the Subscription alone, with `startingCSV` and an `approve-installplan` hook where approval is `Manual`.
 - Do not invent a CR field, API version, annotation or operator setting. Confirm it in the official documentation at the doc map's version (`.agents/references/red-hat-doc-map.yaml`), or with `oc explain` against the installed CRD.
 - A manifest that introduces an image or a model names where it comes from: a Red Hat registry, the validated model catalogue, or a demo exception that the README states.
 - Do not add the label `opendatahub.io/managed: "true"` to a Secret in Git. The model controller deletes a labelled Secret it did not create, and Argo CD re-creates it in a loop.
