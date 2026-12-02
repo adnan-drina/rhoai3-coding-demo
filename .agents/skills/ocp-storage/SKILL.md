@@ -2,7 +2,7 @@
 name: ocp-storage
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 3.0.0
   product: ocp
   docs-version: "4.22"
   skill-group: "OpenShift Platform"
@@ -10,11 +10,11 @@ description: >
   Use when reviewing or changing block storage in this repo: PVCs and
   volumeClaimTemplates that name storageClassName gp3-csi (cluster monitoring,
   MaaS database, MLflow and EvalHub PostgreSQL, SonarQube, the Stage 070 Git
-  server), the requirement that gp3-csi is the default StorageClass, PVC
-  expansion, or nodes evicting pods for ephemeral storage. Do NOT use for ODF,
-  NooBaa or ObjectBucketClaims (use odf-storagecluster, odf-storage-classes,
-  odf-object-bucket-claims) or OpenShift AI workbench storage settings (use
-  rhoai-basic-workbenches).
+  server), choosing which storageClassName a workload should use, the
+  requirement that gp3-csi is the default StorageClass, PVC expansion, or nodes
+  evicting pods for ephemeral storage. Do NOT use for ODF, NooBaa or
+  ObjectBucketClaims (use odf-storagecluster, odf-object-bucket-claims) or
+  OpenShift AI workbench storage settings (use rhoai-basic-workbenches).
 ---
 
 # OpenShift storage
@@ -36,16 +36,18 @@ object storage is ODF Multicloud Object Gateway (see the `odf-*` skills).
 | Decision | Where in Git | Official section |
 |---|---|---|
 | No StorageClass is defined in Git; RWO block volumes name `gp3-csi` explicitly (AWS EBS CSI driver, installer-created) | `gitops/stages/040-governed-models-as-a-service/040-maas-database/statefulset.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-mlflow/postgresql-pvc.yaml`, `gitops/stages/050-model-evaluation/050-evalhub/postgresql-pvc.yaml`, `gitops/stages/070-advanced-app-platform/070-sonarqube/` | [AWS EBS CSI Driver Operator][ebs], [Defining a storage class][define-sc] |
-| `gp3-csi` must be the default StorageClass: Stage 070 `deploy.sh` fails otherwise, because MTA 8.3 creates default-class RWO claims | `stages/070-advanced-app-platform/deploy.sh` | [Managing the default storage class][default-sc] |
+| `gp3-csi` must be the default StorageClass: Stage 070 `deploy.sh` fails otherwise, because MTA 8.3 creates default-class RWO claims. Repo claims that omit the class also land on it | `stages/070-advanced-app-platform/deploy.sh`; class-less claims: `gitops/stages/040-governed-models-as-a-service/040-genai-studio/genai-playground-state-pvc.yaml`, `gitops/stages/070-advanced-app-platform/070-pipelines/project-pipeline/pvc-maven-cache.yaml`, the OpenShell chart in `gitops/stages/060-agent-runtime-and-agentops/060-openshell-runtime/chart/rendered/` | [Managing the default storage class][default-sc] |
 | Platform and user-workload monitoring persist on `gp3-csi` (40Gi and 20Gi); `stages/030-private-model-serving/validate.sh` checks the reviewed class and size | `gitops/stages/010-openshift-ai-platform-foundation/010-observability-operators/cluster-monitoring/` | [Understanding persistent storage][pv] |
-| Object storage is ODF MCG (`openshift-storage.noobaa.io` ObjectBucketClaims), owned by the `odf-*` skills | `gitops/stages/010-openshift-ai-platform-foundation/010-odf/` | see `odf-storagecluster` |
+| ODF provides one class, `openshift-storage.noobaa.io` (reclaim `Delete`), for ObjectBucketClaims only; there are no Ceph classes (`ocs-storagecluster-ceph-rbd`, `-cephfs`) and no RWX class, because ODF is standalone MCG. RWX or Ceph is a topology change for `odf-storagecluster` | operator-owned; listed in `gitops/stages/010-openshift-ai-platform-foundation/010-odf/README.md` | see `odf-storagecluster` |
 | GPU worker root disks are 200 GB encrypted gp3, set in the generated MachineSets (node image cache for modelcars) | `gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-machinesets/` | [Understanding ephemeral storage][ephemeral] |
 
 ## Procedure
 
-1. New stateful component: add a PVC with `storageClassName: gp3-csi` and an
-   explicit size next to the component; do not rely on the default unless the
-   operator gives no choice (then record it, as Stage 070 does for MTA).
+1. Pick the class: object data -> an OBC (`odf-object-bucket-claims`); RWO
+   block -> a PVC with `storageClassName: gp3-csi` and an explicit size next to
+   the component. Do not rely on the default class unless the operator or chart
+   gives no choice (then record it, as Stage 070 does for MTA). Inspect any other
+   class before naming it in Git: `oc get storageclass <name> -o yaml`.
 2. Validate the owning stage with its `validate.sh`; the default-class check
    runs at the start of `./stages/070-advanced-app-platform/deploy.sh`.
 3. Read-only checks, after the OpenShift safety guard in `AGENTS.md`:
@@ -80,7 +82,7 @@ object storage is ODF Multicloud Object Gateway (see the `odf-*` skills).
 
 ## Related skills
 
-`odf-storagecluster`, `odf-storage-classes`, `odf-object-bucket-claims`,
+`odf-storagecluster`, `odf-object-bucket-claims`,
 `rhoai-basic-workbenches`, `ocp-machine-management`.
 
 [overview]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/storage/index#storage-overview

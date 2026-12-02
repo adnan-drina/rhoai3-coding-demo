@@ -66,7 +66,7 @@ sections. Repo records: `docs/TROUBLESHOOTING.md` and `docs/OPERATIONS.md`.
 
 ## Related skills
 
-`ocp-lightspeed-configure`, `ocp-lightspeed-release-notes`, `inspect-cluster`.
+`ocp-lightspeed-configure`, `ocp-lightspeed-about`, `inspect-cluster`.
 
 [troubleshoot]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/troubleshoot/index#ols-troubleshooting-openshift-lightspeed
 [502]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/troubleshoot/index#ols-502-bad-gateway-errors_ols-troubleshooting-openshift-lightspeed

@@ -13,7 +13,7 @@ description: >
   gateway access logs with request correlation, control- and data-plane
   tracing, the Connectivity Link Grafana dashboards, and MCP gateway audit
   trails. Do NOT use for OpenShift monitoring, COO or Perses in general (use
-  ocp-observability), OpenTelemetry collector setup (use ocp-opentelemetry),
+  ocp-observability), OpenTelemetry collector setup (use ocp-distributed-tracing),
   Tempo (use ocp-distributed-tracing), or MaaS dashboards' RBAC and OAuth (use
   rhoai-maas-governance).
 ---
@@ -72,7 +72,7 @@ README; correlation uses `x-request-id` ([Request correlation][corr]).
 
 ## Related skills
 
-`rhoai-maas-governance`, `ocp-observability`, `ocp-opentelemetry`, `ocp-distributed-tracing`, `rhcl-troubleshoot`.
+`rhoai-maas-governance`, `ocp-observability`, `ocp-distributed-tracing`, `rhcl-troubleshoot`.
 
 [features]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/observability/index#rhcl-observability-features_rhcl-observability
 [stack]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/observability/index#configure-obs-monitoring_rhcl-observability

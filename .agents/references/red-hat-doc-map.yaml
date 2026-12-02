@@ -1242,6 +1242,7 @@ products:
     rule: .agents/rules/ocp.md
     docs_slug: openshift_container_platform
     docs_version: "4.22"
+    # 2026-12-02: pruned to 14 skills (ocp-etcd and ocp-machine-configuration into ocp-nodes, ocp-grafana-operator into ocp-observability, ocp-opentelemetry into ocp-distributed-tracing); routes repointed to the owners.
     # MCP verification 2026-11-10: 18 ocp skills against 4.22 and the separately versioned books; OTel and tracing 4.22 entries are stub books; Tempo writer ClusterRole is documented in tracing 3.11. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
@@ -1257,7 +1258,7 @@ products:
         routes:
           - book: etcd
             status: active
-            skill: ocp-etcd
+            skill: ocp-nodes
             sections: [etcd-overview, etcd-practices, etcd-performance, backing-up-and-restoring-etcd-data, backing-up-etcd-data_etcd-backup, replace-unhealthy-etcd-member, etcd-disaster-recovery, etcd-encrypt]
             reviewed: { version: "4.22", date: 2026-10-15, note: "repo deploys nothing for etcd; read-only and escalation skill" }
       update_and_migrate:
@@ -1295,7 +1296,7 @@ products:
             status: active
             skill: ocp-observability
             sections: [about-ocp-monitoring]
-            reviewed: { version: "4.22", date: 2026-10-15, note: "stub book; content lives in monitoring_stack_for_red_hat_openshift; also linked by ocp-web-console and ocp-grafana-operator" }
+            reviewed: { version: "4.22", date: 2026-10-15, note: "stub book; content lives in monitoring_stack_for_red_hat_openshift; also linked by ocp-web-console and ocp-observability" }
           - book: configuring_core_platform_monitoring
             cited_product: monitoring_stack
             status: active
@@ -1325,21 +1326,21 @@ products:
             status: active
             skill: ocp-observability
             sections: [monitoring-ui-plugin, perses-dashboard]
-            reviewed: { version: "1-latest", date: 2026-10-15, note: "also linked by ocp-web-console and ocp-grafana-operator" }
+            reviewed: { version: "1-latest", date: 2026-10-15, note: "also linked by ocp-web-console and ocp-observability" }
           - book: grafana_operator_gitops
             source_type: repo_specific
             status: active
-            skill: ocp-grafana-operator
+            skill: ocp-observability
             reviewed: { version: "4.22", date: 2026-10-15, note: "Grafana is not deployed; the skill routes dashboard work to the console and Perses paths; the community catalog source is retired" }
           - book: red_hat_build_of_opentelemetry
             status: active
-            skill: ocp-opentelemetry
+            skill: ocp-distributed-tracing
             sections: [otel-architecture]
             reviewed: { version: "4.22", date: 2026-10-15, note: "OCP stub book" }
           - book: installing_red_hat_build_of_opentelemetry
             cited_product: opentelemetry
             status: active
-            skill: ocp-opentelemetry
+            skill: ocp-distributed-tracing
             sections: [install-otel]
             reviewed: { version: "3.11", date: 2026-10-15 }
           - book: distributed_tracing
@@ -1421,7 +1422,7 @@ products:
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: machine_configuration
             status: active
-            skill: ocp-machine-configuration
+            skill: ocp-nodes
             sections: [machine-config-index, machine-configs-configure, machine-config-node-disruption_machine-configs-configure, machine-configs-custom, machine-config-pin-preload-images-about, machine-config-creating-custom-mcp, mco-coreos-layering, machine-config-daemon-metrics]
             reviewed: { version: "4.22", date: 2026-10-15, note: "repo declares no MCO resources" }
           - book: nodes
@@ -1518,6 +1519,7 @@ products:
     rule: .agents/rules/ocp.md
     docs_slug: red_hat_openshift_dev_spaces
     docs_version: "3.31"
+    # 2026-12-02: pruned to 3 skills (about into admin, release-notes into install); routes repointed to the owners.
     # MCP verification 2026-11-10: 5 skills, all 83 linked 3.31 pages read; no drift. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
@@ -1532,7 +1534,7 @@ products:
         routes:
           - book: discover-assembly_architecture
             status: active
-            skill: ocp-devspaces-about
+            skill: ocp-devspaces-admin
             sections:
               - discover-con_what_is_devspaces
               - discover-con_what_problems_devspaces_solves
@@ -1555,7 +1557,7 @@ products:
         routes:
           - book: whats_new-ref_release_notes
             status: active
-            skill: ocp-devspaces-release-notes
+            skill: ocp-devspaces-install
             sections:
               - whats_new-ref_release_notes
               - whats_new-ref_new_features
@@ -1656,13 +1658,14 @@ products:
     rule: .agents/rules/ocp.md
     docs_slug: red_hat_openshift_lightspeed
     docs_version: "2.0"
+    # 2026-12-02: pruned to 3 skills (install, operate and release-notes into about); routes repointed to the owners.
     # Moved to the 2.0 set 2026-11-12: every cited anchor checked on the rendered 2.0 pages; four About-book data-handling anchors moved to the _ols-model-provider-evaluation-results suffix.
     deployed: true
     pin:
       none: >-
         Preinstalled by the environment provisioner (channel stable, Automatic), not
-        managed in Git; live operator 2.0.1 observed 2026-11-12 (2.0.0 on 2026-10-27,
-        1.1.5 on 2026-10-15). The "2.0" documentation set covers the 2.0.x releases.
+        managed in Git; live operator 2.0.1 observed 2026-11-12 (2.0.0 on 2026-10-27 and 2026-11-10,
+        1.1.5 on 2026-10-15, 1.1.4 on 2026-10-05). The "2.0" documentation set covers the 2.0.x releases.
     note: >
       Red Hat published the "2.0" documentation set on 2026-11-12; before that
       the only set was labelled "1.0" and also carried the 1.1.x and 2.0 notes.
@@ -1686,7 +1689,7 @@ products:
             reviewed: { version: "2.0", date: 2026-11-12 }
           - book: release_notes
             status: active
-            skill: ocp-lightspeed-release-notes
+            skill: ocp-lightspeed-about
             sections:
               - ols-release-notes
               - ols-2-0-1-release-notes_ols-release-notes
@@ -1701,7 +1704,7 @@ products:
         routes:
           - book: install
             status: active
-            skill: ocp-lightspeed-install
+            skill: ocp-lightspeed-about
             sections:
               - ols-about-adding-operators-to-a-cluster_ols-installing-openshift-lightspeed
               - ols-installing-operator-from-software-catalog_ols-installing-openshift-lightspeed
@@ -1728,7 +1731,7 @@ products:
         routes:
           - book: operate
             status: active
-            skill: ocp-lightspeed-operate
+            skill: ocp-lightspeed-about
             sections:
               - ols-initiating-chat-using-chat-window_ols-using-openshift-lightspeed
               - ols-disabling-data-collection-operator_ols-using-openshift-lightspeed
@@ -1754,6 +1757,7 @@ products:
     rule: .agents/rules/ocp.md
     docs_slug: red_hat_openshift_pipelines
     docs_version: "1.24"
+    # 2026-12-02: pruned to 3 skills (about, performance, as-code, cli-reference, observability and tekton-hub into cicd; release-notes into install-config); routes repointed to the owners.
     # MCP verification 2026-11-10: 10 skills; release notes now include 1.24.2. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
@@ -1766,7 +1770,7 @@ products:
         routes:
           - book: release_notes
             status: active
-            skill: ocp-pipelines-release-notes
+            skill: ocp-pipelines-install-config
             sections:
               - op-release-notes-1-24
               - compatibility-support-matrix_op-release-notes-1-24
@@ -1779,7 +1783,7 @@ products:
             reviewed: { version: "1.24", date: 2026-10-15 }
           - book: about_openshift_pipelines
             status: active
-            skill: ocp-pipelines-about
+            skill: ocp-pipelines-cicd
             sections:
               - about-pipelines
               - op-key-features_understanding-openshift-pipelines
@@ -1809,7 +1813,7 @@ products:
             reviewed: { version: "1.24", date: 2026-10-15, note: "coschedule and disable-affinity-assistant appear in no 1.24 Red Hat book (install, release notes, about, performance, cicd checked); the repo relies on upstream Tekton behaviour verified live" }
           - book: managing_performance_and_resource_use
             status: active
-            skill: ocp-pipelines-performance
+            skill: ocp-pipelines-cicd
             sections:
               - improving-performance_managing-pipelines-performance
               - op-override-step-resources-pipelinerun_reducing-pipelines-resource-consumption
@@ -1841,7 +1845,7 @@ products:
         routes:
           - book: observability_in_openshift_pipelines
             status: active
-            skill: ocp-pipelines-observability
+            skill: ocp-pipelines-cicd
             sections:
               - using-tekton-results-for-openshift-pipelines-observability
               - configuring-results_using-tekton-results-for-openshift-pipelines-observability
@@ -1854,7 +1858,7 @@ products:
         routes:
           - book: pipelines_as_code
             status: active
-            skill: ocp-pipelines-as-code
+            skill: ocp-pipelines-cicd
             sections:
               - about-pipelines-as-code
               - install-config-pipelines-as-code
@@ -1887,7 +1891,7 @@ products:
             topics:
               - tekton-hub-removal
             status: active
-            skill: ocp-pipelines-tekton-hub
+            skill: ocp-pipelines-cicd
             sections:
               - removed-features-1-24-0_op-release-notes-1-24
               - deprecated-features-1-24-0_op-release-notes-1-24
@@ -1897,7 +1901,7 @@ products:
         routes:
           - book: pipelines_cli_tkn_reference
             status: active
-            skill: ocp-pipelines-cli-reference
+            skill: ocp-pipelines-cicd
             sections:
               - installing-tkn
               - op-configuring-tkn
@@ -1915,6 +1919,7 @@ products:
     rule: .agents/rules/odf.md
     docs_slug: red_hat_openshift_data_foundation
     docs_version: "4.22"
+    # 2026-12-02: pruned to 2 skills (multicloud-gateway and storage-classes into storagecluster); routes repointed to the owners.
     # MCP verification 2026-11-10: 4 skills; NooBaa DB backup lives in managing_hybrid_and_multicloud_resources. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
@@ -1956,7 +1961,7 @@ products:
               - standalone_multicloud_object_gateway
               - noobaa
             status: active
-            skill: odf-multicloud-gateway
+            skill: odf-storagecluster
             sections:
               - deploy-standalone-multicloud-object-gateway
               - creating-standalone-multicloud-object-gateway_rhodf
@@ -1969,7 +1974,7 @@ products:
         routes:
           - book: managing_and_allocating_storage_resources
             status: active
-            skill: odf-storage-classes
+            skill: odf-storagecluster
             sections:
               - storage-classes_rhodf
               - creating-storage-classes-and-pools_rhodf
@@ -1978,7 +1983,7 @@ products:
             topics:
               - noobaa_db_backup
             status: active
-            skill: odf-multicloud-gateway
+            skill: odf-storagecluster
             sections:
               - enabling-automatic-backup-of-multicloud-object-gateway-metadata-database_rhodf
             reviewed: { version: "4.22", date: 2026-10-15 }
@@ -1998,7 +2003,7 @@ products:
               - backing_stores
               - bucket_classes
             status: active
-            skill: odf-multicloud-gateway
+            skill: odf-storagecluster
             reviewed: { version: "4.22", date: 2026-10-15, note: "book index only; page timed out on review" }
       monitoring_and_troubleshooting:
         routes:

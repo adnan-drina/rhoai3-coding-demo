@@ -2,21 +2,20 @@
 name: ocp-devspaces-admin
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 3.0.0
   product: ocp_devspaces
   docs-version: "3.31"
   skill-group: "OpenShift Platform"
 description: >
-  Use when changing or reviewing the Dev Spaces 3.31 administration choices in
-  this demo: CheCluster devspaces fields (per-workspace 20Gi gp3-csi storage,
-  persistUserHome, idling disabled, 1200 s start timeout, running-workspace
-  and container caps, allowedSources, Open VSX URL, metrics), pre-provisioned
-  wksp-* projects, per-namespace editor configurations, the GitLab OAuth
-  integration written by 070-gitlab, workspace RBAC and network policies. Do
-  NOT use for the operator install or upgrades (use ocp-devspaces-install),
-  devfiles, mounted Secrets and extensions inside a workspace (use
-  ocp-devspaces-user-guide), or workspace lifecycle operations (use
-  manage-devspaces).
+  Use when explaining Dev Spaces 3.31 architecture as this demo uses it
+  (CheCluster, Dev Workspace Operator, what a workspace is, native login vs
+  Keycloak) or changing its administration choices: CheCluster devspaces
+  storage, idling, start timeout, workspace caps, allowedSources, Open VSX URL
+  instead of the internal registry, pre-provisioned wksp-* projects, editor
+  configurations, the GitLab OAuth written by 070-gitlab, workspace RBAC and
+  network policies. Do NOT use for operator install or upgrades (use
+  ocp-devspaces-install), devfiles and extensions inside a workspace (use
+  ocp-devspaces-user-guide), or workspace lifecycle (use manage-devspaces).
 ---
 
 # Dev Spaces administration
@@ -27,6 +26,8 @@ Dev Spaces 3.31 topics. Detailed record:
 
 ## When to use
 
+- Explaining where a workspace runs and which object owns it, before an
+  install, admin or devfile change.
 - A change touches `070-devspaces/checluster.yaml`, `vscode-editor-configurations.yaml`,
   the `wksp-*` namespaces in `070-namespaces`, or the workspace network policies.
 - Workspaces do not get storage, are idled, cannot start from a URL, or lose
@@ -41,7 +42,7 @@ Dev Spaces 3.31 topics. Detailed record:
 | `maxNumberOfRunningWorkspacesPerUser: 3`; `containerResourceCaps` 6 CPU / 12Gi | same | [Multiple running workspaces][multi], [CheCluster fields][fields] |
 | `allowedSources.urls` is an `.invalid` placeholder in Git; `070-gitlab` writes the GitLab group URLs and `gitServices`; Argo CD ignores both | same; `gitops/stages/070-advanced-app-platform/070-gitlab/README.md` | [Restrict allowed URLs][allowed] |
 | GitLab OAuth Secret `gitlab-oauth-config` with the documented labels and annotations, created by the `070-gitlab` hub | `gitops/stages/070-advanced-app-platform/070-gitlab/` | [GitLab OAuth app][gitlabapp], [Apply the GitLab Secret][gitlabsecret] |
-| `pluginRegistry.openVSXURL: https://open-vsx.org`; `metrics.enable: true` | `070-devspaces/checluster.yaml` | [Alternative extension registry][openvsx], [Server metrics][metrics] |
+| `pluginRegistry.openVSXURL: https://open-vsx.org`; the internal Open VSX registry (`spec.components.openVSXRegistry`, default for new installs from 3.32) is not used; `metrics.enable: true` | `070-devspaces/checluster.yaml` | [Alternative extension registry][openvsx], [Deprecated][deprecated], [Server metrics][metrics] |
 | Persona projects `wksp-ai-developer`, `wksp-ai-admin`, `wksp-kubeadmin` pre-provisioned (labels `part-of: che.eclipse.org`, `component: workspaces-namespace`, annotation `che.eclipse.org/username`); `autoProvision: true` for others | `gitops/stages/070-advanced-app-platform/070-namespaces/namespaces.yaml` | [Provision projects in advance][preprov] |
 | Editor settings per persona project: ConfigMap `vscode-editor-configurations` (label `workspaces-config`) | `070-devspaces/vscode-editor-configurations.yaml` | [Apply IDE settings][editorcfg] |
 | Persona RoleBindings `wksp-edit-<user>` (ClusterRole `edit`) | `070-devspaces/workspaces.yaml` | [Grant permissions][roles] |
@@ -69,6 +70,12 @@ Dev Spaces 3.31 topics. Detailed record:
 
 ## Pitfalls
 
+- "Workspace" in this repo means a DevWorkspace in a `wksp-*` project; the
+  Stage 130 Hermes worker runs inside it, it is not a separate runtime.
+- Dev Spaces, OpenShift AI and Argo CD keep native OpenShift login; only the
+  application tools use the Keycloak `platform` realm
+  (`docs/OPERATIONS.md#stage-070--identity-identity-component`).
+
 - A per-user RWO claim cannot attach to two running workspaces; that is why
   the repo uses `per-workspace`:
   `docs/TROUBLESHOOTING.md#factory-workspace-failedmount-while-coolstore-inventory-service-is-running`.
@@ -85,6 +92,7 @@ Dev Spaces 3.31 topics. Detailed record:
 
 | Topic | Section |
 |---|---|
+| Architecture | [How it works][how], [Operator][operator], [Dev Workspace Operator][dwo] |
 | Central configuration | [How it works][cfg], [CheCluster fields][fields], [DWO custom resources][dwocr] |
 | Projects | [How namespaces are organized][projects], [Provision in advance][preprov] |
 | Workspace policies | [Limit per user][limituser], [Multiple running][multi], [Allowed URLs][allowed], [Container run][containers] |
@@ -123,3 +131,7 @@ Dev Spaces 3.31 topics. Detailed record:
 [openvsx]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/extend-proc_configuring_open_vsx_registry_url
 [metrics]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/observe-proc_enabling_devspaces_metrics
 [logs]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/observe-ref_collecting_logs_using_dsc
+[how]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/discover-assembly_architecture
+[operator]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/discover-con_devspaces_operator
+[dwo]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/discover-con_devworkspace_operator
+[deprecated]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/whats_new-ref_deprecated_functionalities

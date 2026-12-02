@@ -16,7 +16,7 @@ description: >
   project workbenches (use rhoai-project-workflows), IDE work (use
   rhoai-data-science-ide-workflows), connected application tiles (use
   rhoai-dashboard-customization), custom images (use
-  rhoai-workbenches-custom-images) or ODF classes (use odf-storage-classes).
+  rhoai-workbenches-custom-images) or ODF classes (use odf-storagecluster).
 ---
 
 # RHOAI Basic Workbenches
@@ -62,7 +62,7 @@ OpenShift AI 3.5 sections. Detailed record:
    `docs/OPERATIONS.md`; a rebuilt cluster returns to the defaults. Prefer a
    per-workbench size over a new cluster default.
 4. RWX needs a new storage backend (for example ODF file storage): a platform
-   change with its own GitOps component and README (`odf-storage-classes`).
+   change with its own GitOps component and README (`odf-storagecluster`).
 5. Read-only checks after the OpenShift safety guard in `AGENTS.md`:
 
    ```bash
@@ -114,7 +114,7 @@ OpenShift AI 3.5 sections. Detailed record:
 `rhoai-project-workflows`, `rhoai-data-science-ide-workflows`,
 `rhoai-users-groups-access`, `rhoai-hardware-profiles`,
 `rhoai-dashboard-customization`, `rhoai-s3-object-storage-data`,
-`odf-storage-classes`, `odf-object-bucket-claims`, `ocp-storage`, `rhoai-troubleshoot`.
+`odf-storagecluster`, `odf-object-bucket-claims`, `ocp-storage`, `rhoai-troubleshoot`.
 
 [basic]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#managing-basic-workbenches_notebook-mgmt
 [admin]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#accessing-the-administration-interface-for-basic-workbenches_notebook-mgmt

@@ -32,8 +32,8 @@ CSI storage. The operator and its single StorageCluster share one lifecycle, so 
 | Subscription | `odf-operator` | `openshift-storage` | 0 | Channel `stable-4.22`, `Automatic`, `redhat-operators` |
 | StorageCluster | `ocs-storagecluster` | `openshift-storage` | 2 | `multiCloudGateway.reconcileStrategy: standalone`, `dbStorageClassName: gp3-csi`; no `storageDeviceSets` |
 
-The kustomization adds `SkipDryRunOnMissingResource=true` to every object, because the StorageCluster CRD exists only
-after the CSV succeeds. There are no hooks.
+The Argo CD Application (`gitops/applications/010-odf.yaml`) sets `SkipDryRunOnMissingResource=true`, and
+`storagecluster.yaml` repeats it per object, because the StorageCluster CRD exists only after the CSV succeeds. There are no hooks.
 
 Not in Git (operator-owned):
 

@@ -90,7 +90,7 @@ Product versions and documentation versions: `.agents/references/red-hat-doc-map
 ## Related skills
 
 `rhoai-release-and-support-posture`, `rhoai-self-managed-installation`, `rhoai-nvidia-gpu-accelerators`,
-`odf-multicloud-gateway`, `inspect-cluster`.
+`odf-storagecluster`, `inspect-cluster`.
 
 [req]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#requirements-for-openshift-ai-self-managed_install
 [platreq]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#platform_requirements

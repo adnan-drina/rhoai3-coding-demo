@@ -13,7 +13,7 @@ description: >
   stages/020-gpu-infrastructure-private-ai/machinesets/generate.sh or
   --gpus N, probing zone capacity, or
   diagnosing GPU Machines stuck Provisioning. Do NOT use for host OS or kubelet
-  settings (use ocp-machine-configuration), node labels, taints and pod
+  settings (use ocp-nodes), node labels, taints and pod
   placement (use ocp-nodes), or GPU Operator and accelerator profiles (use
   rhoai-nvidia-gpu-accelerators).
 ---
@@ -102,7 +102,7 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 ## Related skills
 
 `rhoai-nvidia-gpu-accelerators`, `rhoai-hardware-profiles`,
-`rhoai-kueue-workload-management`, `ocp-nodes`, `ocp-machine-configuration`,
+`rhoai-kueue-workload-management`, `ocp-nodes`,
 `resume-gpu-demo`.
 
 [overview]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/machine_management/index#overview-of-machine-management

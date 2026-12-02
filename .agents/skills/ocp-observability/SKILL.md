@@ -2,7 +2,7 @@
 name: ocp-observability
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.1
+  version: 3.0.0
   product: ocp
   docs-version: "4.22"
   skill-group: "OpenShift Platform"
@@ -12,10 +12,11 @@ description: >
   Stage 010 observability-operators/cluster-monitoring/, the Cluster
   Observability Operator Subscription and its monitoring UIPlugin (Perses in
   Observe > Dashboards), demo-owned ServiceMonitor, PrometheusRule and
-  PersesDashboard objects, or Prometheus disk-pressure and empty-dashboard
+  PersesDashboard objects, a Grafana, Grafana Operator or GrafanaDashboard
+  proposal (none deployed), or Prometheus disk-pressure and empty-dashboard
   symptoms. Do NOT use for the RHOAI-generated stack in redhat-ods-monitoring
-  (use rhoai-observability), traces (use ocp-distributed-tracing,
-  ocp-opentelemetry) or the console plugin list (use ocp-web-console).
+  (use rhoai-observability), traces (use ocp-distributed-tracing) or the
+  console plugin list (use ocp-web-console).
 ---
 
 # OCP observability
@@ -31,6 +32,8 @@ and `gitops/stages/010-openshift-ai-platform-foundation/010-console-observabilit
 - A change touches `010-observability-operators/cluster-monitoring/`, the COO
   folder, or `010-console-observability/monitoring-uiplugin.yaml`.
 - A workload needs scraping, an alert rule, or a console/Perses dashboard.
+- A plan mentions Grafana, `GrafanaDashboard`, `GrafanaDatasource` or a
+  Grafana Route, or someone follows a "MaaS Grafana ..." troubleshooting entry.
 - Prometheus PVCs fill, workers evict pods, or dashboards are empty.
 
 ## Repo decisions
@@ -46,6 +49,7 @@ and `gitops/stages/010-openshift-ai-platform-foundation/010-console-observabilit
 | Demo-owned scrape and rule objects only: DCGM ServiceMonitor (Stage 020), vLLM serving PrometheusRule (Stage 040) | `gitops/stages/020-gpu-infrastructure-private-ai/020-nvidia-gpu-operator/rhoai-monitoring/`, `gitops/stages/040-governed-models-as-a-service/040-local-models/monitoring/` | [Monitoring overview][overview] |
 | Custom dashboards: GPU dashboard as a console dashboard ConfigMap (`console.openshift.io/dashboard: "true"`, `openshift-config-managed`); MaaS cost tabs as `PersesDashboard` (`perses.dev/v1alpha2`), maintained directly as YAML | `gitops/stages/020-gpu-infrastructure-private-ai/020-nvidia-gpu-operator/console-dashboard/`, `gitops/stages/040-governed-models-as-a-service/040-maas-platform/observability/` | [Perses dashboards][perses] |
 | No logging stack, Network Observability or power monitoring deployed | — | [Observability overview][obs-overview] |
+| No Grafana: no Grafana Operator, instance, datasource or dashboard CR (no `kind: Grafana*` under `gitops/`); new dashboards extend the Perses or console-dashboard paths above. Grafana would be a new, non-Red Hat component: record it in `BACKLOG.md` first | — | [Perses dashboards][perses] |
 
 Paths are relative to `gitops/stages/010-openshift-ai-platform-foundation/` unless they start with `gitops/`, `stages/` or `scripts/`.
 
@@ -74,8 +78,9 @@ Paths are relative to `gitops/stages/010-openshift-ai-platform-foundation/` unle
   before resizing a live Prometheus volume.
 - A rolling `stable` channel can deliver a new COO minor; `deploy.sh` fails
   closed until `check_operator_policy` is updated.
-- The `docs/TROUBLESHOOTING.md` "MaaS Grafana ..." entries describe a
-  retired Grafana path; the repo has no Grafana (see `ocp-grafana-operator`).
+- The four `docs/TROUBLESHOOTING.md` "MaaS Grafana ..." entries (Route,
+  OAuth 403, 401, No Data) describe a retired Grafana deployment; nothing in
+  Git creates those objects, and Grafana docs are not Red Hat product authority.
 - Known symptoms: `docs/TROUBLESHOOTING.md#worker-nodes-evict-pods-after-a-cluster-resume-kubenodeeviction`,
   `docs/TROUBLESHOOTING.md#observability-dashboard-shows-no-dashboards-found`,
   `docs/TROUBLESHOOTING.md#usage-dashboard-shows-zeros-or-gaps-limitador-podmonitor-churn`,
@@ -93,8 +98,8 @@ Paths are relative to `gitops/stages/010-openshift-ai-platform-foundation/` unle
 
 ## Related skills
 
-`rhoai-observability`, `ocp-opentelemetry`, `ocp-distributed-tracing`,
-`ocp-web-console`, `ocp-grafana-operator`, `ocp-storage`.
+`rhoai-observability`, `ocp-distributed-tracing`, `ocp-web-console`,
+`ocp-storage`.
 
 [obs-overview]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/observability_overview/index#observability-overview
 [overview]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/monitoring/index#about-ocp-monitoring

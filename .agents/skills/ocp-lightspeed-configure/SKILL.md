@@ -10,8 +10,8 @@ description: >
   Use when someone wants to change OpenShift Lightspeed's OLSConfig on the demo
   cluster: LLM provider and credentials Secret, user access (RBAC), query
   filters, custom knowledge (RAG), cluster interaction and MCP servers, token
-  quotas, conversation persistence, or audit logging. Do NOT use for concepts
-  (use ocp-lightspeed-about), installation (use ocp-lightspeed-install), or an
+  quotas, conversation persistence, or audit logging. Do NOT use for concepts or
+  installation (use ocp-lightspeed-about), or an
   unready service (use ocp-lightspeed-troubleshoot).
 ---
 
@@ -39,7 +39,7 @@ sections. Take field names from the OLSConfig API reference, never from memory.
 1. Confirm who owns the change: the OLSConfig is Git's (Stage 040
    `040-openshift-lightspeed`; change it there, self-heal reverts a live
    edit); the operator and the Azure Secret `azure-api-keys` stay the
-   provisioner's (`ocp-lightspeed-install`).
+   provisioner's (`ocp-lightspeed-about`).
 2. For a sanctioned change, follow the linked section and the API reference;
    then verify per [Verifying the deployment][verify].
 3. Treat provider credentials, RBAC and MCP server settings as sensitive

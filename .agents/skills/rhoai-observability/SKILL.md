@@ -2,21 +2,20 @@
 name: rhoai-observability
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.2
+  version: 2.1.0
   product: rhoai
   docs-version: "3.5"
   skill-group: "RHOAI Platform"
 description: >
   Use when reviewing or changing the native OpenShift AI observability stack in
   Stage 010: DSCInitialization spec.monitoring in rhoai-platform/dsc-init.yaml,
-  the COO, OpenTelemetry and Tempo Subscriptions and trace roles in
-  gitops/stages/010-openshift-ai-platform-foundation/010-observability-operators/,
-  the observabilityDashboard flag, the monitoring.opendatahub.io/scrape label,
+  the operands RHOAI generates from it, the observabilityDashboard flag, the monitoring.opendatahub.io/scrape label,
   redhat-ods-monitoring Prometheus, Alertmanager and Tempo, or
   stages/010-openshift-ai-platform-foundation/validate.sh failures. Do NOT use for operator logs and
   audit records (use rhoai-logs-and-audit-records), per-model metrics (use
-  rhoai-model-management-monitoring), or the console Perses plugin (use
-  ocp-observability).
+  rhoai-model-management-monitoring), the COO Subscription or console Perses
+  plugin (use ocp-observability), or the Tempo and OpenTelemetry Subscriptions
+  and trace roles (use ocp-distributed-tracing).
 ---
 
 # RHOAI observability
@@ -98,7 +97,7 @@ Paths are relative to `gitops/stages/010-openshift-ai-platform-foundation/` unle
 
 `rhoai-dsci-dsc-configuration`, `rhoai-logs-and-audit-records`,
 `rhoai-model-management-monitoring`, `rhoai-evaluation`,
-`ocp-observability`, `ocp-opentelemetry`, `ocp-distributed-tracing`.
+`ocp-observability`, `ocp-distributed-tracing`.
 
 [chapter]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#managing-observability_managing-rhoai
 [enable]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#enabling-the-observability-stack_managing-rhoai

@@ -2,7 +2,7 @@
 name: odf-object-bucket-claims
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.1.0
   product: odf
   docs-version: "4.22"
   skill-group: "OpenShift Data Foundation"
@@ -11,9 +11,9 @@ description: >
   project-scoped S3 buckets on openshift-storage.noobaa.io, the generated
   ConfigMap and Secret, mapping OBC output into RHOAI S3 connections, Argo CD
   prune/delete protection for bucket data, and OBC deletion behavior. Do NOT use
-  for MCG/NooBaa service administration (use odf-multicloud-gateway), the ODF
-  install (use odf-storagecluster), generic OpenShift storage (use ocp-storage),
-  or RHOAI user-facing S3 workflows (use rhoai-s3-object-storage-data).
+  for the ODF install or MCG/NooBaa service administration (use
+  odf-storagecluster), generic OpenShift storage (use ocp-storage), or RHOAI
+  user-facing S3 workflows (use rhoai-s3-object-storage-data).
 ---
 
 # ODF ObjectBucketClaims
@@ -66,6 +66,8 @@ Existing claims to copy from:
   removes its bucket and data. That is why the repo forbids prune and delete
   on bucket objects; read the deletion section of [Object Bucket Claim][obc]
   before deleting one by hand.
+- The S3 endpoint comes from each claim's ConfigMap (`BUCKET_HOST`, port 443,
+  HTTPS); do not hard-code a route host in Git.
 - The ConfigMap may lack `BUCKET_REGION`; the sandbox Job falls back to
   `us-east-1`.
 - Generated Secrets are owned by the OBC; an OBC that already has another
@@ -81,7 +83,7 @@ Existing claims to copy from:
 
 ## Related skills
 
-`odf-multicloud-gateway`, `rhoai-s3-object-storage-data`, `rhoai-connection-types`.
+`odf-storagecluster`, `rhoai-s3-object-storage-data`, `rhoai-connection-types`.
 
 [obc]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html/managing_hybrid_and_multicloud_resources/object-bucket-claim
 [mcg]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html/managing_hybrid_and_multicloud_resources/index
