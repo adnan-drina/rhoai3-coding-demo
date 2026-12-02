@@ -93,7 +93,7 @@ and the Stage 130 scaffold skill
 
 ## Related skills
 
-`mta-rules`, `mta-ui`, `mta-vscode`, `mta-install`, `manage-devspaces`.
+`mta-rules`, `mta-ui`, `mta-vscode`, `mta-install`, `ocp-devspaces-user-guide`.
 
 [zip]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/installing_the_migration_toolkit_for_applications/index#installing-cli-zip_installing-mta-cli
 [disc]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/installing_the_migration_toolkit_for_applications/index#installing-mta-disconnected-environment_installing-mta-cli

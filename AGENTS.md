@@ -80,11 +80,11 @@ Skills live in `.agents/skills/<name>/SKILL.md`. If your tool does not list them
 | Project Structure | `project-*` | `maintain-rules-and-skills`, `prepare-pr-summary`, `project-demo-stage-authoring`, `project-documentation-authoring`, `project-red-hat-doc-skill-authoring`, `project-rhoai-doc-chapter-skill-authoring` |
 | GitOps & Manifests |  | `review-gitops-change`, `gitops-move-applications` |
 | Documentation |  | `update-demo-docs`, `demo-operations-docs` |
-| Demo Environment |  | `validate-demo-step`, `rhoai-troubleshoot`, `inspect-cluster`, `manage-devspaces`, `manage-resources`, `resume-gpu-demo`, `run-guidellm-load-test`, `workaround-review` |
+| Demo Environment |  | `validate-demo-step`, `rhoai-troubleshoot`, `inspect-cluster`, `manage-resources`, `resume-gpu-demo`, `run-guidellm-load-test`, `workaround-review` |
 | RHOAI Platform | `rhoai-*` | `rhoai-self-managed-installation`, `rhoai-dsci-dsc-configuration`, `rhoai-kueue-workload-management`, `rhoai-nvidia-gpu-accelerators`, `rhoai-observability`, `rhoai-users-groups-access`, `rhoai-project-workflows`, `rhoai-model-deployment`, `rhoai-maas-governance`, `rhoai-distributed-inference-llmd`, `rhoai-model-catalog-sources`, `rhoai-gen-ai-playground`, `rhoai-model-registry`, `rhoai-ai-pipelines`, `rhoai-mlflow`, `rhoai-evaluation`, `rhoai-guardrails-safety` |
 | OpenShift Platform | `ocp-*` | `ocp-authentication-identity-providers`, `ocp-gitops-operator`, `ocp-image-registry-and-mirroring`, `ocp-ingress-gateway-routes`, `ocp-machine-management`, `ocp-observability`, `ocp-web-console` |
-| OpenShift Dev Spaces | `ocp-devspaces-*` | `ocp-devspaces-install`, `ocp-devspaces-admin`, `ocp-devspaces-user-guide` |
-| OpenShift Lightspeed | `ocp-lightspeed-*` | `ocp-lightspeed-about`, `ocp-lightspeed-configure`, `ocp-lightspeed-troubleshoot` |
+| OpenShift Dev Spaces | `ocp-devspaces-*` | `ocp-devspaces-admin`, `ocp-devspaces-user-guide` |
+| OpenShift Lightspeed | `ocp-lightspeed-*` | `ocp-lightspeed-configure` |
 | OpenShift Pipelines | `ocp-pipelines-*` | `ocp-pipelines-install-config`, `ocp-pipelines-cicd` |
 | OpenShift Data Foundation | `odf-*` | `odf-storagecluster`, `odf-object-bucket-claims` |
 | Connectivity Link | `rhcl-*` | `rhcl-mcp-gateway`, `rhcl-install`, `rhcl-configure`, `rhcl-observability`, `rhcl-troubleshoot`, `rhcl-update` |

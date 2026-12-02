@@ -23,3 +23,44 @@ through a temporary `oc port-forward` to Service `openshift-pipelines/tekton-res
 runs whose PipelineRun or TaskRun is no longer in the cluster.
 
 Not covered: the Coolstore SonarQube history, and images in Quay or GitHub.
+
+## Recreating one workspace by hand
+
+`reset-coolstore.sh` always recreates both `coolstore-inventory-service` workspaces and cleans the GitLab project.
+Recreate one workspace by hand when only one persona's workspace is broken, or when the branches and merge requests of
+a running exercise must stay. The workspace storage goes with the workspace, so push what should be kept first.
+
+Hold the `070-devspaces` auto-sync while the workspace is deleted, as the script does, so that Argo CD recreates it only
+afterwards. The restored policy is the one in `gitops/applications/070-devspaces.yaml`.
+
+```bash
+NS=wksp-ai-developer   # or wksp-ai-admin
+oc patch applications.argoproj.io 070-devspaces -n openshift-gitops --type=json \
+  -p '[{"op":"remove","path":"/spec/syncPolicy/automated"}]'
+oc delete devworkspace coolstore-inventory-service -n "$NS" --wait=true --timeout=300s
+oc patch applications.argoproj.io 070-devspaces -n openshift-gitops --type=merge \
+  -p '{"spec":{"syncPolicy":{"automated":{"prune":true,"selfHeal":true}}}}'
+```
+
+Argo CD recreates the workspace stopped, with the placeholder origin that Git holds (`gitlab.pending.invalid`). Once
+it exists, set the origin to the registered repository while the workspace is still stopped, then open it from its
+Developer Hub component. Started with the placeholder, it comes up with an empty `/projects`, and the next `070-gitlab`
+sync fails because its hub does not repoint a started workspace.
+
+```bash
+URL=$(oc get configmap project-registration -n coolstore-dev -o json |
+  jq -r '.data["registration.json"] | fromjson | .repo_url')
+oc patch devworkspace coolstore-inventory-service -n "$NS" --type=json \
+  -p "[{\"op\":\"replace\",\"path\":\"/spec/template/projects/0/git/remotes/origin\",\"value\":\"$URL\"}]"
+```
+
+If the workspace was already started with the placeholder, recreate it again as above, or delete
+`/projects/project-clone-*` and `/projects/project-clone-errors.log` in it, stop it, set the origin and start it.
+`stages/070-advanced-app-platform/validate.sh` checks that both workspaces clone from the GitLab project.
+
+A workspace of a project created from a template (Stages 120 and 140) is not declared in Git. Delete its DevWorkspace
+and open the component's **Dev Spaces** link in Developer Hub again: the link creates the workspace from the
+`devfile.yaml` in the project repository. Do not recreate a Stage 130 migration workspace this way; it shares its run's
+database and worker identity, and
+[the duplicate-workspace entry](../../../docs/TROUBLESHOOTING.md#factory-creates-a-suffixed-duplicate-workspace)
+describes its recovery.

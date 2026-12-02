@@ -2,114 +2,104 @@
 name: ocp-devspaces-user-guide
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 3.0.0
   product: ocp_devspaces
   skill-group: "OpenShift Platform"
 description: >
-  Use when authoring or reviewing what runs inside Dev Spaces 3.31 workspaces
-  in this demo: the coolstore-inventory-service DevWorkspaces and the Developer Hub
-  template devfiles, factory URLs with revision and existing parameters,
-  DEFAULT_EXTENSIONS and baked VSIX files, mounted Secrets and ConfigMaps
-  (workspace-maas-credentials, migration-model-profiles with mount-on-start),
-  the postStart tool bootstrap, and governed MaaS access instead of the
-  product AI-provider feature. Do NOT use for CheCluster or project
-  administration (use ocp-devspaces-admin), the operator install (use
-  ocp-devspaces-install), MTA extension specifics (use mta-vscode), or
-  creating, deleting and debugging live workspaces (use manage-devspaces).
+  Use when changing or recreating what runs inside a Dev Spaces workspace: the
+  coolstore-inventory-service DevWorkspaces, a Developer Hub template devfile,
+  factory links, DEFAULT_EXTENSIONS, mounted Secrets and ConfigMaps, the
+  postStart tool bootstrap, or a workspace that starts without its tools.
 ---
 
 # Dev Spaces workspaces and devfiles
 
-Thin skill: repo decisions and pitfalls here, devfile and workspace behavior
-in the linked Dev Spaces 3.31 topics. Detailed record:
-`gitops/stages/070-advanced-app-platform/070-devspaces/README.md`.
+What runs inside a workspace: the standing DevWorkspaces of `070-devspaces` and the devfiles of the Developer Hub templates. A file named below without a folder is in `gitops/stages/070-advanced-app-platform/070-devspaces/`; `templates/` stands for `gitops/stages/070-advanced-app-platform/070-rhdh/templates/`. To recreate a workspace, follow `stages/070-advanced-app-platform/demo-reset/README.md`.
 
 ## When to use
 
-- A change touches `070-devspaces/agentic-workspace.yaml`, the template devfiles
-  under `gitops/stages/070-advanced-app-platform/070-rhdh/templates/*/skeleton/devfile.yaml`,
-  or the mounted MaaS credentials and bootstrap ConfigMaps.
-- A workspace starts without its tools, extensions or model credentials.
+- A change touches `agentic-workspace.yaml`, a template `skeleton/devfile.yaml`, `che-code-workspace-trust.yaml`, or a Secret or ConfigMap that mounts into workspaces (MaaS credentials, model profiles, tool bootstrap).
+- A workspace starts without its tools, extensions, project clone or model credentials, or has to be recreated.
 
 ## Repo decisions
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| Standing DevWorkspace `coolstore-inventory-service` (`started: false`) in `wksp-ai-developer` and `wksp-ai-admin`, UDI image pinned by digest; `070-gitlab` patches its remote | `gitops/stages/070-advanced-app-platform/070-devspaces/agentic-workspace.yaml` | [Devfile in Dev Spaces][devfile] |
-| New workspaces come from Developer Hub templates as factory URLs `…#<gitlab repo>?revision=main&existing=<name>` | `gitops/stages/070-advanced-app-platform/070-rhdh/templates/app-migration/template.yaml` | [Start from a Git URL][fromurl], [Existing workspace name][existing] |
-| Kilo Code VSIX downloaded at postStart and loaded through `DEFAULT_EXTENSIONS`; migration workspaces load baked MTA VSIX files | `agentic-workspace.yaml`; `.../app-migration/skeleton/devfile.yaml` | [Pre-install extensions][defext], [Automate VS Code extensions][autoext] |
-| MaaS credentials: Secret `workspace-maas-credentials` mounted as env (`MAAS_API_KEY`, `MAAS_API_BASE_URL`, model id), written by the key Job | `070-devspaces/maas-api-key-provisioning.yaml` | [Mount Secrets][secrets] |
-| Model profile table `migration-model-profiles` mounted as file at `/etc/rhoai3/model-profiles` with `mount-on-start` | `070-devspaces/kustomization.yaml`, `070-devspaces/model-profiles.json` | [Mount ConfigMaps][configmaps] |
-| Tool bootstrap `init-ai-tools.sh` from ConfigMap `devspace-ai-tools-init` at postStart (Kilo Code, OpenCode, Hermes) | `070-devspaces/maas-api-key-provisioning.yaml` | [Customize workspace components][components] |
-| Model access goes through governed MaaS keys, not the product AI-provider registration | Stage 040, `070-devspaces/maas-api-key-provisioning.yaml` | [AI assistants][ai], [Register an AI provider][aiprov] |
-| A DevWorkspace that sets `MIGRATION_RUN_NAME` must be named exactly that (ValidatingAdmissionPolicy) | `070-devspaces/migration-workspace-name-policy.yaml` | — |
+| One standing DevWorkspace `coolstore-inventory-service` (the seat) per persona project (`wksp-ai-developer`, `wksp-ai-admin`), declared stopped. Stage 110 opens it from the Developer Hub component link, not from a factory URL | `agentic-workspace.yaml` | [Devfile in Dev Spaces][devfile] |
+| A seat runs its inline spec only: commands, events, components and limits. The `devfile.yaml` in the cloned repository is ignored | `agentic-workspace.yaml` | [Devfile in Dev Spaces][devfile] |
+| Every other workspace is created at demo time from a Developer Hub template: Stage 120 `agentic-quarkus-scaffold`, Stage 130 `app-migration`, Stage 140 `migrate-with-mta`. It runs the `devfile.yaml` the template stamps into the project repository. Git declares no DevWorkspace for it | `templates/<template>/skeleton/devfile.yaml` | [Start from a Git URL][fromurl] |
+| A template's workspace link is a factory URL that ends in `?revision=main&existing=<name>`, so reopening finds the workspace instead of creating a suffixed copy | `templates/<template>/template.yaml` (`devspacesUrl`) | [Existing workspace name][existing] |
+| Each template devfile sets the attribute `controller.devfile.io/storage-type: per-workspace`, which is also the CheCluster default | `templates/<template>/skeleton/devfile.yaml` | [Persistent storage][pvc] |
+| The seat's Git origin is an `.invalid` placeholder in Git. The `070-gitlab` hub patches the GitLab URL onto a stopped seat, and `070-devspaces` ignores that field | `agentic-workspace.yaml`; `gitops/applications/070-devspaces.yaml`; `gitops/stages/070-advanced-app-platform/070-gitlab/bootstrap-scm.py` | — |
+| Kilo Code: the seat's postStart command downloads the VSIX and `DEFAULT_EXTENSIONS` loads it. Migration workspaces load MTA VSIX files that are baked into their image | `agentic-workspace.yaml`; `templates/app-migration/skeleton/devfile.yaml`; `templates/migrate-with-mta/skeleton/devfile.yaml` | [Pre-install extensions][defext] |
+| MaaS credentials: Secret `workspace-maas-credentials`, mounted as environment variables. Each persona project has its own Secret, key owner and key Job | `maas-keys/base/maas-key-provisioner.yaml`, overlays `maas-keys/developer` and `maas-keys/admin` | [Mount Secrets][secrets] |
+| Model profile table: ConfigMap `migration-model-profiles`, mounted as a file with `mount-on-start` | `kustomization.yaml` (`configMapGenerator`), `model-profiles.json` | [Mount ConfigMaps][configmaps] |
+| Tool bootstrap: postStart runs `init-ai-tools.sh` from the ConfigMap `devspace-ai-tools-init` in `wksp-ai-developer` (Kilo Code, OpenCode, the Stage 130 Hermes worker). Read `stages/130-ai-autonomous-migration/AGENTS.md` before editing it | `maas-api-key-provisioning.yaml` | [Customize workspace components][components] |
+| Models are reached with governed MaaS keys, not through the product's AI-provider registration | `maas-keys/`; Stage 040 subscription `devspaces-coding-models` | [AI assistants][ai] |
+| Workspace Trust is off: a `mount-on-start` launcher wrapper starts the VS Code server with `--disable-workspace-trust`, and `product.json` trusts the platform's extension publishers | `che-code-workspace-trust.yaml`, `vscode-editor-configurations.yaml` | — |
+| A new DevWorkspace that sets the variable `MIGRATION_RUN_NAME` must be named exactly that value (a ValidatingAdmissionPolicy on CREATE). One migration run cannot get a second, suffixed workspace | `migration-workspace-name-policy.yaml`, `migration-workspace-name-binding.yaml` | — |
+| DevWorkspaces are not synced with `Replace=true`: the workspace ID that the controller assigns is immutable. Argo CD patches the spec and ignores `spec.started` and the fields Dev Spaces injects; a Sync hook resets the seats' sync-option annotation | `repair-devworkspace-sync-options.yaml`; `ignoreDifferences` in `gitops/applications/070-devspaces.yaml` | — |
 
 ## Procedure
 
-1. Change devfiles and workspace manifests in Git; template changes reach
-   developers through the Developer Hub catalog (`rhdh` component), and
-   existing workspaces keep their devfile.
-2. Validate after the OpenShift safety guard in `AGENTS.md`:
+1. Change the manifest or the devfile in Git. Argo CD patches a seat's spec in place; stop and open the seat to apply it. A template devfile is part of the `070-rhdh` catalog bundle, which the catalog Job checks against the GitLab mirror before it publishes (skill `rhdh-develop`). A project that exists keeps the devfile in its repository.
+2. Validate. The cluster guard in root `AGENTS.md` comes first.
 
    ```bash
    ./stages/070-advanced-app-platform/validate.sh --static
+   ./stages/070-advanced-app-platform/validate.sh   # checks that both seats clone from GitLab
    ```
 
-3. Inspect a workspace read-only:
+   For a template devfile, also run the `validate.sh` of the stage that uses the template.
+3. Inspect a workspace read-only. The bootstrap writes its output to `/projects/.platform/poststart.log` on the workspace volume.
 
    ```bash
    oc get devworkspace -n wksp-ai-developer
+   oc get devworkspace coolstore-inventory-service -n wksp-ai-developer -o jsonpath='{.status.phase} {.status.message}{"\n"}'
    oc get secret workspace-maas-credentials -n wksp-ai-developer -o jsonpath='{.metadata.labels}{"\n"}'
    ```
 
 ## Pitfalls
 
-- A `mount-to-devworkspace` Secret or ConfigMap without `mount-on-start`
-  restarts running workspaces when it changes; only the model profiles carry
-  it (README Alignment table "Mounted credentials").
-- postStart output lives on the workspace PVC
-  (`/projects/.platform/poststart.log`):
-  `docs/TROUBLESHOOTING.md#red-hat-openshift-dev-spaces-workspace-does-not-start`.
-- Missing Kilo Code: `docs/TROUBLESHOOTING.md#kilo-code-is-missing-from-a-dev-spaces-workspace`.
-- Interrupted factory creation leaves a suffixed duplicate:
-  `docs/TROUBLESHOOTING.md#factory-creates-a-suffixed-duplicate-workspace`.
-- Ephemeral-storage evictions:
-  `docs/TROUBLESHOOTING.md#pipeline-or-workspace-pods-evicted-for-ephemeral-storage`.
-- The UDI image is 3.29.1 under Dev Spaces 3.31 (recorded Gap).
+- A `mount-to-devworkspace` Secret or ConfigMap without `mount-on-start` restarts the running workspaces of its project when it changes ([Mount Secrets][secrets]). In `070-devspaces`, `migration-model-profiles` and the `che-code-trust-launcher` and `che-code-trust-env` ConfigMaps carry the annotation; so do the per-run objects that the migration-run provisioner in `070-pipelines` writes. `workspace-maas-credentials` and `devspace-ai-tools-init` do not carry it: a key or init-script change can restart running workspaces (component README, Alignment table, "Mounted credentials").
+- A `mount-on-start` object and `vscode-editor-configurations` reach a workspace only at its next start. Stop and open it after a change.
+- A seat that Argo CD recreates holds the placeholder origin again. Started like that, it reaches Running with an empty `/projects` (the clone fails on `gitlab.pending.invalid`), and the `070-gitlab` hub refuses to repoint a started seat, so its next sync fails. Restore the origin on the stopped seat as the demo-reset README describes.
+- postStart commands run before the project clone finishes. The seat's command waits for the `.git` folder; keep that wait in a new command.
+- The seat's postStart command falls back silently when it cannot read `devspace-ai-tools-init` from the API server: the workspace reaches Running without its tools, and `poststart.log` gets no new entry. Stop and open the workspace, or run the `init-ai-tools` command by hand in its terminal.
+- Workspace Trust cannot be switched off with a setting. Code - OSS reads `security.workspace.trust.enabled` only from the browser's user settings. Detail and the check: `docs/TROUBLESHOOTING.md#workspace-opens-in-restricted-mode-or-asks-to-trust-authors-or-publishers`.
+- `vscode-editor-configurations` applies to every workspace of the project. Do not recommend Kilo Code there, or the template workspaces install it too. A workspace's own extensions go in its `DEFAULT_EXTENSIONS`.
+- A VSIX download from Open VSX can hang on a redirect. Give `curl` a `--max-time` and retries and test that the file is not empty, as the seat's command does. Extensions that depend on each other, such as the MTA pack, do not resolve reliably from VSIX files downloaded at start: bake them into the workspace image (skill `mta-vscode`).
+- The default memory of the tooling container is too small for the IDE with Kilo Code or MTA and a Java build. Set `memoryLimit` in the DevWorkspace or the devfile, within the CheCluster `containerResourceCaps`.
+- Maven commands in a workspace pass `-ntp`. On an empty Maven cache the download output crashed the workspace terminal: `docs/TROUBLESHOOTING.md#workspace-task-terminal-dies-and-quarkus-dev-mode-never-starts`.
+- MTA analyzes only the first workspace folder. Read `mta-vscode` before changing the projects or volumes of a migration devfile.
+- The seat's UDI image is older than the operator's minor (component README, Alignment table, "Tooling image").
+- Symptoms with a recovery in `docs/TROUBLESHOOTING.md`: `#red-hat-openshift-dev-spaces-workspace-does-not-start`, `#kilo-code-is-missing-from-a-dev-spaces-workspace`, `#factory-creates-a-suffixed-duplicate-workspace`, `#pipeline-or-workspace-pods-evicted-for-ephemeral-storage`.
 
 ## Official documentation
 
 | Topic | Section |
 |---|---|
-| Devfiles | [Devfile in Dev Spaces][devfile], [Customize components][components], [Fix devfile errors][devfileerr] |
-| Starting workspaces | [From a Git URL][fromurl], [From a raw devfile URL][rawdevfile], [Existing workspace name][existing], [Factory badge][badge] |
-| Credentials and config | [How it works][credcon], [Mount Secrets][secrets], [Mount ConfigMaps][configmaps], [Mount Git configuration][gitcfg] |
-| Extensions | [Pre-install extensions][defext], [Automate VS Code extensions][autoext], [Add or remove extensions][addext] |
-| AI assistants (not used) | [AI assistants][ai], [Register an AI provider][aiprov] |
-| Idling and storage | [Prevent idling][idle], [Persistent storage][pvc] |
+| Devfiles | [Devfile in Dev Spaces][devfile], [Customize workspace components][components], [Fix devfile errors][devfileerr] |
+| Starting workspaces | [Start from a Git URL][fromurl], [Existing workspace name][existing] |
+| Credentials and configuration | [Mount Secrets][secrets], [Mount ConfigMaps][configmaps] |
+| Extensions | [Pre-install extensions][defext] |
+| AI assistants (product feature, not used) | [AI assistants][ai] |
+| Storage | [Persistent storage][pvc] |
 | Troubleshooting | [Workspace logs (CLI)][logs], [Debug a workspace][debug], [Startup failures][startup] |
 
 ## Related skills
 
-`manage-devspaces`, `ocp-devspaces-admin`, `mta-vscode`, `rhoai-maas-governance`.
+`ocp-devspaces-admin` (operator, CheCluster, persona projects), `mta-vscode` (MTA extensions and migration workspaces), `rhdh-develop` (templates and the catalog), `rhoai-maas-governance` (MaaS keys and subscriptions).
 
 [devfile]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-con_devfile_introduction
 [components]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-con_customizing_workspace_components
 [devfileerr]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/troubleshoot-ref_troubleshooting_devfile_issues
 [fromurl]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/get_started-proc_starting_a_workspace_from_a_git_repository_url
-[rawdevfile]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-proc_starting_a_workspace_from_a_raw_devfile_url
 [existing]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-ref_url_parameter_for_the_existing_workspace_name
-[badge]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-proc_adding_factory_badge_for_contributors
-[credcon]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-con_using_credentials_and_configurations_in_workspaces
 [secrets]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-proc_mounting_secrets
 [configmaps]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-proc_mounting_configmaps
-[gitcfg]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-proc_mounting_git_configuration
 [defext]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/extend-proc_configuring_default_extensions
-[autoext]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-proc_automating_installation_of_vscode_extensions
-[addext]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/extend-proc_adding_or_removing_extensions_in_a_workspace
 [ai]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-con_using_ai_assistants_in_workspaces
-[aiprov]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/extend-proc_configuring_ai_providers
-[idle]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-proc_preventing_workspace_idling_for_long_running_commands
 [pvc]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-con_requesting_persistent_storage_for_workspaces
 [logs]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/troubleshoot-proc_viewing_workspace_logs_in_cli_2
 [debug]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/troubleshoot-proc_debugging_a_workspace

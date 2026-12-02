@@ -1523,7 +1523,7 @@ products:
         routes:
           - book: whats_new-ref_release_notes
             status: active
-            skill: ocp-devspaces-install
+            skill: ocp-devspaces-admin
             sections:
               - whats_new-ref_release_notes
               - whats_new-ref_new_features
@@ -1541,7 +1541,7 @@ products:
         routes:
           - book: install-proc_deploying_devspaces_using_gitops
             status: active
-            skill: ocp-devspaces-install
+            skill: ocp-devspaces-admin
             sections:
               - install-proc_deploying_devspaces_using_gitops
               - install-con_installation_overview
@@ -1644,7 +1644,7 @@ products:
         routes:
           - book: about
             status: active
-            skill: ocp-lightspeed-about
+            skill: ocp-lightspeed-configure
             sections:
               - ols-openshift-lightspeed-overview_ols-about-openshift-lightspeed
               - ols-large-language-model-requirements_ols-about-openshift-lightspeed
@@ -1654,7 +1654,7 @@ products:
             reviewed: { version: "2.0", date: 2026-11-12 }
           - book: release_notes
             status: active
-            skill: ocp-lightspeed-about
+            skill: ocp-lightspeed-configure
             sections:
               - ols-release-notes
               - ols-2-0-1-release-notes_ols-release-notes
@@ -1668,13 +1668,12 @@ products:
         description: Operator installation via OperatorHub or software catalog.
         routes:
           - book: install
-            status: active
-            skill: ocp-lightspeed-about
+            status: not-deployed
             sections:
               - ols-about-adding-operators-to-a-cluster_ols-installing-openshift-lightspeed
               - ols-installing-operator-from-software-catalog_ols-installing-openshift-lightspeed
               - about-subscription-requirements_ols-installing-openshift-lightspeed
-            reviewed: { version: "2.0", date: 2026-11-12 }
+            reviewed: { version: "2.0", date: 2026-11-12, note: "operator preinstalled by the environment provisioner; no Subscription in Git (map pin.none), Git owns only the OLSConfig in 040-openshift-lightspeed" }
       configuring:
         description: OLSConfig CR customization, LLM provider secrets, TLS, RBAC, query filters, RAG, MCP, token quotas, PostgreSQL persistence, audit logging.
         routes:
@@ -1696,7 +1695,7 @@ products:
         routes:
           - book: operate
             status: active
-            skill: ocp-lightspeed-about
+            skill: ocp-lightspeed-configure
             sections:
               - ols-initiating-chat-using-chat-window_ols-using-openshift-lightspeed
               - ols-disabling-data-collection-operator_ols-using-openshift-lightspeed
@@ -1708,7 +1707,7 @@ products:
         routes:
           - book: troubleshoot
             status: active
-            skill: ocp-lightspeed-troubleshoot
+            skill: ocp-lightspeed-configure
             sections:
               - ols-troubleshooting-openshift-lightspeed
               - ols-502-bad-gateway-errors_ols-troubleshooting-openshift-lightspeed

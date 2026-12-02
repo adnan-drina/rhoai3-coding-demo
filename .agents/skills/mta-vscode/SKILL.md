@@ -95,7 +95,7 @@ extension pack, in its own image and template:
 
 ## Related skills
 
-`mta-lightspeed`, `mta-cli`, `mta-ui`, `ocp-devspaces-user-guide`, `manage-devspaces`.
+`mta-lightspeed`, `mta-cli`, `mta-ui`, `ocp-devspaces-user-guide`, `ocp-devspaces-user-guide`.
 
 [intro]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_the_visual_studio_code_extension_for_mta/index#intro-to-vscode-for-mta_vsc-extension-guide
 [install]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_the_visual_studio_code_extension_for_mta/index#installing-vscode-extension_vsc-extension-guide
