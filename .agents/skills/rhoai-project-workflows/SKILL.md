@@ -66,7 +66,7 @@ connections in
 - There is no ReadWriteMany storage class: ODF provides object storage only. Workbenches share data through the project's S3 connection, not through a shared volume.
 - Deleting a project deletes its claims and Secrets with it, whatever their own sync options say. That is why most project Namespaces carry `Prune=false,Delete=false`.
 - Every hardware profile and serving-runtime template the dashboard offers is global in `redhat-ods-applications`: an edit changes every project. The Stage 050 `ServingRuntime` in `evaluated-models` is a plain runtime beside its InferenceServices, not a dashboard template.
-- A dashboard-only setting (idle timeout, default PVC size, storage class settings, a hidden workbench image) is live state that Git does not hold. A rebuilt cluster returns to the default, so record a change in `docs/OPERATIONS.md`.
+- A setting changed only in the dashboard is live state that Git does not hold; record the change: `docs/OPERATIONS.md` ("Stage-Specific Operational Notes", "Stage 010").
 - Calling a model from a notebook is the ordinary MaaS consumer flow ([Test MaaS models in a notebook][maasnb]). Keys and endpoints are `rhoai-maas-governance`.
 
 ## Official documentation

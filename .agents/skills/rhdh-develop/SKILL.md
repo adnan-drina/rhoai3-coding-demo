@@ -47,7 +47,7 @@ Repo decisions and pitfalls for what the portal lists and creates. For people: `
 
 1. Edit the catalog or a template in Git. Keep placeholders in the `__RHOAI3_*__` form that the renderer resolves, and list every new file under `templates/` or `catalog/` in the `configMapGenerator` of `kustomization.yaml`.
 2. Static checks: `./stages/070-advanced-app-platform/validate.sh --static`. `jobs/catalog/render_catalog.test.py` and `templates/app-migration/app-migration-template.test.py` stay beside their sources and run by hand.
-3. The generator can verify a commit only when the GitLab mirror holds it, and the mirror advances when `070-gitlab` runs its hooks. After a catalog-only or template-only commit, sync `070-gitlab` before `070-rhdh` (`docs/OPERATIONS.md#stage-140--migrate-with-mta`, "Template listing"): `STAGE070_RESYNC=true ./stages/070-advanced-app-platform/deploy.sh` re-runs every component's hooks in order.
+3. The generator can verify a commit only when the GitLab mirror holds it, and the mirror advances when `070-gitlab` runs its hooks. After a catalog-only or template-only commit, sync `070-gitlab` before `070-rhdh` (`docs/OPERATIONS.md#stage-070--developer-hub-rhdh-component`): `STAGE070_RESYNC=true ./stages/070-advanced-app-platform/deploy.sh` re-runs every component's hooks in order.
 4. Run `./stages/070-advanced-app-platform/validate.sh` ("Portal catalog bundle stamped", "Portal catalog has no unresolved placeholders", "Portal templates use private GitLab mirror"), then check read-only:
 
    ```bash

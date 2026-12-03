@@ -44,7 +44,7 @@ Model replicas and readiness: the read-only block under "Validation" in the `040
    oc patch llminferenceservice NAME -n internal-models --type merge -p '{"spec":{"replicas":0}}'
    ```
 
-   At zero replicas the Stage 040 `validate.sh` reports the model as parked. A model left at one replica without a GPU fails as "model not Ready".
+   Why the models go first: `docs/OPERATIONS.md` ("Resuming GPU-Backed Stages After Shutdown").
 2. Then the pools:
 
    ```bash
@@ -84,8 +84,8 @@ Model replicas and readiness: the read-only block under "Validation" in the `040
 
 ## Pitfalls
 
-- **GPU Machines stuck `Stopped` after a cloud shutdown and start never recover.** Run `--gpus 0`, delete the stopped Machines, then run `--gpus N` again: new Machines are provisioned and take their labels and taint from the MachineSet template (`docs/TROUBLESHOOTING.md#gpu-nodes-do-not-appear`). Park the pools before a planned shutdown.
-- **A hand-started sync can write Git's replicas back**: one per model, zero per pool. Check the replicas after any manual sync. Start a sync with `scripts/stage-apps.sh sync NNN --app NAME`, which carries the Application's sync options (`docs/TROUBLESHOOTING.md#application-outofsync-on-delegated-configmaps-or-playground-mcp-entries-vanish`).
+- **GPU Machines stuck `Stopped` after a cloud shutdown and start**: the recovery is in `docs/TROUBLESHOOTING.md#gpu-nodes-do-not-appear` ("Recover"). Park the pools before a planned shutdown.
+- **A hand-started sync can write Git's replicas back.** Check the replicas after any manual sync: `docs/OPERATIONS.md` ("Resuming GPU-Backed Stages After Shutdown").
 - **From two workers to one, the MachineSet picks the Machine it deletes.** When one model must keep running, mark the other Machine for deletion first (`ocp-machine-management`).
 - **A serving change on a running one-GPU model deadlocks**: the new pod waits for a second GPU. Set replicas to zero, apply the change, set one (`docs/TROUBLESHOOTING.md#qwen-serving-change-never-finishes-rolling-out`).
 - **A parked Qwen makes OpenShift Lightspeed unready.** Switch its default model with `stages/040-governed-models-as-a-service/lightspeed/select-model.sh nemotron`, and back with `qwen` after the resume (`docs/TROUBLESHOOTING.md#lightspeed-api-unready-while-qwen-is-parked`).

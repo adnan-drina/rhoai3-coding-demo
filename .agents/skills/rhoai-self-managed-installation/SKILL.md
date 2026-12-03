@@ -93,8 +93,8 @@ oc get csv,installplan -n redhat-ods-operator
 - A CSV in `Succeeded` does not prove the DSC is ready. Check both.
 - Removing `DISABLE_DSC_CONFIG` lets the operator create a DSCI that GitOps
   must then adopt. Keep it while `010-rhoai-platform` owns the DSCI.
-- `check_operator_policy` also refuses a cluster whose cloud credential mode
-  is not the standard one (`RHOAI_OPERATOR_CREDENTIAL_MODE` in `env.example`).
+- The cloud credential mode `check_operator_policy` requires:
+  `docs/OPERATIONS.md` ("Prerequisites").
 - A channel only changes what OLM offers. A DSC patch that needs a new schema
   waits until the new CSV has succeeded.
 - Symptoms this repo met, in `docs/TROUBLESHOOTING.md`:
