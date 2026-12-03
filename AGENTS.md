@@ -78,7 +78,7 @@ Read documentation through the `red-hat-documentation` MCP server (`redhat_docs_
 
 ## Shared Skills
 
-Skills live in `.agents/skills/<name>/SKILL.md`. If your tool does not list them, read the file from disk when a task matches a name below. `maintain-rules-and-skills` says what belongs in a skill, an `AGENTS.md`, a hook or a README. The two Cursor subagent stubs in `.cursor/agents/` give a review or an inspection its own context window; each points at a shared skill.
+Skills live in `.agents/skills/<name>/SKILL.md`. If your tool does not list them, read the file from disk when a task matches a name below. `maintain-rules-and-skills` says what belongs in a skill, an `AGENTS.md`, a hook or a README.
 
 | Group | Prefix | Skills |
 |-------|--------|--------|

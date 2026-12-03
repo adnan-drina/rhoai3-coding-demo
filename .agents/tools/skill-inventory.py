@@ -447,7 +447,7 @@ class Inventory:
                 for link in hermes_links(text, h_tag):
                     self.add("HERMES-PIN", str(rel), f"{link}: link Hermes docs at tag {h_tag}")
             self.guidance_refs(str(rel), text)
-        for extra in (Path(".agents/README.md"), *sorted((self.root / ".cursor/agents").glob("*.md"))):
+        for extra in (Path(".agents/README.md"),):
             path = self.root / extra
             if path.is_file():
                 for m in LOCAL_PATH_RE.finditer(path.read_text(encoding="utf-8", errors="replace")):

@@ -2,7 +2,7 @@
 name: agentskills-authoring
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   skill-group: "Agent Skills Standard"
 description: >
   Use when writing or editing a SKILL.md under .agents/skills/: its
@@ -99,7 +99,7 @@ The full gate list for a harness change is in `maintain-rules-and-skills` ("Chan
 - `check-doc-links.py` reports `SKILL-SIZE` for product skills only. Count the lines of any other skill yourself.
 - A path in `SKILL.md` that starts with `gitops/`, `stages/`, `scripts/`, `docs/` or `.agents/` must exist, or the inventory reports `DEAD-PATH`. A script of the skill itself is written with its full repo path, because a path that begins with `scripts/` is read as the repo's own folder. A placeholder (`NNN`, `<name>`, a glob) is skipped.
 - A backticked name with a product prefix or `project-` on a line that contains the word "skill" is read as a skill reference. `check-doc-links.py` reports `MISSING-SKILL` when no such folder exists. The exceptions are listed under `skill_reference_ignore` in `.agents/references/red-hat-doc-map.yaml`.
-- A renamed or removed skill is still named elsewhere. Run `git grep` for the name: the root `AGENTS.md` table, the doc map routes, the scoped `AGENTS.md` files, the stubs in `.cursor/agents/`, other skills, READMEs and `docs/`. Change them in the same commit.
+- A renamed or removed skill is still named elsewhere. Run `git grep` for the name: the root `AGENTS.md` table, the doc map routes, the scoped `AGENTS.md` files, other skills, READMEs and `docs/`. Change them in the same commit.
 
 ## Related skills
 

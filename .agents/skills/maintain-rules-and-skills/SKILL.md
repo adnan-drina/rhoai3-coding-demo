@@ -2,12 +2,12 @@
 name: maintain-rules-and-skills
 metadata:
   author: rhoai3-coding-demo
-  version: 4.0.0
+  version: 4.1.0
   skill-group: "Project Structure"
 description: >
   Decide where a piece of agent guidance belongs and create, change, audit or
-  remove it: root or scoped AGENTS.md, skill, hook, subagent stub, MCP server,
-  checker or doc map route. Use when changing anything under .agents/, an
+  remove it: root or scoped AGENTS.md, skill, hook, MCP server, checker or doc
+  map route. Use when changing anything under .agents/, an
   AGENTS.md or a tool bridge.
 ---
 
@@ -38,7 +38,7 @@ Ask in this order. Stop at the first yes.
 3. **Does an agent need it on most tasks, in any directory, and is a miss costly?** A line in root `AGENTS.md`.
 4. **Does it constrain every change under one directory?** That directory's `AGENTS.md`.
 5. **Is it what an agent needs to change or operate one capability this repo deploys, or to carry out one repeatable task?** A skill.
-6. **Does the task need its own context window?** A subagent stub that points at a skill.
+6. **Does the task need its own context window?** No file: the agent runs the skill in a subagent of its own tool.
 7. **Is it authoritative data that lives outside the repo?** An MCP server.
 8. **Is it for people: why, what, how, a walkthrough, a runbook, a symptom and its recovery?** A component README, a stage README or `docs/`.
 9. **Is it open work or a known gap with a removal condition?** A `BACKLOG.md` entry.
@@ -76,7 +76,7 @@ Ask in this order. Stop at the first yes.
 - *Create when:* a wrong action is costly or cannot be undone, and a script can decide from the command or the file alone. A hook that blocks is wired for every tool in the same commit.
 - *Remove when:* it only reminds; its output does not reach the agent on the wired event; or it needs judgement.
 
-**Subagent stub** gives a task its own context window: large output, or a read-only review. It holds a description, a model, a read-only flag and one line that points at the skill. Remove it when it carries instructions of its own or its skill is gone.
+**Subagent** files are not tracked. A subagent definition lives in one tool's folder and carries instructions there, so it splits the harness by tool. A task that needs its own context window (large output, a read-only review) is a skill the agent runs in a subagent of its own tool.
 
 **MCP server** gives access to authoritative data outside the repo that changes without us. Its tool descriptions cost context in every session. Add one only when agents must read a source the repo should not copy and the configuration holds no secret.
 
