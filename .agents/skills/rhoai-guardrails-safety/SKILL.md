@@ -78,8 +78,8 @@ candidate's in `gitops/stages/050-model-evaluation/050-model-qualification/READM
   small adds refusals the guard never judged.
 - Why no guardrail stands in front of the coding agents:
   `gitops/stages/050-model-evaluation/050-model-qualification/README.md` ("Candidate guardrail", "Guardrail scope").
-- The MaaS gateway answers TLS only for its listener hostnames, and the `NemoGuardrails` CR has no `hostAliases`. A
-  guardrail reaches MaaS through the public hostname, not through the gateway's internal Service.
+- Why a guardrail reaches MaaS through the public hostname, not the gateway's internal Service:
+  `gitops/stages/040-governed-models-as-a-service/040-genai-studio/README.md` ("How", "Guardrail path to MaaS").
 - The server shipped with 3.5.2 (nemoguardrails 0.24) fails a chat request that carries `stop`
   (`got multiple values for keyword argument 'stop'`) and answers it with HTTP 200 and the text
   `Internal server error`. Garak sends `stop` by default, so the pipeline sets `suppressed_params` in the benchmark

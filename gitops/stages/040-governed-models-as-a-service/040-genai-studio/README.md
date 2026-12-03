@@ -182,6 +182,13 @@ judge. A renewed key reaches the guardrail pod only when it restarts. Where a pl
 dashboard's `nemoguardrails`, `deploy.sh` adopts it after checking that it is untracked, unowned and carries the
 dashboard label.
 
+**Guardrail path to MaaS.** The guardrail calls its judge at the gateway's public `api` hostname: the endpoint Job
+reads the listener hostname and renders it into `base_url`. The gateway answers TLS and matches routes only for its
+listener hostnames, and the in-cluster Service `maas-gateway-internal` is usable only by a pod that maps the hostname
+to it with a `hostAlias`, as the workspaces do (`040-gateway-governance` README, "In-cluster path"). No NemoGuardrails
+resource in Git sets `hostAliases`, and the 3.5 CR was observed to have no such field (not re-checked from Git), so a
+guardrail reaches MaaS through the public hostname.
+
 **Workaround: OGX status refresh.** The OGX module controller (`opendatahub-ogx-operator`, RHOAI 3.5.3) sets
 `Degraded` on `default-ogx` from the health of every `OGXServer`, but only when it reconciles `default-ogx`: it watches
 the component CR and its own Deployments, ConfigMaps, Services and RBAC, not `OGXServer` (its start-up log lists the
