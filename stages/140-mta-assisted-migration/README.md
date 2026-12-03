@@ -62,7 +62,7 @@ The template takes a Java application built with Maven that packages as a runnab
 - **Migration Toolkit for Applications Core** 8.3.3, **MTA Java** 8.3.3 and **Language Support for Java by Red Hat**. This is the documented install of the core extension with one language extension.
 - The Java language server in Standard mode, which MTA Java needs to provide its analysis. Wait for **Java: Ready** in the status bar (about half a minute): until then the MTA view reports that no analysis providers are registered.
 
-The workspace settings that make this work live in the repository's `.code-workspace` file: `java.server.launchMode: Standard`, `mta-core.analyzerPath` pointing at the analyzer baked into the image, `mta-core.genai.enabled: true` and `mta-core.genai.agentMode: true`. The devfile connects Developer Lightspeed to the model (next step).
+The workspace settings that make this work live in the repository's `.code-workspace` file: `java.server.launchMode: Standard`, `mta-core.analyzerPath` pointing at the analyzer baked into the image, `mta-core.genai.enabled: true` and `mta-core.genai.agentMode: true`. The 8.3 guide names the analyzer setting `mta-vscode-extension.analyzerPath` (References, "Installing the analyzer RPC binary"); this workspace installs MTA Core without the extension pack and sets `mta-core.analyzerPath`, which `validate.sh` checks. The devfile connects Developer Lightspeed to the model (next step).
 
 ---
 
