@@ -59,7 +59,7 @@ description: >
    No entry: read `BACKLOG.md` ("Workarounds still required", "Known limitations"), then the known issues in the release notes. For product behaviour, read the product skill of the area (Shared Skills table in root `AGENTS.md`).
 5. For a read-only inspection, stop here. Report per component: state, the evidence, and what was not checked.
 6. Make the smallest fix in Git, publish it, run the stage `deploy.sh`, then rerun `validate.sh`. `deploy.sh` refuses while the stage source in the checkout differs from the published branch.
-7. Record what was learned. A new symptom becomes an entry in `docs/TROUBLESHOOTING.md`, in the format that file defines. A product workaround also becomes a `BACKLOG.md` entry that says what it does, why, which files hold it and when it can go; a comment in the code points to the entry. When a workaround goes, remove its entry and put the validating evidence in the commit message.
+7. Record what was learned. A new symptom becomes an entry in `docs/TROUBLESHOOTING.md`, in the format that file defines. A product workaround also becomes a `BACKLOG.md` entry, written and removed as its section "Workarounds still required" says.
 8. If one cycle does not resolve it, stop. Report what was tried, the exact errors, what could not be validated and the next checks.
 
 ## Pitfalls
@@ -71,7 +71,7 @@ description: >
 | `050-model-qualification` is Suspended | By design: Git keeps its models stopped. | `gitops/stages/050-model-evaluation/050-model-qualification/README.md` |
 | A Stage 060 Application is OutOfSync after a change | By design, until the stage script syncs it. | `gitops/AGENTS.md` ("Applications") |
 | Synced at the new commit, but the change is not on the cluster | A stale render in Argo CD. | `docs/TROUBLESHOOTING.md#argo-cd-reports-synced-but-new-manifests-are-missing`, `docs/TROUBLESHOOTING.md#argo-cd-reports-synced-but-the-cluster-has-stale-manifests` |
-| A manifest never reaches the cluster and no gate fails | No `kustomization.yaml` lists the file. `scripts/validate-stage-flow.sh` does not detect an unlisted file: compare the directory with `resources:`. | the component directory |
+| A manifest never reaches the cluster and no gate fails | No `kustomization.yaml` lists the file: compare the directory with `resources:` (`gitops/AGENTS.md`, "Layout"). | the component directory |
 | A sync finished in seconds and an enablement Job never ran | A hand-started sync skipped the hooks. | `docs/TROUBLESHOOTING.md#manually-triggered-sync-finishes-in-seconds-and-skips-hooks` |
 | A sync waits on a hook Job | The Job waits on state that never arrives. | `docs/TROUBLESHOOTING.md#argo-cd-operation-stuck-on-a-hook-job` |
 | A delegated field lost its live value after a hand-started sync | The sync did not carry the Application's sync options. | `docs/TROUBLESHOOTING.md#application-outofsync-on-delegated-configmaps-or-playground-mcp-entries-vanish` |
