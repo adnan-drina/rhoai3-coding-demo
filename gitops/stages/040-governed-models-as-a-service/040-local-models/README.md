@@ -74,7 +74,7 @@ arguments stay the same, so clients and subscriptions do not change.
 
 | Kind | Name | Namespace | Purpose |
 |---|---|---|---|
-| PrometheusRule | `vllm-serving-health` | `internal-models` | Recording rules for p95 time to first token, p95 inter-token latency, KV cache use. Alerts `VLLMHighTimeToFirstToken` (p95 > 2 s for 10 min), `VLLMRequestQueueBacklog` (> 8 waiting for 10 min), `VLLMKVCachePressure` (> 90% for 10 min), `VLLMModelServingDown` (no metrics for 15 min, severity `info`) (wave 20) |
+| PrometheusRule | `vllm-serving-health` | `internal-models` | Recording rules for p95 time to first token, p95 inter-token latency, KV cache use. Alerts `VLLMHighTimeToFirstToken` (p95 > 2 s for 10 min), `VLLMRequestQueueBacklog` (> 8 waiting for 10 min), `VLLMKVCachePressure` (> 90% for 10 min), `VLLMModelServingDown` (no metrics for 15 min, severity `info`: it also fires while a model is parked or the GPU nodes are scaled to zero, so it is not a page) (wave 20) |
 | RoleBinding | `rhoai-demo-monitoring-rules-view` | `internal-models` | ClusterRole `monitoring-rules-view` for Groups `rhoai-developers` and `rhods-admins` (wave 20) |
 
 ### Objects not in Git
@@ -98,8 +98,11 @@ a compatibility deployment, not a Red Hat validated model (see `BACKLOG.md`, "RH
 
 **Runtime.** No image override: the OpenShift AI operator supplies the supported vLLM image. The manifest sets
 `command` and the full `args` list. A custom `args` list replaces the platform default list [1, chapter 8], so the
-manifest repeats the TLS arguments (`--ssl-certfile`, `--ssl-keyfile`, `--enable-ssl-refresh`). Non-default arguments
-and their reasons:
+manifest repeats the TLS arguments (`--ssl-certfile`, `--ssl-keyfile`, `--enable-ssl-refresh`). Owning the list has
+two consequences. A default argument that a later OpenShift AI release adds is not picked up until it is copied into
+the manifest, so compare the list with the platform default after an upgrade. And dropping the TLS arguments breaks
+the probes, which use HTTPS. Both are this repository's reading of the manifest, not statements of the guide.
+Non-default arguments and their reasons:
 
 | Argument | Reason |
 |---|---|

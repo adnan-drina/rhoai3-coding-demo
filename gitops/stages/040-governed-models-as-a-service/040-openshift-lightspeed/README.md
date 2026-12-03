@@ -83,8 +83,9 @@ selected).
 | Trusted CA | `additionalCAConfigMapRef` for a provider behind a private CA [1] | Not set: the MaaS gateway certificate is publicly trusted | Aligned |
 | Multiple providers | Several providers, one default [1] | `qwen-maas` default, `nemotron-maas` fallback, provisioner's `Azure` kept | Aligned |
 | Provider failover | Not offered: one default provider; the OLSConfig has no fallback field [1] | Default moved by `select-model.sh` through the Argo CD Application | Gap: manual switch |
+| Autonomous agents | Minimum version OpenShift Container Platform 5.0 ("System constraints, security, and requirements", supported deployment configurations) [1] | The OLSConfig keeps the provisioner's `agenticConsole` replica; the demo configures no agents and the cluster is OpenShift 4.22 | Not used. On 4.22 the agentic console stays unready with reason `UnsupportedOCPVersion` (observed on the cluster, not re-checked from Git). That is not a fault |
 | Documentation version | Red Hat publishes "2.0" since 2026-11-12 | Installed operator 2.0.1; links on "2.0", the doc map's version; fields used exist in the installed CRD | Aligned |
 
 ## References
 
-1. Configure, "Creating the credentials secret" and "Creating the Lightspeed custom resource file", Red Hat OpenShift Lightspeed 1.0. https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index
+1. Configure, "Creating the credentials secret" and "Creating the Lightspeed custom resource file", Red Hat OpenShift Lightspeed 2.0. https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index

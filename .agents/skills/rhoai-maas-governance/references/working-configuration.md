@@ -16,9 +16,8 @@ start with `stages/` or `scripts/`.
 - Keep the Service and the StatefulSet of `040-maas-database/` in the same
   sync wave. Otherwise Argo CD waits for Service endpoints that the
   StatefulSet has not created yet.
-- Keep the database outside a Kueue-managed namespace. `models-as-a-service`
-  carries the Kueue label; the database namespace must not
-  (`040-maas-database/database-namespace.yaml`).
+- The database stays outside a Kueue-managed namespace:
+  `040-maas-database/README.md` ("How", "Database namespace and Kueue").
 
 ## Gateway and validation
 
@@ -26,11 +25,8 @@ start with `stages/` or `scripts/`.
   list do not prove inference. Acceptance is `validate.sh --functional`.
 - Validate the source CR status and a real request, not the names of the
   generated policies and filters; see `rhcl-configure`.
-- A request that fails after exactly the default load balancer idle time,
-  with no error from the model, is the idle timeout. The Gateway sets a longer
-  one in `spec.infrastructure.annotations` of
-  `040-gateway-governance/gateway/gateway.yaml`; keep it for long silent
-  streams.
+- The tell of the load balancer idle timeout:
+  `040-gateway-governance/README.md` ("How", "Load balancer idle timeout").
 - A Connectivity Link update can change the generated Wasm or AuthConfig
   schemas. Rerun the functional validation before raising a minimum in
   `OPERATOR_POLICY` in `scripts/lib.sh`; see `rhcl-install`.

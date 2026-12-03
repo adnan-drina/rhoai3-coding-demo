@@ -71,7 +71,7 @@ New minor:
 ## Pitfalls
 
 - `openshift-operators` is shared: one InstallPlan there can carry the whole Kuadrant family together with another operator. Never approve a foreign InstallPlan by hand. `check_operator_policy` stops the deploy while another owner's Manual Subscription sits in that namespace.
-- On a running cluster a channel change that is only in the checkout stops `deploy.sh`: `check_operator_policy` refuses a live Subscription whose channel differs (`Existing selected operator has incompatible source/channel scope`). Patching the live Subscription does not help, because self-heal restores the channel of the tracked branch. That is why the minor update merges first.
+- Why a minor update merges before the sync, and why a live patch does not help: `gitops/stages/040-governed-models-as-a-service/040-maas-operators/README.md` ("How", "Updating Connectivity Link").
 - Start that sync with `scripts/stage-apps.sh sync`, never with a hand-written `operation.sync`: the script carries each Application's own sync options.
 - Do not remove `config.resources` from the `rhcl-operator` Subscription. With the operator's shipped limits the manager was throttled below its probe timeout and restarted, and new policies are not enforced while it is down: `docs/TROUBLESHOOTING.md#kuadrant-operator-controller-restarts-until-probes-time-out`. The CSV patch in that runbook dates from 1.3.5; the Subscription `config` replaced it.
 - `spec.observability.enable: false` removes the monitors the operator made; the usage views then go empty. Short gaps with the switch on are the operator re-creating the Limitador PodMonitor: `docs/TROUBLESHOOTING.md#usage-dashboard-shows-zeros-or-gaps-limitador-podmonitor-churn`.

@@ -76,7 +76,7 @@ Component `040-openshift-lightspeed`: one OLSConfig and the Job that keeps its M
 - A provider type fixes the request shape, and the OLSConfig has no switch for it. `rhoai_vllm` always sends `top_p` (0.95) and `frequency_penalty` (1.03); `openai` calls the Responses API. Probe a candidate model through MaaS with that shape before adding it; the component README records a model that failed both.
 - With Qwen, questions and the cluster resources Lightspeed reads stay on the cluster. With Nemotron selected they go to an external provider through MaaS ([Data flow][dataflow]). Feedback and transcript collection is the provisioner's setting: [Disabling data collection][datacollection].
 - Git adds no Lightspeed role bindings. Access is not open to every authenticated user: read the [RBAC framework][rbac] before announcing Lightspeed to workshop users.
-- The OLSConfig keeps the provisioner's `agenticConsole` replica. Autonomous agents need OpenShift 5.0 ([Deploying autonomous agents][agentic]); on OpenShift 4.22 that console stays unready with `UnsupportedOCPVersion`. It is not a fault, and the demo configures no agents.
+- An unready `agenticConsole` on OpenShift 4.22 is not a fault ([Deploying autonomous agents][agentic]): `gitops/stages/040-governed-models-as-a-service/040-openshift-lightspeed/README.md` (alignment table, "Autonomous agents").
 
 ## Official documentation
 

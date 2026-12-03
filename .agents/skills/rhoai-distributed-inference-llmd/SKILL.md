@@ -81,10 +81,10 @@ Paths without a directory are in `gitops/stages/040-governed-models-as-a-service
   into `internal-models` (`docs/TROUBLESHOOTING.md#qwen-calls-through-maas-hang-then-return-503`).
 - Services with a custom scheduler config keep it on upgrade ([scheduler upgrade][sched-upgrade]).
   The inline config here gets no new defaults; revisit it before adding a replica.
-- Owning the full `args` list means upgrade-time default arguments are not picked up, and dropping
-  the TLS args breaks the HTTPS probes. This is a repo observation: the guide only says that
-  `VLLM_ADDITIONAL_ARGS` merges with the system defaults ([Configure vLLM args][vllm-args]) and that
-  a custom `--disable-access-log-for-endpoints` list replaces the default filter
+- What owning the full `args` list costs at an upgrade, and why the TLS args stay:
+  `gitops/stages/040-governed-models-as-a-service/040-local-models/README.md` ("How", "Runtime"). The guide
+  itself says only that `VLLM_ADDITIONAL_ARGS` merges with the system defaults ([Configure vLLM args][vllm-args])
+  and that a custom `--disable-access-log-for-endpoints` list replaces the default filter
   ([Endpoint log filtering][log-filter]).
 - Any serving change on a one-GPU model rolls out with `maxSurge` and deadlocks on a full GPU
   queue; adding `spec.tracing` to a running model is such a change. Restart through the replica
@@ -95,8 +95,8 @@ Paths without a directory are in `gitops/stages/040-governed-models-as-a-service
   (`docs/TROUBLESHOOTING.md#model-shows-starting-in-the-rhoai-console-but-its-pod-is-ready`).
 - FP8 on this GPU needs the `VLLM_USE_DEEP_GEMM` setting of the component
   (`docs/TROUBLESHOOTING.md#qwen-38-fp8-crashes-at-startup-on-rtx-pro-6000-unknown-recipe`).
-- `VLLMModelServingDown` has severity `info`: it also fires while a model is parked or the GPU
-  nodes are scaled to zero.
+- `VLLMModelServingDown` while a model is parked:
+  `gitops/stages/040-governed-models-as-a-service/040-local-models/README.md` ("What", monitoring table).
 - Kueue `Workload` creation for `LLMInferenceService` is not a documented integration. Treat a
   missing Workload as a warning (`docs/TROUBLESHOOTING.md#private-models-do-not-produce-kueue-workloads`).
 - The checkpoints are not Red Hat validated models; a successful load proves compatibility only

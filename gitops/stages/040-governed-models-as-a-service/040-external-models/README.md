@@ -104,6 +104,9 @@ separate custom endpoint for it. API clients send `max_completion_tokens` and, f
 `https://integrate.api.nvidia.com/v1` [4], so it is registered as `provider: openai` with that endpoint, and `targetModel`
 maps the client name `nemotron-3-ultra-550b-a55b` to NVIDIA's `nvidia/nemotron-3-ultra-550b-a55b`.
 
+**Names.** An `ExternalModel` name must be DNS-safe: the external-model controller names the HTTPRoute after it. The
+provider's own model id goes into `targetModel`, which is why Nemotron's `nvidia/` prefix is there and not in the name.
+
 **Tenant.** External models work only in the default MaaS tenant [1]; this demo uses only the default tenant.
 
 **Cluster-specific values.** None. The `MaaSModelRef` endpoint resolves to the Gateway `api` hostname that `deploy.sh`

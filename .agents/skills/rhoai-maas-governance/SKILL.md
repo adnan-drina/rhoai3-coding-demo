@@ -87,17 +87,16 @@ Paths without a leading `gitops/` or `stages/` are in `gitops/stages/040-governe
   no quotas, no metering, only llm-d authentication ([Select Gateway using YAML][gwyaml]).
 - A Gateway ref without `sectionName` attaches the model to every listener that admits its
   namespace; see `rhoai-distributed-inference-llmd`.
-- `deploy.sh` patches hostnames by position. Reordering or removing a listener without the script
-  list puts a hostname on the wrong listener; a removed listener can also stay on the live Gateway
-  (`docs/TROUBLESHOOTING.md#a-listener-or-list-entry-removed-from-git-stays-on-the-live-resource`).
+- `deploy.sh` patches listener hostnames by position; adding, reordering or removing a listener:
+  `gitops/stages/040-governed-models-as-a-service/040-gateway-governance/README.md` ("How", "Cluster-specific hostnames").
 - Priority selects the subscription only when a key is created without naming one: the key takes
   the highest-priority subscription its owner matches ([Priority levels][prio]). That is why
   personal priorities are the highest.
 - The guide (3.5) links a "Publish a model using YAML" section that is not published. The YAML is
   `spec.modelRef` with `kind` and `name`, in the model's namespace, as the `*-maas-modelref.yaml`
   files show.
-- `ExternalModel` names must be DNS-safe because the controller derives routes from them; the
-  provider's model id goes into `targetModel`.
+- `ExternalModel` names and `targetModel`:
+  `gitops/stages/040-governed-models-as-a-service/040-external-models/README.md` ("How", "Names").
 - `ExternalProvider` and `ExternalModel` are in the API group `inference.opendatahub.io`, the
   MaaS kinds in `maas.opendatahub.io`. Check a field with `oc explain`.
 - Do not author the deprecated `Tenant` ([Multi-tenancy][tenancy]).
