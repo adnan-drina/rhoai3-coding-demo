@@ -51,7 +51,7 @@ What follows from the table:
 | Blocking hook wired for one tool only | none | `HOOK-PARITY` | A guard that one tool skips is not a guard |
 | `.claude/skills` is not a link to `.agents/skills` | none | `SKILLS-LINK` | Without it Claude Code lists no shared skill, and says nothing |
 
-A limit constant in the script that is above the value here is a ratchet: it records the measured size while a refactor is under way. Lower it in the commit that shrinks the text. Never raise one.
+The constants in the script equal the values here. A limit changes here and in the script in one commit.
 
 At the tightest published budget (8,000 characters) a tool keeps every name and drops the least-used descriptions. So the name must say the capability, and the first sentence of a description must work alone.
 

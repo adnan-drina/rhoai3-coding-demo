@@ -40,9 +40,8 @@ files under gitops/ and stages/, and the hook wiring files, and reports:
   SKILLS-LINK     .claude/skills is not a symbolic link to .agents/skills
                   (Claude Code scans .claude/skills only)
 
-The budgets come from the maintain-rules-and-skills skill. LOCAL-PATH and
-VERSION-COPY are report-only until the harness refactor has cleared the
-existing findings.
+The limits come from the maintain-rules-and-skills skill
+(references/loading-and-budgets.md). ORPHAN and COPIED-MIN are report-only.
 
 Default exit status is 1 when a finding is not report-only; --report always
 exits 0. --csv PATH writes one row per skill (generated on demand, not
@@ -68,20 +67,16 @@ SKILLS = Path(".agents/skills")
 RULES = Path(".agents/rules")
 CLAUDE_SKILLS = Path(".claude/skills")
 AGENTS = Path("AGENTS.md")
-REPORT_ONLY = {"ORPHAN", "COPIED-MIN",
-               # Until the harness refactor has cleared the existing findings:
-               "LOCAL-PATH", "VERSION-COPY"}
-# Budgets from the maintain-rules-and-skills skill. A value above the guide's
-# budget (named in the comment) is a ratchet: it records the measured size
-# while a refactor is under way. Lower it in the commit that shrinks the text;
-# never raise one.
+REPORT_ONLY = {"ORPHAN", "COPIED-MIN"}
+# Limits from the maintain-rules-and-skills skill (references/loading-and-budgets.md).
+# A limit changes there and here in one commit.
 ROOT_MAX_LINES = 150
 ROOT_MAX_CHARS = 12000
 SCOPED_MAX_LINES = 120
 STAGE_SCOPED_MAX_LINES = 60   # stages/<stage>/AGENTS.md
 SCOPED_MAX_FILES = 4
-DESC_MAX_CHARS = 300          # guide: 300
-DESC_TOTAL_MAX_CHARS = 16000  # guide: 16000
+DESC_MAX_CHARS = 300
+DESC_TOTAL_MAX_CHARS = 16000
 SCOPED_TOPS = ("gitops", "stages")
 SCOPED_SKIP = "scaffold-repo"  # a scaffold's AGENTS.md is a deliverable, not harness text
 RUN_REF_RE = re.compile(r"\b\d{6}Z[A-Z]{0,2}\b|\bE-\d{8}T\d{6}Z[A-Z]*|\bdest-\d+\b")

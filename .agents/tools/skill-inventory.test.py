@@ -299,7 +299,7 @@ class BudgetTest(unittest.TestCase):
             (".agents/skills/project-one/references/notes.md", "dest-4"),
             ("AGENTS.md", "122315ZO"), ("stages/130-x/AGENTS.md", "dest-10")])
         self.assertEqual(self.findings("LOCAL-PATH"), [("AGENTS.md", "/Users/someone")])
-        self.assertNotIn("RUN-REF", inv.REPORT_ONLY)
+        self.assertEqual(inv.REPORT_ONLY & {"RUN-REF", "LOCAL-PATH", "VERSION-COPY"}, set())
 
     def test_version_copy(self):
         self.write("AGENTS.md", (self.root / "AGENTS.md").read_text()
