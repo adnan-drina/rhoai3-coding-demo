@@ -35,6 +35,16 @@ TAS: persistent signing services; signed delivery remains to be qualified
 - Reused: the existing Keycloak service, NooBaa, MaaS and internal image registry. Stage 060 remains the owner of the installed Agent Sandbox controller.
 - Source, delivery configuration and shared platform configuration have separate permissions. GitLab runs without a second container registry or GitLab runners; Tekton is the build engine.
 
+## Demo
+
+Open Developer Hub from the application menu of the OpenShift console and sign in as `ai-developer`. Sign-in goes through the Keycloak `platform` realm, so the account is the one used for OpenShift.
+
+In the catalog, open the **Coolstore Inventory Service** component. Its page brings the state of the project into one place: Topology and Kubernetes views of the workload, the Tekton pipeline runs on the CI tab, the Argo CD deployment on the CD tab and the platform documentation on the Docs tab. The catalog also lists the service's API, the `coolstore` system and the private code model that MaaS serves.
+
+**Self-service** offers two templates: **New Quarkus app**, used in Stage 120, and **Migrate with MTA**, used in Stage 140. Each creates a private GitLab repository and asks the platform to enroll it; enrollment gives the project its namespace, pipeline and Argo CD application. The application launcher in the header links to SonarQube, Dev Spaces and GitLab.
+
+Notice what a developer cannot do: register or delete catalog entities, or add a template. Entities and templates come only from the reviewed platform catalog. For general navigation of the portal, see [Navigate Red Hat Developer Hub on your first day](https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/navigate_red_hat_developer_hub_on_your_first_day/index#overview-of-the-onboarding-workflow_purpose-and-structure-of-rhdh).
+
 ## What This Stage Adds
 
 - **Shared platform sign-in.** OpenShift AI, Dev Spaces and Argo CD retain their native OpenShift login. Developer Hub, GitLab, MTA and TAS retain their application identities in the `platform` realm, which delegates directly to the existing base `sso` realm. SonarQube uses its supported SAML integration directly with that base realm. The retained application realm preserves existing subjects, memberships and roles; it does not introduce another SSO deployment or password store.

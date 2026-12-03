@@ -76,8 +76,8 @@ ROOT_MAX_CHARS = 12000
 SCOPED_MAX_LINES = 120
 STAGE_SCOPED_MAX_LINES = 60   # stages/<stage>/AGENTS.md
 SCOPED_MAX_FILES = 4
-DESC_MAX_CHARS = 887          # guide: 300
-DESC_TOTAL_MAX_CHARS = 22092  # guide: 16000
+DESC_MAX_CHARS = 300          # guide: 300
+DESC_TOTAL_MAX_CHARS = 16000  # guide: 16000
 SCOPED_TOPS = ("gitops", "stages")
 SCOPED_SKIP = "scaffold-repo"  # a scaffold's AGENTS.md is a deliverable, not harness text
 RUN_REF_RE = re.compile(r"\b\d{6}Z[A-Z]{0,2}\b|\bE-\d{8}T\d{6}Z[A-Z]*|\bdest-\d+\b")
@@ -91,11 +91,6 @@ HOOK_SCRIPT_RE = re.compile(r"\.agents/hooks/[A-Za-z0-9_.-]+")
 # Events on which a hook can stop the action (Cursor names, then Claude Code and Codex names).
 BLOCKING_EVENTS = {"beforeShellExecution", "beforeMCPExecution", "beforeReadFile", "beforeSubmitPrompt",
                    "preToolUse", "PreToolUse", "UserPromptSubmit", "PermissionRequest"}
-# (file, path) pairs that name a path in some other repository, not this one.
-DEAD_PATH_IGNORE = {
-    # TechDocs layout of a catalog component repository (mkdocs.yml + docs/).
-    (".agents/skills/rhdh-techdocs/SKILL.md", "docs/index.md"),
-}
 # Repo-relative paths worth checking: they start with a top-level entry.
 PATH_RE = re.compile(
     r"(?<![\w./-])((?:gitops|stages|scripts|docs|\.agents)/[A-Za-z0-9_./-]+"
@@ -331,8 +326,7 @@ class Inventory:
         dead = []
         for raw in PATH_RE.findall(text):
             path = clean_path(raw)
-            if (path and (str(rel), path) not in DEAD_PATH_IGNORE
-                    and not self.exists(path) and path not in dead):
+            if path and not self.exists(path) and path not in dead:
                 dead.append(path)
         return dead
 

@@ -2165,7 +2165,7 @@ products:
         routes:
           - book: about_red_hat_developer_hub
             status: active
-            skill: rhdh-about
+            skill: rhdh-configure
             sections:
               - understanding-internal-developer-platforms_about-rhdh
               - key-features
@@ -2185,7 +2185,7 @@ products:
         routes:
           - book: red_hat_developer_hub_release_notes
             status: active
-            skill: rhdh-upgrade
+            skill: rhdh-install-ocp
             sections:
               - new-features-and-enhancements
               - technology-preview-features
@@ -2209,7 +2209,7 @@ products:
         routes:
           - book: setting_up_and_configuring_your_first_red_hat_developer_hub_instance
             status: active
-            skill: rhdh-about
+            skill: rhdh-configure
             sections:
               - checklist-to-run-your-first-rhdh-instance-in-production_setting-up-and-configuring-your-first-red-hat-developer-hub-instance
               - install-the-rhdh-operator_setting-up-and-configuring-your-first-red-hat-developer-hub-instance
@@ -2225,7 +2225,7 @@ products:
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: navigate_red_hat_developer_hub_on_your_first_day
             status: active
-            skill: rhdh-getting-started-navigate
+            skill: rhdh-develop
             sections:
               - overview-of-the-onboarding-workflow_purpose-and-structure-of-rhdh
               - log-in-and-verify-your-profile
@@ -2303,7 +2303,7 @@ products:
         routes:
           - book: upgrading_red_hat_developer_hub
             status: active
-            skill: rhdh-upgrade
+            skill: rhdh-install-ocp
             sections:
               - upgrade-the-rhdh-operator_upgrade-rhdh
               - upgrade-the-rhdh-helm-chart_upgrade-rhdh
@@ -2336,7 +2336,7 @@ products:
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: customizing_red_hat_developer_hub
             status: active
-            skill: rhdh-customize
+            skill: rhdh-configure
             sections:
               - customize-your-rhdh-title_customizing-rhdh
               - customize-your-rhdh-base-url_customizing-rhdh
@@ -2356,7 +2356,7 @@ products:
             reviewed: { version: "1.10", date: 2026-10-15, note: "guide does not say whether a custom global-header mountPoints list replaces or merges with the default; replace is a live repo observation (2026-07-14); chapter anchors 4-16 and 18 come from the body headings, not the TOC" }
           - book: techdocs_for_red_hat_developer_hub
             status: active
-            skill: rhdh-techdocs
+            skill: rhdh-develop
             sections:
               - about-techdocs_techdocs-for-rhdh
               - configure-techdocs_techdocs-for-rhdh
@@ -2390,7 +2390,7 @@ products:
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: authorization_in_red_hat_developer_hub
             status: active
-            skill: rhdh-authorization
+            skill: rhdh-authentication
             sections:
               - role-based-access-control-in-rhdh_authorization-in-rhdh
               - enable-and-give-access-to-the-role-based-access-control-rbac-feature_authorization-in-rhdh
@@ -2413,16 +2413,14 @@ products:
         description: Git providers, Developer Lightspeed AI, MCP server tools, and OpenShift AI Connector.
         routes:
           - book: integrating_red_hat_developer_hub_with_your_git_provider
-            status: active
-            skill: rhdh-git-integration
+            status: not-deployed
             sections:
               - integrate-with-gitlab_integrate-with-github
               - bulk-importing-from-gitlab_integrate-with-gitlab
               - integrate-with-github_integrating-rhdh-with-your-git-provider
-            reviewed: { version: "1.10", date: 2026-10-15, note: "GitLab discovery keys branch and entityFilename are not documented in the 1.10 guide; the skill also links authentication-book anchors share-secrets-with-gitlab_share-a-secret-with-your-identity-provider, import-users-and-groups-from-gitlab_import-users-and-groups-from-your-identity-provider and troubleshoot-catalog-provider-errors_troubleshoot-authentication-issues" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; Bulk Import is off, GitLab integration and discovery are app-config in gitops/stages/070-advanced-app-platform/070-rhdh" }
           - book: interacting_with_red_hat_developer_lightspeed_for_red_hat_developer_hub
-            status: active
-            skill: rhdh-configure
+            status: not-deployed
             sections:
               - chat-assistance-with_interacting-with-developer-lightspeed-for-rhdh
               - architecture-for-your-ai-backend-deployment_interacting-with-developer-lightspeed-for-rhdh
@@ -2437,7 +2435,7 @@ products:
               - vllm-model-integration-for-high-throughput-inference_appendix-llm-requirements
               - openai-model-integration-for-your-deployment_appendix-llm-requirements
               - appendix-manage-user-data-security_get-ai-assisted-help-for-your-development-tasks
-            reviewed: { version: "1.10", date: 2026-10-15, note: "1.10 states no support level for the chat assistant (Notebooks are Developer Preview); sidecar injection when unconfigured is implied by the disable section, not checked live" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; lightspeed flavour disabled in 070-rhdh/rhdh-instance/backstage.yaml; rhdh-configure keeps only the disable link. Review: sidecar injection when unconfigured is implied by the disable section, not checked live" }
           - book: interacting_with_model_context_protocol_tools_for_red_hat_developer_hub
             status: not-deployed
             sections:
@@ -2476,7 +2474,7 @@ products:
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: manage_and_consume_technical_documentation_within_red_hat_developer_hub
             status: active
-            skill: rhdh-techdocs
+            skill: rhdh-develop
             sections:
               - add-documentation-to-techdocs-for-your-project_manage-and-consume-technical-documentation-within-rhdh
               - import-documentation-into-techdocs-from-a-remote-repository_add-documentation-to-techdocs-for-your-project
@@ -2520,7 +2518,7 @@ products:
             reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; Backstage CR sets no spec.monitoring (070-rhdh README Not deployed)" }
           - book: telemetry_data_collection_and_analysis
             status: active
-            skill: rhdh-telemetry
+            skill: rhdh-dynamic-plugins-configure
             sections:
               - telemetry-data-collection-and-analysis_telemetry-data-collection-and-analysis
               - disable-telemetry-data-collection-in-rhdh_telemetry-data-collection-and-analysis
@@ -2576,7 +2574,7 @@ products:
             reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; repo fact in 070-rhdh README Not deployed" }
           - book: installing_and_viewing_plugins_in_red_hat_developer_hub
             status: active
-            skill: rhdh-dynamic-plugins-install
+            skill: rhdh-dynamic-plugins-configure
             sections:
               - install-dynamic-plugins-with-the-rhdh-operator_install-dynamic-plugins-in-rhdh
               - dynamic-plugins-dependency-management_install-dynamic-plugins-in-rhdh
@@ -2603,7 +2601,7 @@ products:
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: dynamic_plugins_reference
             status: active
-            skill: rhdh-dynamic-plugins-install
+            skill: rhdh-dynamic-plugins-configure
             sections:
               - preinstalled-dynamic-plugins_dynamic-plugins-reference
               - ga-plugins_dynamic-plugins-reference
@@ -2633,8 +2631,7 @@ products:
         description: Helm Chart configuration values, parameters, and customization options.
         routes:
           - book: helm_chart_configuration_reference
-            status: active
-            skill: rhdh-configure
+            status: not-deployed
             sections:
               - display-a-complete-list-of-helm-chart-values-with-helm-cli_helm-chart-configuration-reference
               - root-namespace-value_helm-chart-configuration-reference
@@ -2645,7 +2642,7 @@ products:
               - upstream-namespace-values_helm-chart-configuration-reference
               - additional-upstream-chart-values_helm-chart-configuration-reference
               - helm-chart-orchestrator-infrastructure-reference_helm-chart-config-reference
-            reviewed: { version: "1.10", date: 2026-10-15, note: "the repo installs with the Operator; rhdh-configure maps Helm keys to Operator objects" }
+            reviewed: { version: "1.10", date: 2026-10-15, note: "not deployed; Operator install only, see gitops/stages/070-advanced-app-platform/070-rhdh/rhdh-operator" }
 
   rhcl:
     name: Red Hat Connectivity Link
