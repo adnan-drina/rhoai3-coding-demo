@@ -38,7 +38,7 @@ Commits: conventional format `type(scope): description` — types are `feat`, `f
 Use the most specific validation available.
 
 ```bash
-for script in scripts/{platform,demo,shared}/*.sh stages/*/*.sh; do bash -n "$script" || exit; done
+for script in scripts/*.sh stages/*/*.sh; do bash -n "$script" || exit; done
 scripts/validate-stage-flow.sh
 ```
 
@@ -55,6 +55,7 @@ For stage changes with a live cluster:
 ./stages/110-ai-assisted-development/validate.sh
 ./stages/120-ai-agentic-development/validate.sh
 ./stages/130-ai-autonomous-migration/validate.sh
+./stages/140-mta-assisted-migration/validate.sh
 ```
 
 If live validation is not possible, say: "Not validated against a live OpenShift cluster. Static review only."
