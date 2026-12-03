@@ -25,8 +25,8 @@ form one prerequisite set, so they share one Application with one subfolder per 
 The trace roles are needed because the RHOAI-generated `TempoMonolithic` runs in `openshift` multitenancy mode with
 tenant `redhat-ods-monitoring`. Tempo's gateway authorizes each request against a virtual resource: API group
 `tempo.grafana.com`, resource = tenant name, resource name `traces`. It uses `get` for reads [2] and `create` for writes
-(upstream) [3]. The comment in `tempo-traces-writer-role.yaml` records that the RHOAI collector RBAC does not include
-the write grant.
+("Configuring the write permissions for tenants" [6]; upstream shows the same [3]). The comment in
+`tempo-traces-writer-role.yaml` records that the RHOAI collector RBAC does not include the write grant.
 
 ## What
 
@@ -106,7 +106,7 @@ oc get clusterrolebinding rhoai-monitoring-traces-writer rhoai-monitoring-traces
 | OpenTelemetry install | Namespace with the cluster-monitoring label, OperatorGroup with only `upgradeStrategy`, Subscription `opentelemetry-product` `stable` Automatic [5] | Same, except the OperatorGroup name is `opentelemetry-product` instead of `openshift-opentelemetry-operator` | Aligned (name only) |
 | Tempo install | Namespace with the cluster-monitoring label, OperatorGroup with no targets, `tempo-product` `stable` Automatic [6] | Same | Aligned |
 | Trace read RBAC | ClusterRole `get` on `tempo.grafana.com` tenant `traces` [2] | Reader role bound to `rhods-admins` | Aligned (narrower subject) |
-| Trace write RBAC | Not in the Red Hat 3.11 docs; upstream shows `create` on the tenant `traces` [3] | Writer role bound to the RHOAI collector service account | Deviation (justified: fills a gap in the generated RHOAI collector RBAC; upstream-backed) |
+| Trace write RBAC | ClusterRole `create` on `tempo.grafana.com` tenant `traces`, bound to the collector service account ("Configuring the write permissions for tenants") [6]; upstream shows the same [3] | Writer role bound to the RHOAI collector service account | Aligned (the repository adds the documented role, because the generated RHOAI collector RBAC does not include it) |
 | Version pinning | Rolling `stable` channel in the guides | Rolling channel with Automatic approval; the minor/minimum check runs at deploy and validate time only, so OLM may update unattended between runs (accepted for the demo) | Aligned |
 
 ## References
@@ -116,5 +116,5 @@ oc get clusterrolebinding rhoai-monitoring-traces-writer rhoai-monitoring-traces
 3. Tempo Operator, Multitenancy: RBAC for writing data (upstream). Grafana Tempo documentation. https://grafana.com/docs/tempo/latest/setup/operator/multitenancy/
 4. Installing Red Hat OpenShift Cluster Observability Operator, Installing the Cluster Observability Operator in the web console. Cluster Observability Operator 1-latest (no 1.5-specific page is published). https://docs.redhat.com/en/documentation/red_hat_openshift_cluster_observability_operator/1-latest/html-single/installing_red_hat_openshift_cluster_observability_operator/index
 5. Installing Red Hat build of OpenTelemetry (CLI). Red Hat build of OpenTelemetry 3.11. https://docs.redhat.com/en/documentation/red_hat_build_of_opentelemetry/3.11/html/installing_red_hat_build_of_opentelemetry/install-otel
-6. Installing distributed tracing, Tempo Operator (CLI). Red Hat OpenShift distributed tracing platform 3.11. https://docs.redhat.com/en/documentation/red_hat_openshift_distributed_tracing_platform/3.11/html/installing_distributed_tracing/distr-tracing-tempo-installing
+6. Installing distributed tracing, Tempo Operator (CLI) and "Configuring the write permissions for tenants". Red Hat OpenShift distributed tracing platform 3.11. https://docs.redhat.com/en/documentation/red_hat_openshift_distributed_tracing_platform/3.11/html/installing_distributed_tracing/distr-tracing-tempo-installing
 7. Cluster Observability Operator release notes (1.5.3). Cluster Observability Operator 1-latest. https://docs.redhat.com/en/documentation/red_hat_openshift_cluster_observability_operator/1-latest/html/red_hat_openshift_cluster_observability_operator_release_notes

@@ -41,7 +41,7 @@ Application with `Prune=false,Delete=false` on every data object. It belongs to 
 | NetworkPolicy | `mlflow-postgresql` | `redhat-ods-applications` | Ingress to 5432 only from pods in the same namespace. Wave 12, retained. |
 | ObjectBucketClaim | `rhoai-mlflow-artifacts` | `redhat-ods-applications` | Fixed bucket name so the MLflow CR can reference it. Wave 12, retained. |
 | ConfigMap | `mlflow-service-ca` | `redhat-ods-applications` | Service CA bundle injection target (`inject-cabundle`), used to trust the ODF S3 service. Wave 12, retained. |
-| MLflow | `mlflow` | cluster | Wave 20, retained. PostgreSQL backend from a Secret, proxied S3 artifacts, CA bundle, one replica and worker, automatic schema migration. |
+| MLflow | `mlflow` | cluster | Wave 20, retained. PostgreSQL backend from a Secret, proxied S3 artifacts, CA bundle, one replica with two workers, automatic schema migration. |
 
 ### `enablement/`
 
@@ -100,7 +100,8 @@ The dashboard patch refuses to merge with a foreign `globalMLflowNamespaces` val
   mlflow-service-ca` lets the server verify that service certificate, and the validator checks `MLFLOW_S3_IGNORE_TLS` is
   `false`.
 - `migration.mode: Automatic` upgrades the database schema when the image changes.
-- One replica and one worker: demo sizing.
+- One replica: demo sizing. Two workers, so that one slow request (a trace scan, a batch of feedback writes) cannot
+  hold up the health probes and get the single pod restarted.
 
 **Database transport.** The URI uses `sslmode=disable` (written by `stages/010-openshift-ai-platform-foundation/deploy.sh`). The NetworkPolicy keeps the
 port inside `redhat-ods-applications`, but every pod in that namespace may connect.

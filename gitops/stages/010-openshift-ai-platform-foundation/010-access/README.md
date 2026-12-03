@@ -9,7 +9,7 @@ deploy workloads into it.
 | | |
 |---|---|
 | Argo CD Application | `010-access` ([manifest](../../../applications/010-access.yaml)) |
-| Deployed by | [`stages/010-openshift-ai-platform-foundation/deploy.sh`](../../../../stages/010-openshift-ai-platform-foundation/deploy.sh) (deploy-order 3). Group membership comes from [`stages/010-openshift-ai-platform-foundation/deploy.sh`](../../../../stages/010-openshift-ai-platform-foundation/deploy.sh), a separate manual step |
+| Deployed by | [`stages/010-openshift-ai-platform-foundation/deploy.sh`](../../../../stages/010-openshift-ai-platform-foundation/deploy.sh) (deploy-order 3). The same script then creates a missing persona account and sets the group membership (its Step 5) |
 | Validated by | [`validate.sh`](../../../../stages/010-openshift-ai-platform-foundation/validate.sh) (project label, `rhods-admins-admin` binding, persona group membership, optional persona `can-i` checks) |
 | Sync | Automated, prune and self-heal; `CreateNamespace`, `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences`; Server-Side Diff via annotation; `ignoreDifferences` on the Group's `/users` and one Namespace label |
 | Depends on | `010-rhoai-platform` (the `Auth` CR names `rhoai-developers` and creates `rhods-admins`) |
@@ -41,7 +41,7 @@ Not in Git:
 |---|---|
 | Group `rhods-admins` | RHOAI operator (from the `Auth` CR); membership from `stages/010-openshift-ai-platform-foundation/deploy.sh` |
 | Group `rhoai-developers` `users` | `stages/010-openshift-ai-platform-foundation/deploy.sh` (`oc adm groups add-users`) |
-| Identity provider and users | The cluster's existing OAuth provider; `stages/010-openshift-ai-platform-foundation/deploy.sh` changes neither |
+| Identity provider and users | The cluster's existing OAuth provider and its Keycloak realm `sso`. `stages/010-openshift-ai-platform-foundation/deploy.sh` changes neither the provider nor the realm settings. It creates a persona account that is missing in the realm, with its `.env` password (`AI_ADMIN_PASSWORD`, `AI_DEVELOPER_PASSWORD`), and never changes an existing account or its password |
 
 ## How
 

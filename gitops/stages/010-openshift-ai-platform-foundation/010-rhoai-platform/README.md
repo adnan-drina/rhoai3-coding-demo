@@ -84,7 +84,7 @@ patch. Two settings on the Application ensure this:
 
 `scripts/stage-apps.sh delegated 010 DataScienceCluster default-dsc --group datasciencecluster.opendatahub.io`
 reads the live Application and returns the delegated pointers. It returns nothing if `RespectIgnoreDifferences` is
-off. Stage 020 and Stage 030 `deploy.sh` assert that their pointers are delegated before they deploy.
+off. The `deploy.sh` of Stages 010 to 060 each assert that the pointers they depend on are delegated.
 `validate.sh` uses the same list: it requires `dashboard`/`workbenches` Managed and the 3.5 components that are not
 delegated (`sparkoperator`, `trainer`) Removed. Delegated fields and their runtime owners:
 
@@ -126,8 +126,9 @@ Values that differ from the documented defaults [2]:
 | `disableKueue` | `false` | `true` (Developer Preview) | Shows Kueue-backed hardware profiles and queues from Stage 020 |
 | `disableModelCatalog`, `disableModelRegistry` | `true` | `false` | Hidden until Stage 030 delivers the registry and catalogs (delegated) |
 | `modelAsService` | `false` | `true` (Technology Preview) | Hidden until Stage 040 delivers MaaS (delegated) |
+| `genAiStudio` | `false` | `true` | Hidden until Stage 040 delivers Gen AI studio (delegated) |
 
-`autorag`, `automl`, `agentsCatalog`, `genAiStudio` and `vLLMDeploymentOnMaaS` are set to `false`, their documented
+`autorag`, `automl`, `agentsCatalog` and `vLLMDeploymentOnMaaS` are set to `false`, their documented
 default. `observabilityDashboard` and `disableTracking` keep their defaults (`true`, `false`). Writing them down makes
 the intent visible and lets `validate.sh` check `observabilityDashboard`.
 
