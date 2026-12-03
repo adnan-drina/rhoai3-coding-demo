@@ -85,7 +85,7 @@ PRODUCT_VERSION_RE = re.compile(
     r"\b(?:RHOAI|OpenShift AI|OCP|OpenShift Container Platform|Dev Spaces|Pipelines|ODF|Data Foundation"
     r"|Connectivity Link|RHCL|MTA|Migration Toolkit for Applications|RHDH|Developer Hub|Lightspeed"
     r"|OpenShift GitOps|Hermes)\b[^|.;,\n]{0,24}?(?<![\w.-])v?\d+\.\d+(?:\.\d+)*(?![\w-])")
-HOOK_FILES = (Path(".cursor/hooks.json"), Path(".claude/settings.json"), Path(".codex/hooks.json"))
+HOOK_FILES = (Path(".claude/settings.json"), Path(".codex/hooks.json"))
 HOOK_SCRIPT_RE = re.compile(r"\.agents/hooks/[A-Za-z0-9_.-]+")
 # Events on which a hook can stop the action (Cursor names, then Claude Code and Codex names).
 BLOCKING_EVENTS = {"beforeShellExecution", "beforeMCPExecution", "beforeReadFile", "beforeSubmitPrompt",

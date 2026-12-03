@@ -1,6 +1,6 @@
 #!/bin/bash
 # After an agent edits a GitOps YAML file, run `kustomize build` on its component and tell the agent when it fails.
-# Wired after file edits: Claude Code PostToolUse (Edit|Write|MultiEdit) and Cursor postToolUse (Write).
+# Wired after file edits in .claude/settings.json: PostToolUse (Edit|Write|MultiEdit), which Cursor also runs.
 # Never blocks: the edit has already happened. Exit 0 with no output when there is nothing to say.
 
 input=$(cat)

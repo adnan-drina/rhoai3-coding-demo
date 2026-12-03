@@ -8,7 +8,7 @@ AGENTS.md forbids: a commit with -s/--signoff and a forced push to main.
 Reads the tool's hook payload (JSON with a "command" string anywhere in it)
 on stdin. A block prints the reason on stderr and exits 2, which Claude Code,
 Codex and Cursor all treat as "deny"; the JSON on stdout is Cursor's own shape.
-Wired in .claude/settings.json, .codex/hooks.json and .cursor/hooks.json.
+Wired in .claude/settings.json (Claude Code, and Cursor) and .codex/hooks.json.
 """
 
 import json

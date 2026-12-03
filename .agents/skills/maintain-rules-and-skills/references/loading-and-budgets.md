@@ -21,7 +21,7 @@ Read from each tool's documentation on 2026-12-02. Only the Claude Code column w
 | Root `AGENTS.md` | At session start, when no `CLAUDE.md` exists | Yes | Yes | Yes |
 | Nested `AGENTS.md` | When it reads a file in that directory | For files in that directory and below | Only from the repo root down to the start directory | Yes |
 | `.agents/skills/` | Only through `.claude/skills`, a tracked link to `../.agents/skills`. It scans no other project folder | Yes | Yes | Yes, per the GitHub documentation |
-| Hooks | `.claude/settings.json` | `.cursor/hooks.json`, and by default also the hooks in `.claude/settings.json` | `.codex/hooks.json` | The hooks in `.claude/settings.json` (a Preview feature) |
+| Hooks | `.claude/settings.json` | The hooks in `.claude/settings.json` (on by default; this repo has no `.cursor/hooks.json`) | `.codex/hooks.json` | The hooks in `.claude/settings.json` (a Preview feature) |
 | Subagent stubs | `.claude/agents/` | `.cursor/agents/` | `.codex/agents/` | Its own agent files |
 | MCP servers | `.mcp.json` | `.cursor/mcp.json` | The user's own `config.toml` only | `.mcp.json` |
 | Any other file under `.agents/` | Only when opened | Only when opened | Only when opened | Only when opened |
@@ -31,7 +31,7 @@ What follows from the table:
 - Root `AGENTS.md` is the only harness text every tool loads. Codex stops reading its instruction chain at 32 KiB.
 - No tool loads a plain Markdown rules directory. Path-scoped rules exist only in tool-specific forms. The shared path-scoped mechanism is the nested `AGENTS.md`.
 - An `AGENTS.md` inside a scaffold (`scaffold-repo/`) is a deliverable for the workspace agent, yet tools that load nested files read it as an instruction when an agent works beside it. Scoped files and root `AGENTS.md` say so.
-- A script wired in both `.cursor/hooks.json` and `.claude/settings.json` can run twice in Cursor. A blocking hook must be safe to run twice.
+- Cursor gets its hooks from `.claude/settings.json`. A `.cursor/hooks.json` would make each hook run twice there, so the repo has none. If Cursor's setting for hooks from other tools is off, Cursor runs no hook; `scripts/lib.sh` still checks the cluster inside every stage script.
 - `.claude/skills` is one link to the whole folder, so a new skill needs no second step. The Claude Code documentation describes a link per skill inside `.claude/skills/`; a link in place of the folder is not described and was not observed in a session. If Claude Code lists no shared skill, replace the link with a folder that holds one link per skill, and change the `SKILLS-LINK` check with it. A tool that reads both `.agents/skills/` and `.claude/skills/` can list a skill twice.
 
 ## Budgets and the checks that enforce them

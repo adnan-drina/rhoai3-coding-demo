@@ -1,6 +1,6 @@
 #!/bin/bash
 # Session start hook: report the cluster login so the agent knows which cluster the guard will compare against.
-# Wired in .cursor/hooks.json (sessionStart) and .claude/settings.json (SessionStart).
+# Wired in .claude/settings.json (SessionStart), which Cursor also runs.
 # Fail open. Never block the session. Drain stdin (the tool sends JSON).
 # No GNU timeout / bash 4 `wait -n` — those are missing on macOS /bin/bash 3.2.
 cat >/dev/null || true

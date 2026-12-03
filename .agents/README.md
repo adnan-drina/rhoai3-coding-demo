@@ -15,9 +15,9 @@ This directory contains tool-neutral shared agent guidance. It is the canonical 
 
 | Hook | Purpose | Wired in |
 |------|---------|----------|
-| `guard-openshift-command.py` | Block a mutating `oc`/`kubectl` command or a stage `deploy.sh` unless the logged-in API server is the one `.env` names. Block `git commit -s`/`--signoff` and a forced push to `main` | `.claude/settings.json` (PreToolUse, Bash), `.codex/hooks.json` (PreToolUse, Bash), `.cursor/hooks.json` (beforeShellExecution) |
-| `validate-yaml.sh` | Run `kustomize build` after an edit to a GitOps YAML file and tell the agent when it fails | `.claude/settings.json` (PostToolUse), `.cursor/hooks.json` (postToolUse) |
-| `session-init.sh` | Report the cluster login at session start | `.claude/settings.json` (SessionStart), `.cursor/hooks.json` (sessionStart) |
+| `guard-openshift-command.py` | Block a mutating `oc`/`kubectl` command or a stage `deploy.sh` unless the logged-in API server is the one `.env` names. Block `git commit -s`/`--signoff` and a forced push to `main` | `.claude/settings.json` (PreToolUse, Bash), `.codex/hooks.json` (PreToolUse, Bash) |
+| `validate-yaml.sh` | Run `kustomize build` after an edit to a GitOps YAML file and tell the agent when it fails | `.claude/settings.json` (PostToolUse) |
+| `session-init.sh` | Report the cluster login at session start | `.claude/settings.json` (SessionStart) |
 
 The guard reads `.env` from the checkout, or from the main checkout when the session runs in a linked Git worktree. A hook that blocks must be wired for every tool: `python3 .agents/tools/skill-inventory.py` fails with `HOOK-PARITY` otherwise.
 
@@ -28,7 +28,7 @@ Each tool directory tracks wiring only. Everything else in it is gitignored and 
 - `.claude/settings.json` holds the Claude Code hook wiring. VS Code Copilot reads the same hooks (a Preview feature).
 - `.claude/skills` is a link to `.agents/skills`, because Claude Code scans no other project folder for skills. `python3 .agents/tools/skill-inventory.py` fails with `SKILLS-LINK` when the link is missing.
 - `.codex/hooks.json` holds the Codex hook wiring. Codex runs a project hook only after you review and trust it once.
-- `.cursor/` holds `hooks.json` (event wiring) and `mcp.json` (shared MCP servers).
+- `.cursor/` holds only `mcp.json` (shared MCP servers). Cursor runs the hooks in `.claude/settings.json`.
 - `.mcp.json` (repo root) is the Claude Code project MCP config; it lists the same secret-free servers as `.cursor/mcp.json`.
 
 Cursor also loads the hooks in `.claude/settings.json` by default, so a hook can run twice there. Every hook here is safe to run twice.

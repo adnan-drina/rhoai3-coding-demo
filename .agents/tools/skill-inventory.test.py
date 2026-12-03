@@ -312,13 +312,12 @@ class BudgetTest(unittest.TestCase):
 
     def test_hook_parity(self):
         guard = ".agents/hooks/guard.py"
-        self.write(".cursor/hooks.json", '{"hooks": {"beforeShellExecution": [{"command": "python3 %s"}],'
-                                         ' "afterFileEdit": [{"command": ".agents/hooks/lint.sh"}]}}' % guard)
-        self.assertEqual([w for w, _ in self.findings("HOOK-PARITY")], [".claude/settings.json", ".codex/hooks.json"])
         nested = ('{"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": '
-                  '[{"type": "command", "command": "python3 %s"}]}]}}' % guard)
+                  '[{"type": "command", "command": "python3 %s"}]}],'
+                  ' "PostToolUse": [{"hooks": [{"type": "command", "command": ".agents/hooks/lint.sh"}]}]}}' % guard)
         self.write(".claude/settings.json", nested)
-        self.write(".codex/hooks.json", nested)
+        self.assertEqual([w for w, _ in self.findings("HOOK-PARITY")], [".codex/hooks.json"])
+        self.write(".codex/hooks.json", nested.replace(', "PostToolUse": [{"hooks": [{"type": "command", "command": ".agents/hooks/lint.sh"}]}]', ''))
         self.assertEqual(self.findings("HOOK-PARITY"), [])  # lint.sh does not block: one tool is enough
         self.write(".codex/hooks.json", "[]")
         self.assertIn((".codex/hooks.json", "not a JSON object with a hooks mapping"), self.findings("HOOK-PARITY"))

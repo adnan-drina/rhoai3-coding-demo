@@ -1,7 +1,6 @@
-"""Offline tests for the command guard: verb detection, the git checks, and the wiring of all three tools."""
+"""Offline tests for the command guard: verb detection, the git checks, and the wiring of Claude Code and Codex."""
 import importlib.util
 import json
-import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,8 +10,6 @@ spec = importlib.util.spec_from_file_location("guard", HERE / "guard-openshift-c
 guard = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(guard)
 REPO = HERE.parents[1]
-MATCHER = re.compile(json.loads((REPO / ".cursor/hooks.json").read_text())
-                     ["hooks"]["beforeShellExecution"][0]["matcher"])
 SCRIPT = ".agents/hooks/guard-openshift-command.py"
 
 MUTATING = [
@@ -37,7 +34,6 @@ class Guard(unittest.TestCase):
     def test_mutating_commands_with_global_options_are_detected(self):
         for command in MUTATING:
             self.assertTrue(guard.mutating_oc(command), command)
-            self.assertTrue(MATCHER.search(command), "Cursor matcher misses: " + command)
 
     def test_read_only_commands_pass(self):
         for command in READ_ONLY:
@@ -70,14 +66,12 @@ class GitGuard(unittest.TestCase):
     def test_signoff(self):
         for command in SIGNOFF:
             self.assertTrue(guard.git_signoff(command), command)
-            self.assertTrue(MATCHER.search(command), "Cursor matcher misses: " + command)
         for command in NO_SIGNOFF:
             self.assertFalse(guard.git_signoff(command), command)
 
     def test_forced_push_to_main(self):
         for command in FORCED_MAIN:
             self.assertTrue(guard.forced_push_to_main(command), command)
-            self.assertTrue(MATCHER.search(command), "Cursor matcher misses: " + command)
         for command in ("git push origin main", "git push --force origin feature/x",
                         "git push origin --delete old-branch", "git commit -m 'git push -f origin main'"):
             self.assertFalse(guard.forced_push_to_main(command, "main"), command)
@@ -102,11 +96,10 @@ class GuardSettings(unittest.TestCase):
 
 
 class Wiring(unittest.TestCase):
-    """The guard blocks, so every tool's wiring file must call it before a shell command runs."""
+    """The guard blocks, so every wiring file must call it before a shell command runs.
+    Cursor runs the hooks of .claude/settings.json and has no wiring file of its own."""
 
     def test_each_tool_runs_the_guard_before_shell_commands(self):
-        cursor = json.loads((REPO / ".cursor/hooks.json").read_text())["hooks"]["beforeShellExecution"]
-        self.assertIn(SCRIPT, cursor[0]["command"])
         for rel in (".claude/settings.json", ".codex/hooks.json"):
             groups = json.loads((REPO / rel).read_text())["hooks"]["PreToolUse"]
             commands = [h["command"] for g in groups if g.get("matcher") == "Bash" for h in g["hooks"]]
