@@ -116,7 +116,7 @@ oc get configmap gitlab-gitlab-chart-info -n gitlab-system -o jsonpath='{.data}'
 | OIDC | `discovery: true`; issuer equals the discovery base; `uid_field` defaults to `sub` [6] | Platform-realm issuer, discovery, `sub` | Aligned |
 | Dev Spaces GitLab OAuth | Callback `https://<devspaces>/api/oauth/callback`; scopes `api write_repository openid`; Confidential [14]; Secret `gitlab-oauth-config` with the documented labels and annotations [15] | Same, created by the hub | Aligned. The guide also asks to tick "Expire access tokens"; the API call does not set it explicitly (not verified) |
 | Argo CD account for Developer Hub | Declare local users in the Argo CD CR (`spec.localUsers`); the operator issues, stores and renews their API tokens; use `admin` only for initial setup [16], [17] | Stage 010 `argocd-instance.yaml` declares local user `rhdh` (2160h token, auto-renew) and its read-only `rhdh-reader` rules; the operator writes `openshift-gitops/rhdh-local-user`. The hub has no access to the admin password; `configure-argocd-reader.py` only checks the account and rules | Aligned |
-| Network isolation | Router traffic is admitted through the `policy-group.network.openshift.io/ingress` namespace label [17] | `platform-ingress` allows same namespace, router and monitoring | Aligned (ingress only; egress unchanged by design) |
+| Network isolation | Router traffic is admitted through the `policy-group.network.openshift.io/ingress` namespace label [18] | `platform-ingress` allows same namespace, router and monitoring | Aligned (ingress only; egress unchanged by design) |
 
 ## References
 
@@ -137,6 +137,6 @@ oc get configmap gitlab-gitlab-chart-info -n gitlab-system -o jsonpath='{.data}'
 15. Applying the GitLab-authorized application Secret, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/integrate-proc_applying_the_gitlab_authorized_application_secret
 16. User management, local users and admin account, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/operator-manual/user-management/
 17. Access control and user management, chapter 4 "Managing local users in Argo CD", Red Hat OpenShift GitOps 1.21. https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/html-single/access_control_and_user_management
-17. Network security, "Network policy", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/network_security/network-policy
+18. Network security, "Network policy", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/network_security/network-policy
 
 Repository: [Stage 070 README](../../../../stages/070-advanced-app-platform/README.md) · [Operations: GitLab release](../../../../docs/OPERATIONS.md#stage-070-gitlab-release) · [Troubleshooting: enrollment pending](../../../../docs/TROUBLESHOOTING.md#stage-070-gitlab-project-enrollment-is-pending)

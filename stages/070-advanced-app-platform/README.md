@@ -52,7 +52,7 @@ Notice what a developer cannot do: register or delete catalog entities, or add a
 - **Managed development.** Dev Spaces 3.31 uses one persistent volume per workspace, authenticated GitLab access, explicit source allowlists and retained migration worker identities. The MTA image contains verified 8.3 tools and editor extensions.
 - **Developer Hub 1.10.7.** Catalog, templates and TechDocs come from one pinned GitLab platform revision. Kubernetes, Topology, Tekton and Argo integrations make the project's delivery visible in the portal.
 - **GitOps delivery.** Pipelines 1.24 checks out an exact commit, builds/tests, enforces the SonarQube gate and pushes to the internal registry. Promotion writes the image digest into a platform-owned delivery repository and waits for Argo and the deployment to agree.
-- **Modernization with AI.** MTA 8.3.1 configures native Hub Agents through a Gateway and owner-bound MaaS subscription. The Developer Lightspeed proxy is separate; optional Solution Server is disabled pending its vendor dependency correction, with its database retained. OpenShift VPA sizes only the agentic controller memory without editing its operator-owned Deployment. Startup and inference are separate checks; [current qualification](../../BACKLOG.md#stage-070-live-qualification) records the controller startup recovery, deferred Solution Server defect and completed developer workflow. Models remain stopped until the operator authorizes validation.
+- **Modernization with AI.** MTA 8.3.3 configures native Hub Agents through a Gateway and owner-bound MaaS subscription. The Developer Lightspeed proxy is separate; optional Solution Server is disabled pending its vendor dependency correction, with its database retained. OpenShift VPA sizes only the agentic controller memory without editing its operator-owned Deployment. Startup and inference are separate checks; [current qualification](../../BACKLOG.md#stage-070-live-qualification) records the controller startup recovery, deferred Solution Server defect and completed developer workflow. Models remain stopped until the operator authorizes validation.
 - **Persistent shared services.** GitLab CE 19.4.2 and SonarQube Community Build 26.9 use dedicated PostgreSQL services. TAS 1.5.0 retains signing roots and service data. GitLab object storage uses six scoped NooBaa claims.
 
 The reference [OpenShift Developer Days project](https://github.com/rhpds/ocp-dev-days-rdshw-gitops) informs the integration patterns. Product versions, credential boundaries and deployment checks are reviewed independently. Chart-based services are rendered during authoring into ordinary checked-in resources; deployment uses Kustomize, with no Helm runtime.
@@ -73,6 +73,24 @@ Each component is its own Argo CD Application with its own folder and README. `d
 | 8 | [`070-rhdh`](../../gitops/stages/070-advanced-app-platform/070-rhdh/README.md) | Developer Hub, its generated catalog and templates |
 
 Application migration needs every component, including the full MTA stack.
+
+## What To Notice And Why It Matters
+
+A developer portal is different from a place where developers can change the platform. Show the **Coolstore Inventory Service** page, where one view holds the workload, its pipeline runs, its deployment and its documentation. Then show what `ai-developer` cannot do: register or delete a catalog entity, or add a template. Self-service stays inside what the platform team reviewed.
+
+A webhook can request a build of its own project; it cannot provision one. A template files an enrollment request, and the project's namespace, pipeline and Argo CD application come from reviewed platform code. Promotion writes an image digest into a platform-owned delivery repository only after the SonarQube gate passes, so what runs is what passed the gate.
+
+Developer coding happens in Dev Spaces workspaces, not in OpenShift AI workbenches. Workbenches are for notebook and data work (Stage 010). A workspace carries what a developer needs for delivery: governed model access through Models-as-a-Service, authenticated access to the private GitLab and the route into the project pipeline.
+
+A configured signing service is not signed delivery. Trusted Artifact Signer runs and has signed and verified a validation artifact, but the ordinary pipeline does not sign images yet. Say so when you show it.
+
+## How Red Hat And Open Source Make It Work
+
+Red Hat Developer Hub is the entry point. Its catalog and templates come from one reviewed platform repository in the private GitLab. A template creates a repository and requests enrollment; a platform coordinator answers with a namespace, a Tekton pipeline and an Argo CD application. OpenShift Dev Spaces opens that repository in a workspace that reaches models only through Models-as-a-Service.
+
+OpenShift Pipelines builds and tests an exact commit, SonarQube gates it, and OpenShift GitOps deploys the digest that promotion records. Migration Toolkit for Applications adds analysis and AI-assisted fixes; its Hub Agents and its Developer Lightspeed proxy call the same governed models. The existing Red Hat build of Keycloak brokers sign-in for the applications that keep their own identities.
+
+Support status differs by part. In MTA 8.3 the Developer Lightspeed proxy and the optional Solution Server are Technology Preview and the native Hub Agents are Developer Preview; the Solution Server stays disabled. GitLab CE and SonarQube Community Build are upstream components outside Red Hat product support. Image signing with Trusted Artifact Signer is not yet part of the ordinary pipeline.
 
 ## Trust Boundaries
 
@@ -95,6 +113,12 @@ The ordinary delivery contract requires a passing quality gate and an exact inte
 | Migration Toolkit for Applications | Analysis, Developer Lightspeed and migration services |
 | Red Hat build of Keycloak | Reused platform identity broker |
 | OpenShift / OpenShift Data Foundation | GitOps, registry, storage, RBAC and NooBaa |
+
+## Open Source Projects To Know
+
+GitLab CE hosts the private source repositories and the platform-owned delivery repositories. SonarQube Community Build is the quality gate of every project pipeline. Both have their own version and support boundaries, separate from Red Hat product support.
+
+The Red Hat products of this stage build on upstream projects whose resource kinds appear in the manifests: Backstage (Developer Hub), Eclipse Che (Dev Spaces), Tekton (OpenShift Pipelines), Argo CD (OpenShift GitOps), Konveyor (Migration Toolkit for Applications) and Sigstore (Trusted Artifact Signer).
 
 ## Deploy And Validate
 

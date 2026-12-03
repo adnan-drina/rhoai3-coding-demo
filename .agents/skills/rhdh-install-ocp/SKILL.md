@@ -57,7 +57,7 @@ Done when the installed CSV is the `startingCSV`, `validate.sh` passes and `pyth
 - With Manual approval nothing installs until the hook approves. A CSV that is not on the allowlist leaves the InstallPlan pending by design: the hook refuses it and the sync fails. Never approve an InstallPlan by hand.
 - Argo CD ignores `startingCSV` after installation (`ignoreDifferences` in `gitops/applications/070-rhdh.yaml`), so editing it alone does not move an installed operator: the allow-listed InstallPlan does. The same list ignores the OperatorGroup annotation `olm.providedAPIs`; drift there is no reason to resync.
 - An operator upgrade does not move the digest-pinned OCI plugins. Re-pin them in their own change.
-- For Developer Hub 1.10, the prerequisite in [Install the Operator][install-op] names OpenShift Container Platform 4.18 to 4.21, and the demo cluster runs a later version (`ocp` `docs_version` in `.agents/references/red-hat-doc-map.yaml`). The Life Cycle page that section links is the support authority and its content is not recorded in this repo: make no support claim for the combination without reading it.
+- The OpenShift versions the 1.10 install prerequisite names, against the cluster's: `gitops/stages/070-advanced-app-platform/070-rhdh/README.md` ("Alignment with official guidance", "OpenShift version"; [Install the Operator][install-op]). Make no support claim for the combination without reading the Life Cycle page.
 - A healthy portal with `070-rhdh` OutOfSync is an instance matter: `rhdh-configure`.
 
 ## Official documentation

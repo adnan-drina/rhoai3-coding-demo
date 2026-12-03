@@ -54,7 +54,7 @@ Stage 140 workspace (Stage 140 image, `migrate-with-mta`):
 |---|---|---|
 | The image holds Core and the Java extension only, not the extension pack, plus the analyzer RPC binary of the same version | `stages/140-mta-assisted-migration/workspace-image/Dockerfile`, `artifacts.lock.json` | [Install the extension][install], [Analyzer RPC binary][rpc] |
 | The settings are committed in the project's own `.code-workspace`: the `Standard` launch mode, the analyzer path, GenAI agent mode. No postStart command edits them | `migrate-with-mta/skeleton/.code-workspace` | [IDE settings][ide] |
-| Git sets the analyzer path as `mta-core.analyzerPath`, and the validator checks that name. The guide at the linked version names `mta-vscode-extension.analyzerPath` | same file, `stages/140-mta-assisted-migration/validate.sh` | [Analyzer RPC binary][rpc] |
+| Git sets the analyzer path as `mta-core.analyzerPath`, and the validator checks that name. How that differs from the guide: `stages/140-mta-assisted-migration/README.md` ("Step 4: Open the workspace") | same file, `stages/140-mta-assisted-migration/validate.sh` | [Analyzer RPC binary][rpc] |
 | The project repository is the only workspace folder and is writable | `migrate-with-mta/skeleton/devfile.yaml`, `.code-workspace` | — |
 | There is no Hub connection. Model access is agent mode on the developer's MaaS key (skill `mta-lightspeed`). The analysis profile is rendered for the target picked in the template | `migrate-with-mta/template.yaml`, `migrate-with-mta/skeleton/.konveyor/profiles/migration-target/profile.yaml` | [Profile settings][profiles] |
 
@@ -86,8 +86,8 @@ Stage 140 workspace (Stage 140 image, `migrate-with-mta`):
 - A postStart command that edits `/projects/.code-workspace` races Che Code, which writes that file after postStart on a first start. Commit the settings in the project's `.code-workspace` instead, as Stage 140 does.
 - MTA Core writes `.vscode/` under the first workspace folder. A read-only first folder stops it: `docs/TROUBLESHOOTING.md#mta-core-fails-to-start-with-erofs-on-the-first-folder`.
 - Without the analyzer path setting MTA Core downloads the analyzer on first use, which fails in a workspace: `docs/TROUBLESHOOTING.md#mta-extension-cannot-download-the-analyzer-http-500`. Do not rename the setting to the guide's name without a test in a workspace: which name the pinned MTA Core reads is not verified from Git.
-- The Stage 130 devfile sets `HUB_SOLUTION_SERVER_ENABLED=true` while the Hub's Solution Server is off. Solution Server features in the editor do not work.
-- No devfile reads the ConfigMap `mta-hub-config` that a `070-mta` hook publishes. Only the Stage 130 validator checks it. The workspace Hub URL is the catalog annotation.
+- The Stage 130 devfile's `HUB_SOLUTION_SERVER_ENABLED=true` against the disabled Solution Server: `gitops/stages/070-advanced-app-platform/070-mta/README.md` ("Alignment with official guidance", "Solution Server").
+- Where a workspace gets its Hub URL, and who reads ConfigMap `mta-hub-config`: `gitops/stages/070-advanced-app-platform/070-mta/README.md` (summary table, "Used by").
 - Keep Java 21 in both images, although the extension guide accepts JDK 17. The scaffold analysis script selects `JAVA_HOME_21` because the analyzer hangs on Java 17 (comment in its `mta-analyze-legacy.sh`).
 
 ## Official documentation

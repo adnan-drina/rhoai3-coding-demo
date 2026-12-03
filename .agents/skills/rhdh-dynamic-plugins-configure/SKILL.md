@@ -74,7 +74,7 @@ Done when the tab or card renders for `ai-developer` and `validate.sh` passes.
 
 - `caFile` in the cluster entry alone does not work: the portal's `global-agent` drops the Kubernetes plugin's own agent and, with it, the CA. The cluster CA must be in Node's trust store through `NODE_EXTRA_CA_CERTS` (`rhdh-instance/backstage.yaml`); never set `NODE_TLS_REJECT_UNAUTHORIZED=0`. Diagnosis: `docs/TROUBLESHOOTING.md#developer-hub-topologycikubernetes-tabs-show-problem-retrieving-kubernetes-objects`.
 - Telemetry is on by default, so removing the entry from Git turns telemetry back on. Read the ConfigMap, not a README, to know the state.
-- Adoption Insights has no entry in the ConfigMap, so it presumably runs with the product defaults ([Adoption Insights][adoption]). This is not checked live.
+- Adoption Insights, which has no entry in the ConfigMap: `gitops/stages/070-advanced-app-platform/070-rhdh/README.md` ("Not deployed", "Adoption Insights"; [Adoption Insights][adoption]).
 - At the linked product version (1.10), [Enable the Argo CD plugin][argocd] documents `argocd/app-selector` and `argocd/instance-name`. The repo's `argocd/app-name` is not documented there.
 - Keep both Argo CD halves Community: mixing with Roadie is "not recommended" ([Install and configure Argo CD][argocd-ch]). The Community package's own example, `ArgocdPage`, is not exported by this build (comment in the ConfigMap).
 - Tekton is an OCI package because its embedded wrapper was removed and support moved to Community ([Removed features][removed]). Do not switch it to a `./dynamic-plugins/dist` path.

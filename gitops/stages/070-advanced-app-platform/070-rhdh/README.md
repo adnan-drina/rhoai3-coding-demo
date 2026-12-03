@@ -101,6 +101,7 @@ oc get configmap catalog-runtime-rhdh -n rhdh -o jsonpath='{.metadata.annotation
 | Topic | Official guidance | This repository | Status |
 |---|---|---|---|
 | Operator install | Namespace `rhdh-operator`, channel `fast` or `fast-1.10`, all-namespaces mode [1] | Same; Manual approval with exact `startingCSV` | Aligned |
+| OpenShift version | The 1.10 install prerequisite names OpenShift Container Platform 4.18 to 4.21; the Developer Hub Life Cycle page is the authority for supported platforms [1] | The demo cluster runs a later OpenShift (the doc map's `ocp` version is 4.22) | Unverified (the Life Cycle page is not recorded in this repository: make no support claim for the combination without reading it) |
 | Configuration | Custom app config, dynamic plugins, extra files and env through the `Backstage` CR [6] | `appConfig`, `dynamicPluginsConfigMapName`, `extraFiles`, `extraEnvs` | Aligned |
 | Guest access | `auth.environment: production` disables guest login [3] | Set | Aligned |
 | User provisioning | Users must exist in the catalog; the Keycloak catalog provider imports them [3] | Three static User entities in `catalog/all.yaml` | Deviation (justified: the cluster administrator and two fixed demo personas) |
@@ -130,6 +131,7 @@ skill.
 | Air-gapped install | Connected cluster; Tekton and Argo CD plugins are digest-pinned OCI packages pulled from ghcr.io, which a disconnected variant would have to mirror |
 | Custom dynamic plugins | None built; bundled plugins plus digest-pinned packages from `rhdh-plugin-export-overlays` |
 | Orchestrator (serverless workflows) | Self-service is Software Templates and the scaffolder; no Orchestrator plugin, SonataFlow or OpenShift Serverless Logic |
+| Adoption Insights | Not configured and not used in the demo. The plugin is preinstalled and enabled by default [13], and `dynamic-plugins-rhdh` has no entry for it, so it presumably runs with the product defaults; this was not checked on a cluster |
 | Scorecards | No plugin; code quality is the SonarQube gate in each project's pipeline (`070-sonarqube/`) |
 | MCP tools, OpenShift AI connector (Developer Preview) | Not enabled; models are published through MaaS (Stage 040), not as catalog entities |
 | Argo CD notifications (preview book) | Argo CD state comes from the Argo CD plugins only |
@@ -151,5 +153,6 @@ skill.
 10. Network policy, 3.1.1.1 "Policy additivity" (`allow-from-router` example), OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/network_security/network-policy
 11. Telemetry data collection and analysis, "Disable telemetry data collection by using the Operator", Red Hat Developer Hub 1.10. https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/telemetry_data_collection_and_analysis/index#disable-telemetry-data-collection-using-the-operator_disable-telemetry-data-collection-in-rhdh
 12. Kubernetes plugin configuration, "Role Based Access Control", Backstage (upstream). https://backstage.io/docs/features/kubernetes/configuration
+13. Adoption Insights in Red Hat Developer Hub, chapter 1 "Adoption Insights overview", Red Hat Developer Hub 1.10. https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/adoption_insights_in_red_hat_developer_hub/index#adoption-insights-overview_adoption-insights-in-rhdh
 
 Repository: [Stage 070 README](../../../../stages/070-advanced-app-platform/README.md), [Application manifest](../../../applications/070-rhdh.yaml), [stage validator](../../../../stages/070-advanced-app-platform/validate.sh).

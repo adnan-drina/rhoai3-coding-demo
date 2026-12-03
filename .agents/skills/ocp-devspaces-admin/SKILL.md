@@ -65,11 +65,11 @@ Component `070-devspaces`: the operator, the CheCluster and the persona projects
 ## Pitfalls
 
 - All Subscriptions in `openshift-operators` resolve together. A Manual one there would hold the others' updates, so every Subscription the repo puts there is Automatic, and `check_operator_policy` refuses a foreign Manual Subscription in the namespace.
-- OLM creates the Subscription of the Dev Workspace Operator itself, under a generated name and on that operator's own channel. It is not in Git and is not a drift to fix. After a cluster upgrade a duplicate has a product repair: [Fix a duplicate DWO][dwofix].
+- The Dev Workspace Operator Subscription that is not in Git, and why it is no drift: `gitops/stages/070-advanced-app-platform/070-devspaces/README.md` ("How", "Dev Workspace Operator"; [Fix a duplicate DWO][dwofix]).
 - Applying the CheCluster before the operator webhook answers fails admission. Keep the wait hook's wave below the CheCluster's.
 - A per-user RWO claim cannot attach to two running workspaces; that is why the repo uses `per-workspace`. Symptom: `docs/TROUBLESHOOTING.md#factory-workspace-failedmount-while-coolstore-inventory-service-is-running`.
 - `gitServices.gitlab[].endpoint` is deprecated in favour of the Secret annotation ([CheCluster fields][fields]). `070-gitlab` sets both; keep both until the field is removed.
-- The Dev Spaces 3.31 release notes announce that from 3.32 new installations default to the internal Open VSX registry, `spec.components.openVSXRegistry` ([Deprecated features][deprecated]). The repo sets `openVSXURL` explicitly; re-check that choice at that upgrade.
+- The Open VSX default that changes in 3.32: `gitops/stages/070-advanced-app-platform/070-devspaces/README.md` ("Alignment with official guidance", "Extension registry"; [Deprecated features][deprecated]).
 - A running workspace keeps an expired GitLab token until it is stopped and opened again: `docs/TROUBLESHOOTING.md#stage-070-running-workspace-retains-an-expired-gitlab-credential`.
 - In a RoleBinding subject the user `kube:admin` is written base64-encoded with the prefix `b64:` (see `workspaces.yaml`). The plain name does not match.
 - Dev Spaces keeps the native OpenShift login. Only the application tools use the Keycloak `platform` realm: `docs/OPERATIONS.md#stage-070--identity-identity-component`.

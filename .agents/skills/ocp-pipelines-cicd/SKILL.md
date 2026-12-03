@@ -27,7 +27,7 @@ Component: `gitops/stages/070-advanced-app-platform/070-pipelines/` (Application
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| Plain Triggers per project, not Pipelines as Code: the platform, not the project repository, owns the pipeline. The enrollment reconciler renders `TriggerTemplate` `gitlab-push`, `EventListener` `gitlab` and Route `gitlab-webhook` | `gitlab/reconcile.py` (`trigger_resources`) | [Adding triggers][triggers], [Creating webhooks][webhooks] |
+| Plain Triggers per project, not Pipelines as Code (the reason: `gitops/stages/070-advanced-app-platform/070-pipelines/README.md`, "Why"). The enrollment reconciler renders `TriggerTemplate` `gitlab-push`, `EventListener` `gitlab` and Route `gitlab-webhook` | `gitlab/reconcile.py` (`trigger_resources`) | [Adding triggers][triggers], [Creating webhooks][webhooks] |
 | Event filter: the `gitlab` interceptor checks the `gitlab-webhook` token and the event type; then `cel` admits only the registered project and repository, the `main` branch and a full commit SHA | same | [Adding triggers][triggers]; CEL example in [GitHub interceptor][gh-filter] |
 | The webhook Route terminates TLS at the edge and redirects HTTP | same | [Secure connection with routes][el-tls] |
 | The PipelineRun name is built from the project id and the commit: a duplicate webhook delivery ends in AlreadyExists | `gitlab/reconcile.py` (`pipeline_run`) | [Running a pipeline][run] |
@@ -79,7 +79,7 @@ Component: `gitops/stages/070-advanced-app-platform/070-pipelines/` (Application
 - A repository that a template created does not prove that the webhook fired. Check the EventListener and the PipelineRun (`docs/TROUBLESHOOTING.md#pipelines-1226-template-publishes-but-provisioning-never-starts`).
 - Enrollment stays pending until the reconciler validates the issue: `docs/TROUBLESHOOTING.md#stage-070-gitlab-project-enrollment-is-pending`.
 - An evicted TaskRun on a node that also holds model images is node disk pressure: `docs/TROUBLESHOOTING.md#pipeline-or-workspace-pods-evicted-for-ephemeral-storage`.
-- A quota on a build namespace needs requests on every step, which the project Tasks do not set. Read [Quota alternatives][quota-alt] first.
+- A quota on a build namespace: `gitops/stages/070-advanced-app-platform/070-pipelines/README.md` ("How", "Step resources and quotas"; [Quota alternatives][quota-alt]).
 - Enabling Chains also needs signing secrets ([cosign key pair][cosign]). `BACKLOG.md` holds the item.
 - Two PVC workspaces in one run work only with the `coschedule` setting that `ocp-pipelines-install-config` owns.
 

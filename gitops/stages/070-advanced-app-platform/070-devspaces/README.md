@@ -75,6 +75,8 @@ Not in Git: the GitLab OAuth Secret `gitlab-oauth-config`, the CheCluster `gitSe
 
 **Installation.** The Subscription lives in `openshift-operators` (AllNamespaces) with `Automatic` approval on `stable`, as the 3.31 GitOps guide shows [1]. `check_operator_policy` in `scripts/lib.sh` (run by Stage 070 `deploy.sh`) refuses another channel or an offered version outside the qualified 3.31 line (minimum 3.31.0). The webhook-wait hook then holds the CheCluster until the operator, which runs in `openshift-operators`, answers admission calls; its Role there reads only the `devspaces-operator` Deployment and Service. Until 2026-10-15 the Subscription lived in `openshift-devspaces` with Manual approval and its own approver hook; `docs/OPERATIONS.md` records the move.
 
+**Dev Workspace Operator.** Git declares one Subscription, `devspaces`. The Dev Workspace Operator is its dependency: OLM creates that Subscription itself, under a generated name and on that operator's own channel (observed on the cluster, not re-checked from Git). It is not in Git and is not a drift to fix. A duplicate after a cluster upgrade has a product repair [14].
+
 **CheCluster choices** (field reference [3]):
 
 - `storage.pvcStrategy: per-workspace`, 20 Gi on `gp3-csi`, with `persistUserHome.enabled: true`. One volume per workspace lets factory workspaces run beside `coolstore-inventory-service` without sharing an RWO claim.
@@ -135,6 +137,7 @@ oc get devworkspace -n wksp-ai-developer
 | Tooling image | Use the release's UDI | `udi-rhel9:3.29.1` digest under Dev Spaces 3.31 | Gap: image two minors behind the operator |
 | Least privilege | `get`/`list` on Secrets reveals them; workload creators inherit namespace SA rights [10] | Provisioner SA outside the workspace namespace; key reader by name; key and Sonar writers namespace-wide | Partly aligned (namespace-wide Secret writers remain) |
 | API egress | AdminNetworkPolicy `nodes` peer for host-network destinations [11] | `workspace-allow-kapi-egress` to control-plane nodes, TCP 6443 | Aligned |
+| Extension registry | `pluginRegistry.openVSXURL` names an alternative registry [15]. From 3.32 new installations default to the internal Open VSX registry (`spec.components.openVSXRegistry`), and the embedded plugin registry is removed in 3.34 [16] | `openVSXURL: https://open-vsx.org`, set explicitly | Aligned on 3.31; re-check the choice at the 3.32 upgrade |
 
 ## References
 
@@ -151,3 +154,6 @@ oc get devworkspace -n wksp-ai-developer
 11. Admin network policy, 2.4 "Egress nodes and networks peer for AdminNetworkPolicy", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/network_security/admin-network-policy
 12. Sync Options (`Replace`, `Force`, `RespectIgnoreDifferences`), Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
 13. [Stage 070 README](../../../../stages/070-advanced-app-platform/README.md)
+14. Repair the Dev Workspace Operator after an upgrade (duplicate installation), Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/upgrade-proc_repairing_devworkspace_operator
+15. Configure the Open VSX registry URL, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/extend-proc_configuring_open_vsx_registry_url
+16. Deprecated features, Red Hat OpenShift Dev Spaces 3.31 release notes. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/whats_new-ref_deprecated_functionalities
