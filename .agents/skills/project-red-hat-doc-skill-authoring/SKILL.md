@@ -2,132 +2,98 @@
 name: project-red-hat-doc-skill-authoring
 metadata:
   author: rhoai3-coding-demo
-  version: 2.1.0
+  version: 3.0.0
   skill-group: "Project Structure"
 description: >
-  Create, update, or convert a Red Hat product skill (rhoai-*, ocp-*,
-  ocp-devspaces-*, ocp-lightspeed-*, ocp-pipelines-*, odf-*, rhcl-*, rhdh-*,
-  mta-*) under the thin-skill contract: repo decisions with
-  manifest paths, repo procedure, pitfalls, and links to versioned official
-  sections, with versions and provenance in .agents/references/red-hat-doc-map.yaml.
-  Use when adding a product skill, converting a family away from copied
-  documentation, upgrading a product's documentation version, adding a doc-map
-  route, or deciding which family a Red Hat source belongs to. Do NOT use for
-  live cluster deployment or troubleshooting (use the stage validate scripts
-  and rhoai-troubleshoot), or as product authority by itself.
+  Use when creating, changing, merging or removing a Red Hat product skill,
+  adding or re-pointing a route in .agents/references/red-hat-doc-map.yaml,
+  deciding whether a deployed component gets its own skill, or moving a
+  product to a new documentation version.
 ---
 
-# Red Hat Doc Skill Authoring
+# Author a Red Hat product skill
 
-Product skills in this repo are thin. They hold what an agent cannot get from
-Red Hat documentation — this repo's decisions, procedures and pitfalls — and
-link to the official sections for everything else. The single version and
-routing registry is `.agents/references/red-hat-doc-map.yaml`; the checker is
-`.agents/tools/check-doc-links.py`.
+A product skill is the one place an agent reads before it changes a component this repo deploys. It holds the repo's decisions, procedure and pitfalls, and links the official sections for everything the product documentation explains. `.agents/references/red-hat-doc-map.yaml` (the map) holds each product's documentation version, the Git pin it must equal, and the routes from books to skills. `.agents/tools/check-doc-links.py` (the checker) enforces what a script can decide. The format rules common to every skill are in `agentskills-authoring`.
 
-## Contract (binding for new or updated product skills)
+## What gets a skill
 
-- `SKILL.md` only, under ~150 lines. `references/` only for repo-owned
-  material (working configuration, repo patterns); never copied product text.
-- No `official-doc-extraction.md`, no `source-capture.md`. Provenance goes into
-  the map route: `sections` (anchor ids) and `reviewed: {version, date}`.
-- Frontmatter `metadata.product` (map key). No version in frontmatter or
-  headings: the version lives once in the map and in each link URL, and the
-  checker refuses a `metadata.docs-version` copy.
-- Body sections, in this order: When to use; Repo decisions (table: decision,
-  path under `gitops/` or `scripts/`, official section link); Procedure (repo
-  commands and validation); Pitfalls; Official documentation (table of
-  versioned links with anchors); Related skills.
-- Links use `docs_url_template` with the map's `docs_version`; never `/latest/`
-  or another version. Link sections (`#anchor`), not whole books, when a
-  section exists.
-- Short quotations are allowed only for names a decision depends on (field,
-  API version, channel, command). Do not paraphrase procedures, tables, or
-  examples from the docs.
+The rule is in `maintain-rules-and-skills`, `references/loading-and-budgets.md` ("Skill granularity and descriptions"). Applied to products:
 
-Why linking, not copying: Red Hat documentation is licensed CC BY-SA 3.0
-(attribution and share-alike apply to copies and adaptations; see
-docs.redhat.com/legal-notice). Copies also go stale silently on every product
-release. Links plus repo decisions keep the repo's own license choice open and
-make a version bump a checkable worklist. Not legal advice.
+- One skill per component the repo deploys: normally one Argo CD component under `gitops/stages/`, or the components that change together. Never one skill per documentation book or chapter.
+- A book is a route. Several books route to the one skill that owns the component.
+- A capability the repo does not deploy gets no skill. Its route has `status: not-deployed`, no `skill` field, and a one-line `note` with the one repo fact. Adopting the capability is a stage change that adds the skill and sets the route to `active`.
+- A request that starts from a documentation chapter (a URL or a title) is a change to the skill of the component that chapter configures. Find the route of its book, re-point a URL of another version to the map's version, and extend that skill. Create a skill only when the repo deploys a component that no skill owns.
 
-## Workflow
+## Contract
 
-1. Find the product and route in the map. Use the routed skill when one
-   exists; add a route (with `sections`) when a new book or skill is needed.
-2. Check the pin: the map's `docs_version` must equal the Git pin it names
-   (Subscription channel, `startingCSV`, or operator policy). If the Git pin
-   moved, update the map first.
-3. Collect the repo facts: manifests, component README ("Why/What/How",
-   "Alignment with official guidance"), `docs/TROUBLESHOOTING.md`, and the
-   stage validate scripts. Repo facts are the skill's content.
-4. Read the official sections of `docs_version` that each decision depends on.
-   Prefer the Red Hat Documentation MCP (`redhat_docs_search` to find the
-   section, `redhat_docs_fetch` to read it as markdown); check that the fetched
-   page is the `docs_version` book before relying on it. Without the MCP use a
-   browser or WebFetch; docs.redhat.com may answer 403/429/503 to
-   automated clients: then say in the skill or the map route note what could
-   not be verified. Never invent a field, channel, version, or anchor.
-5. Write `SKILL.md` from `examples/component-skill-outline.md`. Each kept
-   product claim must be verified against `docs_version` and linked.
-6. When converting, classify each old extraction item (see
-   `references/extraction-rules.md`): delete generic behavior and link it;
-   keep facts the repo depends on as one-line decisions or pitfalls; replace
-   YAML/CLI examples with a pointer to the repo manifest. Delete the
-   extraction and source-capture files; record the last commit that held them
-   in the commit message.
-7. Validate:
+The checker code is in brackets where a script decides.
 
-   ```bash
-   python3 .agents/skills/agentskills-authoring/scripts/validate-skills.py --all
-   python3 .agents/tools/check-doc-links.py --family <family>
-   python3 .agents/tools/check-doc-links.py --live --family <family>   # optional, rate limited
-   ```
+- `SKILL.md` has at most 150 lines [`SKILL-SIZE`]. A `references/` file holds repo-owned material only (a working configuration, a repo pattern), never documentation text [`EXTRACTION` and `SOURCE-CAPTURE` for the two retired file names].
+- The name is `<prefix>-<capability>`: the product's `skill_prefix` from the map, then the capability the repo deploys. Never a version, a stage number or a book title.
+- `metadata.product` is the map key of the family. The checker takes the family from the longest matching `skill_prefix`, so `ocp-devspaces-` wins over `ocp-` [`FRONTMATTER`]. `metadata.skill-group` is the group of the skill's row in the root `AGENTS.md` table.
+- No version in the frontmatter, the name, the description or a heading. `metadata.docs-version` is refused [`FRONTMATTER`]. In the body a version appears only in a link, or in a sentence that is true only for that version and names it (guide, "Version statements").
+- Sections, in this order: `## When to use`, `## Repo decisions` (table: decision, path in Git, official section link), `## Procedure` (repo commands and validation), `## Pitfalls`, `## Official documentation` (table of links), `## Related skills`.
+- A link is built from `docs_url_template` with the product's `docs_version`, never `/latest/` or another version [`LINK-VERSION`]. It points to a section (`#anchor`) when one exists.
+- Quote only a name a decision depends on: a field, an API version, a channel, a command. Do not paraphrase a procedure, a table or an example. Red Hat documentation is CC BY-SA 3.0: a copy carries share-alike terms and goes stale at the next release.
+- Provenance is in the route, not in the skill: `sections` (anchor ids) and `reviewed: {version, date, note}`.
+- A constraint that binds every manifest of a family is a line in `gitops/AGENTS.md`. It is not a skill and not a rule file.
 
-8. Add each converted skill to `converted_skills` in the map so the checker
-   fails on its regressions while the rest of the family is pending. When a
-   family has no findings left, add it to `converted_families` and drop its
-   `converted_skills` entries.
+## Where each fact goes
 
-## Upgrading a product version
+| Fact | Home |
+|---|---|
+| What the product does, a procedure, a field table, a supported-configuration table | A row in "Official documentation" that links the section |
+| Something the repo depends on, overrides or got wrong before: an API group, a preview status, a default the repo changes, a known issue the repo hit | One line in "Repo decisions" or "Pitfalls", with the path in Git and the section link |
+| A YAML or CLI example | The path of the repo's own manifest or script. If the repo has none, a link to the official procedure |
+| A value Git holds: a channel, a CSV, a replica count, a quota, a list of names | "see `<path>` (`<field>`)" |
+| What happened in one run, upgrade or incident | The component README, `docs/`, `BACKLOG.md` or the commit message |
 
-Follow `route_update_rules.when_upgrading_product` in the map, driven by
-the worklist:
+Not product authority unless the official section or the installed schema (`oc explain`) confirms it: upstream project documentation (Kubernetes, Open Data Hub, Kuadrant, KServe, Kubeflow), an example for another product version, a blog snippet, personal research notes.
+
+## Procedure
+
+1. Find the product in the map: its `docs_version`, the routes of the books involved and the skill they name. `python3 .agents/tools/check-doc-links.py --versions` prints every version and pin.
+2. If the Git pin and `docs_version` disagree [`PIN-MISMATCH`], stop: that is an upgrade (below).
+3. Collect the repo facts and verify each against Git today: the component manifests, the component README (its "Alignment with official guidance" table pairs decisions with sections), the stage `deploy.sh` and `validate.sh`, `docs/TROUBLESHOOTING.md` and `BACKLOG.md`. In an existing skill, re-check every row of "Repo decisions".
+4. Read the sections each decision depends on, at `docs_version`, through the documentation MCP server (root `AGENTS.md`, "Product documentation"). The result's `version` field says which version you got.
+5. Write or change the skill from `references/skill-template.md`. Correct a stale fact in a kept `references/` file in the same change.
+6. Update the route: `skill`, `sections`, `reviewed`. A section you could not read: keep only what the repo proves and say so in the route `note`.
+7. When a skill is merged or removed, re-point each of its routes to the surviving skill, or set it to `not-deployed` with a note, in the same change [`MISSING-SKILL` for an active route without a folder, `UNROUTED` for a product skill without a route]. Update the root `AGENTS.md` table.
+8. Check the triggers as `agentskills-authoring` describes, then validate:
+
+```bash
+python3 .agents/tools/check-doc-links.py --family <family>
+python3 .agents/tools/check-doc-links.py --live --family <family>   # optional, rate limited: URLs and anchors
+python3 .agents/skills/agentskills-authoring/scripts/validate-skills.py .agents/skills/<name>
+python3 .agents/tools/skill-inventory.py --report
+```
+
+Say in your final message which check you skipped and which section you could not read.
+
+## Upgrade a product version
+
+Follow `route_update_rules.when_upgrading_product` in the map, from the worklist:
 
 ```bash
 python3 .agents/tools/check-doc-links.py --upgrade <family> --to <x.y>
 ```
 
-It lists, for the current version: (1) the Git pin to move first, then the
-map's `docs_version`; (2) every link that carries the version, per file;
-(3) the routes reviewed at it; (4) every version-specific statement (a
-version number of the product's major outside a URL) in the family's skills
-and its rule file. Rewrite the links and check each anchor with
-`redhat_docs_fetch` at the new version; re-read the release notes and each
-route's sections and set `reviewed`; re-read each statement in (4) and keep,
-update or delete it. Run the worklist again before and after: (4) should
-shrink to statements that are still true.
+It lists (1) the Git pin to move first, then the map's `docs_version`; (2) every link that carries the version, per file; (3) the routes reviewed at it; (4) every version-specific statement in the family's skills and in the scoped `AGENTS.md` files. Rewrite the links and check each anchor at the new version. Re-read the release notes and each route's sections and set `reviewed`. Re-read each statement in (4) and keep, update or delete it. Run the worklist before and after: (4) should shrink to statements that are still true.
 
-## Inventory
+## New product family
 
-- Map route for every product skill (the checker reports `UNROUTED`).
-- `AGENTS.md` Shared Skills table only if the family row lists names.
-- No family rule file: a constraint that binds every change under a directory
-  goes in that directory's `AGENTS.md`; routing lives in the map.
+1. Add the product to the map with `name`, `skill_prefix`, `docs_slug`, `docs_version`, `deployed`, its `pin` (or `pin.none` with the reason) and its routes. A product that skills only cite goes under `cited_products`.
+2. Add the family to `converted_families`, so that the checker fails on its findings instead of reporting them.
+3. Add its row to the Shared Skills table in root `AGENTS.md`.
 
-## Hard Rules
+## Pitfalls
 
-- Do not invent CR fields, API versions, annotations, operator channels, image
-  names, storage classes, support posture, or anchors.
-- Upstream community docs and rh-brain are not Red Hat product authority.
-- Do not create nested skill folders to mirror documentation categories.
-- If an official source cannot be read, write only what the repo itself
-  proves and mark the gap.
+- The documentation MCP returns Markdown without anchor ids. An anchor is proven by a cross-link that carries it or by `check-doc-links.py --live`. Otherwise link the chapter and record the gap in the route `note`. Never write an anchor from memory.
+- A search result can come from another version. Link the section at the map's version, and read it there before you rely on it.
+- `--live` treats HTTP 403, 429 and 5xx as inconclusive, not as broken. docs.redhat.com often answers automated clients that way: an unchecked link is not a checked one.
+- The checker decides by name. Every skill whose name starts with a `skill_prefix` of the map is a product skill: it needs `metadata.product`, a route and the size limit. No other skill is checked as one.
 
 ## References
 
-- `references/extraction-rules.md` — what to keep, link, or delete
-- `references/platform-skill-taxonomy.md` — families, prefixes, skill groups
-- `references/validation-checklist.md` — review before finishing
-- `examples/component-skill-outline.md` — the thin template
-- `.agents/references/red-hat-doc-map.yaml` — versions, pins, routes, provenance
+- `references/skill-template.md`: the skeleton of a product skill and of its route. Read it when you create a skill or add a route.
+- `.agents/references/red-hat-doc-map.yaml`: versions, pins, routes, and the status values a route can have.

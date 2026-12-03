@@ -2,29 +2,24 @@
 name: gitops-move-applications
 metadata:
   author: rhoai3-coding-demo
-  version: 1.0.0
-  platform-family: "rhoai"
-  platform-baseline: "repo"
-  ocp-baseline: "repo"
+  version: 2.0.0
   skill-group: "GitOps & Manifests"
 description: >
-  Split, rename or re-point (new source.path) Argo CD Applications on a live cluster without
-  deleting or recreating any object they manage, using scripts/stage-apps.sh and plain oc.
-  Use when a change moves objects to another Application, renames an Application, or moves a
-  component's folder under gitops/stages/. Do NOT use for ordinary stage deploys at a new
-  revision with unchanged names and paths (use the stage deploy.sh) or for layout rules
-  (see gitops/AGENTS.md).
+  Use when a change moves objects to another Argo CD Application, splits or
+  renames an Application, or moves a component folder under gitops/stages/
+  (a new source.path) on a live cluster: the order of steps with
+  scripts/stage-apps.sh that deletes and recreates no object.
 ---
 
 # Move Objects Between Argo CD Applications
 
-The Applications have no `resources-finalizer`, and tracking is by annotation: an Application takes an object over by rewriting its `argocd.argoproj.io/tracking-id`. Nothing is created or deleted when this is done in the right order. The steps below do it with `scripts/stage-apps.sh` and plain `oc`. The former Python helper that automated them (`move-applications.py`) was retired; its last version is in git history at `82092e01`.
+The Applications have no `resources-finalizer`, and tracking is by annotation: an Application takes an object over by rewriting its `argocd.argoproj.io/tracking-id`. Nothing is created or deleted when this is done in the right order. The steps below do it with `scripts/stage-apps.sh` and plain `oc`. A stage deploy at a new revision with unchanged names and paths is not a move: use the stage `deploy.sh`.
 
 ## When to invoke
 
-- Splitting one Application into stage components (`040-governed-models-as-a-service` became eight `040-*` Applications; `070-advanced-app-platform` became eight `070-*` Applications, moved one Application at a time).
-- Renaming an Application (`agent-console` became `060-agent-console`).
-- Moving a component's folder, which changes `spec.source.path` (the one-folder-per-Application layout).
+- Splitting one Application into several, or moving objects from one component to another.
+- Renaming an Application.
+- Moving a component's folder, which changes `spec.source.path`.
 
 ## Before the move (in Git)
 
@@ -66,13 +61,13 @@ oc delete applications.argoproj.io OLD -n "$NS" --cascade=orphan
 ## Rules (and why)
 
 - **Stop automated sync on the old Application first.** Otherwise both Applications reconcile the same objects and the old one rewrites the tracking ids back.
-- **Manual-sync Applications (all of Stage 060) need one explicit sync, carrying their own `syncOptions`.** A bare `operation.sync` drops them, so `RespectIgnoreDifferences` is not applied and delegated data is overwritten (the 2026-10-13 MCP list wipe). Use `scripts/stage-apps.sh sync`, never a hand-written sync patch.
+- **Applications without automated sync (the Stage 060 Applications and `040-showback-demo`) need one explicit sync, carrying their own `syncOptions`.** A bare `operation.sync` drops them, so `RespectIgnoreDifferences` is not applied and delegated data is overwritten. Use `scripts/stage-apps.sh sync`, never a hand-written sync patch.
 - **Sync gates.** `060-openshell-runtime` waits in its `openshell-runtime-prerequisites` hook for `stages/060-agent-runtime-and-agentops/deploy.sh --component 060-openshell-runtime` to write `openshell-runtime-ready` (with the sync operation's commit). The stamp must be written after this sync applied the ConfigMap; written earlier, the sync's own apply puts the old value back. Run the gate between `sync` and `wait` for that Application, and do the same for any new Application whose hook waits for a runtime step.
 - **Sync hooks with `BeforeHookCreation` get a new UID on every sync.** Only their owner is checked.
-- **Cluster-specific Application settings live only on the cluster** (Stage 040 Gateway hostname `source.kustomize` patch, Stage 020 MachineSet replica `ignoreDifferences`). Read them from the Application that currently owns the objects and carry them over: `--kustomize-patches` for `source.kustomize`, as Stage 040 `deploy.sh` does; the Stage 020 delegation by re-running its `deploy.sh`.
-- **No apply may delete keys only `last-applied-configuration` still records.** An ignore rule under `RespectIgnoreDifferences` copies live fields (controller-owned annotations included) into last-applied; the first apply without the rule deletes them. Compare the live objects' `kubectl.kubernetes.io/last-applied-configuration` with the new render before step 3 and stop if keys would be removed. On 2026-10-14 this deleted OpenShift's `openshift.io/sa.scc.*` allocations from the Stage 070 namespaces (`gitops/AGENTS.md` "Removing an ignore rule").
+- **Some Application settings are specific to the cluster.** The `source.kustomize` patches of Stage 040 (the Gateway listener hostnames, the OpenShift Lightspeed provider URLs) exist only on the cluster: the stage `deploy.sh` computes them. Read them from the Application that owns the objects today and carry them over with `--kustomize-patches`, as that script does. The replica `ignoreDifferences` of `020-gpu-machinesets` are in its manifest in Git, one per GPU MachineSet, and the Stage 020 `deploy.sh` refuses when one is missing: keep them when you rewrite that Application.
+- **No apply may delete keys only `last-applied-configuration` still records.** An ignore rule under `RespectIgnoreDifferences` copies live fields (controller-owned annotations included) into last-applied; the first apply without the rule deletes them. Compare the live objects' `kubectl.kubernetes.io/last-applied-configuration` with the new render before step 3 and stop if keys would be removed: a Namespace would lose its `openshift.io/sa.scc.*` allocations (`gitops/AGENTS.md`, "Changes that delete or re-key objects").
 - **Carried ignore rules must still select a rendered object.** Only cluster-specific rules for objects the Application keeps are carried; a rule for an object that moved away is dropped.
-- **Never `oc apply` a hand-edited JSON copy of a live Application**; never add `resources-finalizer.argocd.argoproj.io`.
+- **Never `oc apply` a hand-edited JSON copy of a live Application.** Change a live Application with `oc patch` or through `scripts/stage-apps.sh apply`.
 
 ## After the move
 

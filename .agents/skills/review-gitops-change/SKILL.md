@@ -2,113 +2,91 @@
 name: review-gitops-change
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
-  platform-family: "rhoai"
-  platform-baseline: "repo"
-  ocp-baseline: "repo"
+  version: 3.0.0
   skill-group: "GitOps & Manifests"
 description: >
-  Review a change under gitops/, an Argo CD Application or any OpenShift YAML
-  in this repo: run the mechanical gates, then check what they cannot
-  (cross-resource references, labels, security-sensitive kinds, MaaS bypass,
-  alignment with the official Red Hat docs, BACKLOG workarounds, docs to
-  update) and write PR-ready findings. Also use for a periodic manifest or
-  doc-alignment audit of a stage. Do NOT use for README writing (use
-  project-documentation-authoring) or live troubleshooting (use
-  rhoai-troubleshoot or inspect-cluster).
+  Use when reviewing a change under gitops/, an Argo CD Application or a
+  stage manifest, or auditing the manifests of one stage: the gates to run,
+  then what they cannot check (references between resources, security-sensitive
+  kinds, a MaaS bypass, official alignment, BACKLOG.md workarounds).
 ---
 
-# Review GitOps Change
+# Review a GitOps change
 
-Read-only review of manifests, Argo CD Applications and Kustomize structure.
-The constraints live in `gitops/AGENTS.md` (layout, Applications, hook Jobs)
-and root `AGENTS.md` (security posture); this skill does not restate
-them. Do not modify files while reviewing.
+A read-only review of manifests, Argo CD Applications and Kustomize structure. The constraints are in `gitops/AGENTS.md` and in root `AGENTS.md` ("Security posture"). This skill does not repeat them: it gives the order of the review and the checks that no gate makes. Do not change files while you review.
 
 ## Inputs
 
-- Changed files (`git diff --name-only`), or the stage for an audit.
-- Whether a live cluster is available (then follow the safety guard in
-  `AGENTS.md`).
+- The changed files (`git diff --name-only main...HEAD`), or the stage for an audit.
+- Whether a live cluster is available. If it is, apply the cluster guard in root `AGENTS.md` first.
 
-## 1. Mechanical gates first
+## 1. Gates first
 
 ```bash
-scripts/validate-stage-flow.sh            # names, labels, placement, READMEs, disjoint renders, delegations, sync options, parse
-scripts/stage-apps.sh check-static NNN    # one stage: components disjoint, union == stage kustomization
-python3 .agents/tools/check-doc-links.py --report   # docs.redhat.com link versions in READMEs and skills
-kustomize build gitops/stages/NNN-name/ | oc apply --dry-run=server -f -   # live cluster only
+scripts/validate-stage-flow.sh                      # offline: layout, Application names, labels and placement, component READMEs, disjoint renders, delegations, repeated YAML keys, sync options, shell syntax
+scripts/stage-apps.sh check-static NNN              # offline, one stage only: components disjoint, their union equals the stage kustomization
+python3 .agents/tools/check-doc-links.py --report   # documentation link versions in READMEs and skills
+oc kustomize gitops/stages/NNN-slug/NNN-<component> | oc apply --dry-run=server -f -   # live: the API server accepts each object; nothing is written
+stages/NNN-slug/validate.sh                         # live, read-only: exit 0 pass, 1 fail, 2 ready but pending
 ```
 
-Report gate failures as findings and do not re-check by hand what a gate
-already proved.
+Report a gate failure as a finding. Do not check by hand what a gate proved.
 
-## 2. What the gates cannot check
+## 2. What no gate checks
 
-### Cross-resource consistency
+### Structure
 
-- Service selectors match the Pod template labels exactly; Service
-  `targetPort` matches a container port.
-- ConfigMap, Secret and ServiceAccount names in volumes, `envFrom` and
-  `serviceAccountName` resolve to resources in Git (or a documented
-  operator-created object).
-- Route and HTTPRoute backends point to existing Services.
-- Resource names are unchanged (a rename breaks Argo CD tracking) and
-  namespaces are explicit.
-- Labels match the other manifests of the same component, and an Application
-  keeps the labels and annotations `gitops/AGENTS.md` names.
+- Every manifest file of a component folder is listed in its `kustomization.yaml`. A file that no `kustomization.yaml` lists passes every gate and deploys nothing: compare `git ls-files` of the folder with the `resources` lists.
+- A renamed resource, a changed namespace, a changed `source.path` or an object that moves to another Application is a move, not an edit. The review stops there and the change follows `gitops-move-applications`.
+- Sync waves still put an operator before its custom resources.
+- An object that another stage reads is still there under its name: `git grep` the name in the other stages' manifests and in `stages/*/validate.sh`.
+- An Application that lacks automated sync does not gain it, and its `syncPolicy` matches a neighbour of the same stage.
 
-### Security-sensitive changes
+### References between resources
 
-Flag and describe any change to: Role, ClusterRole and their bindings;
-ServiceAccount permissions; NetworkPolicy and AdminNetworkPolicy; AuthPolicy,
-RateLimitPolicy and TokenRateLimitPolicy; Gateway, HTTPRoute, EnvoyFilter;
-Secrets and credential references; external models; MCP servers; SCC grants.
-Apply the posture in root `AGENTS.md` and `gitops/AGENTS.md` (no `privileged`, no `hostPath`,
-`DEMO VALUES ONLY` header, no real credentials). This is a demo with a simple
-documented security posture: flag, do not demand extra hardening.
+- A Service selector equals the labels of the Pod template, and its `targetPort` is a container port.
+- A ConfigMap, Secret or ServiceAccount named in a volume, in `envFrom` or in `serviceAccountName` is an object in Git, or one that an operator or a hook Job creates and the component README names.
+- The backend of a Route or an HTTPRoute is an existing Service.
+- Labels match the other manifests of the same component.
+
+### Security-sensitive kinds
+
+List every changed object of these kinds, with what changed: Role, ClusterRole and their bindings; ServiceAccount; a SecurityContextConstraints grant; NetworkPolicy and AdminNetworkPolicy; AuthPolicy, RateLimitPolicy and TokenRateLimitPolicy; Gateway, HTTPRoute and EnvoyFilter; Secret and any credential reference; an external model; an MCP server.
+
+Judge each against root `AGENTS.md` ("Security posture") and `gitops/AGENTS.md` ("Secrets and hook Jobs"). The posture is simple on purpose: report the finding, and do not ask for hardening that the posture excludes.
 
 ### MaaS and model access
 
-- Does the change bypass MaaS for model access? Only with a documented reason.
-- Does it change model routing, gateway behaviour or the private vs external
-  trust boundary?
-- Are external-model credentials kept out of Git?
+- Does a consumer reach a model without MaaS? `gitops/AGENTS.md` ("Operator-owned state") excludes it. An exception needs its reason in the component README.
+- Does the change alter model routing, gateway behaviour, a subscription, or which group reaches which model? Name the consumers it affects.
+- Does it move the boundary between private and external models? Then `## Trust Boundaries` of the stage README changes in the same change.
 
 ### Alignment with official documentation
 
-1. Find the product's `docs_version` in
-   `.agents/references/red-hat-doc-map.yaml` and the skill that owns the
-   resource kind (table below, or the map's routes).
-2. Read the pinned section through the Red Hat Documentation MCP
-   (`redhat_docs_search`, `redhat_docs_fetch`). Product skills are thin and
-   hold no field lists.
-3. Check `apiVersion` and each top-level spec field: on a live cluster with
-   `oc explain <kind>.spec`, otherwise against the section. Mark anything you
-   could not confirm.
-4. Subscription channel and minimum: the channel in Git and the
-   `OPERATOR_POLICY` entry in `scripts/lib.sh` move together with the map.
-5. Images come from `registry.redhat.io` or an approved source and are pinned
-   (tag or digest; no `:latest`).
+1. Print the product versions with `python3 .agents/tools/check-doc-links.py --versions`. Find the skill that owns the kind in the table below, or in the routes of `.agents/references/red-hat-doc-map.yaml`.
+2. Read the section that skill links, through the documentation MCP server. A product skill holds decisions and links, not field lists.
+3. Check `apiVersion` and each top-level `spec` field: on a live cluster with `oc explain <kind>.spec`, otherwise against the section. Mark what you could not confirm as "not confirmed".
+4. A Subscription channel changes in one commit with `OPERATOR_POLICY` in `scripts/lib.sh`, and it equals the pin of the doc map.
+5. A new image is pinned by digest or tag, never `latest`, and the manifest or the component README names its source.
 
-| Resource | Owning skill |
+| Kind | Skill |
 |---|---|
-| DataScienceCluster, DSCInitialization | `rhoai-dsci-dsc-configuration` |
-| HardwareProfile | `rhoai-kueue-workload-management` |
-| InferenceService | `rhoai-model-deployment` |
+| DataScienceCluster, DSCInitialization, OdhDashboardConfig | `rhoai-dsci-dsc-configuration` |
+| HardwareProfile, Kueue queues and flavors | `rhoai-kueue-workload-management` |
+| InferenceService, ServingRuntime | `rhoai-model-deployment` |
 | LLMInferenceService | `rhoai-distributed-inference-llmd` |
-| ServingRuntime | `rhoai-model-deployment` |
 | ModelRegistry | `rhoai-model-registry` |
 | DataSciencePipelinesApplication | `rhoai-ai-pipelines` |
 | MaaS objects, Gateway policies | `rhoai-maas-governance`, `rhcl-configure` |
-| Kueue queues and flavors | `rhoai-kueue-workload-management` |
+| Application, AppProject, the Argo CD instance | `ocp-gitops-operator` |
 
-### Workarounds and documentation
+### Workarounds and documents
 
-- Check `BACKLOG.md` for workarounds the change touches. Removing one needs
-  the platform gap confirmed resolved; adding one needs a BACKLOG entry.
-- Does the change need `docs/OPERATIONS.md`, `docs/TROUBLESHOOTING.md`, the
-  component README or the stage README updated?
+- Read `BACKLOG.md` ("Workarounds still required", "Known limitations") for an entry on each object the change touches. Workaround code that looks redundant is not a finding.
+- A change that removes a workaround needs the platform gap confirmed closed on a live cluster. A release note or a documentation page alone is not evidence. The entry leaves `BACKLOG.md` in the same change, and the commit message holds the evidence.
+- A change that adds a workaround needs a `BACKLOG.md` entry: what it does, why, the files, the condition that removes it. A comment at the code names the entry.
+- A change of an operator channel or a product version: check each workaround entry of that product again.
+- For the documents the change needs, use `project-documentation-authoring`.
 
 ## Output
 
@@ -116,38 +94,29 @@ documented security posture: flag, do not demand extra hardening.
 ## GitOps review
 
 ### Gates
-- [each command and its result]
+- <each command and its result>
 
 ### Findings
-- [KIND] file: finding (cross-resource, label, security, alignment)
+- <file>: <finding> (structure, reference, security, alignment)
 
 ### Security-sensitive changes
-- [list, or "None"]
+- <the objects and what changed, or "None">
 
-### MaaS or model-access impact
-- [impact, or "No MaaS impact"]
+### MaaS or model access
+- <the effect and the consumers, or "None">
 
 ### Official alignment
-- [aligned / misaligned / not confirmed, with the section read]
+- <aligned, misaligned or not confirmed, with the section read>
 
-### Workarounds and docs
-- [BACKLOG items and docs to update, or "None"]
+### Workarounds and documents
+- <the BACKLOG.md entries and the documents to update, or "None">
 
 ### Validation
-- [commands run, or "Not validated against a live cluster. Static review only."]
-
-### Risk and rollback
-- [Low/Medium/High with the reason; how to revert]
+- <commands run, or "Not validated against a live cluster. Static review only.">
 ```
 
-## Never
-
-- Approve a security-sensitive change without flagging it.
-- Accept a MaaS bypass without a documented reason.
-- Claim validation passed without evidence.
-- Remove workaround documentation without confirming the gap is resolved.
+Risk and rollback are written with `prepare-pr-summary`.
 
 ## Related skills
 
-`gitops-move-applications`, `inspect-cluster`, `update-demo-docs`,
-`prepare-pr-summary`.
+`gitops-move-applications`, `rhoai-troubleshoot` (a fault on the live cluster), `project-documentation-authoring`, `prepare-pr-summary`.

@@ -1,156 +1,44 @@
-# Stage README Standard
+# Stage and root README: beyond the headings
 
-Each stage README is a concise Why/What document for a technical audience. It should educate a new reader, explain the RHOAI value introduced by the stage, and stay short enough to become a three-slide presentation segment.
+Read this when you write or restructure a stage README or the root README. The headings and their order are in `stages/AGENTS.md` ("Stage READMEs"). The content check of each section is in `consistency-checks.md` ("Stage README sections").
 
-GitOps manifests, deploy scripts, validation scripts, and the live demo show How. Stage READMEs explain Why the stage matters and What Red Hat technologies make it possible.
+## Architecture section
 
-## Reader Promise
+- The diagram is in the README itself: a fenced ASCII block or a Mermaid block. The repo holds no image file for an architecture.
+- Below the diagram comes the delta list:
 
-Each stage README should let an enterprise architect, platform engineer, or developer experience team quickly answer:
+  ```markdown
+  - **New in this stage:** <components this stage introduces>
+  - **Already available:** <components of earlier stages it builds on>
+  - **Value of the integration:** <what the combination gives>
+  ```
 
-- What concept is introduced in this stage?
-- Why should a regulated enterprise care?
-- What business or platform value does it provide?
-- Which RHOAI, OpenShift, or Red Hat AI technologies enable it?
-- Which components are new in this stage, and which were introduced earlier?
+- Change the diagram in the commit that changes the components.
 
-## Required README Shape
+## Demo section and screenshots
 
-The heading list for platform stages (010–070) and workflow stages (110 and
-later) lives once, in `stages/AGENTS.md` ("Stage READMEs"). The
-sections below explain what goes in the platform-stage sections.
+- A `## Demo` section with screenshots has one `### <screen>` subsection per screen: one sentence that says what the screen shows, then the image. Without screenshots it is a short walkthrough: where to click and what the viewer sees.
+- Show each component of `## What This Stage Adds` that has a visible surface (the OpenShift AI dashboard, the OpenShift console, Argo CD, a monitoring dashboard), and at least one screen with the result a user gets.
+- A screenshot is a PNG file in `images/` in the stage directory. A platform stage numbers its files in reading order (`01-<name>.png`). A workflow stage gives a file a descriptive name: the tool and the screen or the moment it shows.
+- Check what the `images/` folder of a stage holds before you add to it. In Stage 060 it is a task folder that builds container images.
+- Capture the page in a 16:9 shape, without a loading state unless that state is the point. Nothing the security posture in root `AGENTS.md` forbids in Git may be readable in a screenshot: a token, a key, a private cluster URL.
+- Use the administrator view when a component is visible only there (queues, MachineSets). Annotate only when the screenshot alone is ambiguous.
+- Retake a screenshot when the screen it shows changes.
 
-## Why This Matters
+## Workflow stage
 
-This section is the source for slide 1: concept and value.
+A workflow stage (110 and later) is a hands-on exercise, written to the developer in the second person.
 
-Keep it short. Define the concept introduced by the stage and explain why a regulated enterprise should care. Focus on the value to the audience, not implementation mechanics.
+- The opening says which enterprise concern the exercise answers and where the stage sits on the maturity ladder. `## What You'll Do` summarizes the whole loop in one paragraph.
+- Each `## Step N: <action>` is a short numbered list of actions, then `**What you should see:**` with the result the developer can observe, then the screenshot.
+- `## Wrap-up` starts with `### What you proved`: the platform points the exercise demonstrated.
+- The commands and prompts the developer types belong in the steps. Operating the platform does not.
 
-Include:
+## Root README
 
-- a plain definition of the concept in Red Hat terminology
-- the enterprise concern it addresses, such as governance, control, cost,
-  compliance, traceability, productivity, portability, safety, or scale
-- the specific value this stage adds to the demo story
-- at least one reference to official Red Hat documentation or product page
-
-Do not use generic market claims when a Red Hat source exists.
-
-## Architecture
-
-This section is the source for slide 3: architecture delta.
-
-The stage diagram must make the current stage components visually distinct from previously introduced components. Preferred format is an ASCII or Mermaid diagram inline in the README.
-
-After the diagram, add a short architecture delta list:
-
-```markdown
-- New in this stage: <components introduced now>
-- Already available: <relevant components from earlier stages>
-- Value of the integration: <why the combined architecture matters>
-```
-
-The architecture diagram must accurately reflect all deployed components. If the implementation changes, update the diagram in the same commit.
-
-## What This Stage Adds
-
-This section should be concise and capability-oriented:
-
-- One short capability sentence plus four to six bullets.
-- Prefer product/platform language.
-- Mention CRs or resource names only when they are important teaching concepts.
-- Avoid per-bullet manifest links; the stage manifest directory belongs in
-  `Deploy And Validate`.
-- Avoid YAML field paths, probe timings, patch jobs, sync hooks, and generated
-  resource names unless they are central to the architecture story.
-
-## References
-
-References should be short and source-focused:
-
-- official Red Hat docs for product configuration
-- Red Hat product pages for concept/value
-- links to `BACKLOG.md` only for actionable deferred capabilities
-- links to `docs/OPERATIONS.md` or `docs/TROUBLESHOOTING.md` only when the
-  reader needs the operational path or recovery procedure
-
-## Demo Visual Evidence
-
-Each stage README can include a `## Demo` section that provides annotated screenshots and an animated GIF demonstrating the stage's customer-facing outcome. This visual evidence serves the "How" slide in the three-part presentation contract and proves the implementation works on a live cluster.
-
-### Coverage Requirements
-
-Screenshots should cover:
-
-1. **At least one screenshot per key component introduced in the stage.**
-   A "key component" is any technology listed in `## What This Stage Adds` that has its own visible surface in the RHOAI dashboard, OpenShift console, Argo CD, Grafana, or a custom application UI.
-
-2. **At least one screenshot showing the final customer-facing demo result.**
-   This is the moment a user (data scientist, AI engineer, platform admin) would see and interact with.
-
-### Section Format
-
-```markdown
-## Demo
-
-> Animated walkthrough of the main user-facing feature.
-
-![Stage NNN demo](images/stage-NNN-demo.gif)
-
-### Key Screens
-
-| Screen | Component | What it shows |
-|--------|-----------|---------------|
-| ![alt](images/01-name.png) | Component Name | One-sentence description |
-| ![alt](images/02-name.png) | Component Name | One-sentence description |
-```
-
-### Naming Convention
-
-Screenshots live in `images/` within the stage directory with zero-padded sequence numbers: `01-descriptive-name.png`, `02-descriptive-name.png`, etc. The animated GIF is named `stage-NNN-demo.gif`.
-
-### Screenshot Guidance
-
-- Capture from the RHOAI dashboard or relevant application UI.
-- Show the full browser viewport (1024x576 or similar 16:9) for context.
-- Avoid capturing transient loading states unless they demonstrate a
-  meaningful platform behavior.
-- Annotate only when the screenshot alone is ambiguous.
-- When a component is only visible from the OpenShift admin console (e.g.
-  Kueue ClusterQueues, MachineSet status), capture the admin view.
-
-### Animated GIF
-
-The GIF stitches the key screenshots into a ~15-second walkthrough at 2-3 seconds per frame. It provides the "at a glance" demo experience for stakeholders who will not run the live environment.
-
-## Presentation Extraction Contract
-
-Write READMEs so a future deck-generation skill can create three slides per stage without guessing:
-
-| Slide | README source | Purpose |
-|-------|---------------|---------|
-| 1 | `## Why This Matters` | Define the concept and explain why the audience should care |
-| 2 | `## What This Stage Adds` | Explain the RHOAI and Red Hat technologies used |
-| 3 | `## Architecture` + `## Demo` | Show new components in context; prove with visual evidence |
-
-Keep each section concise enough that the deck generator can lift the main message directly instead of summarizing long runbook content.
-
-## Content Boundaries
-
-- Stage READMEs should not be deployment runbooks.
-- Do not include scripted walkthroughs, long command blocks, or repeated
-  validation output.
-- Put deployment order, environment preparation, shutdown/recovery, and day-2
-  operations in `docs/OPERATIONS.md`.
-- Put repeated symptoms, root causes, and repair procedures in
-  `docs/TROUBLESHOOTING.md`.
-- Put deferred capabilities and future enhancements in `BACKLOG.md`.
-
-## Formatting
-
-- Keep heading levels sequential.
-- Use `-` for unordered lists.
-- Add language identifiers to fenced code blocks.
-- Use backticks for filenames, commands, config keys, and resource names.
-- Use relative links within the repository.
-- Prefer short paragraphs and compact tables.
+- Keep the section order `README.md` has: the three platform questions, the maturity ladder, the architecture, what the demo shows, how Red Hat and open source make it work; then running the workshop, the repository map and the personas; then the product table and the references. Reference tables come after the narrative.
+- Each opening section starts from the question an enterprise asks and then names the platform layer that answers it. It does not open with a product list.
+- The architecture is one ASCII diagram of the three layers: Enterprise Application Platform, Private AI Platform, Hybrid Cloud Platform. A new platform capability is added to its layer.
+- `## What The Demo Shows` has two parts, building the platform and the developer workflows. Each has a positioning sentence and a table with one line per stage: its link and its intent. The detail is in the stage README.
+- `## Running The Workshop` holds the clone, the `.env` setup, the ordered stage scripts and the links to `docs/`. No recovery steps and no explanation of script internals.
+- The root README says once that the workshop does not claim regulatory compliance. Trust boundaries and upstream projects are per stage, not in the root README.

@@ -2,170 +2,105 @@
 name: agentskills-authoring
 metadata:
   author: rhoai3-coding-demo
-  version: 1.0.0
-  platform-family: "agentskills"
-  platform-baseline: "repo"
-  ocp-baseline: "repo"
+  version: 2.0.0
   skill-group: "Agent Skills Standard"
 description: >
-  Use whenever creating a new Agent Skill or modifying an existing one in
-  this project — writing or editing any SKILL.md, choosing what belongs in
-  the body vs references/, structuring scripts and assets, or deciding
-  whether a capability should be a skill at all. Encodes the official
-  agentskills.io creation guidance and format specification. Do NOT use
-  for this repo's own taxonomy conventions (use maintain-rules-and-skills)
-  or for writing the description field (use agentskills-descriptions).
+  Use when writing or editing a SKILL.md under .agents/skills/: its
+  frontmatter and folder layout, what goes in the body or in references/,
+  checking that the description triggers on the right requests, or measuring
+  whether a skill improves the output.
 ---
 
-# Authoring Agent Skills (official standard)
+# Author an Agent Skill
 
-Consult this BEFORE writing or editing any `SKILL.md` in this repository.
-It encodes agentskills.io — the open standard our `.agents/skills/` path
-is the default discovery location for, and the standard Hermes skills
-declare compatibility with.
+How to write or change a `SKILL.md` in this repo. `maintain-rules-and-skills` decides whether a piece of guidance is a skill at all and holds the budgets. A product skill also follows the contract in `project-red-hat-doc-skill-authoring`. The format is the Agent Skills standard: this file links its pages and does not copy them.
 
-## Source Grounding
+## The standard
 
-Official pages (captured 2026-08-13, see `references/source-capture.md`):
-Quickstart, Best practices, Specification. Format constraints live in
-`references/specification.md`.
-
-## How a skill is consumed (why structure matters)
-
-Three stages: **discovery** (at startup the agent reads only `name` and
-`description` — ~100 tokens per skill), **activation** (on a match it
-loads the entire `SKILL.md` body), **execution** (it follows the body,
-loading `references/`, `scripts/`, `assets/` only when told to). That is
-progressive disclosure, and every structural rule below follows from it.
-
-## Format essentials
-
-A skill is a directory containing `SKILL.md`, optionally `scripts/`,
-`references/`, `assets/`. Required frontmatter: `name` (≤64 chars,
-lowercase alphanumerics + single hyphens, no leading/trailing/consecutive
-hyphens, **must match the parent directory**) and `description` (≤1024
-chars, non-empty). Optional: `license`, `compatibility` (≤500 chars, only
-if there are real environment requirements), `metadata` (string→string
-map), `allowed-tools` (experimental). Full table and examples:
-`references/specification.md`.
-
-**Size targets**: keep `SKILL.md` under **500 lines and ~5,000 tokens**.
-Reference files stay one level deep from the skill root, referenced by
-relative path.
-
-## Start from real expertise (the highest-leverage rule)
-
-"A common pitfall in skill creation is asking an LLM to generate a skill
-without providing domain-specific context… The result is vague, generic
-procedures ('handle errors appropriately') rather than the specific API
-patterns, edge cases, and project conventions that make a skill
-valuable." Two documented sourcing methods:
-
-- **Extract from a hands-on task** — do the real work with an agent, then
-  harvest: steps that worked, corrections you made, input/output formats,
-  and project context the agent lacked.
-- **Synthesize from project artifacts** — runbooks, API specs, code
-  review comments, git history (especially fixes), real failure cases.
-  "The key is project-specific material, not generic references."
-
-Then **refine with real execution**: run the skill on real tasks and feed
-back all results, not just failures. "Even a single pass of
-execute-then-revise noticeably improves quality." Read execution traces,
-not just outputs — wasted steps signal vague instructions, inapplicable
-instructions, or too many options without a default.
-
-## Spend context wisely
-
-- **Add what the agent lacks, omit what it knows.** Ask of every line:
-  "Would the agent get this wrong without this instruction?" If no, cut
-  it. If the agent already does the whole task well, the skill may not be
-  adding value at all.
-- **Design coherent units** — "like deciding what a function should do".
-  Too narrow forces multiple skills per task; too broad can't activate
-  precisely.
-- **Aim for moderate detail.** "Concise, stepwise guidance with a working
-  example tends to outperform exhaustive documentation."
-- **Push depth into `references/` with a load trigger.** "Read
-  `references/api-errors.md` if the API returns a non-200 status code" is
-  more useful than "see references/ for details."
-
-## Calibrate control to fragility
-
-- **Freedom** where multiple approaches are valid — and explain *why*, so
-  the agent can make context-dependent decisions.
-- **Prescription** where operations are fragile or order matters ("Run
-  exactly this sequence… Do not modify the command").
-- **Defaults, not menus** — pick one tool, mention alternatives briefly.
-- **Procedures over declarations** — teach how to approach a class of
-  problems, not the answer to one instance.
-
-## Patterns worth reaching for
-
-| Pattern | Use it for |
+| Read it for | Page |
 |---|---|
-| **Gotchas section** | Environment facts that defy reasonable assumptions ("the `users` table uses soft deletes"). Keep in `SKILL.md` — the agent may not recognize the trigger to load a reference. |
-| **Output templates** | Concrete structures beat prose descriptions; long ones go in `assets/`. |
-| **Checklists** | Multi-step workflows with dependencies or gates. |
-| **Validation loops** | Do work → run validator → fix → repeat until it passes. |
-| **Plan-validate-execute** | Batch/destructive ops: emit a plan, validate it against a source of truth, only then execute. |
-| **Bundled scripts** | When traces show the agent reinventing the same logic every run, write it once into `scripts/`. |
+| Frontmatter fields, name rules, folder layout, what a tool loads and when | [Specification](https://agentskills.io/specification) |
+| A first skill, and where tools look for skills | [Quickstart](https://agentskills.io/skill-creation/quickstart) |
+| What belongs in a skill and how prescriptive to be | [Best practices](https://agentskills.io/skill-creation/best-practices) |
+| Writing a description and measuring its trigger rate | [Optimizing descriptions](https://agentskills.io/skill-creation/optimizing-descriptions) |
+| Measuring the output with and without a skill | [Evaluating skills](https://agentskills.io/skill-creation/evaluating-skills) |
 
-When an agent makes a mistake you correct, add the correction to Gotchas —
-"one of the most direct ways to improve a skill iteratively".
+## Repo decisions
 
-## Workflow
+| Decision | Where it is held |
+|---|---|
+| A skill is a flat folder `.agents/skills/<name>/`. No nested skill folders. Which tool scans that path, and what the others do, is in the guide | `maintain-rules-and-skills`, `references/loading-and-budgets.md` ("What each tool loads") |
+| Frontmatter is `name` (the folder name), `description` and `metadata`. Under `metadata`: `author: rhoai3-coding-demo`, `version` (the skill's own semantic version, never a product version), `skill-group`, and `product` for a product skill | `maintain-rules-and-skills` ("Skill") |
+| The description is one folded scalar (`description: >`) and `metadata` holds plain `key: value` lines. Both checkers read frontmatter line by line, not with a YAML parser | `.agents/tools/skill-inventory.py` (`frontmatter`) |
+| The size and description budgets are tighter than the standard's | `maintain-rules-and-skills`, `references/loading-and-budgets.md` ("Budgets and the checks that enforce them") |
+| Detail that only some activations need is `references/<topic>.md`, one level deep, repo-owned content only. An external page is linked, never captured | `maintain-rules-and-skills` ("Skill `references/`") |
+| A `scripts/` folder holds logic an agent would otherwise rewrite on every run. The checker of this skill is the example | `.agents/skills/agentskills-authoring/scripts/validate-skills.py` |
 
-1. Confirm the capability deserves a skill (coherent unit; agent doesn't
-   already handle it well).
-2. Source content from real expertise — never generic LLM generation.
-3. Draft `SKILL.md`: frontmatter per `references/specification.md`, body
-   with the minimum the agent lacks, depth to `references/` with load
-   triggers.
-4. Calibrate each section's prescriptiveness independently.
-5. Optimize the description (see `agentskills-descriptions`).
-6. Prove it with evals (see `agentskills-evaluation`).
-7. Apply this repo's own conventions on top (see
-   `maintain-rules-and-skills`) — they are stricter, never looser.
+## Write or change a skill
 
-## Validation
+1. Decide with `maintain-rules-and-skills` ("Choose the artifact", and the create and remove tests of a skill). Most new guidance belongs in an existing skill.
+2. Take the content from this repo, not from general knowledge: the manifests and scripts, the component README, `docs/TROUBLESHOOTING.md`, `BACKLOG.md` and the fixes in Git history. Open each file a statement is about.
+3. Keep a line only if an agent would get the task wrong without it. Name the file and key that hold a value instead of copying the value. Link an official page instead of restating it.
+4. Order the body for use: when to use, the decisions with their paths, the procedure with its validation command, the pitfalls, the links.
+5. Give exact commands where the order matters or a step cannot be undone. Give the reason where the agent has to judge. Offer one default, not a menu.
+6. Keep a pitfall in `SKILL.md`. An agent does not open a reference file for a trap it does not know exists.
+7. Move the rest to `references/<topic>.md` and write in `SKILL.md` when to read it: "read `references/x.md` when the sync hook fails", not "see references".
+8. Write the description and check its triggers (next section).
+9. Validate (below).
 
-```shell
-# Bundled spec checker (name pattern/length, description ≤1024,
-# <500-line target, reference depth) — run before landing any skill:
-python3 .agents/skills/agentskills-authoring/scripts/validate-skills.py \
-        .agents/skills/<name>
-python3 .agents/skills/agentskills-authoring/scripts/validate-skills.py --all
+## Description
 
-# Official reference validator, if installed:
-skills-ref validate ./path/to/skill
+The rules (length, "Use when", no version, no list of sibling skills, no default "Do NOT use" clause) are in `maintain-rules-and-skills`, `references/loading-and-budgets.md` ("Skill granularity and descriptions"). In addition:
+
+- Say what the user is trying to do and name the repo objects that give the task away: a path, a resource kind, a component name. Do not describe how the skill works.
+- Measure the length the way the checker does: the folded lines joined with single spaces.
+
+### Check the triggers
+
+Do this for every new, merged or re-scoped skill before it lands.
+
+1. Write three requests that should load the skill. Vary them: one names the object, one describes the need without the skill's own words, one hides the task inside a longer request.
+2. Write two near-misses: requests that share its keywords but belong to another skill. Name that skill.
+3. Read only the names and descriptions of this skill and its neighbours: the skills of the same group in the root `AGENTS.md` table and the skills your near-misses name. For each request, decide which skill a reader would pick from that text alone.
+4. A request that should load the skill but picks another one, or none: the description is too narrow. Name the task or the object in more general terms.
+5. A near-miss that picks this skill: the description is too broad. Name the repo objects it covers.
+6. Do not paste the words of a failed request into the description. Fix the category the request stands for.
+7. Add a boundary clause ("not for ...") only when steps 4 to 6 cannot separate two skills.
+8. Two skills that the same requests always load together are one skill: merge them.
+9. Put the five requests in the pull request description, so the reviewer can repeat the check.
+
+A skill that still misfires in real sessions needs the measured method of [Optimizing descriptions](https://agentskills.io/skill-creation/optimizing-descriptions): a labelled set of requests with near-miss negatives, several runs per request because triggering is not deterministic, a fixed split into a training and a validation part, revisions driven by the training failures only, and the description chosen by its validation score. This repo holds no trigger eval set and no harness for one.
+
+## Evaluate the output
+
+No output eval set exists in this repo. Skills are checked by the gates below and by the trigger check. Evaluate the output when the value of a skill is in doubt (the remove test of the guide: a fresh model does the task unprompted) or before a large rewrite. The method is the standard's, in [Evaluating skills](https://agentskills.io/skill-creation/evaluating-skills):
+
+- Run each test request twice in a clean context: with the skill, and without it or with the previous version. Without that baseline the result measures the model, not the skill.
+- Write the assertions after the first outputs, grade each with evidence quoted from the output, and compare pass rate, time and tokens between the two runs.
+- A skill that does not beat its baseline is removed or merged, not extended.
+
+If a set is added, the standard keeps it in `evals/evals.json` inside the skill folder. Name it in that skill's `SKILL.md`.
+
+## Validate
+
+```bash
+python3 .agents/skills/agentskills-authoring/scripts/validate-skills.py .agents/skills/<name>   # the standard: name, description, layout
+python3 .agents/tools/skill-inventory.py --report    # repo budgets, dead paths, run references, machine paths, the skill table
+python3 .agents/tools/check-doc-links.py --report    # skill names, documentation link versions, product skill size
+wc -l .agents/skills/<name>/SKILL.md
 ```
 
-Known repo state (2026-08-13): 14 `rhoai-*` skills exceed the 1024-char
-description limit — generated before this standard was adopted. Do not
-add new violations; see `references/source-capture.md`.
+The full gate list for a harness change is in `maintain-rules-and-skills` ("Change the harness").
 
 ## Pitfalls
 
-- Generating a skill from an LLM's general knowledge — the documented
-  #1 pitfall; produces generic filler.
-- Explaining what the agent already knows (what a PDF is, how HTTP
-  works) — pure context tax.
-- A `references/` file with no stated load trigger — it either loads
-  never or always.
-- Presenting a menu of equivalent options — pick a default.
-- Encoding one specific answer instead of a reusable method.
-- Letting `SKILL.md` sprawl past ~500 lines instead of splitting.
-- Name/directory mismatch, uppercase, or consecutive hyphens — hard spec
-  violations.
+- `validate-skills.py` passes a skill that breaks this repo's budgets. It tests the limits of the standard (the constants at the top of the script), which are looser.
+- A limit in `skill-inventory.py` can be a ratchet above the guide's budget (guide, "Budgets and the checks that enforce them"). Passing the checker is not meeting the budget: measure the description yourself.
+- `check-doc-links.py` reports `SKILL-SIZE` for product skills only. Count the lines of any other skill yourself.
+- A path in `SKILL.md` that starts with `gitops/`, `stages/`, `scripts/`, `docs/` or `.agents/` must exist, or the inventory reports `DEAD-PATH`. A script of the skill itself is written with its full repo path, because a path that begins with `scripts/` is read as the repo's own folder. A placeholder (`NNN`, `<name>`, a glob) is skipped.
+- A backticked name with a product prefix or `project-` on a line that contains the word "skill" is read as a skill reference. `check-doc-links.py` reports `MISSING-SKILL` when no such folder exists. The exceptions are listed under `skill_reference_ignore` in `.agents/references/red-hat-doc-map.yaml`.
+- A renamed or removed skill is still named elsewhere. Run `git grep` for the name: the root `AGENTS.md` table, the doc map routes, the scoped `AGENTS.md` files, the stubs in `.cursor/agents/`, other skills, READMEs and `docs/`. Change them in the same commit.
 
-## Related Skills
+## Related skills
 
-- `agentskills-descriptions` — the description field and its triggering
-  evals.
-- `agentskills-evaluation` — proving the skill improves outputs.
-- `maintain-rules-and-skills` — this repo's taxonomy layered on top.
-
-## References
-
-- `references/source-capture.md`
-- `references/specification.md`
+`maintain-rules-and-skills`, `project-red-hat-doc-skill-authoring`.

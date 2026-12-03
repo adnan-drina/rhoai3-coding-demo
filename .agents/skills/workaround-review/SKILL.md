@@ -13,7 +13,7 @@ description: >
   documented workaround, when checking if a workaround is still needed, or when
   adding a new workaround. Do NOT use for general troubleshooting (use
   rhoai-troubleshoot), manifest review (use review-gitops-change), or
-  documentation updates (use update-demo-docs).
+  documentation updates (use project-documentation-authoring).
 ---
 
 # Workaround Review

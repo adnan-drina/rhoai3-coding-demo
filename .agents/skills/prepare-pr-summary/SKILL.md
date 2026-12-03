@@ -2,122 +2,96 @@
 name: prepare-pr-summary
 metadata:
   author: rhoai3-coding-demo
-  version: 1.1.0
-  platform-family: "rhoai"
-  platform-baseline: "repo"
-  ocp-baseline: "repo"
+  version: 2.0.0
   skill-group: "Project Structure"
 description: >
-  Prepare a pull request summary following the project template. Use before
-  opening a PR to generate the summary, risk assessment, rollback plan, and AI
-  disclosure. Reads the git diff and produces structured output matching
-  the PR format below. Do NOT use for making code changes (use
-  other skills/rules), reviewing manifests (use review-gitops-change), or
-  validating steps (use validate-demo-step).
+  Use when writing the summary or description of a pull request for this
+  repo, or stating the risk and the rollback of a change: the section format,
+  the risk level, how a change to an Argo CD Application or a stage script
+  rolls back, and the AI assistance disclosure.
 ---
 
-# Prepare PR Summary
+# Prepare a PR summary
 
-Use this skill to generate a complete PR summary before opening a pull request.
+This skill is the one home of the PR format. The summary describes the diff of the branch, not the conversation that produced it.
 
-## When to invoke
+## Gather
 
-- Before running `gh pr create`
-- When the user asks to "prepare a PR" or "write a PR summary"
-- After completing a set of changes that will be submitted as a PR
+1. Run `git log main..HEAD --oneline` and `git diff main...HEAD --stat`. Run `git status --short` too: an uncommitted change is not in the PR.
+2. Read the changed files, not only the list.
+3. List the checks that were run on this state of the branch, with their results. A check that ran before a later commit changed what it covers does not count: run it again or leave it out.
+4. Find the security-sensitive paths in the diff. The list of areas is in root `AGENTS.md` ("Security posture").
+5. Check that the documents changed with the behaviour, with `project-documentation-authoring`. A manifest change is reviewed with `review-gitops-change` before the summary is written.
+6. If you do not know which tools and models were used, or whether a human has read the full diff, ask the user.
 
-## Inputs needed
-
-- The current branch diff (`git diff main...HEAD` or similar)
-- List of commits on the branch
-- Whether validation was run against a live cluster
-- Which AI tools were used during the work
-
-## Workflow
-
-1. Run `git diff main...HEAD --stat` to understand scope.
-2. Run `git log main..HEAD --oneline` to see commit history.
-3. Read the changed files to understand the purpose.
-4. Identify security-sensitive changes (RBAC, gateway, auth, secrets, MaaS).
-5. Check if docs were updated alongside behavior changes.
-6. Determine risk level.
-7. Write rollback instructions.
-8. Produce the PR summary.
-
-## Output format
-
-Use the following structure. This skill is its one home:
+## Format
 
 ```markdown
 ## Summary
 
-[1-3 sentences describing what changed]
+<one to three sentences: what changed>
 
 ## Why
 
-[Why this change is needed — the problem or improvement]
+<the problem, or the improvement>
 
 ## Changed files
 
-- [file path]: [what changed]
-- [file path]: [what changed]
+- `<path>`: <what changed>
 
 ## Validation
 
-Commands run:
-
-\`\`\`bash
-[actual commands run]
-\`\`\`
-
-Result:
-
-\`\`\`text
-[actual output or summary]
-\`\`\`
-
-[If not validated: "Not validated against a live OpenShift cluster. Static review only."]
+<each command that was run, and its result>
 
 ## Risk
 
-- [x] Low / Medium / High
-
-Risk notes: [explain what could go wrong]
+<Low, Medium or High>: <what can go wrong, and who notices>
 
 ## Rollback
 
-[How to revert: git revert, Argo CD sync, manual steps]
-
-## Security and governance checklist
-
-- [x] No secrets or credentials committed
-- [x] No unintended RBAC expansion
-- [x] No unintended model access change
-- [x] No direct bypass of MaaS unless explicitly documented
-- [x] Trust boundary language remains accurate
-- [x] Docs updated where needed
+<the steps that undo the change>
 
 ## AI assistance
 
-- [x] AI assistance used
-
-- Tool/model: [e.g., Cursor with Claude]
-- Scope of assistance: [e.g., planning, code edits, documentation]
-- Human review performed: [e.g., full diff reviewed by <name>]
-- Validation performed: [e.g., bash -n, kustomize build, validate.sh]
+Tool/model used: <the tool and the model, or "none">
+Human review performed: <what the human reviewed, or "pending">
 ```
 
-## Risk assessment guidelines
+Keep the seven headings and the two disclosure lines as they are.
 
-| Risk level | When to use |
-|------------|-------------|
-| Low | Docs-only, typo fixes, comment changes, non-functional additions |
-| Medium | New manifests, script changes, configuration changes with validation |
-| High | RBAC changes, gateway/auth policy changes, model access changes, workaround removal, operator version changes |
+## What each section holds
 
-## What this skill must never do
+- **Changed files.** One line per file. For a large change, one line per component folder or skill folder, with the number of files.
+- **Validation.** The commands as they were run and what they returned: an exit code, a count, the failing line. Name offline gates (`scripts/validate-stage-flow.sh`) and live checks (a stage `validate.sh`) separately. If no live cluster was used, the section holds this sentence exactly: "Not validated against a live cluster. Static review only." For a security-sensitive area, say which check covers that area.
+- **Risk.** The level from the table below, then the failure it could cause and its consumer: developer workspaces, the MaaS gateway, a later stage.
+- **Rollback.** Concrete steps, from the facts below. "Revert the commit" is complete only when a revert restores everything.
+- **AI assistance.** A human owns the change. Write what the user told you about the review. Do not state that a human reviewed the diff when nobody told you so: write "pending".
 
-- Claim validation that was not performed
-- Omit AI assistance disclosure
-- Mark security checklist items as checked without verification
-- Produce a summary that doesn't match the actual diff
+## Risk level
+
+| Level | The change |
+|---|---|
+| Low | Documents, comments, skills, a check that only reads |
+| Medium | A new manifest or component, a script change, a configuration change, each with the validation that covers it |
+| High | A security-sensitive area, a change of model access, an operator channel or version, a removed workaround, a moved or renamed Application, anything that deletes or re-keys objects |
+
+Before you write the level, look in the diff for: a real credential or a private cluster URL; an RBAC subject or verb that became wider; a model reachable by a group that could not reach it before; a path to a model that does not pass MaaS; a trust-boundary statement in a README that the change makes false. Each one you find goes under Risk. A real credential stops the PR.
+
+## Rollback facts
+
+- Every Application tracks the branch. A revert on `main` rolls back a manifest change: an Application with automated sync applies it without a further step.
+- The Stage 060 Applications and `040-showback-demo` have no automated sync. After a revert, name the command that syncs them: it is the `demo.rhoai.io/deploy-script` annotation of the Application.
+- A revert does not bring back what a sync deleted. Say whether the change prunes or deletes an object that holds data (a PVC, a bucket claim, a database). Objects with the sync option `Prune=false` or `Delete=false` survive; the others do not.
+- A revert does not undo what ran outside the manifests: a hook Job that completed, a Secret or a delegated field that a script wrote, an operator version that is already installed. Write the manual step, or say that there is none.
+- A moved or renamed Application rolls back by the procedure in `gitops-move-applications`, not by a revert.
+- A change to a stage script rolls back with the revert. What the script already wrote to the cluster does not.
+
+## Pitfalls
+
+- A summary written from memory of the session names files the branch does not change and misses files it does. Take the list from `git diff`.
+- A check you did not run is not in the Validation section. A check that failed is, with its failure.
+- `main` is the branch Argo CD syncs. The summary of a change that is already on `main` says so: its rollback is a revert that the cluster applies at once.
+
+## Related skills
+
+`review-gitops-change`, `project-documentation-authoring`, `gitops-move-applications`.

@@ -2,117 +2,65 @@
 name: project-demo-stage-authoring
 metadata:
   author: rhoai3-coding-demo
-  version: 1.0.0
-  platform-family: "rhoai"
-  platform-baseline: "repo"
-  ocp-baseline: "repo"
+  version: 2.0.0
   skill-group: "Project Structure"
 description: >
-  Use when creating, planning, implementing, or reviewing a new rhoai3-coding-demo
-  stage from ideation to validated GitOps implementation. Covers stage scope,
-  dependencies, skill routing, README drafting, GitOps ownership decisions,
-  Argo CD Application setup, Kustomize manifests, deploy and validation scripts,
-  operations and troubleshooting updates, and definition-of-done gates. Do NOT use
-  for product authority on RHOAI, OCP, or operator APIs (consult official docs),
-  live troubleshooting (use rhoai-troubleshoot), or operational doc creation
-  (use demo-operations-docs).
+  Use when adding a stage under stages/, renumbering or renaming one,
+  deciding whether a capability is a new stage, a component of an existing
+  stage or a workflow stage on Stage 070, or checking that a new stage is
+  complete.
 ---
 
-# Demo Stage Authoring
+# Create or renumber a demo stage
 
-Use this skill as the repeatable process for turning a demo idea into a validated Red Hat product demo stage. A stage is not complete until its documentation, GitOps, scripts, validation, and operational notes move together.
+The order of work for a new stage, and what changes when a stage moves. The constraints are not repeated here: `stages/AGENTS.md` holds the script and README rules, `gitops/AGENTS.md` the layout, the Applications and the hook Jobs, root `AGENTS.md` the cluster guard and the security posture.
 
-## Core Rule
+## Decide what it is
 
-Every new stage must pass the same phase gates:
+| It is | When | Has |
+|---|---|---|
+| A component of an existing stage | The capability extends that stage's story | A folder and an Application `NNN-<component>` in that stage, deployed with it or by one mode of its `deploy.sh` (`gitops/AGENTS.md`, "Applications") |
+| A platform stage | A new capability of the platform, built before the developer workflows (010 to 070 today) | README, `deploy.sh`, `validate.sh`, its component Applications |
+| A workflow stage | A hands-on developer exercise on the platform (110 and later) | README and `validate.sh`. No `deploy.sh` and no Application |
 
-1. intent and scope
-2. source capture
-3. skill routing
-4. implementation plan
-5. README story
-6. GitOps ownership
-7. manifest generation
-8. deploy and validation scripts
-9. operations and troubleshooting updates
-10. review and acceptance
+- A workflow stage owns nothing on the cluster. What it needs there (a workspace definition, a software template, an operator, a pipeline) is added to the Stage 070 component that owns that kind of object, for example `070-devspaces`, `070-rhdh` or `070-mta`. Its `validate.sh` checks that those capabilities are healthy.
+- One stage is one concept an audience cares about and one deployable slice. If it does not fit in one README and one slice, split it.
+- `scripts/validate-stage-flow.sh` finds stages from the directory names. There is no catalogue to register a stage in. A stage with a `deploy.sh` is a GitOps stage: the same name must exist under `stages/` and `gitops/stages/`, and stage ids are unique and ascending.
 
-Do not start the next demo stage until the current stage has an explicit definition of done and the user accepts any deferred work.
+## New stage
 
-Do not silently defer or remove components from an agreed stage scope or user requirement. If a component is blocked, risky, expensive, or better suited for a later stage, stop and discuss the tradeoff with the user before marking it `deferred`, `future`, or backlog.
+1. Agree the scope with the user before creating files: number and slug, the concept, the audience, the stages it depends on, the components it adds, what is out of scope, and what a viewer sees when it works.
+2. For each product component, read the official section at the product's version in the doc map (`python3 .agents/tools/check-doc-links.py --versions`) through the documentation MCP server. Note its support status (Technology Preview, Developer Preview, community, demo-only): it goes into the component README. A product the map does not know is added with `project-red-hat-doc-skill-authoring`.
+3. Decide the owner of every object. One object has one owning component. A field of an object another stage owns (the `DataScienceCluster`, the dashboard configuration) is set from a hook Job on a delegated field (`gitops/AGENTS.md`, "Changes that delete or re-key objects"), and the stage's `deploy.sh` checks the delegation before its first write, as `stages/030-private-model-serving/deploy.sh` does with `scripts/stage-apps.sh delegated`.
+4. Write the components: start from an Application and a component folder of a neighbouring stage. A new operator needs its Subscription and its `OPERATOR_POLICY` entry in `scripts/lib.sh` in one commit.
+5. Write `deploy.sh` and `validate.sh` from a neighbouring stage. `validate.sh` proves what the viewer sees (an authenticated request answered, a page served, a workload admitted), not only that objects exist.
+6. Write the stage README with `project-documentation-authoring`.
+7. Update what lists the stages: the stage tables, the stage count and the script lists in `README.md`; the learning path in `docs/README.md`; the deployment order in `docs/OPERATIONS.md`; the validation list in `CONTRIBUTING.md`; the `## Next Stage` link of the stage before it. Add the capability to the root architecture diagram when a platform layer gains one.
+8. A newly deployed component gets a skill, or its book a route, with `project-red-hat-doc-skill-authoring`.
+9. Run `scripts/validate-stage-flow.sh`, then review with `review-gitops-change`. With a cluster, run the stage `deploy.sh` and `validate.sh` and prove them as `stages/AGENTS.md` ("Proof") says.
+10. Land the README, the components, the Applications, the scripts and the document updates as one change.
 
-## Stage Artifact Contract
+## Renumber or rename a stage
 
-Each stage produces this artifact set:
+A stage number is part of names, so a renumbering is a move, not an edit.
 
-```text
-stages/NNN-descriptive-slug/
-  README.md
-  deploy.sh                                                   # complete: deploys the whole stage in one run
-  validate.sh                                                 # complete: validates the whole stage in one run
-  <task>/README.md, <task>/*.sh                               # optional stage actions (demo load, showback, reset)
-gitops/
-  applications/NNN-<component>.yaml                         # one Application per component; file name = Application name
-  stages/NNN-descriptive-slug/kustomization.yaml              # union of the component folders
-  stages/NNN-descriptive-slug/NNN-<component>/kustomization.yaml  # one folder per Application, named like it (layout: gitops/AGENTS.md)
-```
+- The number is in: the directory under `stages/` and under `gitops/stages/`; every Application's file name, `metadata.name`, `demo.rhoai.io/stage` label, `source.path` and `demo.rhoai.io/deploy-script` annotation; tracking-id checks and cross-stage calls in the stage scripts (`scripts/stage-apps.sh status NNN`, another stage's `validate.sh --readiness`); the component READMEs; the documents of step 7. Find them with `git grep -n` for the old number and the old slug.
+- A platform stage on a live cluster: the Application names and source paths change, so follow `gitops-move-applications` (rename) on a branch of its own. Editing the names on the tracked branch makes the old Applications prune their objects.
+- A workflow stage has no Application. Rename the directory and fix the references, including the Stage 070 components and the scoped `AGENTS.md` that name it.
 
-Stages that patch shared platform resources (e.g., RHOAI DataScienceCluster, OpenShift GitOps bootstrap) record the shared owner path and avoid duplicate full-resource ownership.
+## Process rules
 
-`scripts/validate-stage-flow.sh` discovers stages from `stages/*/`. There is no flow catalog. A directory is a GitOps stage when `deploy.sh` exists (the numbered Application file has matching stage metadata/source path and a unique purpose-based deployed name). Missing `deploy.sh` is the workflow-only pattern.
+- Do not drop, downgrade or defer a component of an agreed scope on your own. When it is blocked, costly or better in a later stage, stop and ask. A deferral enters `BACKLOG.md` only after the user accepts it.
+- Stop before implementing when: the concept has no clear value for its audience; the official documentation of a component cannot be found or read; a field, an API version, a channel or an image cannot be confirmed; two components would own one object; or the README would claim something the manifests and `validate.sh` do not provide.
 
-### Workflow-Only Stage Pattern
+## Done when
 
-Stages 110, 120, 130, and 140 are workflow-only stages. They have only `validate.sh` and `README.md` — no `deploy.sh` and no Argo CD Application. Their platform infrastructure (Dev Spaces workspaces, RHDH templates, MTA operator) is owned by the Stage 070 component Applications (`070-devspaces`, `070-rhdh`, `070-mta`, ...). These stages validate that the platform capabilities they depend on are healthy, and their READMEs describe developer workflows that consume those capabilities.
+- `scripts/validate-stage-flow.sh` passes, and `review-gitops-change` has no open finding.
+- On a live cluster `deploy.sh` is idempotent and `validate.sh` exits 0, or the change says "Not validated against a live cluster. Static review only."
+- Every claim in the stage README is backed by a manifest and a check.
+- The documents of step 7 name the stage, and the architecture diagrams show its components.
+- Every deferral is accepted by the user and recorded in `BACKLOG.md`.
 
-Note: Stage 070 absorbed the former Stage 090 (RHDH portal). All developer portal resources are now part of Stage 070's GitOps ownership.
+## Related skills
 
-## Workflow
-
-1. Read `references/stage-lifecycle.md`.
-2. Read `references/definition-of-done.md` for acceptance criteria.
-3. Define scope: stage number, slug, concept, audience, dependencies,
-   components, and non-goals.
-4. Verify no existing stage already covers the concept.
-5. Check official Red Hat documentation for every product component introduced.
-6. Draft the stage README with `project-documentation-authoring` and the
-   readme-standard reference.
-7. Design GitOps using `review-gitops-change` skill patterns and existing stage
-   Argo CD Applications as reference.
-8. Generate manifests only from official docs, verified live schema (`oc explain`),
-   or explicitly documented demo exceptions.
-9. Add `deploy.sh` and `validate.sh` following existing stage script patterns; put stage actions that are neither deploying nor validating in a named task subfolder with a README (`stages/AGENTS.md`).
-10. Add an Architecture section with an ASCII or Mermaid diagram showing new
-    capabilities (inline in the README).
-11. Update `docs/OPERATIONS.md` and `docs/TROUBLESHOOTING.md` when the stage
-    creates reusable operational knowledge.
-12. Run the quality gates in `references/definition-of-done.md`.
-13. Use `review-gitops-change` before treating the stage as ready.
-
-## Required Handoffs
-
-- `project-documentation-authoring`: README, operations, troubleshooting, and
-  backlog updates.
-- `project-documentation-authoring`: README narrative and structure.
-- `review-gitops-change`: structural and security review of manifests.
-- `validate-demo-step`: static and live validation.
-- `demo-operations-docs`: operational documentation.
-- `update-demo-docs`: documentation consistency check.
-
-## Stop Conditions
-
-Stop and resolve before implementation if:
-
-- the stage concept has no clear audience value
-- required official product docs are missing
-- a custom resource field, API version, operator channel, or image cannot be
-  sourced or verified
-- the GitOps ownership model would create duplicate owners for a shared resource
-- required credentials or tokens would be committed
-- deploy or validate scripts would touch a live cluster without the safety guard
-- the README claims a capability that manifests and validation do not provide
-
-## References
-
-- `references/stage-lifecycle.md`
-- `references/definition-of-done.md`
+`project-documentation-authoring`, `review-gitops-change`, `gitops-move-applications`, `project-red-hat-doc-skill-authoring`.
