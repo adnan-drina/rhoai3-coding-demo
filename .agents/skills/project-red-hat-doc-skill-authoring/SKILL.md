@@ -2,7 +2,7 @@
 name: project-red-hat-doc-skill-authoring
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 3.0.1
   skill-group: "Project Structure"
 description: >
   Use when creating, changing, merging or removing a Red Hat product skill,
@@ -64,7 +64,7 @@ Not product authority unless the official section or the installed schema (`oc e
 ```bash
 python3 .agents/tools/check-doc-links.py --family <family>
 python3 .agents/tools/check-doc-links.py --live --family <family>   # optional, rate limited: URLs and anchors
-python3 .agents/skills/agentskills-authoring/scripts/validate-skills.py .agents/skills/<name>
+python3 .agents/tools/validate-skills.py .agents/skills/<name>
 python3 .agents/tools/skill-inventory.py --report
 ```
 
@@ -83,8 +83,7 @@ It lists (1) the Git pin to move first, then the map's `docs_version`; (2) every
 ## New product family
 
 1. Add the product to the map with `name`, `skill_prefix`, `docs_slug`, `docs_version`, `deployed`, its `pin` (or `pin.none` with the reason) and its routes. A product that skills only cite goes under `cited_products`.
-2. Add the family to `converted_families`, so that the checker fails on its findings instead of reporting them.
-3. Add its row to the Shared Skills table in root `AGENTS.md`.
+2. Add its row to the Shared Skills table in root `AGENTS.md`.
 
 ## Pitfalls
 

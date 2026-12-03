@@ -12,7 +12,7 @@ Each product has one documentation version, tied to the Git pin that selects it 
 python3 .agents/tools/check-doc-links.py --versions
 ```
 
-`.agents/tools/check-doc-links.py` fails when a pin and the map disagree, and when a converted skill or a
+`.agents/tools/check-doc-links.py` fails when a pin and the map disagree, and when a skill or a
 component README links to another documentation version. Upgrade a product by changing its pin, its
 `docs_version` and its skills in one change, working from
 `check-doc-links.py --upgrade <family>` (pin, links, reviewed routes and version-specific statements). Products with no Git pin (for example

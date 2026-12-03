@@ -9,8 +9,8 @@ Checks the constraints from https://agentskills.io/specification:
   layout       SKILL.md present; reference files one level deep
 
 Usage:
-  validate-skills.py [PATH ...]     # skill dirs, or dirs of skill dirs
-  validate-skills.py --all          # every skill under .agents/skills/
+  .agents/tools/validate-skills.py [PATH ...]   # skill dirs, or dirs of skill dirs
+  .agents/tools/validate-skills.py --all        # every skill under .agents/skills/ (run from the repo root)
 
 Exit: 0 clean, 1 violations found (warnings alone do not fail).
 """

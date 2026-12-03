@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import contextlib
-import csv
 import importlib.util
 import io
 import tempfile
@@ -189,25 +188,18 @@ class InventoryTest(unittest.TestCase):
                        "rhods-operator 3.5.0 but scripts/lib.sh OPERATOR_POLICY says 3.5.1"), findings)
         self.assertIn(("NO-SKILL-MD", ".agents/skills/empty", "folder has no SKILL.md"), findings)
         self.assertIn(("GHOST", "AGENTS.md", "skill 'project-gone' has no folder"), findings)
-        self.assertIn(("RULE-GHOST", "AGENTS.md", ".agents/rules/missing.md: the rules directory is not used"), findings)
-        self.assertEqual(self.codes_for(findings, ".agents/rules"), set())
-        self.write(".agents/rules/README.md", "Index.\n")
-        self.write(".agents/skills/project-good/references/notes.md", "See `.agents/rules/<family>.md`.\n")
-        _, findings = self.run_inventory()
-        self.assertEqual(self.codes_for(findings, ".agents/rules"), {"RULE-GHOST"})
-        self.assertIn("RULE-GHOST", self.codes_for(findings, ".agents/skills/project-good/references/notes.md"))
         self.assertEqual(len(i.rows), 3)
 
-    def test_exit_status_and_csv(self):
-        out = self.root / "inv.csv"
+    def test_skill_size(self):
+        self.write(".agents/skills/project-good/SKILL.md", skill("project-good", body="line\n" * 160))
+        _, findings = self.run_inventory()
+        self.assertIn("SKILL-SIZE", self.codes_for(findings, "project-good"))
+
+    def test_exit_status(self):
         with contextlib.redirect_stdout(io.StringIO()) as buf:
-            self.assertEqual(inv.main(["--root", str(self.root), "--csv", str(out)]), 1)
+            self.assertEqual(inv.main(["--root", str(self.root)]), 1)
             self.assertEqual(inv.main(["--root", str(self.root), "--report"]), 0)
         self.assertIn("failing=", buf.getvalue())
-        with out.open(encoding="utf-8") as fh:
-            rows = list(csv.DictReader(fh))
-        good = next(r for r in rows if r["skill"] == "project-good")
-        self.assertEqual((good["in_agents_table"], good["referenced_by"], good["dead_paths"]), ("True", "1", "0"))
 
     def test_report_only_findings_do_not_fail(self):
         for name in ("project-unlisted", "wrong-folder"):

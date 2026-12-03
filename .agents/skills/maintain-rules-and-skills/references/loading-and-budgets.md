@@ -44,7 +44,7 @@ What follows from the table:
 | Scoped `AGENTS.md` | 120 lines; 60 for one stage; 4 files | `SCOPED-SIZE` | Same |
 | One description | 300 characters | `DESC-LONG` | agentskills.io and Anthropic: about 50 to 100 tokens of metadata per skill |
 | All descriptions | 16,000 characters | `DESC-TOTAL` | Claude Code lists skills within 1% of the context window; Codex within 2%, or 8,000 characters when the window is unknown |
-| `SKILL.md` | 150 lines | `SKILL-SIZE` in `check-doc-links.py` (product skills) | The standard's ceiling is 500 lines and about 5,000 tokens |
+| `SKILL.md` | 150 lines | `SKILL-SIZE` | The standard's ceiling is 500 lines and about 5,000 tokens |
 | Run or ruling reference in an `AGENTS.md` or a skill | none | `RUN-REF` | Use-case knowledge is history |
 | Machine path such as `/Users/<name>` | none | `LOCAL-PATH` | Shared guidance holds no machine path |
 | Product version in root `AGENTS.md` or a description | none | `VERSION-COPY` | See version statements below |

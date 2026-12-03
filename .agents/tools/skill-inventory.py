@@ -10,9 +10,6 @@ files under gitops/ and stages/, and the hook wiring files, and reports:
   NO-DESCRIPTION  skill lacks a description
   UNLISTED        skill on disk that the AGENTS.md "Shared Skills" table omits
   GHOST           skill named in the AGENTS.md "Shared Skills" table with no folder
-  RULE-GHOST      the .agents/rules/ directory, or a path into it in an
-                  AGENTS.md, a SKILL.md or a skill reference: no tool loads
-                  a rules directory, a scoped AGENTS.md holds the constraint
   DEAD-PATH       repo path in a SKILL.md or a scoped AGENTS.md that does
                   not exist
   OPERATOR-MIN    operator version on a policy line in a SKILL.md that is in
@@ -29,6 +26,7 @@ files under gitops/ and stages/, and the hook wiring files, and reports:
   AGENTS-SIZE     root AGENTS.md above its line or character budget
   SCOPED-SIZE     a scoped AGENTS.md (gitops/, stages/; scaffolds excluded)
                   above its line budget, or more scoped files than allowed
+  SKILL-SIZE      a SKILL.md above its line budget
   DESC-LONG       a skill description above the per-description budget
   DESC-TOTAL      all skill descriptions together above the catalogue budget
   RUN-REF         a run or ruling reference (a timestamp ID such as 122315ZO,
@@ -44,18 +42,15 @@ The limits come from the maintain-rules-and-skills skill
 (references/loading-and-budgets.md). ORPHAN and COPIED-MIN are report-only.
 
 Default exit status is 1 when a finding is not report-only; --report always
-exits 0. --csv PATH writes one row per skill (generated on demand, not
-committed: line counts change with every edit). --budget prints the size of
-the always-loaded guidance (root and scoped AGENTS.md) and of the skill
-descriptions.
+exits 0. --budget prints the size of the always-loaded guidance (root and
+scoped AGENTS.md) and of the skill descriptions.
 
 Usage:
-  skill-inventory.py [--report] [--code CODE,...] [--csv PATH] [--budget]
+  skill-inventory.py [--report] [--code CODE,...] [--budget]
 """
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import os
 import re
@@ -64,7 +59,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS = Path(".agents/skills")
-RULES = Path(".agents/rules")
 CLAUDE_SKILLS = Path(".claude/skills")
 AGENTS = Path("AGENTS.md")
 REPORT_ONLY = {"ORPHAN", "COPIED-MIN"}
@@ -76,6 +70,7 @@ SCOPED_MAX_LINES = 120
 STAGE_SCOPED_MAX_LINES = 60   # stages/<stage>/AGENTS.md
 SCOPED_MAX_FILES = 4
 DESC_MAX_CHARS = 300
+SKILL_MAX_LINES = 150
 DESC_TOTAL_MAX_CHARS = 16000
 SCOPED_TOPS = ("gitops", "stages")
 SCOPED_SKIP = "scaffold-repo"  # a scaffold's AGENTS.md is a deliverable, not harness text
@@ -95,7 +90,6 @@ PATH_RE = re.compile(
     r"(?<![\w./-])((?:gitops|stages|scripts|docs|\.agents)/[A-Za-z0-9_./-]+"
     r"|(?:README|BACKLOG|AGENTS)\.md|env\.example)")
 BACKTICK_RE = re.compile(r"`([a-z0-9]+(?:-[a-z0-9]+)+)`")
-RULE_PATH_RE = re.compile(r"\.agents/rules/[A-Za-z0-9_.<>-]+\.md")
 LIB_SH = Path("scripts/lib.sh")
 POLICY_RE = re.compile(r"^OPERATOR_POLICY='(\{.*?\})'", re.S | re.M)
 # A version written within KEYWORD_WINDOW characters after one of these words,
@@ -374,6 +368,8 @@ class Inventory:
                 self.add("NO-DESCRIPTION", where, "no description")
             elif len(desc) > DESC_MAX_CHARS:
                 self.add("DESC-LONG", where, f"description is {len(desc)} characters > {DESC_MAX_CHARS}")
+            if text.count("\n") > SKILL_MAX_LINES:
+                self.add("SKILL-SIZE", where, f"{text.count(chr(10))} lines > {SKILL_MAX_LINES}")
             for m in PRODUCT_VERSION_RE.finditer(desc):
                 self.add("VERSION-COPY", where, f"description names a product version: {m.group(0)!r}")
             self.guidance_refs(where, text)
@@ -404,19 +400,7 @@ class Inventory:
                              if not str(p).startswith(f"{folder}/") and needle.search(body)]
             if not referenced_by:
                 self.add("ORPHAN", where, "only the AGENTS.md table names it")
-            files = [p for p in (self.root / folder).rglob("*") if p.is_file() and "__pycache__" not in p.parts]
-            self.rows.append({
-                "skill": name,
-                "group": fm.get("metadata.skill-group", ""),
-                "product": fm.get("metadata.product", fm.get("metadata.platform-family", "")),
-                "version": fm.get("metadata.version", ""),
-                "skill_md_lines": text.count("\n") + 1,
-                "files": len(files),
-                "description_chars": len(desc),
-                "in_agents_table": name in table,
-                "referenced_by": len(referenced_by),
-                "dead_paths": len(dead),
-            })
+            self.rows.append({"skill": name, "description_chars": len(desc)})
 
         for name in sorted(table - set(on_disk)):
             self.add("GHOST", str(AGENTS), f"skill {name!r} has no folder")
@@ -457,9 +441,6 @@ class Inventory:
         for where, message in skills_link(self.root):
             self.add("SKILLS-LINK", where, message)
 
-        if (self.root / RULES).exists():
-            self.add("RULE-GHOST", str(RULES), "no tool loads a rules directory: use a scoped AGENTS.md")
-
     def scoped_agents(self) -> list[Path]:
         """AGENTS.md files under gitops/ and stages/ that are harness text."""
         out: list[Path] = []
@@ -469,9 +450,7 @@ class Inventory:
         return sorted(out)
 
     def guidance_refs(self, where: str, text: str) -> None:
-        """RUN-REF, LOCAL-PATH and RULE-GHOST findings for one guidance file."""
-        for found in sorted(set(RULE_PATH_RE.findall(text))):
-            self.add("RULE-GHOST", where, f"{found}: the rules directory is not used")
+        """RUN-REF and LOCAL-PATH findings for one guidance file."""
         for found in sorted(set(RUN_REF_RE.findall(text))):
             self.add("RUN-REF", where, found)
         for found in sorted(set(LOCAL_PATH_RE.findall(text))):
@@ -485,21 +464,12 @@ class Inventory:
                 out.append((str(p.relative_to(self.root)), len(t.splitlines()), len(t.split())))
         return out
 
-    def write_csv(self, path: Path) -> None:
-        if not self.rows:
-            return
-        with path.open("w", newline="", encoding="utf-8") as fh:
-            writer = csv.DictWriter(fh, fieldnames=list(self.rows[0]))
-            writer.writeheader()
-            writer.writerows(self.rows)
-
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--report", action="store_true", help="report only; always exit 0")
     parser.add_argument("--code", help="comma-separated finding codes to show (default all)")
-    parser.add_argument("--csv", type=Path, help="write the per-skill inventory to this path")
     parser.add_argument("--budget", action="store_true", help="print always-loaded guidance size")
     args = parser.parse_args(argv)
 
@@ -528,9 +498,6 @@ def main(argv: list[str] | None = None) -> int:
         chars = [int(row["description_chars"]) for row in inv.rows]
         print(f"  {sum(chars):>5} description characters in {len(chars)} skills, longest {max(chars, default=0)} "
               f"(limits: {DESC_TOTAL_MAX_CHARS} total, {DESC_MAX_CHARS} each)")
-    if args.csv:
-        inv.write_csv(args.csv)
-        print(f"wrote {len(inv.rows)} rows to {args.csv}")
     return 0 if args.report or failing == 0 else 1
 
 

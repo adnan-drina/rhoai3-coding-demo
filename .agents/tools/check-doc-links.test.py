@@ -17,7 +17,6 @@ spec.loader.exec_module(cdl)
 
 MAP = """\
 schema_version: 2
-converted_families: [odf]
 skill_reference_ignore: [odf-operator]
 products:
   odf:
@@ -120,15 +119,7 @@ class CheckDocLinksTest(unittest.TestCase):
         code, out = self.fx.run()
         self.assertEqual(code, 0, out)
 
-    def test_unpinned_converted_family_does_not_fail(self):
-        self.fx.write(".agents/references/red-hat-doc-map.yaml",
-                      MAP.replace("converted_families: [odf]", "converted_families: [odf, keycloak]"))
-        self.assertIn(("UNPINNED", "keycloak"), self.fx.codes())
-        code, out = self.fx.run()
-        self.assertEqual(code, 0, out)
-        self.assertIn("failing=0", out)
-
-    def test_docs_version_copy_fails_converted_family(self):
+    def test_docs_version_copy_fails(self):
         self.fx.write(".agents/skills/odf-object-bucket-claims/SKILL.md",
                       skill("odf-object-bucket-claims", "odf", "4.22"))
         self.assertIn(("FRONTMATTER", "odf"), self.fx.codes())
@@ -162,13 +153,7 @@ class CheckDocLinksTest(unittest.TestCase):
         self.assertEqual(sorted(w.split(":")[0] for _, _, w in findings),
                          ["README.md", "docs/OPERATIONS.md", "stages/010-x/README.md"])
         self.assertTrue(all(f == "odf" for _, f, _ in findings))
-        self.assertEqual(self.fx.run()[0], 1)  # odf is a converted family
-
-    def test_docs_links_of_unconverted_product_report_only(self):
-        self.fx.write("docs/TROUBLESHOOTING.md",
-                      "https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.3/html/x\n")
-        self.assertIn(("LINK-VERSION", "rhcl"), self.fx.codes())
-        self.assertEqual(self.fx.run()[0], 0)
+        self.assertEqual(self.fx.run()[0], 1)
 
     def test_docs_migration_and_nested_stage_files_are_skipped(self):
         old = "https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.20/html/x\n"
@@ -197,18 +182,6 @@ class CheckDocLinksTest(unittest.TestCase):
         self.fx.write("gitops/stages/010-x/odf/subscription.yaml", "spec:\n  name: odf\n")
         self.assertIn(("PIN-UNREADABLE", "odf"), self.fx.codes())
 
-    def test_unconverted_family_reports_without_failing(self):
-        self.fx.write(".agents/skills/rhcl-about/references/official-doc-extraction.md", "copied\n")
-        self.fx.write(".agents/skills/rhcl-about/references/source-capture.md", "ledger\n")
-        codes = self.fx.codes()
-        self.assertIn(("EXTRACTION", "rhcl"), codes)
-        self.assertIn(("SOURCE-CAPTURE", "rhcl"), codes)
-        self.assertEqual(self.fx.run()[0], 0)
-
-    def test_extraction_in_converted_family_fails(self):
-        self.fx.write(".agents/skills/odf-object-bucket-claims/references/official-doc-extraction.md", "x\n")
-        self.assertEqual(self.fx.run()[0], 1)
-
     def test_missing_skill_references(self):
         self.fx.write("AGENTS.md", "Use the `odf-nope` skill and the `odf-operator` skill.\n"
                                    "Read .agents/skills/odf-gone/SKILL.md.\n")
@@ -216,55 +189,6 @@ class CheckDocLinksTest(unittest.TestCase):
                       MAP.replace("skill: odf-object-bucket-claims", "skill: odf-renamed"))
         found = [(c, f) for c, f in self.fx.codes() if c in ("MISSING-SKILL", "UNROUTED")]
         self.assertEqual(found, [("MISSING-SKILL", "odf")] * 3 + [("UNROUTED", "odf")])
-
-    def test_skill_size(self):
-        self.fx.write(".agents/skills/rhcl-about/SKILL.md", skill("rhcl-about", "rhcl", body="line\n" * 200))
-        self.assertIn(("SKILL-SIZE", "rhcl"), self.fx.codes())
-
-    def test_brief_hides_unconverted_lines(self):
-        self.fx.write(".agents/skills/rhcl-about/references/source-capture.md", "x\n")
-        _, out = self.fx.run("--brief")
-        self.assertNotIn("SOURCE-CAPTURE rhcl", out)
-        self.assertIn("rhcl (report-only): 1", out)
-
-    def convert_skills(self, *names: str) -> None:
-        self.fx.write(".agents/references/red-hat-doc-map.yaml",
-                      MAP.replace("converted_families: [odf]",
-                                  "converted_families: [odf]\nconverted_skills: [" + ", ".join(names) + "]"))
-        self.fx.write(".agents/skills/rhcl-other/SKILL.md", skill("rhcl-other", "rhcl"))
-        self.fx.write(".agents/references/red-hat-doc-map.yaml",
-                      (self.fx.root / ".agents/references/red-hat-doc-map.yaml").read_text().replace(
-                          "            skill: rhcl-about\n",
-                          "            skill: rhcl-about\n          - book: other\n            skill: rhcl-other\n"))
-
-    def test_converted_skill_fails_only_for_listed_skill(self):
-        self.convert_skills("rhcl-about")
-        self.fx.write(".agents/skills/rhcl-other/references/source-capture.md", "x\n")
-        code, out = self.fx.run("--brief")
-        self.assertEqual(code, 0, out)
-        self.assertIn("rhcl (partial, 1 skills converted): 1", out)
-        self.fx.write(".agents/skills/rhcl-about/references/source-capture.md", "x\n")
-        code, out = self.fx.run("--brief")
-        self.assertEqual(code, 1, out)
-        self.assertIn("SOURCE-CAPTURE rhcl .agents/skills/rhcl-about/", out)
-        self.assertNotIn("rhcl-other/references", out)
-
-    def test_converted_skill_link_version_fails(self):
-        self.convert_skills("rhcl-about")
-        self.fx.write(".agents/skills/rhcl-about/SKILL.md", skill(
-            "rhcl-about", "rhcl",
-            body="https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.3/html/x\n"))
-        self.assertEqual(self.fx.run()[0], 1)
-
-    def test_partial_family_pin_mismatch_fails(self):
-        self.convert_skills("rhcl-about")
-        self.fx.write("scripts/policy.py", "minimum={'rhcl-operator':'1.3.4'}\n")
-        self.assertEqual(self.fx.run()[0], 1)
-
-    def test_converted_skill_must_exist(self):
-        self.convert_skills("rhcl-gone")
-        self.assertIn(("MISSING-SKILL", "rhcl"), self.fx.codes())
-        self.assertEqual(self.fx.run()[0], 1)
 
     def test_upgrade_worklist(self):
         self.fx.write(".agents/skills/odf-object-bucket-claims/SKILL.md", skill(

@@ -2,7 +2,7 @@
 name: maintain-rules-and-skills
 metadata:
   author: rhoai3-coding-demo
-  version: 4.1.0
+  version: 4.1.1
   skill-group: "Project Structure"
 description: >
   Decide where a piece of agent guidance belongs and create, change, audit or
@@ -104,7 +104,7 @@ python3 .agents/tools/skill-inventory.py --report
 python3 .agents/tools/check-doc-links.test.py
 python3 .agents/tools/skill-inventory.test.py
 python3 .agents/hooks/guard-openshift-command.test.py
-python3 .agents/skills/agentskills-authoring/scripts/validate-skills.py --all
+python3 .agents/tools/validate-skills.py --all
 scripts/validate-stage-flow.sh
 git diff --check
 ```

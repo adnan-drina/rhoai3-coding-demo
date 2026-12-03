@@ -2,7 +2,7 @@
 name: agentskills-authoring
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.1
+  version: 2.1.0
   skill-group: "Agent Skills Standard"
 description: >
   Use when writing or editing a SKILL.md under .agents/skills/: its
@@ -34,7 +34,7 @@ How to write or change a `SKILL.md` in this repo. `maintain-rules-and-skills` de
 | The description is one folded scalar (`description: >`) and `metadata` holds plain `key: value` lines. Both checkers read frontmatter line by line, not with a YAML parser | `.agents/tools/skill-inventory.py` (`frontmatter`) |
 | The size and description budgets are tighter than the standard's | `maintain-rules-and-skills`, `references/loading-and-budgets.md` ("Budgets and the checks that enforce them") |
 | Detail that only some activations need is `references/<topic>.md`, one level deep, repo-owned content only. An external page is linked, never captured | `maintain-rules-and-skills` ("Skill `references/`") |
-| A `scripts/` folder holds logic an agent would otherwise rewrite on every run. The checker of this skill is the example | `.agents/skills/agentskills-authoring/scripts/validate-skills.py` |
+| A `scripts/` folder holds logic an agent would otherwise rewrite on every run. A check that gates the harness goes to `.agents/tools/` instead | `.agents/tools/validate-skills.py` |
 
 ## Write or change a skill
 
@@ -84,10 +84,9 @@ If a set is added, the standard keeps it in `evals/evals.json` inside the skill 
 ## Validate
 
 ```bash
-python3 .agents/skills/agentskills-authoring/scripts/validate-skills.py .agents/skills/<name>   # the standard: name, description, layout
-python3 .agents/tools/skill-inventory.py --report    # repo budgets, dead paths, run references, machine paths, the skill table
-python3 .agents/tools/check-doc-links.py --report    # skill names, documentation link versions, product skill size
-wc -l .agents/skills/<name>/SKILL.md
+python3 .agents/tools/validate-skills.py .agents/skills/<name>   # the standard: name, description, layout
+python3 .agents/tools/skill-inventory.py --report    # repo budgets and sizes, dead paths, run references, machine paths, the skill table
+python3 .agents/tools/check-doc-links.py --report    # skill names, documentation link versions
 ```
 
 The full gate list for a harness change is in `maintain-rules-and-skills` ("Change the harness").
@@ -96,7 +95,6 @@ The full gate list for a harness change is in `maintain-rules-and-skills` ("Chan
 
 - `validate-skills.py` passes a skill that breaks this repo's budgets. It tests the limits of the standard (the constants at the top of the script), which are looser.
 - A limit in `skill-inventory.py` can be a ratchet above the guide's budget (guide, "Budgets and the checks that enforce them"). Passing the checker is not meeting the budget: measure the description yourself.
-- `check-doc-links.py` reports `SKILL-SIZE` for product skills only. Count the lines of any other skill yourself.
 - A path in `SKILL.md` that starts with `gitops/`, `stages/`, `scripts/`, `docs/` or `.agents/` must exist, or the inventory reports `DEAD-PATH`. A script of the skill itself is written with its full repo path, because a path that begins with `scripts/` is read as the repo's own folder. A placeholder (`NNN`, `<name>`, a glob) is skipped.
 - A backticked name with a product prefix or `project-` on a line that contains the word "skill" is read as a skill reference. `check-doc-links.py` reports `MISSING-SKILL` when no such folder exists. The exceptions are listed under `skill_reference_ignore` in `.agents/references/red-hat-doc-map.yaml`.
 - A renamed or removed skill is still named elsewhere. Run `git grep` for the name: the root `AGENTS.md` table, the doc map routes, the scoped `AGENTS.md` files, other skills, READMEs and `docs/`. Change them in the same commit.
