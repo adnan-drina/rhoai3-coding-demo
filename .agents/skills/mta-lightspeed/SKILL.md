@@ -2,116 +2,98 @@
 name: mta-lightspeed
 metadata:
   author: rhoai3-coding-demo
-  version: 2.1.1
+  version: 3.0.0
   product: mta
   skill-group: "Application Modernization"
 description: >
-  Use when changing, reviewing, or debugging Red Hat Developer Lightspeed for
-  MTA in this demo: the Tackle LLM proxy flags (kai_llm_proxy_enabled,
-  kai_llm_provider, kai_llm_model, kai_llm_baseurl), the kai-api-keys Secret
-  minted from the owner-bound MaaS subscription mta-migration-ai, the
-  deliberately disabled Solution Server, IDE agent mode against MaaS, and
-  emergency proxy shutdown. Do NOT use for native Hub Agents and the
-  konveyor.io Gateway (use mta-ui), the MTA install (use mta-install), MaaS
-  subscriptions in general (use rhoai-maas-governance), or the VS Code
-  extension install (use mta-vscode).
+  Use when changing or debugging MTA model access: the Tackle kai_llm_* and
+  agentic_* fields, the kai-api-keys MaaS key and its rotation, the
+  konveyor.io Gateway maas-qwen for native Agents, the disabled Solution
+  Server, or Developer Lightspeed agent mode in Stage 140 workspaces.
 ---
 
-# Developer Lightspeed for MTA
+# MTA model access: Developer Lightspeed and native Agents
 
-Thin skill: repo decisions and pitfalls here, product behavior in the linked
-MTA 8.3 sections. Lightspeed proxy and Solution Server are Technology
-Preview. Detailed record: `gitops/stages/070-advanced-app-platform/070-mta/README.md`.
+MTA has three AI paths here, and all of them call a private model through MaaS: the Developer Lightspeed proxy in the Hub, the native Agents in the Hub, and agent mode in a Stage 140 workspace. The Hub paths live in `gitops/stages/070-advanced-app-platform/070-mta/`; short paths below are relative to that folder, and its `README.md` explains the design for people.
 
 ## When to use
 
-- A change touches the AI fields of `070-mta/mta-instance/tackle.yaml` or
-  `070-mta/jobs/configure-ai.yaml` / `configure-ai.py`.
-- The `llm-proxy` cannot reach MaaS, or the MaaS key in `kai-api-keys` is
-  rotated or refused.
-- Someone proposes re-enabling the Solution Server.
+- A change to the AI fields of `mta-instance/tackle.yaml`, or to `jobs/configure-ai.yaml` or `jobs/configure-ai.py`.
+- The `llm-proxy` or a native Agent cannot reach the model, or the key in `kai-api-keys` is refused or must be rotated.
+- A Stage 140 workspace reports no connection to the model.
+- Someone proposes to turn the Solution Server on.
 
 ## Repo decisions
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| Proxy on: `kai_llm_proxy_enabled: true`, `kai_llm_provider: openai`, `kai_llm_model: publishers/internal-models/models/qwen3-8-27b` (the MaaS canonical id) | `gitops/stages/070-advanced-app-platform/070-mta/mta-instance/tackle.yaml` | [Enable LLM proxy in Tackle][proxy], [Provider settings][provider] |
-| `kai_llm_baseurl` written at runtime to `https://maas.<cluster-domain>/v1`; Argo CD ignores the field | `070-mta/jobs/configure-ai.py`, Application `ignoreDifferences` | [Enable LLM proxy in Tackle][proxy] |
-| Model credential: Secret `kai-api-keys` key `OPENAI_API_KEY` (+ `MAAS_KEY_ID`), minted by `configure-mta-ai` as ServiceAccount `mta-maas-provisioner`; existing active key kept, foreign owner/subscription stops the Job | `070-mta/jobs/configure-ai.yaml`, `070-mta/secret_writer.py` | [Configure the model secret key][secret] |
-| MaaS access: `MaaSSubscription` + `MaaSAuthPolicy` `mta-migration-ai` for that ServiceAccount, `qwen3-8-27b`, 5,000,000 tokens/h | `070-mta/jobs/configure-ai.yaml` | see `rhoai-maas-governance` |
-| Solution Server disabled (`kai_solution_server_enabled: false`); proxy kept so `kai-db` and its PVC survive | `070-mta/mta-instance/tackle.yaml` | [About the Solution Server][ss] |
-| Private model hosting is the IP-protection posture: all traffic goes to the governed MaaS gateway | Stage 040, `070-mta/jobs/configure-ai.yaml` | [Self-managed hosting][selfhost], [LLM on OpenShift AI][rhoai] |
-| Key rotation keeps the same ServiceAccount (`stages/070-advanced-app-platform/credentials/rotate.sh mta`) | — | — |
-| Stage 140 workspaces skip the proxy (agent mode without the LLM proxy, so no Hub sign-in): the devfile sets `OPENAI_API_KEY: $(MAAS_API_KEY)` from the mounted `workspace-maas-credentials` Secret, and postStart `mta-provider-settings` writes `provider-settings.yaml` in the extension's global storage with one active `ChatOpenAI` provider (`MAAS_API_BASE_URL`, `MAAS_MODEL_NAME`, `CA_BUNDLE` = cluster bundle). MTA Core (pinned in `stages/140-mta-assisted-migration/workspace-image/artifacts.lock.json`) merges the process environment under the provider `environment`, so the key stays out of the file | `070-rhdh/templates/migrate-with-mta/skeleton/devfile.yaml` | [Workflows][proxyflow], [Provider settings][provider], [Agent mode][agentmode] |
+| The proxy and the Gateway name the same model, by its MaaS canonical id | `mta-instance/tackle.yaml` (`kai_llm_model`), `jobs/configure-ai.yaml` (Gateway `spec.model.name`) | [Enable the proxy in Tackle][proxy], [Gateway configuration][gwconf] |
+| The Lightspeed proxy is on, with provider `openai` | `mta-instance/tackle.yaml` (`kai_llm_proxy_enabled`, `kai_llm_provider`) | [Enable the proxy in Tackle][proxy], [Provider settings][provider] |
+| The Solution Server is off. The proxy stays on so that the operator keeps `kai-db` and its volume | `mta-instance/tackle.yaml` (`kai_solution_server_enabled`) | [Solution Server][ss] |
+| Native Agents are on and steering is off. The Agent Sandbox controller they need comes from Stage 060 | `mta-instance/tackle.yaml` (`agentic_enabled`, `agentic_steer_enabled`), `gitops/stages/060-agent-runtime-and-agentops/060-openshell-runtime/` | [Enable agents in Tackle][enable], [Agent prerequisites][prereq] |
+| Gateway `maas-qwen` reads its key from `kai-api-keys`, key `OPENAI_API_KEY`: one Secret for both paths, not the Secret of the documented example | `jobs/configure-ai.yaml` (`spec.credentialRef`) | [Gateway secret][gwsecret] |
+| Git holds no real endpoint: the Gateway carries a placeholder and the Tackle CR omits the field. Hook `configure-mta-ai` writes both after the Gateway is applied: Tackle `kai_llm_baseurl` with `/v1`, Gateway `spec.endpoint` as the bare origin. Argo CD ignores both fields | `jobs/configure-ai.py`, `gitops/applications/070-mta.yaml` (`ignoreDifferences`) | [Enable the proxy in Tackle][proxy], [Gateway configuration][gwconf] |
+| The key belongs to ServiceAccount `mta-maas-provisioner` and subscription `mta-migration-ai`. The hook keeps a key that MaaS reports active and mints one otherwise. A foreign owner, a foreign subscription or an unknown status stops it before it mints or revokes | `jobs/configure-ai.py`, `jobs/configure-ai.yaml` (`MaaSSubscription`, `MaaSAuthPolicy`; the token limit is there) | [Model secret][secret]; MaaS objects: see `rhoai-maas-governance` |
+| Private hosting is the answer to code leaving the organization: every request goes to the MaaS Gateway | `jobs/configure-ai.py` (endpoint from `maas-default-gateway`) | [Self-managed hosting][selfhost] |
+| Git declares only the Gateway. Agents, skills and workflows made in the Hub UI are not in Git | `jobs/configure-ai.yaml` | [Agents, skills and workflows][skills] |
+| A Stage 140 workspace uses agent mode without the proxy and without a Hub. The devfile passes the developer's MaaS key as `OPENAI_API_KEY`, and its postStart command `mta-provider-settings` writes the provider file at every start. The key is never written to a file | `gitops/stages/070-advanced-app-platform/070-rhdh/templates/migrate-with-mta/skeleton/devfile.yaml` | [Agent mode][agentmode], [Provider settings][provider] |
 
 ## Procedure
 
-1. Change Tackle AI fields or the provisioning Job in Git only; keep the
-   model id equal to the MaaS canonical id (Stage 070 `validate.sh` checks the
-   deployed Gateway and Tackle values).
-2. Validate after the OpenShift safety guard in `AGENTS.md`:
+1. Change the Tackle fields, the Gateway or the hook in Git. Never write an endpoint or a key into Git.
+2. Validate. The Stage 070 validator sends no inference request:
 
    ```bash
-   ./stages/070-advanced-app-platform/validate.sh          # "MTA Developer Lightspeed proxy" rows
-   ./stages/070-advanced-app-platform/validate.sh --static
+   ./stages/070-advanced-app-platform/validate.sh    # steps for native Agents, the Lightspeed proxy and the Solution Server
+   ./stages/140-mta-assisted-migration/validate.sh --project NAME    # a Stage 140 workspace and its model access
    ```
 
-3. Read-only checks (never print the key):
+3. Read back, read-only. Never print the key:
 
    ```bash
    oc get tackle mta -n openshift-mta -o jsonpath='{.spec.kai_llm_baseurl}{"\n"}'
-   oc get deployment llm-proxy -n openshift-mta
+   oc get gateways.konveyor.io maas-qwen -n openshift-mta -o jsonpath='{.spec.endpoint}{"\n"}'
+   oc get deployment llm-proxy agentic-controller -n openshift-mta
    oc get maassubscription,maasauthpolicy mta-migration-ai -n models-as-a-service
    ```
 
-4. Emergency isolation follows the product procedure ([Disable the proxy (CLI)][shutcli]);
-   the GitOps value must be changed too, or self-heal re-enables it.
+4. Rotate the key with `stages/070-advanced-app-platform/credentials/rotate.sh mta`; the `README.md` beside it gives the arguments. Rotation authenticates as `mta-maas-provisioner`, so that ServiceAccount must stay.
+5. To cut the proxy off in an emergency, follow [Disable the proxy][shutcli] and change the value in Git too. Without the Git change, self-heal turns the proxy on again.
 
 ## Pitfalls
 
-- Lightspeed keeps the `/v1` base; the native Gateway endpoint must be the
-  bare origin. Reusing one for the other gives `/v1/v1/models`:
-  `docs/TROUBLESHOOTING.md#mta-83-solution-server-crashes-or-its-agentic-controller-oomkills`.
-- Proxy cannot call MaaS (placeholder key, invalid key, proxy not restarted):
-  `docs/TROUBLESHOOTING.md#red-hat-developer-lightspeed-for-mta-cannot-call-maas`
-  (entry still names Stage 130; the Job is now `configure-mta-ai` in `070-mta`).
-- The Solution Server image lacks `greenlet` (vendor defect); do not
-  re-enable it to reproduce the crash.
-- Models may be stopped during platform work: a failed inference is not a
-  configuration verdict until models run and the functional checks pass.
+- Lightspeed takes an API base that ends in `/v1`; the native Gateway endpoint must be the bare origin, because the controller appends `/v1/models` itself. One value used for both gives `/v1/v1/models`. The validator compares exact values: `docs/TROUBLESHOOTING.md#mta-83-solution-server-crashes-or-its-agentic-controller-oomkills`.
+- Keep the hook one sync wave after the Gateway. In the same wave Argo CD can apply the placeholder endpoint after the hook has patched it.
+- `docs/TROUBLESHOOTING.md#red-hat-developer-lightspeed-for-mta-cannot-call-maas` describes an earlier design: it names Stage 130 and a PostSync job, and its commands decode the key. Today the Secret holds `OPENAI_API_KEY` and `MAAS_KEY_ID` only, the base URL is in the Tackle CR, and the hook is `configure-mta-ai`.
+- The Solution Server image fails at start (a missing Python dependency, a vendor defect). Do not turn it on to reproduce the crash. Native Agents do not need it, and the validator reports it as deferred.
+- A failed chat while the model is scaled to zero is not a configuration fault. Check the model first.
+- Stage 140: when the extension reports no connection to the model, it loaded the sample provider file, or `OPENAI_API_KEY` is the literal `$(MAAS_API_KEY)` because the Secret `workspace-maas-credentials` is not mounted: `docs/TROUBLESHOOTING.md#mta-analysis-view-reports-failed-to-establish-connection-to-the-model`.
 
 ## Official documentation
 
 | Topic | Section |
 |---|---|
-| Concepts, Solution Server, agent mode | [Overview][overview], [Solution Server][ss], [Agent AI][agent], [Enable agent mode][agentmode] |
-| Proxy setup | [Prerequisites][prereq], [Proxy workflow][proxyflow], [Model secret][secret], [Enable proxy][proxy] |
-| Models and data protection | [Supported providers][providers], [Code transmission][ip], [Self-managed hosting][selfhost], [LLM on OpenShift AI][rhoai] |
-| IDE settings | [IDE settings][ide], [Profile settings][profile] |
-| Logs and monitoring | [Logs][logs], [Proxy logs][proxylogs] |
-| Emergency shutdown | [Overview][shut], [CLI][shutcli], [Re-enable][reenable] |
+| Lightspeed proxy | [Model secret][secret], [Enable the proxy in Tackle][proxy], [Provider settings][provider] |
+| Solution Server and agent mode | [Solution Server][ss], [Agent mode][agentmode] |
+| Data protection | [Self-managed hosting][selfhost] |
+| Emergency shutdown | [Disable the proxy][shutcli], [Re-enable the proxy][reenable] |
+| Native Agents | [Agent prerequisites][prereq], [Enable agents in Tackle][enable], [Gateway secret][gwsecret], [Gateway configuration][gwconf], [Agents, skills and workflows][skills], [Troubleshooting agents][ts] |
 
 ## Related skills
 
-`mta-ui`, `mta-vscode`, `mta-install`, `rhoai-maas-governance`.
+`mta-install` (operator, Tackle auth and storage, controller memory), `mta-vscode` (workspace images, extensions and settings), `rhoai-maas-governance` (subscriptions, keys and the MaaS Gateway).
 
-[overview]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#how-developerlightspeed-works_intro-to-the-developer-lightspeed
 [ss]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#solution-server_dl-context
-[agent]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#agent-ai_solution-server
 [agentmode]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#enabling-agent-mode_agent-ai
-[prereq]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#prerequisites_getting-started
-[proxyflow]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#llm-proxy-workflow_getting-started
 [secret]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#tackle-llm-secret_getting-started
 [proxy]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#tackle-enable-llm-proxy_getting-started
-[providers]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#supported-large-language-models-and-providers_configuring-llm
-[ip]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#ip-protection-risk-disclosure_configuring-llm
 [selfhost]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#ip-protection-mitigation_configuring-llm
-[rhoai]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#llm-service-openshift-ai_configuring-llm
 [provider]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#llm-provider-settings_configuring-llm
-[ide]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#configuring-developer-lightspeed-ide-settings_configuring-dev-lightspeed-ide
-[profile]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#configuring-developer-lightspeed-profile-settings_configuring-dev-lightspeed-ide
-[logs]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#developer-lightspeed-logs_mta-developer-lightspeed
-[proxylogs]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#llm-proxy-log-access_assembly-llm-proxy-interaction-monitoring
-[shut]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#llm-proxy-shutdown-overview_assembly-emergency-llm-proxy-shutdown
 [shutcli]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#disable-llm-proxy-cli_assembly-emergency-llm-proxy-shutdown
 [reenable]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#reenable-llm-proxy_assembly-emergency-llm-proxy-shutdown
+[prereq]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_managing_the_migration_toolkit_for_applications_user_interface/index#agent-prerequisites_configuring-and-using-mta-agents
+[enable]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_managing_the_migration_toolkit_for_applications_user_interface/index#enable-agent-in-tackle_cluster-configuration
+[gwsecret]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_managing_the_migration_toolkit_for_applications_user_interface/index#llm-gateway-secret_cluster-configuration
+[gwconf]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_managing_the_migration_toolkit_for_applications_user_interface/index#llm-gateway-configuration_cluster-configuration
+[skills]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_managing_the_migration_toolkit_for_applications_user_interface/index#agents-skills-and-workflow-configuration_configuring-and-using-mta-agents
+[ts]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_managing_the_migration_toolkit_for_applications_user_interface/index#troubleshooting-agents_configuring-and-using-mta-agents

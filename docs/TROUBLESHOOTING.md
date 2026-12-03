@@ -2103,7 +2103,7 @@ Verify: `oc get datasciencecluster default-dsc` reports Ready.
 
 **Symptoms (observed live 2026-07-10):** `curl https://maas.<apps-domain>/maas-api/v1/models` returns 000 from outside AND from in-cluster pods (even via the gateway Service ClusterIP); the `maas-default-gateway-*` envoy pod shows repeated OOMKills and logs `Unknown field ... 'allow_on_headers_stop_iteration'` wasm config rejections.
 
-**Likely cause:** the cluster drifted past the RHCL 1.3.z pin — a shared `openshift-operators` Manual InstallPlan bundled the kuadrant family (rhcl/authorino/limitador/dns) to 1.4.x when some other operator's plan was approved. RHCL 1.4.0-line is deprecated with documented gateway instability/memory pressure (see the `rhcl-update` skill).
+**Likely cause:** the cluster drifted past the RHCL 1.3.z pin — a shared `openshift-operators` Manual InstallPlan bundled the kuadrant family (rhcl/authorino/limitador/dns) to 1.4.x when some other operator's plan was approved. RHCL 1.4.0-line is deprecated with documented gateway instability/memory pressure (see the release notes linked from the `rhcl-install` skill).
 
 **Diagnose:**
 

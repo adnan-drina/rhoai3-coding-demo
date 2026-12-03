@@ -87,8 +87,8 @@ Skills live in `.agents/skills/<name>/SKILL.md`. If your tool does not list them
 | OpenShift Lightspeed | `ocp-lightspeed-*` | `ocp-lightspeed-configure` |
 | OpenShift Pipelines | `ocp-pipelines-*` | `ocp-pipelines-install-config`, `ocp-pipelines-cicd` |
 | OpenShift Data Foundation | `odf-*` | `odf-storagecluster`, `odf-object-bucket-claims` |
-| Connectivity Link | `rhcl-*` | `rhcl-mcp-gateway`, `rhcl-install`, `rhcl-configure`, `rhcl-observability`, `rhcl-troubleshoot`, `rhcl-update` |
-| Migration Toolkit for Applications | `mta-*` | `mta-install`, `mta-lightspeed`, `mta-cli`, `mta-ui`, `mta-vscode`, `mta-rules` |
+| Connectivity Link | `rhcl-*` | `rhcl-install`, `rhcl-configure` |
+| Migration Toolkit for Applications | `mta-*` | `mta-install`, `mta-lightspeed`, `mta-vscode` |
 | Developer Hub | `rhdh-*` | `rhdh-about`, `rhdh-getting-started-navigate`, `rhdh-install-ocp`, `rhdh-upgrade`, `rhdh-configure`, `rhdh-customize`, `rhdh-authentication`, `rhdh-authorization`, `rhdh-git-integration`, `rhdh-techdocs`, `rhdh-develop`, `rhdh-telemetry`, `rhdh-dynamic-plugins-install`, `rhdh-dynamic-plugins-configure` |
 | Hermes Agent | `hermes-*` | `hermes-kanban` |
 | Agent Skills Standard | `agentskills-*` | `agentskills-authoring`, `agentskills-descriptions`, `agentskills-evaluation` |

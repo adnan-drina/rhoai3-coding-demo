@@ -2059,7 +2059,7 @@ products:
         routes:
           - book: using_the_migration_toolkit_for_applications_command-line_interface
             status: active
-            skill: mta-cli
+            skill: mta-vscode
             sections:
               - cli-command-structure_about-the-command-line-tool
               - deprecated-commands-and-options_about-the-command-line-tool
@@ -2076,7 +2076,7 @@ products:
             reviewed: { version: "8.3", date: 2026-10-15, note: "also cites the install book anchors installing-cli-zip_installing-mta-cli and installing-mta-disconnected-environment_installing-mta-cli" }
           - book: configuring_and_managing_the_migration_toolkit_for_applications_user_interface
             status: active
-            skill: mta-ui
+            skill: mta-lightspeed
             sections:
               - agent-workflow_configuring-and-using-mta-agents
               - agent-prerequisites_configuring-and-using-mta-agents
@@ -2109,8 +2109,7 @@ products:
               - vscode-reviewing-and-resolving-issues_vsc-extension-guide
             reviewed: { version: "8.3", date: 2026-10-15, note: "the book exposes chapter anchors only" }
           - book: intellij_idea_plugin_guide
-            status: active
-            skill: mta-vscode
+            status: not-deployed
             sections:
               - about-ide-addons_idea-plugin-guide
               - intellij-idea-plugin-extension_idea-plugin-guide
@@ -2118,13 +2117,12 @@ products:
               - intellij-idea-plugin-reviewing-issues_idea-plugin-guide
               - intellij-resolving-issues_idea-plugin-guide
               - using-quick-fix_intellij-resolving-issues
-            reviewed: { version: "8.3", date: 2026-10-15, note: "not deployed; repo fact in 070-rhdh README Not deployed" }
+            reviewed: { version: "8.3", date: 2026-10-15, note: "IntelliJ plugin not used; workspaces run Che Code with the MTA VS Code extensions, see stages/140-mta-assisted-migration/workspace-image/README.md" }
       rules_development:
         description: Custom rule authoring, YAML rules, providers, conditions, rulesets.
         routes:
           - book: configuring_and_using_rules_for_an_mta_analysis
-            status: active
-            skill: mta-rules
+            status: not-deployed
             sections:
               - about-rules_rules-introduction
               - how_mta_performs_an_analysis
@@ -2147,7 +2145,7 @@ products:
               - yaml-message-actions_rule-yaml-actions
               - create-first-yaml-rule_creating-rule
               - yaml-rulesets_rule-rulesets
-            reviewed: { version: "8.3", date: 2026-10-15 }
+            reviewed: { version: "8.3", date: 2026-10-15, note: "no rule authoring; only the Stage 130 canary ruleset; never pass --source (scaffold skill scan-with-mta under stages/130-ai-autonomous-migration)" }
 
   rhdh:
     name: Red Hat Developer Hub
@@ -2681,18 +2679,17 @@ products:
               - rhcl-supported-configs_rhcl-introduction
             reviewed: { version: "1.4", date: 2026-10-15 }
           - book: mcp_gateway
-            status: active
-            skill: rhcl-mcp-gateway
+            status: not-deployed
             sections:
               - con-about-mcp-gateway_mcp-gateway-introduction
               - mcp-gateway-architecture_mcp-gateway-introduction
-            reviewed: { version: "1.4", date: 2026-10-15 }
+            reviewed: { version: "1.4", date: 2026-10-15, note: "MCP gateway not deployed; per-server controls only, see gitops/stages/060-agent-runtime-and-agentops/060-mcp-platform/README.md" }
       whats_new:
         description: Release notes, new features, bug fixes, and known issues.
         routes:
           - book: release_notes
             status: active
-            skill: rhcl-update
+            skill: rhcl-install
             sections:
               - rhcl-relnotes-about_rhcl-release-notes
               - rhcl-relnotes-tech-preview_rhcl-release-notes
@@ -2713,14 +2710,13 @@ products:
               - rhcl-install-disconnected
             reviewed: { version: "1.4", date: 2026-10-15 }
           - book: install_the_mcp_gateway
-            status: active
-            skill: rhcl-mcp-gateway
+            status: not-deployed
             sections:
               - proc-mcp-gateway-install-olm_mcp-gateway-install
               - con-mcp-gateway-install-olm-ext-cr_mcp-gateway-install
               - proc-mcp-gateway-custom-route_mcp-gateway-install
               - mcp-gateway-isolated-deployment
-            reviewed: { version: "1.4", date: 2026-10-15 }
+            reviewed: { version: "1.4", date: 2026-10-15, note: "MCP gateway not deployed; per-server controls only, see gitops/stages/060-agent-runtime-and-agentops/060-mcp-platform/README.md" }
       configure_and_secure:
         description: Deploying, configuring, and securing APIs and MCP servers.
         routes:
@@ -2735,12 +2731,10 @@ products:
               - rhcl-planpolicy
             reviewed: { version: "1.4", date: 2026-10-15 }
           - book: develop_apis_with_the_web_console
-            status: active
-            skill: rhcl-configure
-            reviewed: { version: "1.4", date: 2026-10-15, note: "book index only" }
+            status: not-deployed
+            reviewed: { version: "1.4", date: 2026-10-15, note: "API management not used: no API product objects in Git; only kuadrant-console-plugin is listed in 010-console-observability/console-plugins.yaml" }
           - book: register_mcp_servers_and_create_policies
-            status: active
-            skill: rhcl-mcp-gateway
+            status: not-deployed
             sections:
               - ref-mcp-server-registration-cr_mcp-gateway-register-on-prem-servers
               - mcp-gateway-register-ext-mcp-servers
@@ -2748,13 +2742,13 @@ products:
               - mcp-gateway-authentication
               - mcp-gateway-authorization
               - mcp-gateway-revoke-mcp-server-tool-access
-            reviewed: { version: "1.4", date: 2026-10-15 }
+            reviewed: { version: "1.4", date: 2026-10-15, note: "MCP gateway not deployed; per-server controls only, see gitops/stages/060-agent-runtime-and-agentops/060-mcp-platform/README.md" }
       observe_and_troubleshoot:
         description: Observability, monitoring, and troubleshooting.
         routes:
           - book: observability
             status: active
-            skill: rhcl-observability
+            skill: rhcl-install
             sections:
               - rhcl-enable-observability-monitor_rhcl-observability
               - rhcl-about-configuring-observability-dashboards_rhcl-observability
@@ -2763,18 +2757,17 @@ products:
               - mcp-gateway-observe
             reviewed: { version: "1.4", date: 2026-10-15 }
           - book: troubleshoot
-            status: active
-            skill: rhcl-troubleshoot
+            status: not-deployed
             sections:
               - mcp-gateway-troubleshooting
               - mcp-gateway-ts-isolated-deployment
-            reviewed: { version: "1.4", date: 2026-10-15 }
+            reviewed: { version: "1.4", date: 2026-10-15, note: "book covers only the MCP gateway, which is not deployed; MaaS Gateway runbooks are in docs/TROUBLESHOOTING.md" }
       upgrade:
         description: Updating Connectivity Link to and within the 1.4 line.
         routes:
           - book: update_red_hat_connectivity_link
             status: active
-            skill: rhcl-update
+            skill: rhcl-install
             sections:
               - rhcl-supported-configs_updating-rhcl
               - proc-update-rhcl-with-web-console_updating-rhcl
