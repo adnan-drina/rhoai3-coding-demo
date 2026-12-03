@@ -56,9 +56,8 @@ means `gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-machinesets/`.
 
    It replaces both pool files and the replica exceptions in the Application. Review,
    commit and publish them. Never edit a provider spec by hand.
-2. To change a pool's instance type or accelerator label, change three scripts
-   together: `POOLS` in the generator, the `GPU_POOL` case in `s020/deploy.sh` and
-   `POOLS` in `s020/validate.sh`. Then regenerate.
+2. To change a pool's instance type or accelerator label, change the three scripts that
+   `s020/machinesets/README.md` ("Changing a pool") lists, together. Then regenerate.
 3. To change the label key or the taint, also change every consumer that the `git grep`
    of the table lists, in the same change.
 4. Deploy, scale and validate (OpenShift Safety Guard of root `AGENTS.md` first):
@@ -82,12 +81,12 @@ means `gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-machinesets/`.
 - A template change (disk, labels, taint) applies to new Machines only. Recreate the
   GPU Machines after it
   (`docs/TROUBLESHOOTING.md#model-image-pull-stalls-on-a-gpu-node`).
-- `oc label` and `oc adm taint` on a node are lost when its Machine is replaced. Only
-  the MachineSet template is durable.
+- Node labels and taints set by hand do not survive a Machine replacement:
+  `gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-machinesets/README.md` ("How", "Taint and labels").
 - The ignore rule protects only an existing MachineSet. A new one is created with the
   Git value, so Git must stay at zero replicas.
-- GPU nodes are in the `worker` machine config pool; Git declares no custom pool. A
-  change to that pool also rolls through the GPU nodes and drains the model servers.
+- GPU nodes are in the `worker` machine config pool:
+  `gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-machinesets/README.md` ("How", "Machine config pool").
 - The llm-d router-scheduler pods run on CPU workers and pin the full model image.
   `LLMInferenceService.spec.router.scheduler` has no placement fields, so they cannot
   move to GPU nodes, and image garbage collection never removes an image in use. See

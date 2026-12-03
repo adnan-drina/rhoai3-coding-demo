@@ -61,7 +61,7 @@ connections in
 ## Pitfalls
 
 - Not every Kueue-managed project declares every queue. A workbench or model server whose profile names a LocalQueue that the project lacks is not admitted. Compare the Namespace labels with `git grep -l 'kind: LocalQueue' -- gitops`.
-- The `cpu-default` profile names `lq-cpu-default`, which Git declares in project namespaces such as `demo-sandbox`, not in `rhods-notebooks`. A basic workbench that does not start with that profile is a queue problem before a sizing problem ([does not start][tstart]). Whether Kueue enforces in `rhods-notebooks` is not established: read the pod events. A basic workbench also has no project connection or storage; move such work to `demo-sandbox`.
+- A basic workbench that does not start with `cpu-default` ([does not start][tstart]): `rhods-notebooks` has no LocalQueue, see `gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-quotas/README.md` ("How", "No queue in `rhods-notebooks`").
 - A Jupyter 404, or a project that a user cannot see, is usually missing group membership. Fix it with the Stage 010 `deploy.sh` (`rhoai-users-groups-access`), not by widening a binding ([Jupyter 404][t404]).
 - There is no ReadWriteMany storage class: ODF provides object storage only. Workbenches share data through the project's S3 connection, not through a shared volume.
 - Deleting a project deletes its claims and Secrets with it, whatever their own sync options say. That is why most project Namespaces carry `Prune=false,Delete=false`.

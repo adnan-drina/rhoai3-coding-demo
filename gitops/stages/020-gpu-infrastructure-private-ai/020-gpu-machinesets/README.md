@@ -66,7 +66,13 @@ MachineSets the Machine API fills them in (live: 1 GPU, 8 vCPU, 65536 MiB).
 - **Taint and labels.** `nvidia-gpu-only:NoSchedule` keeps non-GPU pods off the nodes. The `ClusterPolicy`
   tolerates it, and each Kueue GPU flavor tolerates it and selects its pool by `cluster-api/accelerator`. OpenShift
   documents `cluster-api/accelerator` as the GPU label for the cluster autoscaler [1]; no `ClusterAutoscaler` is
-  used here, so the label only serves Kueue and the scripts.
+  used here, so the label only serves Kueue and the scripts. Only the MachineSet template is durable: a label or a
+  taint set on a node with `oc label` or `oc adm taint` is lost when its Machine is replaced.
+- **Machine config pool.** The MachineSets create machines of role `worker` with the platform's `worker-user-data`,
+  and Git declares no `MachineConfigPool`. The GPU nodes are therefore in the `worker` machine config pool: a change
+  to that pool also rolls through the GPU nodes and drains the model servers.
+- **Changing a pool.** The instance type and accelerator label of a pool are written in three scripts that change
+  together; see [`machinesets/README.md`](../../../../stages/020-gpu-infrastructure-private-ai/machinesets/README.md).
 - **Replica delegation.** `ignoreDifferences` on `/spec/replicas` for all four MachineSets, with
   `RespectIgnoreDifferences=true` so a sync does not reset a scaled pool. This applies only to MachineSets that
   already exist; a new MachineSet is created with the Git value [3], which is 0 for every pool, so a new cluster

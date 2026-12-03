@@ -80,6 +80,11 @@ Objects not in Git here: LocalQueues with the same names in `internal-models` (S
   `reclaimWithinCohort: Never`). Workbenches cannot be suspended and must use a non-preemptive ClusterQueue [1].
 - **namespaceSelector `{}`.** Every namespace may use each ClusterQueue [3]; access is limited by which
   namespaces have a LocalQueue pointing to it.
+- **No queue in `rhods-notebooks`.** The `cpu-default` profile names `lq-cpu-default`. Git declares that LocalQueue
+  in project namespaces (`demo-sandbox` here, `evaluated-models` in Stage 050), not in `rhods-notebooks`, the
+  namespace of the basic workbench, which no stage uses. If a basic workbench does not start with that profile, check
+  the queue before the sizing and read the pod events. Whether Kueue enforces admission in `rhods-notebooks` was not
+  checked on a cluster. Notebook work belongs in `demo-sandbox`.
 - **No time-slicing.** Each GPU quota unit is one physical GPU.
 - **ignoreDifferences / delegated fields.** None.
 - **Secrets.** None.
