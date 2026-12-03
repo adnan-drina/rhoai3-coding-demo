@@ -1,8 +1,8 @@
 ---
 name: scan-with-mta
-description: Runs the pinned MTA CLI 8.2 against the frozen original legacy source (freeze-migration-input analysis copy) with the custom canary ruleset, records a full-provenance producer receipt, and emits normalized findings plus the bounded handoff. Use at M1 ANALYZE, for the destination rescan that closes obligations (M3/M4), or when findings are missing, stale by digest, or failing schema validation. A kantra fallback is recorded as provisional and non-admissible.
+description: Runs the pinned MTA CLI 8.3 against the frozen original legacy source (freeze-migration-input analysis copy) with the custom canary ruleset, records a full-provenance producer receipt, and emits normalized findings plus the bounded handoff. Use at M1 ANALYZE, for the destination rescan that closes obligations (M3/M4), or when findings are missing, stale by digest, or failing schema validation. A kantra fallback is recorded as provisional and non-admissible.
 license: Apache-2.0
-compatibility: Linux seat; MTA CLI 8.2 (kantra provisional); Java 21; network for rule bundles
+compatibility: Linux seat; MTA CLI 8.3 (kantra provisional); Java 21; network for rule bundles
 metadata:
   author: rhoai3-harness-team
   version: "2.0.0"
@@ -58,7 +58,7 @@ bash "${HERMES_SKILL_DIR}/scripts/mta-analyze-legacy.sh" --root /projects/modern
 In order (each step dies non-zero on failure):
 
 1. **Resolve the CLI as a capability probe.** Product order: the pinned
-   MTA CLI 8.2 (`MTA_CLI_HOME`, default `/opt/mta-cli`), then kantra
+   MTA CLI 8.3 (`MTA_CLI_HOME`, default `/opt/mta-cli`), then kantra
    (`/projects/.tools/kantra`, PATH, `kantra-ensure`). After each
    candidate, `~/.local/bin/kantra-assert-exec` runs on the realpath
    install prefix; present-but-unusable falls through. The checker
@@ -156,7 +156,7 @@ legacy scan of the frozen source, a copy of M1, never a rescan.
 - Passing `--source` "to be more precise".
 - Running analyze with cwd inside `/projects/modernized` (Equinox dirs
   land in cwd; the script forces `MTA_RUN_CWD`).
-- Treating a kantra run as MTA 8.2: it is recorded, provisional, and
+- Treating a kantra run as MTA 8.3: it is recorded, provisional, and
   blocks admission until the pinned artifact runs.
 
 ## Verification
