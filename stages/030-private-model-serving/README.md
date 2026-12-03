@@ -35,7 +35,7 @@ entry does not deploy an agent.
 
 ## What To Notice And Why It Matters
 
-Registry metadata and model-serving workloads have separate lifecycles. Enabling KServe does not allocate a model or consume a GPU. Model discovery also does not certify a model's performance or compatibility; teams still qualify each model in Stage 040.
+Registry metadata and model-serving workloads have separate lifecycles. Enabling KServe does not allocate a model or consume a GPU. Model discovery also does not certify a model's performance or compatibility; teams still qualify each model in Stage 050.
 
 ## How Red Hat And Open Source Make It Work
 
@@ -45,7 +45,7 @@ The workshop does no model customization or training: the DataScienceCluster kee
 
 ## Trust Boundaries
 
-The MCP Servers Registry tab uses the native MLflow metadata registry provided by Stage 050. Stage 030 enables registry discovery; full registry operations become available after Stage 050's backend is ready. Project editors can manage their own project records; foreign-project records remain restricted. This Technology Preview registry does not deploy an MCP server or grant an agent access to its tools.
+The MCP Servers Registry tab uses the native MLflow metadata registry that Stage 010 provides (`010-mlflow`). Stage 030 enables registry discovery, and Stage 060 registers the workshop's MCP servers in it. Project editors can manage their own project records; foreign-project records remain restricted. This Technology Preview registry does not deploy an MCP server or grant an agent access to its tools.
 
 Registry access uses the existing OpenShift identities and project groups. The default PostgreSQL database is suitable for this demo; its single-instance, non-TLS database connection is not a production HA or backup design. Registry and namespace deletion require deliberate lifecycle review because they hold metadata and persistent data.
 
