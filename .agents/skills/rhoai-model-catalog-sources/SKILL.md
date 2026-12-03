@@ -33,7 +33,7 @@ Repo decisions and pitfalls for the two catalogs. Detailed record:
 | The Model Catalog uses the default Red Hat sources only. Git holds no `model-catalog-sources` ConfigMap and no Hugging Face source | not in Git (the absence is the decision) | [View sources][view], [Configure sources in OpenShift][cm] |
 | Stage 010 ships the catalog hidden, so the base platform validates alone. The Stage 030 Sync-hook Job turns the catalog, the registry and the Agent Catalog on in fields Stage 010 delegates; the flags are the Job's patch | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml`, `model-discovery/enable-job.yaml` | [Manage sources in the dashboard][dashboard] |
 | The Agent Catalog has one source with two metadata-only cards that point at Stage 060. Its schema is pinned to the upstream model-registry commit named in the file comment, because the guide documents custom sources only for the Model Catalog | `model-discovery/agent-catalog-sources.yaml` | [Configure sources in OpenShift][cm] (Model Catalog only) |
-| The Stage 030 scripts know the source and its cards: `deploy.sh` accepts only the reviewed source definition and the two reviewed cards and adopts only an empty live ConfigMap; `validate.sh` requires exactly one card of each | `stages/030-private-model-serving/deploy.sh` (`agent_catalog_preflight`), `stages/030-private-model-serving/validate.sh` | no product section |
+| The Stage 030 scripts name the source and its two cards: `gitops/stages/030-private-model-serving/030-private-model-serving/README.md` ("How", "Agent catalog source") | `stages/030-private-model-serving/deploy.sh` (`agent_catalog_preflight`), `stages/030-private-model-serving/validate.sh` | no product section |
 | Models served by this repo are deployed from Git, not from the catalog. A catalog deployment is a demonstration; a published one goes to the project `promoted-models` | `gitops/stages/040-governed-models-as-a-service/040-local-models/promoted-models.yaml`; `docs/OPERATIONS.md` ("Model lifecycle demo: catalog to self-service") | [Deploy a model from the catalog][deploy]; see `rhoai-distributed-inference-llmd` |
 | A model registered from the catalog lands in the one registry, `demo-registry` | `model-discovery/registry/` | [Register a model from the catalog][register]; see `rhoai-model-registry` |
 | The safety insights tab needs `get` on EvalHub `evaluations` in `rhoai-model-registries` for both persona groups | `gitops/stages/050-model-evaluation/050-evalhub/tenant/catalog-insights-role.yaml`, `gitops/stages/050-model-evaluation/050-evalhub/tenant/catalog-insights-rolebinding.yaml` | [Safety and security insights][safety]; see `rhoai-evaluation` |
@@ -47,9 +47,9 @@ Paths that start with `model-discovery/` are in `gitops/stages/030-private-model
    declare it as a `model-catalog-sources` ConfigMap in
    `rhoai-model-registries` under `model-discovery/`, disabled until reviewed.
    Do not add a source in the dashboard only.
-2. Agent cards: change `agent-catalog-sources.yaml` together with the checks
-   in `deploy.sh` and `validate.sh`. Keep images, templates and credentials
-   out of the cards.
+2. Agent cards: change the three files that the component README names
+   ("How", "Agent catalog source") together. Keep images, templates and
+   credentials out of the cards.
 3. Deploy and validate, after the OpenShift safety guard in `AGENTS.md`:
 
    ```bash

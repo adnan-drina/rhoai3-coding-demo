@@ -106,9 +106,23 @@ guide states this option is for evaluation, development and testing only and is 
 route is the kube-rbac-proxy route on 443, which checks the caller's token. Groups get access through the operator-created
 `registry-user-demo-registry` Role, the same Role the dashboard's registry permissions page binds [1].
 
+**Registry records of deployments.** The platform's registry controller records only KServe `InferenceService`
+deployments (observed on 3.5; no product section describes it). For each `LLMInferenceService` the Stage 040
+`deploy.sh` therefore writes the same record itself (`runtime: llm-d`, `UNDEPLOYED` while the model is parked), so
+the registry API lists every deployment.
+
+**Network access from another namespace.** The operator's NetworkPolicy `demo-registry-https-route` admits port 8443
+only from the router and from the namespaces OpenShift AI generates. Pods of any other namespace need a
+NetworkPolicy of their own in `rhoai-model-registries`. The one for the qualification pipeline's step pods is
+`demo-registry-qualification-pipeline` in
+[`050-model-qualification/pipeline-server.yaml`](../../050-model-evaluation/050-model-qualification/pipeline-server.yaml).
+
 **Agent catalog source.** The 3.5 docs describe custom sources only for the Model Catalog (`model-catalog-sources`
 ConfigMap) [3]. The Agent Catalog source schema is taken from the upstream model-registry source code at the commit named in
-the ConfigMap comment. The cards carry metadata and a README only; no image, template or credential.
+the ConfigMap comment. The cards carry metadata and a README only; no image, template or credential. The stage scripts
+name the source and the two cards: `agent_catalog_preflight` in `deploy.sh` accepts only the reviewed source definition
+and the cards `opencode` and `hermes`, and `validate.sh` requires exactly one catalog entry of each. A change to a card
+therefore changes `agent-catalog-sources.yaml`, `deploy.sh` and `validate.sh` together.
 
 **Monitoring.** Not configured here (see Why). `deploy.sh` checks that `gp3-csi` uses the `ebs.csi.aws.com` provisioner
 because the Prometheus PVCs that `validate.sh` checks use it.

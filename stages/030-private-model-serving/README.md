@@ -41,6 +41,8 @@ Registry metadata and model-serving workloads have separate lifecycles. Enabling
 
 OpenShift AI manages KServe and the registry/catalog components through the shared DataScienceCluster. Kubernetes Jobs configure the intended component fields; native operators create and reconcile the workloads. OpenShift monitoring stores platform and user-workload metrics on persistent volumes.
 
+The workshop does no model customization or training: the DataScienceCluster keeps the training components `Removed`, and models are served as their publishers released them. A model reaches developers after the Stage 050 qualification, not after fine-tuning.
+
 ## Trust Boundaries
 
 The MCP Servers Registry tab uses the native MLflow metadata registry provided by Stage 050. Stage 030 enables registry discovery; full registry operations become available after Stage 050's backend is ready. Project editors can manage their own project records; foreign-project records remain restricted. This Technology Preview registry does not deploy an MCP server or grant an agent access to its tools.
