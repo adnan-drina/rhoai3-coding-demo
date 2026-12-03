@@ -8,7 +8,8 @@ pipeline and `compile.py` compiles it into the PipelineVersion that Stage 050 ap
 
 Criteria are defined before models are compared. Capability and performance live as four versioned EvalHub
 collections (`gitops/stages/050-model-evaluation/050-evaluation-content/edd/`, RHOAI 3.5 "Evaluating AI systems"
-2.1, 2.23); the risk assessment is the Garak Context-aware vulnerability scan with the provider catalog's gate:
+2.1, 2.23); the risk assessment is the Garak Context-aware vulnerability scan with the pipeline's own gate (attack
+success rate at most 0.20; the built-in provider's default is 0.30):
 
 | Evaluation | Question | Slices (weight, gate) | Overall gate |
 |---|---|---|---|
@@ -48,7 +49,7 @@ it never fails a run or makes it inconclusive, it may be skipped, and the capabi
 2:1. Upstream eval-hub#1014 makes the model timeout 300 s and configurable; once a RHOAI release carries it, raise the
 cap and gate LiveCodeBench again (BACKLOG).
 
-MBPP and HumanEval use the `inspect-coding` provider (Inspect with a 512-token cap, eight concurrent requests and
+MBPP and HumanEval use the `inspect-coding` provider (Inspect with a 1,024-token cap, eight concurrent requests and
 three retries): Inspect's uncapped answers outlived the evaluation sidecar's 30 s request limit and were retried
 without end. LiveCodeBench names the metric key LightEval reports (`lcb:codegeneration_v6.codegen_pass@1`), which EvalHub matches
 by exact key (v2). v3 (2026-10-23) lowers the gate from 0.25 to 0.20: every Qwen 3.8 build measured, including the

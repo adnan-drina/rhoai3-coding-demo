@@ -100,8 +100,8 @@ Application in deploy order, so its hook runs before the components that need Tr
 
 The `provision-evalhub-model-auth` hook also writes `candidate-guardrails-config` (`config.yaml`: the candidate
 through its internal predictor Service as the main model, capped at 2,048 output tokens like the bare scan (512 until 2026-11-13), and the guard
-model `gpt-oss-safeguard-20b` through its predictor Service for both self-check rails, with 1,024 output tokens for its
-reasoning; plus `prompts.yml`, `rails.co` and `config.py` copied from `candidate-guardrails-prompts`) and `candidate-guardrails-ca`
+model `gpt-oss-safeguard-20b` through its predictor Service for both self-check rails, with 4,096 output tokens for its
+reasoning (at 1,024, 3.6% of checks were cut off in a run on 2026-11-12); plus `prompts.yml`, `rails.co` and `config.py` copied from `candidate-guardrails-prompts`) and `candidate-guardrails-ca`
 (service CA plus the trusted bundle). Until 2026-10-23 the judge was Nemotron 3 Ultra through MaaS; under a guarded scan
 NVIDIA's hosted API answered HTTP 429 and the guardrail timed out (TROUBLESHOOTING). Until 2026-11-12 the candidate
 judged its own self-checks, as in the guide's basic configuration.
@@ -198,8 +198,8 @@ generator does for its own calls:
 | Kind | Name | Namespace | Purpose |
 |---|---|---|---|
 | ObjectBucketClaim | `evaluation-models-models`, `-workbench`, `-pipelines` | `evaluated-models` | Wave 12, `Prune=false,Delete=false`. Fixed bucket names. |
-| Secret | `evaluation-models-{models,workbench,pipelines}-connection` | `evaluated-models` | Wave 12, `Prune=false,Delete=false,ServerSideApply=true`. Dashboard S3 connection skeletons (`connection-type-ref: s3`); the hook fills the data. |
-| ServiceAccount, Role, RoleBinding | `evaluated-models-s3-connections` | `evaluated-models` | Wave 12. Read the claims' Secrets/ConfigMaps, patch the three connections, create the project PVC. |
+| Secret | `evaluation-models-{models,workbench,pipelines}-connection` | `evaluated-models` | Wave 12, `Prune=false,Delete=false,ServerSideApply=true`. Dashboard S3 connection skeletons (annotations `connection-type-protocol: s3` and `connection-type-ref: s3`); the hook fills the data. |
+| ServiceAccount, Role, RoleBinding | `evaluated-models-s3-connections` | `evaluated-models` | Wave 12. Read the claims' Secrets/ConfigMaps and patch the three connections. No PVC is created: `storage/kustomization.yaml` pre-creates no cluster storage. |
 | Role / RoleBinding | `evaluated-models-s3-route-reader` | `openshift-storage` | Wave 12. `get` on Route `s3` only. |
 | Job | `evaluated-models-s3-connections` | `evaluated-models` | `Sync` hook, wave 13, `BeforeHookCreation` (the completed Job is kept). Copies each claim's keys, bucket and endpoint into its connection after ownership checks; the Pipelines connection uses the external ODF Route so signed artifact links open in a browser. |
 
