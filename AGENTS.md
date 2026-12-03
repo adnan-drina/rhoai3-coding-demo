@@ -50,8 +50,11 @@ This is a demo with self-signed certificates and a deliberately simple security 
 ## Change style
 
 - Make the smallest change that does the job, in the patterns the repo already uses. Do not introduce a tool without a documented reason.
+- Change only what the request needs: no features, options or cleanup nobody asked for. Name an adjacent problem; fix it only when asked.
+- A version, name or behaviour you write comes from the manifest, script or pin that holds it, never from memory or a search result. When a document and Git disagree, Git wins and the document is corrected.
 - Do not rename a resource casually: OpenShift and Argo CD objects depend on names.
 - Do not remove a workaround or its documentation until the replacement behaviour is validated.
+- Do not add a document unless the user asks for it: put a fact in the existing document that the `project-documentation-authoring` table names. Reports, plans and handovers go to the conversation or a scratch folder, never into the repo.
 
 ## Validation
 
@@ -60,6 +63,8 @@ Use the narrowest check that covers the change, and never report a check you did
 - Any change: `scripts/validate-stage-flow.sh` (offline: layout, Applications, component READMEs, shell syntax). Add `--live` with a cluster.
 - One stage: its `validate.sh` (read-only; exit 0 pass, 1 fail, 2 ready but pending).
 - The harness (`.agents/`, an `AGENTS.md`, a tool bridge): the gate list in the skill `maintain-rules-and-skills`.
+
+When you report a change, say how it reaches the cluster (a push to `main`, or which `deploy.sh`) and which check proves it.
 
 If a change needs a live cluster and none is available, say: "Not validated against a live cluster. Static review only."
 
