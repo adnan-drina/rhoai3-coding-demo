@@ -60,7 +60,12 @@ Not in Git (operator-owned):
   across zones. That is enough for the demo, but it is not an HA production design (see the Stage 010 README).
 - **Ordering.** Wave 2 puts the StorageCluster after the Subscription. Argo CD retries until the CRD exists.
   `010-sandbox-storage` OBCs wait for the StorageClass through their own waves and retries.
-- **Credentials.** None in this component. OBC credentials are generated per claim in the consumer namespace.
+- **No backup.** The StorageCluster configures no backup of the MCG database, and nothing in Git backs up bucket data.
+  The buckets are demo storage, not durable storage: what must survive a rebuild is in Git or is produced again by a
+  stage script.
+- **Credentials.** None in this component. OBC credentials are generated per claim in the consumer namespace. The
+  operator-generated `noobaa-admin` Secret holds the MCG administrator credentials: no manifest or script reads it.
+  It is for break-glass use only and is never copied into Git, a README or a connection Secret.
 
 ## Validation
 

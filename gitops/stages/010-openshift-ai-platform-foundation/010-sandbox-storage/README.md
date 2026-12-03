@@ -69,13 +69,19 @@ The hook Job stays after a successful run as evidence. Argo CD deletes it before
   carry `Prune=false,Delete=false` [6].
 - **Own deploy script.** Before its first write, `stages/010-openshift-ai-platform-foundation/deploy.sh --component 010-sandbox-storage` refuses to continue if any of the
   following is true:
-  - the Stage 010 source differs from the selected, published commit (`stage-apps.sh select`);
+  - the Stage 010 source in the checkout differs from what the repository serves for the tracked branch
+    (`stage-apps.sh select`);
   - an existing OBC or connection Secret has an owner, is being deleted, or has another tracking id;
   - the existing Application's identity differs.
 
-  It then applies the Application pinned to the commit, waits up to 720 s for `Synced Healthy` at that commit, and
-  runs the validator.
+  It then applies the Application, which tracks the branch (`GIT_REPO_BRANCH`, or the `--revision` ref), waits up to
+  720 s for `Synced Healthy` at that revision, and runs the validator.
 - **Cluster-specific values.** None in Git. The bucket host comes from the OBC ConfigMap at runtime.
+- **Reaching the endpoint.** The host the claim publishes (`s3.openshift-storage.svc`) resolves only inside the
+  cluster. From a laptop, use the ODF Route: `oc get route s3 -n openshift-storage`. Do not write that route host
+  into Git.
+- **Changing a connection.** A workbench reads a connection when it starts. A changed connection reaches a workbench
+  only after the workbench restarts [1].
 
 ## Validation
 

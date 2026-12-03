@@ -59,11 +59,11 @@ Claims to copy from:
 ## Pitfalls
 
 - Treat removing a claim as removing its bucket and its data: the reclaim policy of `openshift-storage.noobaa.io` is `Delete` on the live cluster, as `gitops/stages/010-openshift-ai-platform-foundation/010-odf/README.md` records ("Not in Git"). That is why bucket objects forbid prune and delete. Not verified in the documentation: the [Object Bucket Claim][obc] chapter gives the steps to delete a claim, but states neither the reclaim policy nor what happens to the data.
-- The S3 endpoint comes from each claim's ConfigMap. Do not write a route host into Git. The service host resolves only inside the cluster; from a laptop use the ODF Route (`oc get route s3 -n openshift-storage`).
+- The S3 endpoint comes from each claim's ConfigMap. Reaching it from outside the cluster: `gitops/stages/010-openshift-ai-platform-foundation/010-sandbox-storage/README.md` ("How", "Reaching the endpoint").
 - The ConfigMap may lack `BUCKET_REGION`. The hook Jobs then write a default region (see `connection-job.yaml`).
 - TLS: the repo configures no CA trust for the service-CA endpoint. The `010-sandbox-storage` README records this as a gap. If a client rejects the certificate, follow [Self-signed certificates][selfsigned]. Do not switch to plain HTTP.
 - No validate script makes an authenticated S3 call. A Bound claim and a filled connection do not prove that reads and writes work.
-- A changed connection reaches a workbench only after the workbench restarts.
+- When a changed connection reaches a workbench: `gitops/stages/010-openshift-ai-platform-foundation/010-sandbox-storage/README.md` ("How", "Changing a connection").
 - Each connection names one fixed bucket that its claim owns. A new bucket is a new claim in Git, not a `create_bucket` call from a notebook. Never delete a claim-owned bucket from a notebook.
 - The adoption preflight refuses a claim or a connection Secret that already has another owner or tracking id: `stages/010-openshift-ai-platform-foundation/deploy.sh --component 010-sandbox-storage` (`preflight` in `scripts/stage-apps.sh`).
 

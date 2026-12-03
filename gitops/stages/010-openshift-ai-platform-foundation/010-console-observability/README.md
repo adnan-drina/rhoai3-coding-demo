@@ -49,12 +49,14 @@ Pipelines), except `console-plugin-nvidia-gpu`, which Stage 020 `020-nvidia-gpu-
 ## How
 
 - **Own deploy script.** `stages/010-openshift-ai-platform-foundation/deploy.sh --component 010-console-observability` checks the following before its first write:
-  - the Stage 010 source matches the selected, published commit (`stage-apps.sh select`);
+  - the Stage 010 source in the checkout matches what the repository serves for the tracked branch
+    (`stage-apps.sh select`);
   - an existing Application has the expected identity;
   - an existing `UIPlugin/monitoring` has no owner, is not being deleted, has no foreign tracking id, and has exactly
     the reviewed spec.
 
-  It then applies the Application pinned to the commit and waits up to 600 s for the validator to pass.
+  It then applies the Application, which tracks the branch (`GIT_REPO_BRANCH`, or the `--revision` ref), and waits up
+  to 600 s for the validator to pass.
 - **Server-side apply on one object.** `gitops/AGENTS.md` forbids `ServerSideApply=true` at the Application
   level. Here it is set on the `Console` resource only, so Argo CD owns `spec.plugins` and nothing else on the shared
   singleton [3].

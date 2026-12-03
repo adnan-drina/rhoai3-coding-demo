@@ -109,11 +109,10 @@ oc get csv,installplan -n redhat-ods-operator
   Delete it only in that case, after an uninstall.
 - The other [installation troubleshooting][troubleshoot] sections describe
   symptoms this repo has not met: follow one only when its exact error appears.
-- The [API tiers][tiers] article needs a Customer Portal login. Do not infer a
-  tier from the version string of an API; write "tier unverified" when the
-  article was not read. That article, the supported-configurations article
-  and the [life cycle][lifecycle] page carry no version in their URL: quote
-  the date you read them.
+- The tier of the repo's APIs is unverified ([API tiers][tiers] needs a login): `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-operator/README.md` (alignment table, "API tiers").
+- The API tiers article, the supported-configurations article and the
+  [life cycle][lifecycle] page carry no version in their URL: quote the date
+  you read them.
 
 ## Official documentation
 

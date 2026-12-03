@@ -61,9 +61,9 @@ The deployment mode is decided in `gitops/AGENTS.md`, "Bootstrap and storage": s
 ## Pitfalls
 
 - The default backing store is a `pv-pool` on the block class: finite, one zone, no replication. Large model artifacts fill it. Check its usage before adding buckets.
-- The StorageCluster configures no backup of the MCG database, and nothing backs up bucket data. Do not present the buckets as durable storage.
+- No backup of the MCG database or of bucket data: `gitops/stages/010-openshift-ai-platform-foundation/010-odf/README.md` ("How", "No backup").
 - `dbStorageClassName` must change on a cluster that is not on AWS.
-- `noobaa-admin` credentials are for break-glass use only. Never copy them into Git, a README or a connection Secret.
+- `noobaa-admin` is for break-glass use only: `gitops/stages/010-openshift-ai-platform-foundation/010-odf/README.md` ("How", "Credentials").
 - ODF provides one StorageClass here, `openshift-storage.noobaa.io`, and it serves buckets only. A manifest that needs a block or file volume follows `gitops/AGENTS.md`.
 - The verification table in [Creating a standalone MCG][aws-mcg-create] lists a `rook-ceph-operator` pod. The validator reads the `NooBaa` phase, not that pod list: do not turn the table into a check.
 

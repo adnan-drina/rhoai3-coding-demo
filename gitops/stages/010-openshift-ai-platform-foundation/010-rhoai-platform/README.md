@@ -73,6 +73,10 @@ The DSC uses `datasciencecluster.opendatahub.io/v2`, the API version in the 3.5 
 foundation validates before GPUs, serving or MaaS exist. `llamastackoperator` is listed as `Removed`. The live 3.5 CRD
 marks it as deprecated in favour of `ogx`.
 
+Workbenches are for notebook and data work in a project such as `demo-sandbox`; users create them in the dashboard and
+Git declares none. The basic workbench, which runs in `rhods-notebooks`, is in no stage flow: no stage script, check or
+exercise uses it.
+
 **Delegation model.**
 Git keeps all components `Removed` except the two above. A later stage turns on its component by patching the live DSC
 from an Argo CD `Sync` hook Job in its own Application. For that to work, `010-rhoai-platform` must not revert the
@@ -172,6 +176,7 @@ scripts/stage-apps.sh delegated 010 DataScienceCluster default-dsc --group datas
 | `spec.monitoring` fields | Example values: `5Gi`, `90d`, `replicas: 1`, `pv`, `'0.1'`, `2160h` [3] | Same values | Aligned |
 | Observability dashboard | Available automatically once metrics are enabled [3]; `observabilityDashboard` default `true` [2] | `true`, written down | Aligned |
 | Access groups | Select admin and user groups; groups must exist; `system:authenticated` allows all users [6]; groups set in the `Auth` resource [2] | `Auth` from Git with explicit groups | Aligned |
+| Usage data collection | The options table says `disableTracking: true` hides the Settings section and disables tracking [2]. "Hide the usage data collection section in the dashboard UI" describes the same flag as hiding the section only, and "Disable usage data collection by using the CLI" is a separate procedure on the ConfigMap `odh-segment-key-config` [7] | `disableTracking: false`, the default: the section stays visible and collection stays at the product default. Git holds no `odh-segment-key-config` | Aligned. The two sections disagree on what `true` does: to stop the collection, add the change from the CLI procedure [7] as a Stage 010 manifest and record it here, not the flag alone |
 | Dashboard options | Documented options and defaults [2] | Four non-default values (table above), two of them Technology or Developer Preview | Deviation (justified: demo features; `disableKueue: false` enables a Developer Preview UI) |
 | Deprecated component | Live CRD: `llamastackoperator` deprecated, use OGX | Kept `Removed` in Git and enforced by Argo CD (no delegation) | Aligned |
 | Ownership of shared CRs | GitOps diffing with `ignoreDifferences` and `RespectIgnoreDifferences` (upstream) [4][5] | Delegated pointers, enforced by `stage_apps.delegated` | Aligned |
@@ -184,3 +189,4 @@ scripts/stage-apps.sh delegated 010 DataScienceCluster default-dsc --group datas
 4. Diffing Customization, Application Level Configuration (upstream). Argo CD. https://argo-cd.readthedocs.io/en/stable/user-guide/diffing/
 5. Sync Options, Respect Ignore Difference Configs (upstream). Argo CD. https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
 6. Manage users and groups (Select admin and user groups). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/managing_openshift_ai/managing-users-and-groups
+7. Managing resources, Managing the collection of usage data (Disable usage data collection by using the CLI; Hide the usage data collection section in the dashboard UI). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/managing_resources/managing-collection-of-usage-data

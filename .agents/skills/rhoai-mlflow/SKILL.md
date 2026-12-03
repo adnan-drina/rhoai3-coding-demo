@@ -62,8 +62,7 @@ Every object is explained in `gitops/stages/010-openshift-ai-platform-foundation
 - `stages/010-openshift-ai-platform-foundation/deploy.sh` refuses to regenerate `mlflow-db-credentials` while the
   database PVC or StatefulSet exists. A lost Secret means restoring it, not re-running the script: a new password
   would not match the database.
-- `caBundleConfigMap` (trust for the ODF S3 service) is in the CR but was not found in the documented
-  [parameter list][params]. Check `oc explain mlflows.spec.caBundleConfigMap` before using it elsewhere.
+- `caBundleConfigMap` is outside the documented [key fields][params]: `gitops/stages/010-openshift-ai-platform-foundation/010-mlflow/README.md` (alignment table, "CA trust for the artifact store").
 - A pipeline step that cannot reach MLflow over TLS is a pipeline server setting, not an MLflow one: see
   `rhoai-ai-pipelines`.
 - A deleted MLflow experiment keeps its name reserved. Delete runs, not the experiment, when the name is used again

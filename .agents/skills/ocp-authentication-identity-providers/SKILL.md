@@ -69,8 +69,7 @@ base-platform SSO").
 
 ## Pitfalls
 
-- A User object appears only after the first provider login. Group membership can be
-  set earlier, but nothing proves it until then.
+- A persona without a first provider login has no `User` object and an unproven membership: `gitops/stages/010-openshift-ai-platform-foundation/010-access/README.md` ("How", "First login").
 - A missing or expired persona session is a warning; a wrong user or a wrong cluster
   is a failure. Refresh with `personas/login.sh`.
 - `oc auth can-i` can mis-map a virtual resource. A SubjectAccessReview checks the

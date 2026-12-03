@@ -51,7 +51,8 @@ operator Deployment, and the `redhat-ods-applications` namespace the operator cr
   `SkipDryRunOnMissingResource`, not from a wait in the script. Before applying, `deploy.sh` runs
   `check_operator_policy` to check the catalog. After applying, it waits up to 1800 s for the CSV to succeed.
 - **Credentials.** None.
-- **Cluster-specific values.** None. `deploy.sh` stamps `repoURL` and the reviewed commit SHA on the Application.
+- **Cluster-specific values.** None. `deploy.sh` stamps `repoURL` and the tracked branch (`GIT_REPO_BRANCH`, or the
+  `--revision` ref) on the Application. The commit Argo CD rendered is `status.sync.revision`.
 
 ## Validation
 
@@ -73,9 +74,11 @@ oc get csv -n redhat-ods-operator -l operators.coreos.com/rhods-operator.redhat-
 | Update approval | The CLI example sets no approval mode [1] | `Automatic`, bounded by the repository version policy | Deviation (justified: demo follows z-streams; the policy script enforces minor and minimum version) |
 | Default DSCI creation | Not covered by the RHOAI 3.5 guide; upstream operator documents `DISABLE_DSC_CONFIG` [3] | Set to `true`; GitOps creates the DSCI | Deviation (justified: GitOps owns the DSCI; upstream-only setting, see findings) |
 | Cluster monitoring label | Not stated in [1] | `openshift.io/cluster-monitoring: "true"` on the namespace | Aligned (additive) |
+| API tiers | The support tier of each OpenShift AI API is in the API tiers article, which needs a Customer Portal login [4] | No document in this repository states the tier of an API it writes (`DataScienceCluster`, `DSCInitialization`, `Auth`, `OdhDashboardConfig` and the component APIs of later stages) | Unverified: the article was not read. The version string of an API (`v1alpha1`, `v2`) is not its tier |
 
 ## References
 
 1. Installing and deploying OpenShift AI, Install the Red Hat OpenShift AI Operator by using the CLI. Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/installing_and_uninstalling_openshift_ai_self-managed/installing-and-deploying-openshift-ai_install#installing-openshift-ai-operator-using-cli_operator-install
 2. Understanding update channels. Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/installing_and_uninstalling_openshift_ai_self-managed/understanding-update-channels_install
 3. opendatahub-operator README, Usage: Configuration and Installation (`DISABLE_DSC_CONFIG`) (upstream). https://github.com/opendatahub-io/opendatahub-operator
+4. Red Hat OpenShift AI API tiers (Customer Portal article, login required; the URL carries no version). https://access.redhat.com/articles/7047935

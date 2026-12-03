@@ -57,6 +57,10 @@ Not in Git:
   `demo-sandbox-bucket` claim and the `demo-sandbox-s3` connection built by `stages/010-openshift-ai-platform-foundation/deploy.sh` were retired on 2026-10-14.
 - **Cluster-specific values.** Persona user names come from the local `.env` (`RHOAI_ADMIN_USER`,
   `RHOAI_DEVELOPER_USER`), never from Git.
+- **First login.** OpenShift creates a `User` object only at the first login through the identity provider.
+  `deploy.sh` adds a persona name to its group before that and warns that the persona has not logged in yet. The
+  membership is proven only once the persona has logged in: `validate.sh` checks each persona session with a real
+  permission on `demo-sandbox`.
 
 ## Validation
 

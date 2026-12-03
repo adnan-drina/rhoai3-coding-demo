@@ -13,7 +13,7 @@ usage data collection.
 | A flag of a later stage is a JSON pointer in `ignoreDifferences`; the Sync hook Job of the owning stage patches it and names it in `demo.rhoai.io/writes-delegated`. The rule is in `gitops/AGENTS.md` ("Changes that delete or re-key objects") | `gitops/applications/010-rhoai-platform.yaml`; `git grep -n 'writes-delegated' -- gitops/stages` | n/a (Argo CD behaviour) |
 | `observabilityDashboard` is written with its default value so that `validate.sh` can check it | `stages/010-openshift-ai-platform-foundation/validate.sh` | see `rhoai-observability` |
 | `automl` and `autorag` are written `false` and are not delegated: both features are outside the demo scope | `docs/OPERATIONS.md` ("Ownership and stage boundaries") | n/a |
-| Usage data collection stays at the product default. `disableTracking` is written with its default value, so the Settings section stays visible; Git holds no `odh-segment-key-config` | `odhdashboardconfig.yaml` in the same folder | [Usage data collection notice][notice] |
+| Usage data collection stays at the product default. `disableTracking` is written with its default value, so the Settings section stays visible; Git holds no `odh-segment-key-config` | `odhdashboardconfig.yaml` in the same folder | [Usage data collection notice][notice], [Disable by using the CLI][disable-cli], [Hide the section][hide] |
 | The global prompt namespaces are written by `010-mlflow`, not by this component | `gitops/stages/010-openshift-ai-platform-foundation/010-mlflow/enablement/enable-job.yaml` | [Configure global prompt registry namespaces][prompts] |
 
 ## Procedure
@@ -50,11 +50,7 @@ usage data collection.
   `Managed` too.
 - `groupsConfig` and `disableHardwareProfiles` are listed as no longer used in
   the [options table][options]. Do not add them.
-- The documentation disagrees on `disableTracking`: [Hide the section][hide]
-  says it only hides the Settings section, the [options table][options] says
-  `true` also disables tracking. To stop the collection, add the change from
-  [Disable by using the CLI][disable-cli] as a Stage 010 manifest and record
-  it in the component README.
+- The documentation disagrees on what `disableTracking: true` does, and how to stop the collection: `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/README.md` (alignment table, "Usage data collection").
 
 [edit]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#editing-the-dashboard-configuration_dashboard
 [options]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#ref-dashboard-configuration-options_dashboard
