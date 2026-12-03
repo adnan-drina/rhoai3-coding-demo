@@ -60,7 +60,7 @@ The audit (`tmp/reviews/2026-10-15/REPORT.md`, local) R01-R15 corrections are on
 - **MLflow garbage collection.** Runs and the experiment `model-evaluations` deleted on 2026-10-26 are only marked deleted; their artifacts stay in the MLflow bucket and the experiment name stays reserved until `mlflow gc` runs against the MLflow backend store. Decide whether the demo needs it.
 - **EDD latency/throughput tokenizer.** `050-evaluation-content/edd/agentic-coding-latency-v1.yaml` and `-throughput-v2.yaml` load the tokenizer from `RedHatAI/Qwen3.8-27B-INT4` (the same Qwen 3.8 tokenizer as NVFP4). Switching to the NVFP4 repository changes the collections' identity, so it waits for the next collection version.
 - **One canonical `secret_writer.py` (R16).** Seven Stage 070 components carry byte-identical copies; generate them from one source with a parity check, keeping each component independently buildable.
-- **Not pursued by decision:** explicit resources on the 35 hook containers (R10) and further hardening, per the demo security posture in `.agents/rules/env.md`; no OOM has been observed.
+- **Not pursued by decision:** explicit resources on the 35 hook containers (R10) and further hardening, per the demo security posture in root `AGENTS.md` ("Security posture"); no OOM has been observed.
 
 ## Stage 010-060 component review: decisions and remaining work (2026-10-14)
 
@@ -114,7 +114,7 @@ Zero-replica provider MachineSets, the preinstalled Keycloak PVC and platform re
 - [ ] Choose NVFP4 or FP8 for good after the next Hermes migration run (looping behaviour); FP8 is one component away (`040-local-models/components/qwen38-fp8`).
 - [x] Stage 060 runtime redeployed at `c26d900c` (2026-10-13): `hermes-private-qwen38` and `opencode-private-qwen38` reference `qwen3-8-27b` and are Active/Ready. The emptied `openshell-credentials` key was restored from the running gateway's container config (not rotated; PVC data retained), `setup-runtime.py` now accepts the `/data` delegation from `a769444a`. Open: `setup-ai-agents.py` needs the pinned OpenShell CLI (`RHOAI_STAGE060_OPENSHELL_CLI`), not installed on the operator workstation; local `argocd` v1.7.7 lacks `--core`, so `deploy-runtime.sh` cannot run unmodified (steps were run with `oc`, see `tmp/stage060-redeploy-runtime.sh`).
 - [ ] Publish the Stage 120 OpenCode scaffold and the Stage 130 golden scaffold (`run-defaults.json` now defaults to `qwen3-8-27b`) to their live repositories; the drift checks flag the difference until then.
-- [ ] Stage 050 qualification pipeline: summary metrics/params/tags on the parent MLflow run via the documented `injectUserEnvVars` path, `dsl.If` for skipped steps (verified plan in `tmp/model-study/STUDY.md`).
+- [ ] Stage 050 qualification pipeline: summary metrics/params/tags on the parent MLflow run via the documented `injectUserEnvVars` path (verified plan in `tmp/model-study/STUDY.md`). The plan's `dsl.If` for skipped steps is dropped: the pipeline keeps its `skip_*` switches on purpose, because a later step cannot depend on a step inside `dsl.If`.
 - [x] Stage 050 qualification baseline: pipeline v13 (2026-10-23, v23 since; first QUALIFIED run 20261026-3 on the NVFP4 candidate) qualifies a candidate on fixed gates only; the production baseline path and its leaderboard were removed.
 
 ## Migration reliability package M-1..M-7 (2026-09-30, unpublished)
@@ -506,7 +506,7 @@ Stage 040 validation must keep asserting that `maas-api` uses `registry.redhat.i
 - [ ] Reset stale-golden guard: `--golden <sha>` and a warning when `golden` is not the last blessed baseline.
 - [ ] Kilo codebase indexing against `granite-embedding-english-r2`.
 - [ ] Dev Spaces `devspace-ai-tools-init` via `mount-on-start`, including the GitOps `agentic-coolstore` DevWorkspace. Do not half-land it.
-- [ ] Tekton Chains signed provenance on `app-platform-push` once a Securesign instance exists.
+- [ ] Tekton Chains signed provenance on `app-push` once a Securesign instance exists.
 - [ ] Developer Lightspeed overlay for Developer Hub, after a live LCS-to-MaaS protocol check.
 - [ ] Trusted-delivery stage: SLSA, sigstore, SBOM and TPA for the migrated app, after a concrete pipeline and validation path exist.
 - [ ] `GITHUB_OWNER` substitution so a fresh environment is not tied to `adnan-drina`. Land as one change after the fork step is documented.
@@ -552,7 +552,7 @@ The unused RHCL MCP Gateway prerequisite is removed from the demo source and clu
 
 Claude Sonnet 5.5 is registered with `apiFormat: openai-chat` and `path: /v1/chat/completions` (Anthropic's OpenAI-compatible endpoint) after bounded JSON and SSE requests passed with exact token metering. The native `messages` registration is withdrawn: on RHOAI 3.5.1 with Connectivity Link 1.4.3 (wasm-shim 0.14.2) the gateway holds any response without `usage.total_tokens` until the client times out (Kuadrant/wasm-shim#425, fixed upstream in 0.14.3). Claude personal access does not expand DevSpaces beyond its retained local-only policy. MiniMax M2 and the `redhat-models` provider were removed from Stage 040 on 2026-10-09; the Stage 070 workspace AD-008 MiniMax escalation path (direct Red Hat portal) was removed the same day (workspace init no longer reads `REDHAT_MODELS_*`; the scaffold reviewer stays Qwen). Open items:
 
-- Re-test the native Messages registration, error-response delivery and SSE streams whose usage precedes a trailing empty chunk when a Connectivity Link release with wasm-shim 0.14.3 or later reaches the `stable` channel; the AuthPolicy `x-api-key` CEL predicate (fixed upstream 2026-09-11) and the `stream-usage-enforcer` ordering for native Messages streaming need the same re-test.
+- Re-test the native Messages registration, error-response delivery and SSE streams whose usage precedes a trailing empty chunk on Connectivity Link 1.4.4, which Git installs from the `stable-1.4` channel since 2026-11-10 and whose release notes list a fix for a WASM filter that stalled and held the connection open (upstream fixed the hang in wasm-shim 0.14.3; not re-tested yet); the AuthPolicy `x-api-key` CEL predicate (fixed upstream 2026-09-11) and the `stream-usage-enforcer` ordering for native Messages streaming need the same re-test.
 - `validate-functional.sh` stops reading SSE at `[DONE]`; add a bounded wait for stream closure so a held stream fails the check.
 - Intermittent fast `503 upstream_reset_before_response_started` on reused provider connections (OpenAI and Anthropic); Istio default retries exclude `reset` and the DestinationRule is controller-owned.
 - Parked Qwen 3.6 (`replicas: 0`) reported `ready=true` in the MaaS catalog and returned 503. Moot since Qwen 3.6 was removed on 2026-10-13; re-check with the next parked model.
