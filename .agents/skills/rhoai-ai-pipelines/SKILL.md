@@ -82,12 +82,12 @@ edit `stages/050-model-evaluation/qualification/pipeline.py` or write a new pipe
   `create_run_from_pipeline_*` helpers send none; the hook's default experiment covers them.
 - `set_display_name` on a reused component breaks the dashboard's Logs and Input/Output tabs: the dashboard looks a
   step up by its task key, which must equal the label.
-- A task name that starts with a digit is rejected by Argo Workflows.
+- Step names and the `skip_*` switches follow two rules of the engine (no leading digit, no dependency on a step
+  inside `dsl.If`): `stages/050-model-evaluation/qualification/README.md` ("Pipeline").
 - A non-ASCII character in the pipeline source makes registration fail: the default database stores the spec in a
   `latin1` column.
 - The runtime image's default package index has only older EvalHub SDK releases. Without `pip_index_urls` the
   install fails, and with it the task needs egress to that index.
-- A step cannot depend on a step inside `dsl.If`.
 - A large `PipelineVersion` applied client-side fails with `metadata.annotations: Too long`. Keep
   `ServerSideApply=true` on it.
 - Run metadata (executions, artifacts) has no delete API. Only a server reset removes it.

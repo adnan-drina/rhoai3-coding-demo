@@ -127,6 +127,12 @@ Each scan sent the judge about 3M tokens an hour with 512-token replies (run 202
 replies from v33, and `trace-quality` adds its own judge calls, so the `model-qualification` subscription allows
 Mistral 20M tokens an hour: Garak counts a failed judge call as a refusal, and a judge throttled by the limit would
 lower the attack success rate.
+
+Two rules shape the step list in `pipeline.py`. A step name starts with a letter, because Argo Workflows rejects a task
+name that starts with a digit. And every evaluation is always a step with its own `skip_*` run parameter, not a
+`dsl.If` branch: a later step cannot depend on a step inside `dsl.If`, and each step extends the ledger of the step
+before it. A skipped step runs in its place and ends without submitting an EvalHub job.
+
 From v26, LiveCodeBench, the Python tasks and the bare scan reach the candidate through `model-trace-proxy`, so each
 of their calls is a trace in MLflow `models-onboarding` with its prompt and answer, one session per run; latency
 and throughput stay direct (050-model-qualification README, "Model metrics and traces").

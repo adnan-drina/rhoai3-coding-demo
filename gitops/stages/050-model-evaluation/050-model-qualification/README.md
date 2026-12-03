@@ -9,7 +9,7 @@ access. The Application reports **Suspended** by design while the candidate mode
 | | |
 |---|---|
 | Argo CD Application | `050-model-qualification` ([manifest](../../../applications/050-model-qualification.yaml)) |
-| Deployed by | [`stages/050-model-evaluation/deploy.sh`](../../../../stages/050-model-evaluation/deploy.sh) (deploy-order 2, all Stage 050 components at one commit SHA) |
+| Deployed by | [`stages/050-model-evaluation/deploy.sh`](../../../../stages/050-model-evaluation/deploy.sh) (deploy-order 2; every Stage 050 Application tracks the same ref: the branch `GIT_REPO_BRANCH`, or the `--revision` ref) |
 | Validated by | [`validate.sh`](../../../../stages/050-model-evaluation/validate.sh) (Synced, and Healthy or Suspended only by a stopped InferenceService) and [`stages/050-model-evaluation/validate.sh`](../../../../stages/050-model-evaluation/validate.sh) (tenant label, tenant discovery, job ServiceAccount, admin access, developer denial) |
 | Sync | Automated, `prune` and `selfHeal`. Server-Side Diff by annotation; `RespectIgnoreDifferences=true` (the registry labels of `gemma-2-9b-abliterated`), `SkipDryRunOnMissingResource=true`. Annotation `demo.rhoai.io/accepted-health: Suspended`. |
 | Depends on | `010-mlflow` (MLflow for run tracking); `010-rhoai-platform` (delegated DSC and dashboard fields its `evaluation-enablement/` hook sets); `050-evalhub` (EvalHub instance that reconciles the tenant); Stage 040 (MaaS Gateway `maas-default-gateway`, subscription `model-qualification`); Stage 020 (ClusterQueues `cq-cpu-default`, `cq-gpu-reserved-demo`, `cq-gpu-rtxpro6000`; hardware profile `gpu-reserved-demo`); ODF (buckets, Route `s3`). |
@@ -105,6 +105,9 @@ reasoning (at 1,024, 3.6% of checks were cut off in a run on 2026-11-12); plus `
 (service CA plus the trusted bundle). Until 2026-10-23 the judge was Nemotron 3 Ultra through MaaS; under a guarded scan
 NVIDIA's hosted API answered HTTP 429 and the guardrail timed out (TROUBLESHOOTING). Until 2026-11-12 the candidate
 judged its own self-checks, as in the guide's basic configuration.
+
+**Guardrail scope.** The guardrail serves chat-style calls. Its `/v1/chat/completions` is not a transparent proxy and
+does not carry tool calls, so it is not placed in front of the coding agents: the guarded risk assessment is its client.
 
 ### Model metrics and traces (`model-metrics-servicemonitor.yaml`)
 
@@ -243,6 +246,10 @@ or GPU must be evaluated again before promotion. Shared arguments:
 speculative decoding with three draft tokens, the model card's non-thinking sampling, Qwen3 reasoning and XML tool-call
 parsers. The runtime comes from the platform vLLM NVIDIA GPU template and token authentication is on [4].
 
+**Runtime image.** `serving-runtime.yaml` is an instance of the template `vllm-cuda-runtime-template` with the image
+pinned by digest (`registry.redhat.io/rhaii/vllm-cuda-rhel9@sha256:...`). A pinned digest does not follow a platform
+upgrade: after each OpenShift AI update, compare `vllm-cuda-runtime` with the template and move the digest in Git.
+
 **Candidate authentication.** Jobs reach the candidate in two ways: the job ServiceAccount's own token with `get` on the
 InferenceService, and, for adapters that send their own `Authorization` header, Secret `garak-kfp-model-auth` with the
 token of `candidate-model-client` as `api-key` plus the service and cluster CAs as `ca_cert`. These are the article's patterns 1 (implicit ServiceAccount token with the InferenceService view Role) and 3
@@ -291,6 +298,10 @@ detailed traces, that the guardrail exports traces with content capture through 
 `guardrail-trace-collector`, and that
 `kserve_vllm:*` in the project comes from one scrape job per pod.
 
+No validator sends a request through a guardrail. Stage 040 `validate.sh` checks the dashboard flag and the playground
+adapter routing, and this stage checks the candidate guardrail's tracing. After a change to a guardrail, send one
+allowed and one blocked request by hand. A new guardrail resource gets a validator check that sends both.
+
 Traces of a run: the operator's Perses dashboard `data-science-tempo-traces` (OpenShift console **Observe → Dashboards
 (Perses)**, project `redhat-ods-monitoring`; Tempo tenant `redhat-ods-monitoring`, readable by `rhods-admins`), filtered
 to the model's `OTEL_SERVICE_NAME` (or `candidate-guardrails` for the guarded scan) over the run's time window. The
@@ -324,16 +335,19 @@ oc get isvc,dspa,pipelineversion -n evaluated-models
 | MLflow trace access | Workloads get MLflow access through Roles on `mlflow.kubeflow.org` pseudo-resources; `resourceName` restricts an agent to sending traces to one experiment (`get`, `list`, `update` on `experiments`) [14] | Role `guardrail-trace-collector-mlflow-traces` with exactly that rule for `models-onboarding` | Aligned |
 | Models dashboard | Operator-generated Models dashboards read `kserve_vllm:*` [12] | Extra ServiceMonitor renames `vllm:*` to `kserve_vllm:*` for InferenceServices; `validate.sh` fails on a second source | Deviation (justified: on 3.5.2 only the llm-d PodMonitor adds the prefix; BACKLOG) |
 | Model provenance | Use validated models where possible | `RedHatAI/Qwen3.8-27B-NVFP4` from Hugging Face at the production revision, the same source as production MaaS (Stage 040) | As production |
+| Model source URI | `hf://<organization>/<model_name>` is named for a `LocalModelCache` (5.1) [4]; no model storage section was found that names it for an InferenceService `storageUri` | `hf://` at a fixed revision for the candidate and the risk assessment model, `oci://` for the guard model | Deviation (`hf://` on an InferenceService is proven by the running deployments only: verify it after an upgrade) |
+| TrustyAI monitoring service | TrustyAI supports only models deployed with OpenVINO Model Server, and installing it in a namespace with other models can cause errors [16] | `trustyai` is `Managed` because EvalHub and NeMo Guardrails run on its operator; no `TrustyAIService`, since every model here is served by vLLM. Do not create one in a project that holds these models | Aligned |
+| Dashboard flag for evaluations | The dashboard prerequisites name `disableEvalHub` (3.1) [1]; the dashboard options table lists `disableLMEval` ("hides Eval Hub evaluation features") and no `disableEvalHub` [17] | The enable hook sets `disableLMEval: false` | Deviation (the two sections disagree; the 3.5.1 schema held only `disableLMEval`, observed on the cluster and not re-checked from Git: run `oc explain odhdashboardconfig.spec.dashboardConfig` after an upgrade) |
 | Stop a model | Stopped InferenceService reports `Suspended` in Argo CD [8] | Accepted health `Suspended`, validated | Aligned |
 | Bucket provisioning | OBC on `openshift-storage.noobaa.io` [5] | Fixed `bucketName` | Deviation (justified: connection skeletons reference known names) |
 | Argo CD | Server-Side Diff by annotation [9]; `Prune=false,Delete=false` for data [6] | Both; connection Secrets also `ServerSideApply=true` | Deviation (repository rule forbids `ServerSideApply=true`; see findings) |
 
 ## References
 
-1. Evaluating AI systems (2.8 Route evaluation jobs through Kueue, 2.15 Configure API key authentication for model endpoints, 2.28 Set up a tenant namespace, 2.29 Grant access to EvalHub, 2.30 EvalHub roles), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/evaluating_ai_systems/index
+1. Evaluating AI systems (2.8 Route evaluation jobs through Kueue, 2.15 Configure API key authentication for model endpoints, 2.28 Set up a tenant namespace, 2.29 Grant access to EvalHub, 2.30 EvalHub roles, 3.1 Prerequisites), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/evaluating_ai_systems/index
 2. Working with AI pipelines (1.1 Configure a pipeline server, 1.2.4 Define a pipeline by using the Kubernetes API, 4 Track pipeline experiments with MLflow), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_ai_pipelines/index
 3. Manage workloads with Kueue, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/managing_openshift_ai/managing-workloads-with-kueue
-4. Deploying models (2.9 Deploy models on the model serving platform), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index
+4. Deploying models (2.9 Deploy models on the model serving platform, 5.1 Cache a model on cluster nodes), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/deploying_models/index
 5. Object Bucket Claim, Red Hat OpenShift Data Foundation 4.22. https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html/managing_hybrid_and_multicloud_resources/object-bucket-claim
 6. Sync options, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
 7. Sync phases and waves, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
@@ -345,3 +359,5 @@ oc get isvc,dspa,pipelineversion -n evaluated-models
 13. Configuring observability for NeMo Guardrails with OpenTelemetry (1.2.8), Enabling AI safety with Guardrails, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/enabling_ai_safety_with_guardrails/index#configuring-observability-for-nemo-guardrails-with-opentelemetry_nemo-guardrails
 14. Working with MLflow (2.3 RBAC model for MLflow API usage, 5.1 View MLflow experiments and runs), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_mlflow/index
 15. OpenShift AI 3.6 Early Access release notes (1.2.1, Evaluate agent failure modes with standard MLflow APIs), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/3.6_early_access_release_notes/release-notes-3-6-ea_release-notes-3-6-ea
+16. Monitoring your AI systems (2.4 Installing the TrustyAI service), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/monitoring_your_ai_systems/index#installing-trustyai-service_monitor
+17. Managing resources (2.3 Dashboard configuration options), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#ref-dashboard-configuration-options_dashboard

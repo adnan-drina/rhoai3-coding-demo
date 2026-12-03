@@ -50,8 +50,8 @@ candidate's in `gitops/stages/050-model-evaluation/050-model-qualification/READM
    ./stages/050-model-evaluation/deploy.sh && ./stages/050-model-evaluation/validate.sh
    ```
 
-   Stage 040 checks the flag and the adapter routing. Stage 050 checks the candidate's tracing. Neither sends an
-   allowed and a blocked request: do that by hand after a change.
+   What the two validators check and what stays a check by hand:
+   `gitops/stages/050-model-evaluation/050-model-qualification/README.md` ("Validation").
 3. Inspect, read-only:
 
    ```bash
@@ -76,8 +76,8 @@ candidate's in `gitops/stages/050-model-evaluation/050-model-qualification/READM
   together. Keep the guard in the cluster and cap the main model's output.
 - A self-check cut off by its token cap answers empty, and the rail counts that as a block. A guard cap that is too
   small adds refusals the guard never judged.
-- The guardrail's `/v1/chat/completions` is not a transparent proxy and does not carry tool calls. Keep it away from
-  the coding agents' traffic.
+- Why no guardrail stands in front of the coding agents:
+  `gitops/stages/050-model-evaluation/050-model-qualification/README.md` ("Candidate guardrail", "Guardrail scope").
 - The MaaS gateway answers TLS only for its listener hostnames, and the `NemoGuardrails` CR has no `hostAliases`. A
   guardrail reaches MaaS through the public hostname, not through the gateway's internal Service.
 - The server shipped with 3.5.2 (nemoguardrails 0.24) fails a chat request that carries `stop`

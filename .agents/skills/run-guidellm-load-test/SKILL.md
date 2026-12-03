@@ -62,7 +62,7 @@ stages/050-model-evaluation/evaluation/submit.sh \
 
 ## Capacity knee
 
-Repeat the `concurrent` benchmark with a rising `rate`. Compare total tokens per second and mean time to first token across the runs. The knee is the rate where time to first token jumps while tokens per second flatten.
+The method (which runs to repeat and how to read the knee) is in `stages/050-model-evaluation/README.md` ("Demo", "Capacity knee"). Each run is a custom-shape submit as above.
 
 ## Evidence
 

@@ -81,8 +81,8 @@ Paths without a directory are in `gitops/stages/050-model-evaluation/050-model-q
 
 ## Pitfalls
 
-- A pinned runtime image digest does not follow platform upgrades. Recheck
-  `vllm-cuda-runtime` against the template after each OpenShift AI update.
+- The pinned runtime image digest after a platform upgrade:
+  `gitops/stages/050-model-evaluation/050-model-qualification/README.md` ("How", "Runtime image").
 - Recreate is a choice of the `InferenceService` manifests only. The
   Git-managed `LLMInferenceService` rolls out with `maxSurge` and can deadlock
   on a full GPU queue (`docs/TROUBLESHOOTING.md#qwen-serving-change-never-finishes-rolling-out`).
@@ -90,9 +90,9 @@ Paths without a directory are in `gitops/stages/050-model-evaluation/050-model-q
   (`docs/TROUBLESHOOTING.md#start-evaluation-run-offers-no-model-to-choose`).
 - No Kueue Workload for a model means a missing queue label or an unmanaged
   namespace (`docs/TROUBLESHOOTING.md#private-models-do-not-produce-kueue-workloads`).
-- The `hf://` URI form is proven by the running deployments only. The linked
-  storage chapter (3.5) does not name it; the model cache chapter does, for
-  `LocalModelCache` ([Precache][precache]). Verify it after an upgrade.
+- How far the documentation covers the `hf://` URI form:
+  `gitops/stages/050-model-evaluation/050-model-qualification/README.md`
+  ("Alignment with official guidance", "Model source URI"; [Precache][precache]).
 - A second scrape job that delivers `kserve_vllm:*` for the same pod doubles
   the dashboard values. `stages/050-model-evaluation/validate.sh` fails on it;
   the open item is in `BACKLOG.md`.

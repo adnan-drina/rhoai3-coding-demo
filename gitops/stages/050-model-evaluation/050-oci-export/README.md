@@ -9,7 +9,7 @@ to every job unless run with `--no-oci-export`).
 | | |
 |---|---|
 | Argo CD Application | `050-oci-export` ([manifest](../../../applications/050-oci-export.yaml)) |
-| Deployed by | [`stages/050-model-evaluation/deploy.sh`](../../../../stages/050-model-evaluation/deploy.sh) (deploy-order 4, all Stage 050 components at one commit SHA) |
+| Deployed by | [`stages/050-model-evaluation/deploy.sh`](../../../../stages/050-model-evaluation/deploy.sh) (deploy-order 4; every Stage 050 Application tracks the same ref: the branch `GIT_REPO_BRANCH`, or the `--revision` ref) |
 | Validated by | [`validate.sh`](../../../../stages/050-model-evaluation/validate.sh) (Synced and Healthy at the stage revision). No export-specific check. |
 | Sync | Automated, `prune` and `selfHeal`. Server-Side Diff by annotation; `RespectIgnoreDifferences=true`. |
 | Depends on | `050-model-qualification` (namespace `evaluated-models`); the OpenShift image registry with a publicly trusted default ingress certificate. |
