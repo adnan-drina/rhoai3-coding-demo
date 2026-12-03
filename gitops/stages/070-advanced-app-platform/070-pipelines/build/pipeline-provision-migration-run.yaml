@@ -9,7 +9,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: '12'
 spec:
-  description: Provision or retire one Stage 080 migration run's own resources.
+  description: Provision or retire one Stage 130 migration run's own resources.
   params:
   - name: run-name
     type: string
