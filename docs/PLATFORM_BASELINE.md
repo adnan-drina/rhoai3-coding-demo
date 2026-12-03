@@ -52,7 +52,7 @@ The demo starts with the minimum ODF footprint needed by RHOAI:
 
 1. Official Red Hat product documentation at the map's version.
 2. Official Red Hat articles, blogs and product messaging, for narrative and examples.
-3. `/Users/adrina/Sandbox/rh-brain/Red Hat Brain`, read-only research input.
+3. The maintainer's local Red Hat research notes (outside this repository), read-only research input.
 4. The repo's implementation, scripts and READMEs.
 5. Live schema checks such as `oc explain` and `oc get crd`.
 
