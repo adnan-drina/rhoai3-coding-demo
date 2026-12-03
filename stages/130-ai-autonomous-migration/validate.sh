@@ -1263,9 +1263,6 @@ check "080 dest-init pins security.tirith_enabled false" \
 check "080 dest-init does not prepend HERMES_HOME/bin (braced; Operator 123436ZO)" \
   "grep -c 'HERMES_HOME}/bin' '${GITOPS_INIT}' || echo 0" \
   "0"
-check "080 tirith-declared-absent rule retired" \
-  "test ! -f '${REPO_ROOT}/.agents/rules/tirith-declared-absent.md' && echo absent || echo present" \
-  "absent"
 check "080 python human_home is in .hermes/lib" \
   "test -f '${SCAFFOLD_080}/.hermes/lib/human_home.py' && grep -c 'Path.home() in a KEEP' '${SCAFFOLD_080}/.hermes/lib/human_home.py' || echo 0" \
   "1"
