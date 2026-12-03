@@ -51,11 +51,11 @@ All Subscriptions are in `openshift-operators` (global OperatorGroup), source `r
 | `Limitador` instance `limitador` in `kuadrant-system` | Kuadrant operator (created from the `Kuadrant` CR) |
 | `AuthPolicy maas-gateway-auth`, `TokenRateLimitPolicy` objects (`gateway-default-deny`, `maas-trlp-<model>`) | OpenShift AI MaaS controller |
 
-Live installed CSVs (read 2026-10-14): `rhcl-operator.v1.4.3`, `authorino-operator.v1.4.3`, `limitador-operator.v1.4.2`, `dns-operator.v1.4.2`, `servicemeshoperator3.v3.4.3`, `leader-worker-set.v1.0.1`.
+Installed CSVs as read on 2026-10-14, before the `rhcl-operator` Subscription moved to `stable-1.4` on 2026-11-10 (the operator policy now requires `rhcl-operator` 1.4.4 or later; not re-read since): `rhcl-operator.v1.4.3`, `authorino-operator.v1.4.3`, `limitador-operator.v1.4.2`, `dns-operator.v1.4.2`, `servicemeshoperator3.v3.4.3`, `leader-worker-set.v1.0.1`.
 
 ## How
 
-- **Installation.** Every Subscription uses Automatic approval on a named channel, without `startingCSV`. The repository's fresh-install policy (`check_operator_policy` in `scripts/lib.sh`) refuses a channel other than the reviewed one and an installed version outside the qualified minor line (`rhcl-operator` 1.4.3+, `authorino-operator` 1.4.3+, `limitador-operator` 1.4.2+, `dns-operator` 1.4.2+, `servicemeshoperator3` 3.4.3+, `leader-worker-set` 1.0.1+). `deploy.sh` runs it before it applies the Applications, and then waits read-only for resolution (`--wait 900`). It never approves an InstallPlan.
+- **Installation.** Every Subscription uses Automatic approval on a named channel, without `startingCSV`. The repository's fresh-install policy (`check_operator_policy` in `scripts/lib.sh`) refuses a channel other than the reviewed one and an installed version outside the qualified minor line (`rhcl-operator` 1.4.4+, `authorino-operator` 1.4.3+, `limitador-operator` 1.4.2+, `dns-operator` 1.4.2+, `servicemeshoperator3` 3.4.3+, `leader-worker-set` 1.0.1+). `deploy.sh` runs it before it applies the Applications, and then waits read-only for resolution (`--wait 900`). It never approves an InstallPlan.
 - **Ordering.** Namespace (wave 1), OperatorGroup (wave 2), Subscriptions (wave 3), then the LWS instance (wave 7) once its CRD exists. `SkipDryRunOnMissingResource` lets the first sync pass before the CRD is registered. Argo CD retry covers the CRD race.
 - **Connectivity Link Subscription `config`.** The `rhcl-operator` Subscription sets `AUTH_SERVICE_TIMEOUT=10s` on the Kuadrant operator and raises its requests and limits to 500m/512Mi and 2 CPU/1Gi. The variable sets the WASM plugin's timeout for its Authorino call; the 200 ms default with `failureMode: deny` turns slow authentication under concurrent load into HTTP 500/503 (RHOAIENG-71638). The Connectivity Link 1.4 installation guide does not describe it; the value follows the RHOAI MaaS guide (rh-aiservices-bu/rhoai-maas-guide, post-upgrade troubleshooting, Issue 7).
 - **Explicit dependency Subscriptions.** Authorino, Limitador and DNS are declared as their own Subscriptions, so their channel is reviewed and drift is visible in Argo CD. The installation guide has you verify these operators after installing Connectivity Link [2].
@@ -80,7 +80,7 @@ oc get subscription leader-worker-set -n openshift-lws-operator -o jsonpath='{.s
 
 | Topic | Official guidance (link) | This repository | Status |
 |---|---|---|---|
-| Connectivity Link version and namespace | MaaS needs Connectivity Link 1.4.x in `openshift-operators` [1] | `rhcl-operator` 1.4.3 in `openshift-operators` | Aligned |
+| Connectivity Link version and namespace | MaaS needs Connectivity Link 1.4.x in `openshift-operators` [1] | `rhcl-operator` 1.4.4 or later (`OPERATOR_POLICY` in `scripts/lib.sh`) in `openshift-operators` | Aligned |
 | Connectivity Link channel | `stable-1.4` for 1.4.4 [2][6] | `stable-1.4` (the unversioned `stable` channel stops at 1.4.3) | Aligned |
 | Authorino, Limitador, DNS operators | Present after installation; the guide has you verify them [2] | Explicit Subscriptions on `stable` | Aligned |
 | Gateway API provider | OpenShift Gateway controller is the default. No separate Service Mesh is required for Connectivity Link 1.3+; use 3.4 if installed [2][5] | `servicemeshoperator3` on `stable-3.4`; the Gateway uses the OpenShift controller | Aligned. The operator supplies the Istio API CRDs this platform consumes (`ServiceEntry`, `DestinationRule`, `WasmPlugin`; see Service Mesh above) |

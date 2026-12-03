@@ -84,7 +84,7 @@ arguments stay the same, so clients and subscriptions do not change.
 | Per model: Deployments `<model>-kserve` (vLLM, owner of the GPU) and `<model>-kserve-router-scheduler` (endpoint picker), Services, `InferencePool`, HTTPRoute `<model>-kserve-route` | OpenShift AI KServe controller, from the `LLMInferenceService` |
 | Auth and rate-limit policies on the model route | MaaS and Connectivity Link controllers, from `MaaSModelRef`, subscriptions and auth policies |
 | Labels `modelregistry.opendatahub.io/registered-model-id`, `model-version-id` and `inference-service-id` on each `LLMInferenceService` | `stages/040-governed-models-as-a-service/deploy.sh` (links the deployment to its Model Registry entry) |
-| `spec.replicas` at runtime | Operators (`oc scale`/patch, `stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus N`); Argo CD ignores it |
+| `spec.replicas` at runtime | Operators (`oc scale`/patch); Argo CD ignores it. `stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus N` scales the GPU MachineSets only and never touches a model |
 
 ## How
 
@@ -150,8 +150,9 @@ compatibility hostname) and `api` (the shared `/v1` hostname with body-based mod
   after it registers the checkpoint, and `inference-service-id` after it writes the registry's deployment record (the
   registry controller records only `serving.kserve.io` InferenceServices). Git only sets `modelregistry.opendatahub.io/name: demo-registry`.
 
-**Switching to FP8.** Add `components: [components/qwen38-fp8]` to `kustomization.yaml`, publish, re-pin Stage 040 and
-run `stages/040-governed-models-as-a-service/deploy.sh` [7]. The component sets `VLLM_USE_DEEP_GEMM=0` because vLLM's DeepGEMM warm-up has no FP8
+**Switching to FP8.** Add `components: [components/qwen38-fp8]` to `kustomization.yaml`, publish, and run
+`stages/040-governed-models-as-a-service/deploy.sh` [7]. The Application tracks the branch, so there is nothing to
+re-pin. The component sets `VLLM_USE_DEEP_GEMM=0` because vLLM's DeepGEMM warm-up has no FP8
 recipe for this GPU (sm120) and aborts startup. `stages/040-governed-models-as-a-service/deploy.sh` also registers every prepared component's
 checkpoint without deployment linkage, so the registry lists both builds.
 

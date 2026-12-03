@@ -93,18 +93,6 @@ A raw usage export for an explicit UTC window ([`showback/export-usage.sh`](show
 
 This workflow is inspired by [demo-chargeback](https://github.com/suhasvkashyap/demo-chargeback); its code and sample prices are not copied.
 
-## References
-
-- [OpenShift AI 3.5 Models-as-a-Service](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/govern_llm_access_with_models-as-a-service/index)
-- [GenAI Playground prerequisites](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/experimenting_with_models_in_the_gen_ai_playground/playground-prerequisites_rhoai-user)
-- [Connectivity Link 1.4 installation](https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html/install_connectivity_link/rhcl-install-on-ocp)
-- [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna)
-- [Kubernetes MCP Server](https://github.com/containers/kubernetes-mcp-server/tree/v0.0.67)
-
-## Next Stage
-
-[Stage 050: Model Evaluation](../050-model-evaluation/README.md)
-
 ## Direct Catalog MCP Connection
 
 In **Gen AI studio → Playground → MCP**, select **OpenShift-MCP** (read-only, no token needed) or **OpenShift-MCP-ReadWrite** while using project **AI Coding Sandbox**. The read-only server (`openshift-mcp-server`, 13 core/config tools, Secrets and writes denied) is an in-cluster endpoint: without a token it acts as its bounded ServiceAccount (`view` on the demo projects plus namespace, project, node and metrics listings), and with your own OpenShift token (`oc whoami -t` via **Authorize**) it acts as you. The read-write server (`openshift-mcp-server-rw`, same image) is on a public HTTPS Route and always requires your token: it adds create, update, scale, delete, exec and run tools, every action authorized by the Kubernetes API as you, Secrets still denied. Tokens are session-only; never enter a model MaaS API key. Both appear under **AI asset endpoints → MCP servers**: external clients use the read-write endpoint with their own token, in-cluster clients such as Dev Spaces workspaces can also use the read-only endpoint without one. Pick a model that calls tools: Qwen 3.8, Claude Sonnet 5.5 and Nemotron 3 Ultra return tool calls through the gateway; GPT-6 Luna rejects function tools on chat completions unless `reasoning_effort: none` is sent, which the playground cannot do. Qualified on 2026-10-09 outside the browser: the read-write server answers 401 without a bearer and, with a user token, lists 19 tools, created, read and deleted a scratch ConfigMap in `demo-sandbox` through its tools, and refused a Secret read; the read-only server lists 13 tools without a token and acts as its bounded ServiceAccount. Both discovery keys are published and validated by readiness. The separate **MCP servers** hosting project and Registry are accessible to `ai-admin`; `ai-developer` consumes tools using its own project permissions without hosting access. The legacy Stage 040 server (`rhoai-mcp`, entry `OpenShift-MCP`) was retired on 2026-10-09.
@@ -142,3 +130,15 @@ The model reasons by default: responses carry `reasoning_content` beside `conten
 Two small common-host requests passed: Qwen 3.8 native SSE and GPT-6 Luna JSON; MiniMax M2 and its `redhat-models` provider were removed from the governed catalog on 2026-10-09. Nemotron 3 Ultra passed bounded JSON and SSE requests through the gateway on 2026-10-09 with exact token metering (Limitador counted the two requests' 110 tokens against its policy) and a stream that closed with the usage chunk; No `stages/040-governed-models-as-a-service/validate.sh --functional` run is recorded for it yet. The local namespace-qualified legacy path returned HTTP 503 on the API hostname but passed native SSE on the retained Qwen 3.8 hostname. Use common `/v1` for current clients; keep the compatibility hostname until that native path limitation is resolved or its retirement is explicitly accepted. The old `models-as-a-service` local paths and publisher IDs are not aliases. Claude Sonnet 5.5 passed bounded JSON and SSE requests with exact token metering on its OpenAI-compatible registration on 2026-10-09. GPT-4.1 passed the same bounded checks and was accepted in the playground on 2026-10-09, then removed the same day as superseded by GPT-6 Luna and Nemotron 3 Ultra.
 
 Studio retained both saved profile UUIDs/settings and its saved response through a consistent private backup and supported OGX PVC mount. Two unreferenced historical model registrations remain cached: the installed native model API exposes no unregister operation. Fresh persistence attachment is source-reviewed and has not been tested end-to-end in a new environment.
+
+## References
+
+- [OpenShift AI 3.5 Models-as-a-Service](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/govern_llm_access_with_models-as-a-service/index)
+- [GenAI Playground prerequisites](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/experimenting_with_models_in_the_gen_ai_playground/playground-prerequisites_rhoai-user)
+- [Connectivity Link 1.4 installation](https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html/install_connectivity_link/rhcl-install-on-ocp)
+- [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna)
+- [Kubernetes MCP Server](https://github.com/containers/kubernetes-mcp-server/tree/v0.0.67)
+
+## Next Stage
+
+[Stage 050: Model Evaluation](../050-model-evaluation/README.md)

@@ -9,7 +9,7 @@ ConfigMap. Users create the playground itself from the dashboard.
 | | |
 |---|---|
 | Argo CD Application | `040-genai-studio` ([manifest](../../../applications/040-genai-studio.yaml)) |
-| Deployed by | `stages/040-governed-models-as-a-service/deploy.sh` (deploy-order 7), which then publishes the two MCP entries |
+| Deployed by | `stages/040-governed-models-as-a-service/deploy.sh` (deploy-order 7), which then runs `stages/040-governed-models-as-a-service/studio-mcp/publish.sh --defer-if-absent` to publish the two MCP entries |
 | Validated by | `stages/040-governed-models-as-a-service/validate.sh --readiness` (checks the `OpenShift-MCP` and `OpenShift-MCP-ReadWrite` entries, deferring while the Stage 060 MCP runtime is absent; `stage-apps.sh status` for Synced/Healthy) |
 | Sync | Automated, `prune` and `selfHeal`. Sync options `CreateNamespace`, `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences` (and a `ServerSideDiff=true` sync option that has no effect). Compare option `ServerSideDiff=true` (annotation). `ignoreDifferences` on ConfigMap `redhat-ods-applications/gen-ai-aa-mcp-servers`: `/data/OpenShift-MCP` and `/data/OpenShift-MCP-ReadWrite` |
 | Depends on | Stage 010 (namespace `demo-sandbox`, OpenShift AI); `010-mlflow` (MLflow, for the Ops Assistant prompt), `040-maas-platform` (MaaS API; its `enable-maas` Job enables the OGX component and the dashboard flags `genAiStudio`, `aiAssetCustomEndpoints`, `agentConfigManagement`, `promptManagement`, and declares the cluster ingress domain internal for custom endpoints), `040-gateway-governance` (Gateway `maas-default-gateway` listener `api`), `040-model-access` (subscription `playground-sandbox`), `040-local-models` (`qwen3-8-27b` for the agent), `040-external-models` (`gpt-6-luna`), Stage 060 `agent-tools` (MCP servers `openshift-mcp-server`, `openshift-mcp-server-rw`; published by `stages/040-governed-models-as-a-service/deploy.sh`, which defers while they are absent, so their absence does not block this stage) |
@@ -79,7 +79,7 @@ Application holds them because they all change with the playground experience an
 
 | Object | Owner |
 |---|---|
-| Keys `OpenShift-MCP` and `OpenShift-MCP-ReadWrite` in `gen-ai-aa-mcp-servers` | `stages/040-governed-models-as-a-service/deploy.sh` (from the Stage 060 MCP servers), preserved by `ignoreDifferences` |
+| Keys `OpenShift-MCP` and `OpenShift-MCP-ReadWrite` in `gen-ai-aa-mcp-servers` | `stages/040-governed-models-as-a-service/studio-mcp/publish.sh` (from the Stage 060 MCP servers; `deploy.sh` runs it), preserved by `ignoreDifferences` |
 | Secret `endpoint-api-key-gpt-6-luna-maas` (keys `api_key`, `key_id`, `expires_at`, `subscription`) | Job `provision-playground-endpoint` |
 | ConfigMap `gen-ai-aa-custom-model-endpoints` | Job `provision-playground-endpoint` creates it when absent; users may extend it from the dashboard |
 | ConfigMap `playground-guardrails-rendered` (the template with the MaaS gateway URL; NeMo reads `base_url` only from its config) | Job `provision-playground-endpoint` |
@@ -126,11 +126,11 @@ cannot read Secrets or write.
 
 **MCP discovery and delegated fields.** The product reads MCP servers from ConfigMap `gen-ai-aa-mcp-servers` in
 `redhat-ods-applications`; each key is a case-sensitive unique name with a JSON value holding `url` and `description`
-[1, section 2.1]. Git creates the empty object; `stages/040-governed-models-as-a-service/deploy.sh` writes each key from the endpoint the Stage 060
-lifecycle operator reports (in-cluster service address for the token-less read-only server, HTTPS Route for the
+[1, section 2.1]. Git creates the empty object; `stages/040-governed-models-as-a-service/studio-mcp/publish.sh`, which `deploy.sh` runs with
+`--defer-if-absent`, writes each key from the endpoint the Stage 060 lifecycle operator reports (in-cluster service address for the token-less read-only server, HTTPS Route for the
 read-write server). `ignoreDifferences` on exactly those two JSON pointers with `RespectIgnoreDifferences=true` keeps
-Argo CD from removing them [6][7]. `stages/040-governed-models-as-a-service/deploy.sh` refuses to write unless this Application is Synced and Healthy
-at the expected revision, and needs `stages/040-governed-models-as-a-service/studio-mcp/publish.sh --replace` to change a published value.
+Argo CD from removing them [6][7]. `publish.sh` refuses to write unless this Application is Synced and Healthy on the
+tracked branch, and needs `--replace` to change a published value.
 
 **Retained state PVC.** `Prune=false,Delete=false` keeps playground history when the Application or object is removed
 [6]. A user creates the playground from the dashboard at any time after this stage, and the dashboard may rewrite
@@ -230,7 +230,7 @@ oc logs -n demo-sandbox job/$(oc get jobs -n demo-sandbox -l app.kubernetes.io/n
 | Saved agents | Developer Preview [1, chapter 15] | One agent provisioned from Git | Aligned (demo use only) |
 | Prompt registry | Saved prompts are stored in MLflow [1, chapter 13]; SDK `kubernetes-namespaced` auth with the pod's ServiceAccount [4] | Job registers the prompt with that auth | Aligned |
 | Support status | Gen AI playground is Technology Preview [1][2] | Demo use | Aligned |
-| Job image | Pinned images | Prompt Job pinned by digest; endpoint Job uses `registry.redhat.io/openshift4/ose-cli` without tag or digest | Gap (endpoint Job image floats) |
+| Job image | Pinned images | Prompt Job and endpoint Job (`registry.redhat.io/openshift4/ose-cli`) both pinned by digest | Aligned |
 | TLS | Verify server certificates | Endpoint Job calls the MaaS API with `curl -k` | Gap (TLS verification disabled when sending the ServiceAccount token) |
 | Pod security | Restricted profile | Prompt Job sets non-root, seccomp, drop ALL; endpoint Job sets no security context or resources | Gap (endpoint Job relies on SCC defaults) |
 | Guardrails | `NemoGuardrails` created automatically with the playground; Guardrail model is any running playground model [1, chapter 9] | Git-managed `nemoguardrails` with a MaaS judge; judge models limited to the `playground-sandbox` subscription | Deviation (justified: the dashboard-created service has a placeholder judge) and Gap (product: the hardened 3.5.2 server refuses the playground's inline config and the playground maps the error to not flagged, so the toggles fail open; raised with Red Hat support 2026-10-28). Workaround: the Git-managed `nemoguardrails` Service routes through an adapter that swaps the inline config for the server config |

@@ -82,14 +82,16 @@ subscription-token-metered.
 **Workaround: Claude through Anthropic's OpenAI-compatible endpoint.** The MaaS guide offers `apiFormat: messages` for
 Anthropic's native Messages API [1]. This demo registers Claude against Anthropic's OpenAI SDK compatibility endpoint
 (`/v1/chat/completions`) instead, for two reasons:
-- Connectivity Link 1.4.3 ships wasm-shim 0.14.2, which holds a response open when it has no OpenAI
-  `usage.total_tokens`; native Messages responses hang until the client times out (`docs/TROUBLESHOOTING.md`, "MaaS
+- Connectivity Link 1.4.3 shipped wasm-shim 0.14.2, which holds a response open when it has no OpenAI
+  `usage.total_tokens`; native Messages responses hung until the client timed out (`docs/TROUBLESHOOTING.md`, "MaaS
   Gateway Holds A Response Open Until The Client Times Out").
 - Messages requests are not subscription-token-metered [1].
 The cost: Anthropic describes this layer as intended for testing and comparing models, not as a long-term production
 path. It ignores `response_format`, `logprobs`, penalties and `seed`, does not support prompt caching, and hoists system
 messages into one system prompt [3]. On current Claude models any `temperature` below 1 and any `top_p` other than the default
-return HTTP 400 [3]; playground users set Temperature to 1. Revisit this once a Connectivity Link release with wasm-shim 0.14.3 or later is installed
+return HTTP 400 [3]; playground users set Temperature to 1. Git now installs Connectivity Link 1.4.4 or later from
+`stable-1.4` (`040-maas-operators`), whose release notes list a fix for a WASM filter that stalled and held the
+connection open [5]. The native Messages registration has not been re-tested on it, so the workaround stays
 (`BACKLOG.md`).
 
 **Workaround: GPT-6 Luna in the playground.** GPT-6 Luna rejects `max_tokens` and non-default temperature. The 3.5.1
@@ -129,7 +131,7 @@ oc get maasmodelref -n external-models
 | Resource model | `ExternalProvider` + `ExternalModel` + `MaaSModelRef` in the same namespace [1] | Three of each in `external-models` | Aligned |
 | Credential Secret | Key `api-key`, label `inference.llm-d.ai/ipp-managed=true`, referenced by `auth.secretRef.name` [1] | Same, created by script outside Git | Aligned |
 | Provider endpoint | FQDN without scheme or path; built-in provider values [1] | `api.openai.com`, `api.anthropic.com`, `integrate.api.nvidia.com` | Aligned |
-| Anthropic format | `messages` for Anthropic's native API; subscription token limits apply only to Chat Completions [1] | Claude as `openai-chat` on Anthropic's OpenAI-compatible endpoint | Deviation (justified: wasm-shim 0.14.2 hang and Messages not token-metered; provider calls the endpoint a testing path [3]) |
+| Anthropic format | `messages` for Anthropic's native API; subscription token limits apply only to Chat Completions [1] | Claude as `openai-chat` on Anthropic's OpenAI-compatible endpoint | Deviation (justified: the wasm-shim 0.14.2 hang seen on Connectivity Link 1.4.3, not re-tested on 1.4.4 [5], and Messages not token-metered; provider calls the endpoint a testing path [3]) |
 | Token metering | Use OpenAI Chat Completions for subscription token limits [1] | All three models `openai-chat` | Aligned |
 | Tenancy | External models only in the default tenant [1] | Default tenant only | Aligned |
 | Support status | External models are Technology Preview [1][2] | Demo use; not production | Aligned |
@@ -141,3 +143,4 @@ oc get maasmodelref -n external-models
 2. Release notes, "Technology Preview features", Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/release_notes/technology-preview-features_relnotes
 3. Anthropic, "OpenAI SDK compatibility" (upstream). https://platform.claude.com/docs/en/api/openai-sdk
 4. NVIDIA, Nemotron 3 Ultra 550B A55B on build.nvidia.com (upstream). https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b
+5. Release notes for Connectivity Link 1.4, "Red Hat Connectivity Link 1.4.4 bug fix and security update". https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/release_notes/index
