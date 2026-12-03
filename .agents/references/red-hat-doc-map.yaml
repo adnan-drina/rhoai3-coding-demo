@@ -45,7 +45,7 @@ converted_families:
 converted_skills: []
 
 # Backticked names on skill lines that look like skill names but are not skills.
-skill_reference_ignore: [rhcl-operator, ocp-baseline]
+skill_reference_ignore: [rhcl-operator]
 
 status_values:
   active: Skill exists and is the preferred route.
@@ -82,7 +82,6 @@ products:
     skill_prefix: rhoai-
     docs_slug: red_hat_openshift_ai_self-managed
     docs_version: "3.5"
-    # 2026-11-29: pruned to 43 skills (20 merged into their owners; every route repointed to the owner, none set not-deployed).
     # MCP verification 2026-11-10: 64 rhoai skills, every linked 3.5 book read through the Red Hat Documentation MCP. Embedded Kueue removed in 3.0; centralized observability, OGX, MLflow global prompt workspaces, vLLMDeploymentOnMaaS TP; Kubeflow Spark Operator DP. Open: the 3.5 docs use both kubeflowsparkoperator and sparkoperator for the DSC field; MaaS core has no TP label in 3.5. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
@@ -97,19 +96,10 @@ products:
             status: active
             skill: rhoai-self-managed-installation
             sections:
-              - overview-of-openshift-ai_relnotes
-              - new-features-and-enhancements_relnotes
               - technology-preview-features_relnotes
-              - three_5_ga_technology_preview_features
               - developer-preview-features_relnotes
-              - three_5_ga_developer_preview_features
               - support-removals_relnotes
-              - deprecated
-              - removed_functionality
               - known-issues_relnotes
-              - issues_discovered_at_version_3_5_ga
-              - resolved-issues_relnotes
-              - product-features_relnotes
             reviewed: { version: "3.5", date: 2026-10-15, note: "TOC read from the multi-page html; 3.5 GA TP list checked for MCP Lifecycle Operator, MaaS and external-model items; MLflow is no longer TP since 3.4 EA2 (some MLflow features are TP). Not verified: the DP status of the MCP Catalog and AgentOps view (taken from the Stage 060 README)" }
           - book: red_hat_openshift_ai_self_managed_lifecycle
             source_type: customer_portal_article
@@ -123,18 +113,6 @@ products:
             status: active
             skill: rhoai-self-managed-installation
             reviewed: { version: "3.5", date: 2026-10-15, note: "article (updated 2026-04-22) is subscriber-gated: tier names and the API table could not be read; no tier values recorded in the skill. references/api-tier-map.md was a 3.4-era copy of the article table, folded (repo API inventory) and deleted" }
-          - book: release_notes
-            status: active
-            skill: rhoai-self-managed-installation
-            sections:
-              - support-removals_relnotes
-            reviewed: { version: "3.5", date: 2026-10-15, note: "secondary link" }
-          - book: red_hat_openshift_ai_self_managed_lifecycle
-            source_type: customer_portal_article
-            source_url: https://access.redhat.com/support/policy/updates/rhoai-sm/lifecycle
-            status: active
-            skill: rhoai-self-managed-installation
-            reviewed: { version: "3.5", date: 2026-10-15, note: "secondary link; primary owner is rhoai-release-and-support-posture" }
       plan:
         description: Platform planning, supported configurations, hardware, and validated models.
         routes:
@@ -148,9 +126,6 @@ products:
             cited_product: red_hat_ai
             status: active
             skill: rhoai-nvidia-gpu-accelerators
-            sections:
-              - about-validated-models_validated-models
-              - model-support-matrix_validated-models
             reviewed: { version: "3.5", date: 2026-10-15, note: "the rhoai/3.5 slug red_hat_ai_validated_models answered HTTP 404; the book lives under red_hat_ai/3 (TOC read 2026-10-15); not cited by the skill" }
           - book: supported_product_and_hardware_configurations
             cited_product: red_hat_ai
@@ -158,72 +133,38 @@ products:
             skill: rhoai-self-managed-installation
             sections:
               - rhoai-supported-ai-accelerators_supported-configurations
-              - llmd-supported-platforms_supported-configurations
             reviewed: { version: "3.5", date: 2026-10-15, note: "replaces the rhoai/3.5 slug red_hat_ai_supported_product_and_hardware_configurations (HTTP 404); the book lives under red_hat_ai/3. Section bodies (accelerator rows) not read, only the TOC anchors" }
       install:
         description: Install, upgrade-channel, accelerator, certificate, logs, troubleshooting, and uninstall workflows.
         routes:
           - book: installing_and_uninstalling_openshift_ai_self-managed
-            topics:
-              - architecture
             status: active
             skill: rhoai-dsci-dsc-configuration
             sections:
               - architecture-of-openshift-ai-self-managed_install
-              - requirements-for-openshift-ai-self-managed_install
               - configuring-custom-namespaces
-              - installing-openshift-ai-operator-using-cli_operator-install
               - installing-and-managing-openshift-ai-components_component-install
               - installing-openshift-ai-components-using-cli_component-install
               - viewing-installed-components_component-install
-            reviewed: { version: "3.5", date: 2026-10-15, note: "Architecture chapter has no sub-sections; default projects and the no-ISV-in-OpenShift-AI-namespaces rule verified on the 3.5 page" }
+              - installing-the-distributed-workloads-components_install
+              - working-with-certificates_certs
+              - understanding-certificates_certs
+              - adding-certificates-to-a-custom-ca-bundle_certs
+              - using_self_signed_certificates_with_openshift_ai_components
+            reviewed: { version: "3.5", date: 2026-10-15, note: "Architecture chapter has no sub-sections; default projects and the no-ISV-in-OpenShift-AI-namespaces rule verified on the 3.5 page; 3.5 guide defines Managed and Removed only (Unmanaged appears for kueue); llamastackoperator deprecation comes from the live CRD, the 3.5 CLI example lists ogx instead; 3.5 chapter names the OGX field spec.server.tlsConfig.caBundle in text but its example shows spec.tlsConfig.caBundle; skill tells agents to oc explain first; same chapter repeated in the install guide (chapter 9); content not compared line by line" }
           - book: installing_and_uninstalling_openshift_ai_self-managed
-            topics:
-              - update_channels
             status: active
             skill: rhoai-self-managed-installation
             sections:
               - understanding-update-channels_install
               - installing-openshift-ai-operator-using-cli_operator-install
-              - installing-openshift-ai-operator-using-web-console_operator-install
-            reviewed: { version: "3.5", date: 2026-10-15 }
-          - book: installing_and_uninstalling_openshift_ai_self-managed
-            topics:
-              - installing_and_deploying
-            status: active
-            skill: rhoai-self-managed-installation
-            sections:
-              - architecture-of-openshift-ai-self-managed_install
-              - understanding-update-channels_install
-              - requirements-for-openshift-ai-self-managed_install
               - platform_requirements
               - component_requirements
-              - configuring-custom-namespaces
-              - installing-the-openshift-ai-operator_operator-install
-              - installing-openshift-ai-operator-using-cli_operator-install
-              - installing-openshift-ai-operator-using-web-console_operator-install
               - installing-and-managing-openshift-ai-components_component-install
-              - viewing-installed-components_component-install
-              - accessing-the-dashboard_install
               - troubleshooting-common-installation-problems_install
-            reviewed: { version: "3.5", date: 2026-10-15, note: "DISABLE_DSC_CONFIG is not in the 3.5 guide (repo behaviour only); platform requirements list OpenShift 4.19-4.20, 4.22 is covered by the supported-configurations matrix" }
-          - book: installing_and_uninstalling_openshift_ai_self-managed
-            topics:
-              - custom_namespaces
-              - datasciencecluster
-              - dscinitialization
-              - component_management
-            status: active
-            skill: rhoai-dsci-dsc-configuration
-            sections:
-              - installing-and-managing-openshift-ai-components_component-install
-              - installing-openshift-ai-components-using-cli_component-install
-              - installing-openshift-ai-components-using-web-console_component-install
-              - updating-installation-status-of-openshift-ai-components-using-web-console_component-install
-              - viewing-installed-components_component-install
-              - configuring-custom-namespaces
-              - installing-the-distributed-workloads-components_install
-            reviewed: { version: "3.5", date: 2026-10-15, note: "3.5 guide defines Managed and Removed only (Unmanaged appears for kueue); llamastackoperator deprecation comes from the live CRD, the 3.5 CLI example lists ogx instead" }
+              - reinstalling_openshift_ai_fails_with_an_error
+              - uninstalling-openshift-ai-self-managed_uninstalling-openshift-ai-self-managed
+            reviewed: { version: "3.5", date: 2026-10-15, note: "DISABLE_DSC_CONFIG is not in the 3.5 guide (repo behaviour only); platform requirements list OpenShift 4.19-4.20, 4.22 is covered by the supported-configurations matrix; anchors from the 3.5 TOC; section bodies not re-read (remedies are linked, not restated); 3.5 CLI uninstall verified (ConfigMap delete-self-managed-odh labelled api.openshift.com/addon-managed-odh-delete=true; user projects, CRs and CRDs kept). The repo's Argo CD non-cascade step before it has no recorded live run; replaces the dead rhoai-slug red_hat_ai_supported_product_and_hardware_configurations route" }
           - book: installing_and_uninstalling_openshift_ai_self-managed
             topics:
               - distributed_workloads_components
@@ -242,68 +183,6 @@ products:
             sections:
               - enabling-accelerators_install
             reviewed: { version: "3.5", date: 2026-10-15, note: "no NVIDIA-specific section in the 3.5 install book; NVIDIA enablement lives in working_with_accelerators" }
-          - book: installing_and_uninstalling_openshift_ai_self-managed
-            topics:
-              - certificates
-            status: active
-            skill: rhoai-dsci-dsc-configuration
-            sections:
-              - working-with-certificates_certs
-              - understanding-certificates_certs
-              - adding_certificates
-              - adding-certificates-to-a-cluster-ca-bundle_certs
-              - adding-certificates-to-a-custom-ca-bundle_certs
-              - using_self_signed_certificates_with_openshift_ai_components
-              - accessing-s3-compatible-object-storage-with-self-signed-certificates_certs
-              - configuring-a-certificate-for-pipelines_certs
-              - configuring-a-certificate-for-workbenches_certs
-              - using-the-cluster-CA-bundle-for-model-serving_certs
-              - configuring-a-ca-bundle-for-ogx_certs
-              - managing-certificates-without-the-operator_certs
-              - removing-the-ca-bundle-from-all-namespaces_certs
-              - removing-the-ca-bundle-from-a-single-namespace_certs
-            reviewed: { version: "3.5", date: 2026-10-15, note: "3.5 chapter names the OGX field spec.server.tlsConfig.caBundle in text but its example shows spec.tlsConfig.caBundle; skill tells agents to oc explain first" }
-          - book: installing_and_uninstalling_openshift_ai_self-managed
-            topics:
-              - logs
-              - audit_records
-            status: active
-            skill: rhoai-dsci-dsc-configuration
-            sections:
-              - viewing-logs-and-audit-records_install
-              - configuring-the-operator-logger_install
-              - viewing-audit-records_install
-            reviewed: { version: "3.5", date: 2026-10-15, note: "same chapter repeated in the install guide (chapter 9); content not compared line by line" }
-          - book: installing_and_uninstalling_openshift_ai_self-managed
-            topics:
-              - troubleshooting
-            status: active
-            skill: rhoai-self-managed-installation
-            sections:
-              - troubleshooting-common-installation-problems_install
-              - installing_certain_operators_redirects_to_clusterextensions_page
-              - the_redhat_openshift_ai_operator_cannot_be_retrieved_from_the_image_registry
-              - openshift_ai_does_not_install_on_unsupported_infrastructure
-              - the_creation_of_the_openshift_ai_custom_resource_cr_fails
-              - the_creation_of_the_openshift_ai_notebooks_custom_resource_cr_fails
-              - the_openshift_ai_dashboard_is_not_accessible
-              - reinstalling_openshift_ai_fails_with_an_error
-              - the_dedicated_admins_role_based_access_control_rbac_policy_cannot_be_created
-              - the_odh_parameter_secret_does_not_get_created
-              - installing-openshift-ai-operator-using-cli_operator-install
-              - installing-openshift-ai-components-using-cli_component-install
-            reviewed: { version: "3.5", date: 2026-10-15, note: "anchors from the 3.5 TOC; section bodies not re-read (remedies are linked, not restated)" }
-          - book: installing_and_uninstalling_openshift_ai_self-managed
-            topics:
-              - uninstalling
-            status: active
-            skill: rhoai-self-managed-installation
-            sections:
-              - uninstalling-openshift-ai-self-managed_uninstalling-openshift-ai-self-managed
-              - understanding-the-uninstallation-process_uninstalling-openshift-ai-self-managed
-              - uninstalling-openshift-ai-self-managed-using-cli_uninstalling-openshift-ai-self-managed
-              - installing-openshift-ai-components-using-cli_component-install
-            reviewed: { version: "3.5", date: 2026-10-15, note: "3.5 CLI uninstall verified (ConfigMap delete-self-managed-odh labelled api.openshift.com/addon-managed-odh-delete=true; user projects, CRs and CRDs kept). The repo's Argo CD non-cascade step before it has no recorded live run" }
           - book: installing_and_uninstalling_openshift_ai_self-managed_in_a_disconnected_environment
             topics:
               - disconnected_installation
@@ -317,20 +196,6 @@ products:
               - uninstalling
             status: planned
             skill: rhoai-disconnected-installation
-          - book: installing_and_uninstalling_openshift_ai_self-managed
-            status: active
-            skill: rhoai-dsci-dsc-configuration
-            sections:
-              - installing-openshift-ai-components-using-cli_component-install
-            reviewed: { version: "3.5", date: 2026-10-15, note: "secondary link" }
-          - book: installing_and_uninstalling_openshift_ai_self-managed
-            status: active
-            skill: rhoai-self-managed-installation
-            sections:
-              - requirements-for-openshift-ai-self-managed_install
-              - platform_requirements
-              - component_requirements
-            reviewed: { version: "3.5", date: 2026-10-15, note: "replaces the dead rhoai-slug red_hat_ai_supported_product_and_hardware_configurations route" }
       administer:
         description: Administrator workflows for RHOAI access, dashboard, resources, workloads, and observability.
         routes:
@@ -338,7 +203,6 @@ products:
             status: active
             skill: rhoai-nvidia-gpu-accelerators
             sections:
-              - overview-of-accelerators_accelerators
               - enabling-accelerators_accelerators
               - enabling-nvidia-gpus_accelerators
               - about-gpu-time-slicing_accelerators
@@ -348,11 +212,9 @@ products:
             skill: rhoai-users-groups-access
             sections:
               - ref-dashboard-configuration-options_dashboard
+              - selecting-admin-and-user-groups_resource-mgmt
             reviewed: { version: "3.5", date: 2026-10-15, note: "Auth CR spec.adminGroups/allowedGroups; OdhDashboardConfig groupsConfig is read-only" }
           - book: managing_openshift_ai
-            topics:
-              - users
-              - groups
             status: active
             skill: rhoai-users-groups-access
             sections:
@@ -367,7 +229,7 @@ products:
               - revoking-user-access-to-basic-workbenches_managing-rhoai
               - backing-up-storage-data_managing-rhoai
               - cleaning-up-after-deleting-users_managing-rhoai
-            reviewed: { version: "3.5", date: 2026-10-15 }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "selecting-admin-and-user-groups: the same procedure is also in the managing_resources book" }
           - book: managing_openshift_ai
             topics:
               - custom_workbench_images
@@ -453,8 +315,6 @@ products:
               - troubleshooting-common-problems-gateway-api_managing-rhoai
             reviewed: { version: "3.5", date: 2026-10-15, note: "not deployed; no GatewayConfig in Git, login is OpenShift OAuth with provider rhbk (stages/010-openshift-ai-platform-foundation/README.md). Review: support status not stated on the page; chapter anchor from multi-page slug" }
           - book: managing_openshift_ai
-            topics:
-              - observability
             status: active
             skill: rhoai-observability
             sections:
@@ -465,7 +325,6 @@ products:
               - enable-observability-dashboards_observability-dashboards
               - accessing-metrics-beyond-built-in-dashboards_observability-dashboards
               - collecting-metrics-from-user-workloads_managing-rhoai
-              - exporting-metrics-to-external-observability-tools_managing-rhoai
               - viewing-traces-in-external-tracing-platforms_managing-rhoai
               - accessing-built-in-alerts_managing-rhoai
             reviewed: { version: "3.5", date: 2026-10-15, note: "support status (TP or GA) not verified: release_notes answered HTTP 503 twice on review" }
@@ -489,25 +348,10 @@ products:
             sections:
               - working-with-hardware-profiles_accelerators
               - creating-a-hardware-profile_accelerators
-              - updating-a-hardware-profile_accelerators
-              - deleting-a-hardware-profile_accelerators
-              - configuring-a-recommended-accelerator-for-workbench-images_accelerators
               - configuring-a-recommended-accelerator-for-serving-runtimes_accelerators
               - about-gpu-time-slicing_accelerators
             reviewed: { version: "3.5", date: 2026-10-15, note: "the guide names the HardwareProfile kind but not its API group infrastructure.opendatahub.io/v1; the skill defers to oc explain" }
           - book: managing_resources
-            topics:
-              - admin_groups
-              - user_groups
-            status: active
-            skill: rhoai-users-groups-access
-            sections:
-              - selecting-admin-and-user-groups_resource-mgmt
-              - ref-dashboard-configuration-options_dashboard
-            reviewed: { version: "3.5", date: 2026-10-15, note: "Dashboard screen only; Auth CR and groups owned by rhoai-users-groups-access" }
-          - book: managing_resources
-            topics:
-              - dashboard_customization
             status: active
             skill: rhoai-dsci-dsc-configuration
             sections:
@@ -515,7 +359,10 @@ products:
               - editing-the-dashboard-configuration_dashboard
               - configuring-global-prompt-registry-namespaces_dashboard
               - ref-dashboard-configuration-options_dashboard
-            reviewed: { version: "3.5", date: 2026-10-15, note: "chapter anchor verified from html-single TOC" }
+              - usage-data-collection-notice-for-openshift-ai
+              - disabling-usage-data-collection-cli_data-collection
+              - hiding-usage-data-collection-ui_data-collection
+            reviewed: { version: "3.5", date: 2026-10-15, note: "chapter anchor verified from html-single TOC; CLI disable is odh-segment-key-config segmentKeyEnabled; disableTracking only hides the UI section; field defaults" }
           - book: managing_resources
             topics:
               - custom_workbench_image_import
@@ -576,52 +423,9 @@ products:
             status: active
             skill: rhoai-project-workflows
             sections:
-              - managing-basic-workbenches_notebook-mgmt
-              - accessing-the-administration-interface-for-basic-workbenches_notebook-mgmt
-              - starting-basic-workbenches-owned-by-other-users_notebook-mgmt
-              - accessing-basic-workbenches-owned-by-other-users_notebook-mgmt
-              - stopping-basic-workbenches-owned-by-other-users_notebook-mgmt
-              - stopping-idle-workbenches_notebook-mgmt
-              - workbench-pod-tolerations-hardware-profiles_notebook-mgmt
-              - troubleshooting-common-problems-in-workbenches-for-administrators_notebook-mgmt
               - a_user_receives_a_404_page_not_found_error_when_logging_in_to_jupyter
               - a_users_workbench_does_not_start
-              - the_user_receives_a_database_or_disk_is_full_error_or_a_no_space_left_on_device_error_when_they_run_notebook_cells
-            reviewed: { version: "3.5", date: 2026-10-15, note: "Also links managing_openshift_ai#revoking-user-access-to-basic-workbenches_managing-rhoai. The creating_a_workbench book (ImageStream/Notebook API) is routed to rhoai-workbenches-custom-images." }
-          - book: managing_resources
-            topics:
-              - usage_data_collection
-              - telemetry
-              - disable_tracking
-            status: active
-            skill: rhoai-dsci-dsc-configuration
-            sections:
-              - managing-collection-of-usage-data
-              - usage-data-collection-notice-for-openshift-ai
-              - enabling-usage-data-collection_data-collection
-              - disabling-usage-data-collection_data-collection
-              - disabling-usage-data-collection-cli_data-collection
-              - hiding-usage-data-collection-ui_data-collection
-              - ref-dashboard-configuration-options_dashboard
-            reviewed: { version: "3.5", date: 2026-10-15, note: "CLI disable is odh-segment-key-config segmentKeyEnabled; disableTracking only hides the UI section" }
-          - book: managing_openshift_ai
-            status: active
-            skill: rhoai-users-groups-access
-            sections:
-              - selecting-admin-and-user-groups_managing-rhoai
-            reviewed: { version: "3.5", date: 2026-10-15, note: "same procedure also in the access chapter" }
-          - book: managing_openshift_ai
-            status: active
-            skill: rhoai-observability
-            sections:
-              - enabling-the-observability-stack_managing-rhoai
-            reviewed: { version: "3.5", date: 2026-10-15, note: "secondary link only" }
-          - book: managing_resources
-            status: active
-            skill: rhoai-dsci-dsc-configuration
-            sections:
-              - ref-dashboard-configuration-options_dashboard
-            reviewed: { version: "3.5", date: 2026-10-15, note: "field defaults" }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "Also links managing_openshift_ai#revoking-user-access-to-basic-workbenches_managing-rhoai. The creating_a_workbench book (ImageStream/Notebook API) has a not-deployed route." }
           - book: managing_resources
             status: not-deployed
             sections:
@@ -632,7 +436,6 @@ products:
             skill: rhoai-self-managed-installation
             sections:
               - backing-up-storage-data_data-mgmt
-              - backing-up-your-cluster_data-mgmt
             reviewed: { version: "3.5", date: 2026-10-15, note: "backup prerequisite" }
       develop:
         description: Data scientist, AI engineer, and app developer workflows.
@@ -666,39 +469,20 @@ products:
             status: active
             skill: rhoai-model-registry
             sections:
-              - working-with-model-registries_model-registry
               - registering-a-model_model-registry
               - registering-a-model-version_model-registry
-              - registering-model-as-oci-image_model-registry
-              - monitoring-model-transfer-jobs_model-registry
-              - retrying-failed-model-transfer-job_model-registry
-              - deleting-model-transfer-job_model-registry
               - viewing-registered-models_model-registry
-              - viewing-registered-model-versions_model-registry
               - editing-model-metadata-in-a-model-registry_model-registry
               - editing-model-version-metadata-in-a-model-registry_model-registry
               - deploying-a-model-version-from-a-model-registry_model-registry
-              - editing-the-deployment-properties-of-a-model-deployed-by-using-the-model-serving-platform_model-registry
-              - deleting-a-deployed-model-version-from-a-model-registry_model-registry
               - archiving-a-model_model-registry
-              - archiving-a-model-version_model-registry
-              - restoring-a-model_model-registry
-              - restoring-a-model-version_model-registry
             reviewed: { version: "3.5", date: 2026-10-15 }
           - book: working_with_the_model_catalog
             status: active
             skill: rhoai-model-catalog-sources
             sections:
-              - overview-of-model-registries_working-model-catalog
-              - viewing-models-in-the-catalog_working-model-catalog
-              - about-model-catalog-operational-metrics_working-model-catalog
-              - about-the-model-performance-view_working-model-catalog
               - viewing-performance-data-for-validated-models_working-model-catalog
-              - about-tensor-type-model-variants_working-model-catalog
-              - filtering-model-catalog-tensor-type_working-model-catalog
               - about-safety-and-security-insights_working-model-catalog
-              - viewing-safety-and-security-insights_working-model-catalog
-              - filtering-safety-and-security-evaluation-results_working-model-catalog
               - registering-a-model-from-the-model-catalog_working-model-catalog
               - deploying-a-model-from-the-model-catalog_working-model-catalog
             reviewed: { version: "3.5", date: 2026-10-15 }
@@ -709,20 +493,14 @@ products:
               - playground-overview_rhoai-user
               - playground-prerequisites_rhoai-user
               - configuring-model-context-protocol-servers_rhoai-user
-              - model-and-runtime-requirements-for-the-playground_rhoai-user
-              - About-the-ai-assets-endpoints-page_rhoai-user
               - configuring-a-playground-for-your-project_rhoai-user
               - enable-custom-endpoints-for-the-playground_rhoai-user
               - create-and-use-custom-endpoints-in-the-playground_rhoai-user
-              - testing-your-model-with-rag_rhoai-user
               - resources-created-when-you-create-a-playground_rhoai-user
               - configure-guardrails-in-the-playground_rhoai-user
               - how-tracing-works-in-the-playground_rhoai-user
               - reusable-system-instructions_rhoai-user
-              - testing-with-model-context-protocol-servers_rhoai-user
               - saved-agents-in-the-gen-ai-playground_rhoai-user
-              - exporting-your-playground-configuration_rhoai-user
-              - updating-your-playground-configuration_rhoai-user
               - Deleting-a-playground-from-your-project_rhoai-user
               - troubleshooting-playground-issues_rhoai-user
             reviewed: { version: "3.5", date: 2026-10-15, note: "the gen-ai-aa-custom-model-endpoints ConfigMap format is not documented (dashboard backend internal)" }
@@ -748,18 +526,7 @@ products:
             status: active
             skill: odf-object-bucket-claims
             sections:
-              - s3-prerequisites_s3
-              - creating-an-s3-client_s3
-              - listing-available-amazon-buckets_s3
-              - creating-an-s3-bucket_s3
-              - listing-files-in-available-amazon-s3-buckets-using-notebook-cells_s3
-              - downloading-files-from-available-amazon-s3-buckets-using-notebook-cells_s3
-              - uploading-files-to-available-amazon-s3-buckets-using-notebook-cells_s3
-              - copying-files-to-between-buckets_s3
-              - deleting-files-on-your-object-store_s3
-              - deleting-a-s3-bucket_s3
               - overview-of-object-storage-endpoints_s3
-              - verification_and_troubleshooting
               - accessing-s3-compatible-object-storage-with-self-signed-certificates_s3
             reviewed: { version: "3.5", date: 2026-10-15, note: "Authenticated S3 operations against the repo buckets are not validated by any script (recorded TLS Gap in sandbox-storage README)." }
           - book: working_on_projects
@@ -767,36 +534,22 @@ products:
             skill: rhoai-project-workflows
             sections:
               - using-projects_projects
-              - creating-a-project_projects
-              - deleting-a-project_projects
               - using-project-workbenches_projects
               - creating-a-project-workbench_projects
-              - configure-environment-variables_projects
               - kueue-workbench-scheduling-status_projects
-              - stopping-a-project-workbench-cli_projects
               - using-connections_projects
               - using-connections-api_projects
               - using_connection_annotations_based_on_workload_type
               - configuring-cluster-storage_projects
-              - adding-cluster-storage-to-your-project_projects
               - managing-access-to-projects_projects
               - default_project_roles
-              - workbench-custom-roles-overview_projects
+              - creating-s3-compatible-connection-type-api_projects
             reviewed: { version: "3.5", date: 2026-10-15 }
           - book: working_in_your_data_science_ide
             status: active
             skill: rhoai-project-workflows
             sections:
               - accessing-your-workbench-ide_ide
-              - working_in_jupyterlab
-              - collaborating-on-jupyter-notebooks-by-using-git_ide
-              - managing-python-packages_ide
-              - troubleshooting-common-problems-in-workbenches-for-users_ide
-              - working_in_code_server
-              - collaborating-on-workbenches-in-code-server-by-using-git_ide
-              - managing-python-packages-in-code-server_ide
-              - installing-extensions-with-code-server_ide
-              - r_language_workflows_after_rstudio_removal
             reviewed: { version: "3.5", date: 2026-10-15 }
           - book: working_with_ai_pipelines
             status: active
@@ -807,19 +560,18 @@ products:
               - defining-a-pipeline_ai-pipelines
               - defining-a-pipeline-by-using-the-kubernetes-api_ai-pipelines
               - compiling-kubernetes-native-manifests-with-kfp-sdk_ai-pipelines
-              - migrating-pipelines-from-database-to-kubernetes-api_ai-pipelines
               - overview-of-pipeline-versions_ai-pipelines
-              - overview-of-pipelines-caching_ai-pipelines
-              - managing-pipeline-experiments_ai-pipelines
               - managing-pipeline-runs_ai-pipelines
               - storing-data-with-pipelines_ai-pipelines
-              - tracking-pipeline-experiments-with-mlflow_ai-pipelines
               - mlflow-pipeline-integration-overview_ai-pipelines
               - enabling-mlflow-for-pipeline-runs_ai-pipelines
               - working-with-pipeline-logs_ai-pipelines
               - pipelines-sdk-overview_ai-pipelines
-              - working-with-pipelines-in-jupyterlab_ai-pipelines
               - troubleshooting-dspa-component-errors_ai-pipelines
+              - installing-kfp-sdk_ai-pipelines
+              - controlling-caching-in-pipelines_ai-pipelines
+              - viewing-pipeline-task-executions_ai-pipelines
+              - direct-sdk-access-from-pipeline-tasks_ai-pipelines
             reviewed: { version: "3.5", date: 2026-10-15, note: "anchors from the 3.5 multi-page TOC; chapter anchors confirmed in html-single. Repo claims (default DB dev/test only, 3.5.1 MLflow CA gap) come from the model-qualification README and TROUBLESHOOTING, not re-read in the guide body" }
           - book: working_with_connected_applications
             status: not-deployed
@@ -890,10 +642,7 @@ products:
               - troubleshooting-mlflow-sdk_mlflow
               - mlflow-version-compatibility_mlflow
               - mlflow-storage-database-compatibility_mlflow
-              - configuring-project-specific-s3-artifact-storage_mlflow
               - enabling-mlflow-component_mlflow
-              - tracking-experiments-with-mlflow-in-workbenches
-              - mlflow-trace-archival-overview_mlflow
             reviewed: { version: "3.5", date: 2026-10-15, note: "caBundleConfigMap (used by the repo MLflow CR) not found in the read 3.5 parameter text; last ~5K characters of the book not read" }
       deploy_and_operate_ai:
         description: Model serving, registries, catalog governance, MaaS, Llama Stack, llm-d, monitoring, safety, and evaluation.
@@ -908,44 +657,23 @@ products:
             status: active
             skill: rhoai-model-deployment
             sections:
-              - configuring-your-model-serving-platform_rhoai-admin
-              - model_serving_platform
-              - nvidia_nim_model_serving_platform
-              - servingruntime
-              - inferenceservice
-              - understanding-vllm-support-levels_rhoai-admin
               - unsupported-runtime-visibility_rhoai-admin
-              - model-serving-runtimes-for-accelerators_rhoai-admin
               - supported-model-serving-runtimes_rhoai-admin
-              - tested-verified-runtimes_rhoai-admin
               - enabling-the-model-serving-platform_rhoai-admin
-              - enabling-speculative-decoding-and-multi-modal-inferencing_rhoai-admin
               - adding-a-custom-model-serving-runtime_rhoai-admin
-              - enabling-unsupported-serving-runtimes-gitops_rhoai-admin
               - enabling-the-nvidia-nim-model-serving-platform_rhoai-admin
-              - customizing-parameters-serving-runtime_rhoai-admin
               - Customizing-the-vllm-runtime_rhoai-admin
               - setting-a-default-cluster-wide-deployment-strategy_rhoai-admin
               - model-cache-overview_rhoai-admin
-              - enabling-model-caching_rhoai-admin
             reviewed: { version: "3.5", date: 2026-10-15, note: "first 100k of 115k characters read on review" }
           - book: managing_and_monitoring_models
             status: active
             skill: rhoai-model-deployment
             sections:
-              - adding-a-custom-model-serving-runtime_cluster-admin
               - setting-timeout-for-kserve_cluster-admin
               - deploying-models-using-multiple-gpu-nodes_cluster-admin
               - configuring-an-inference-service-for-kueue_cluster-admin
-              - determining-gpu-requirements-for-llm-powered-applications_cluster-admin
-              - performance-considerations-for-document-based-apps_cluster-admin
-              - inference-performance-metrics_cluster-admin
-              - cost_per_million_tokens
               - configuring-metrics-based-autoscaling_cluster-admin
-              - guidelines-for-metrics-based-autoscaling_cluster-admin
-              - configuring-monitoring-for-the-model-serving-platform_cluster-admin
-              - ref-vllm-metrics_cluster-admin
-              - ref-accelerator-metrics_cluster-admin
             reviewed: { version: "3.5", date: 2026-10-15, note: "Grafana (2.7), multi-node, Spyre, NIM, KServe timeout and autoscaling are not used by the repo; the skill says so instead of describing them" }
           - book: manage_and_govern_model_catalog_sources
             status: active
@@ -953,12 +681,6 @@ products:
             sections:
               - manage-model-catalog-sources-in-dashboard_manage-govern-model-catalog-sources
               - view_model_catalog_sources
-              - enable_or_disable_catalog_sources
-              - configure_model_visibility_settings_to_allow_and_disallow_models
-              - limitations_for_hugging_face_model_sources
-              - add-model-catalog-source_manage-govern-model-catalog-sources
-              - manage-model-catalog-source_manage-govern-model-catalog-sources
-              - delete-model-catalog-source_manage-govern-model-catalog-sources
               - configuring-model-catalog-sources-in-openshift_manage-govern-model-catalog-sources
             reviewed: { version: "3.5", date: 2026-10-15, note: "agent catalog sources are not documented at 3.5; the s390x limitation section was not pinned to an anchor" }
           - book: managing_model_registries
@@ -966,10 +688,8 @@ products:
             skill: rhoai-model-registry
             sections:
               - overview-of-model-registries_managing-model-registries
-              - model_registry
               - enabling-the-model-registry-component_managing-model-registries
               - creating-a-model-registry_managing-model-registries
-              - editing-a-model-registry_managing-model-registries
               - managing-model-registry-permissions_managing-model-registries
               - deleting-a-model-registry_managing-model-registries
             reviewed: { version: "3.5", date: 2026-10-15, note: "guide names the Role registry-users-<name>; the live operator created registry-user-demo-registry" }
@@ -1009,7 +729,6 @@ products:
               - evalhub-built-in-collections_evaluate
               - evalhub-configure-api-key-authentication_evaluate
               - evalhub-use-custom-data-from-s3_evaluate
-              - evalhub-provide-evaluation-test-data-from-pvc_evaluate
               - evalhub-export-evaluation-results-to-oci-registry_evaluate
               - evalhub-configure-mlflow-experiment-tracking_evaluate
               - evalhub-add-a-custom-provider-configmap_evaluate
@@ -1025,27 +744,24 @@ products:
               - evalhub-deploy-mcp-server_evaluate
               - evalhub-evaluation-cards_evaluate
               - test-model-safety-with-automated-risk-assessment_evaluate
+              - evalhub-create-a-custom-collection_evaluate
+              - evalhub-evaluation-run-comparison_evaluate
+              - edd_workflow_prompt
+              - automated-risk-assessment-overview_evaluate
             reviewed: { version: "3.5", date: 2026-10-15, note: "no GA/TP status stated for EvalHub as a whole (Kueue integration is TP); docs name disableEvalHub but the 3.5.1 CRD has only disableLMEval (live oc explain)" }
           - book: enabling_ai_safety_with_guardrails
             status: active
             skill: rhoai-guardrails-safety
             sections:
               - enabling-ai-safety-with-nemo-guardrails_nemo-guardrails
-              - nemo-guardrails-standalone-quick-start_nemo-guardrails
               - deploying-the-nemo-guardrails-service-with-an-llm_nemo-guardrails
               - configuring-nemo-guardrails-basic-deployment_nemo-guardrails
-              - configure-nemo-guardrails-authentication_nemo-guardrails
-              - adding-custom-rails-with-python-actions_nemo-guardrails
               - adding-llm-self-check-guardrails_nemo-guardrails
               - using-a-separate-model-for-self-check-guardrails_nemo-guardrails
               - checking-content-against-guardrails-without-generating-responses_nemo-guardrails
               - nemo-guardrails-custom-resource-configuration-reference_nemo-guardrails
-              - nemo-guardrails-library-flows-reference_nemo-guardrails
-              - common-guardrail-configuration-examples_nemo-guardrails
               - configuring-observability-for-nemo-guardrails-with-opentelemetry_nemo-guardrails
-              - nemo-guardrails-mcp-gateway-integration-overview_nemo-guardrails
               - migrating-from-fms-to-nemo-guardrails_migrating-from-fms-to-nemo-guardrails
-              - enabling-ai-safety-with-guardrails_safety
             reviewed: { version: "3.5", date: 2026-10-15, note: "also links working_with_ogx#ogx-guardrails-security-int_rag; the book pages read state no support level and do not use the word deprecated for FMS, so the skill says only that 3.5 documents migrating from FMS to NeMo; no guardrail CR in Git, only the Stage 040 dashboard flag and the studio-api.sh initialization helper" }
           - book: monitoring_your_ai_systems
             status: not-deployed
@@ -1077,21 +793,13 @@ products:
             sections:
               - deploying-models_rhoai-user
               - using-oci-containers-for-model-storage_rhoai-user
-              - uploading-model-files-to-pvc_rhoai-user
               - about-kserve-deployment-modes_rhoai-user
-              - automatic-selection-of-serving-runtimes_rhoai-user
               - hardware_profile_matching
               - deployment-strategies-for-resource-optimization_rhoai-user
-              - choosing_a_deployment_strategy
-              - canary-rollout-for-rawdeployment-mode_rhoai-user
-              - known-limitations-for-canary-rollout_rhoai-user
               - deploying-models-on-the-model-serving-platform_rhoai-user
-              - deploying-model-stored-in-oci-image_rhoai-user
-              - deploying-models-on-the-NVIDIA-NIM-model-serving-platform_rhoai-user
               - deploying-an-llminferenceservice-with-a-cached-model_rhoai-user
               - accessing-authentication-token-for-deployed-model_rhoai-user
               - accessing-inference-endpoint-for-model_rhoai-user
-              - inference-endpoints_rhoai-user
             reviewed: { version: "3.5", date: 2026-10-15, note: "hf:// storage URI not named in the read part of the storage chapter; backed by the repo deployments only" }
           - book: govern_llm_access_with_models-as-a-service
             status: active
@@ -1109,8 +817,6 @@ products:
               - maas-authorization-policies_maas-deploy
               - managing-admin-api-keys_maas-deploy
               - configure-api-key-expiration-limit_maas-deploy
-              - access-maas-api_maas-deploy
-              - enable-kuadrant-observability-maas_maas-deploy
               - enable-maas-telemetry_maas-deploy
               - export-maas-usage-data_maas-deploy
               - managing-maas-multi-tenancy
@@ -1118,29 +824,14 @@ products:
               - apiformat_field_values
               - maas-administration-troubleshooting_maas-deploy
               - maas-user-access-troubleshooting_maas-user
-            reviewed: { version: "3.5", date: 2026-10-15, note: "highest-priority-wins on a multi-match not confirmed by the fetch; the personal-subscription priority decision relies on the model-access README" }
-          - book: govern_llm_access_with_models-as-a-service
-            topics:
-              - maas_telemetry
-              - usage_dashboard
-              - csv_export
-            status: active
-            skill: rhoai-maas-governance
-            sections:
-              - maas-observability_maas-deploy
-              - maas-observability-overview_maas-deploy
-              - enable-kuadrant-observability-maas_maas-deploy
-              - enable-maas-telemetry_maas-deploy
               - view-maas-observability-dashboard_maas-deploy
-              - export-maas-usage-data_maas-deploy
-            reviewed: { version: "3.5", date: 2026-10-15, note: "guide names the CR Tenant default-tenant; repo patches maastenantconfigs.maas.opendatahub.io (skill defers to oc api-resources)" }
+            reviewed: { version: "3.5", date: 2026-10-15, note: "highest-priority-wins on a multi-match not confirmed by the fetch; the personal-subscription priority decision relies on the model-access README; guide names the CR Tenant default-tenant; repo patches maastenantconfigs.maas.opendatahub.io (skill defers to oc api-resources)" }
           - book: deploy_models_using_distributed_inference_with_llm-d
             status: active
             skill: rhoai-distributed-inference-llmd
             sections:
               - deploying-models-using-distributed-inference_distributed-inference
               - enabling-distributed-inference_distributed-inference
-              - llm-deployment-topology-patterns_topology-selector
               - llmd-configuration-labels-and-topology-mapping_topology-selector
               - router-configs-and-supported-topologies_topology-selector
               - gateway-discovery-for-llmd-overview_gateway-discovery
@@ -1170,18 +861,7 @@ products:
               - activating-the-ogx-operator_rag
               - deploying-ogx-server_rag
               - ogx-apis_rag
-              - openai-compatible-apis-in-ogx_rag
               - ogx-provider-support_rag
-              - select-and-deploy-a-vector-database_rag
-              - using-postgresql-in-ogx_rag
-              - resources-created-when-you-create-a-playground_rag
-              - configuring-a-custom-postgresql-instance-for-playground-rag_rag
-              - ogx-security-guide_rag
-              - auth-on-ogx_rag
-              - ogx-core-access-control_rag
-              - about-using-self-signed-certificates-with-ogx_rag
-              - ogx-multi-tenancy_rag
-              - ogx-high-avail-and-auto_rag
             reviewed: { version: "3.5", date: 2026-10-15, note: "working_with_llama_stack 404 at 3.5, replaced by working_with_ogx; anchors from the multi-page TOC (chapter slugs used as html-single anchors); the TOC states no support level for OGX APIs and the OGXServer kind name was taken from the repo (studio-api.sh), not the docs; DSC llamastackoperator deprecation is from the live CRD per the Stage 010 README" }
       repo_specific_extensions:
         description: Skills grounded in official docs but specialized for this repo implementation.
@@ -1216,7 +896,6 @@ products:
     skill_prefix: ocp-
     docs_slug: openshift_container_platform
     docs_version: "4.22"
-    # 2026-12-02: pruned to 14 skills (ocp-etcd and ocp-machine-configuration into ocp-nodes, ocp-grafana-operator into ocp-observability, ocp-opentelemetry into ocp-distributed-tracing); routes repointed to the owners.
     # MCP verification 2026-11-10: 18 ocp skills against 4.22 and the separately versioned books; OTel and tracing 4.22 entries are stub books; Tempo writer ClusterRole is documented in tracing 3.11. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
@@ -1244,7 +923,7 @@ products:
           - book: authentication_and_authorization
             status: active
             skill: ocp-authentication-identity-providers
-            sections: [understanding-authentication, configuring-internal-oauth, configuring-oauth-clients, managing-oauth-access-tokens, understanding-identity-provider, configuring-identity-providers, configuring-oidc-identity-provider, external-auth, removing-kubeadmin, ldap-syncing]
+            sections: [configuring-oauth-clients, managing-oauth-access-tokens, understanding-identity-provider, configuring-oidc-identity-provider, using-rbac, default-sccs_configuring-internal-oauth, role-based-access-to-ssc_configuring-internal-oauth, understanding-and-managing-pod-security-admission]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: server_administration_guide
             cited_product: keycloak
@@ -1252,12 +931,6 @@ products:
             skill: ocp-authentication-identity-providers
             sections: [identity_broker]
             reviewed: { version: "26.4", date: 2026-10-15 }
-          - book: authentication_and_authorization
-            topics: [rbac, scc]
-            status: active
-            skill: ocp-authentication-identity-providers
-            sections: [using-rbac, understanding-and-creating-service-accounts, using-service-accounts, bound-service-account-tokens, managing-pod-security-policies, default-sccs_configuring-internal-oauth, role-based-access-to-ssc_configuring-internal-oauth, understanding-and-managing-pod-security-admission]
-            reviewed: { version: "4.22", date: 2026-10-15 }
       observability:
         routes:
           - book: observability_overview
@@ -1285,7 +958,6 @@ products:
             cited_product: monitoring_stack
             status: active
             skill: ocp-observability
-            sections: [accessing-monitoring-apis-by-using-the-cli]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: installing_red_hat_openshift_cluster_observability_operator
             cited_product: cluster_observability_operator
@@ -1306,7 +978,6 @@ products:
           - book: red_hat_build_of_opentelemetry
             status: active
             skill: ocp-observability
-            sections: [otel-architecture]
             reviewed: { version: "4.22", date: 2026-10-15, note: "OCP stub book" }
           - book: installing_red_hat_build_of_opentelemetry
             cited_product: opentelemetry
@@ -1317,33 +988,42 @@ products:
           - book: distributed_tracing
             status: active
             skill: ocp-observability
-            sections: [distr-tracing-tempo-architecture]
             reviewed: { version: "4.22", date: 2026-10-15, note: "OCP stub book" }
           - book: installing_distributed_tracing
             cited_product: distributed_tracing
             status: active
             skill: ocp-observability
-            sections: [distr-tracing-tempo-installing]
+            sections: [configuring-permissions-and-tenants_distr-tracing-tempo-installing]
             reviewed: { version: "3.11", date: 2026-10-15 }
           - book: configuring_distributed_tracing
             cited_product: distributed_tracing
             status: active
             skill: ocp-observability
-            sections: [distr-tracing-tempo-configuring, distr-tracing-tempo-configuring-query-rbac_distr-tracing-tempo-configuring]
             reviewed: { version: "3.11", date: 2026-10-15, note: "the trace writer ClusterRole follows the documented tenant write permissions (corrected 2026-11-27 after an MCP check; the 2026-10-15 note called it undocumented)" }
       ai_workloads:
         routes:
           - book: ai_workloads
+            topics: [kueue]
             status: active
             skill: rhoai-kueue-workload-management
-            sections: [ai-workloads-about, red-hat-build-of-kueue, leader-worker-set-operator, jobset-operator]
+            sections: [red-hat-build-of-kueue]
             reviewed: { version: "4.22", date: 2026-10-15 }
+          - book: ai_workloads
+            topics: [leader-worker-set]
+            status: active
+            skill: rhoai-distributed-inference-llmd
+            sections: [leader-worker-set-operator]
+            reviewed: { version: "4.22", date: 2026-10-15 }
+          - book: ai_workloads
+            topics: [jobset]
+            status: not-deployed
+            sections: [jobset-operator]
+            reviewed: { version: "4.22", date: 2026-10-15, note: "not deployed: no JobSet operator or JobSet object in Git" }
       cicd_gitops_and_builds:
         routes:
           - book: cicd_overview
             status: active
             skill: ocp-image-registry-and-mirroring
-            sections: [ci-cd-overview]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: builds_using_shipwright
             status: not-deployed
@@ -1352,12 +1032,11 @@ products:
           - book: builds_using_buildconfig
             status: active
             skill: ocp-image-registry-and-mirroring
-            sections: [understanding-buildconfigs, builds-binary-source_creating-build-inputs, build-strategies, managing-build-output, basic-build-operations, securing-builds-by-strategy, troubleshooting-builds_build-configuration]
+            sections: [understanding-buildconfigs, builds-binary-source_creating-build-inputs, build-strategies, managing-build-output, basic-build-operations, securing-builds-by-strategy]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: gitops
             status: active
             skill: ocp-gitops-operator
-            sections: [about-redhat-openshift-gitops]
             reviewed: { version: "4.22", date: 2026-10-15, note: "OCP stub book; product docs are red_hat_openshift_gitops 1.21" }
           - book: installing_gitops
             cited_product: openshift_gitops
@@ -1375,20 +1054,20 @@ products:
             cited_product: openshift_gitops
             status: active
             skill: ocp-gitops-operator
-            sections: [configuring-argo-cd-rbac, configuring-sso-for-argo-cd-using-dex, gitops-dex-role-mappings_configuring-sso-for-argo-cd-using-dex, managing-local-users-in-argo-cd]
+            sections: [configuring-argo-cd-rbac, configuring-sso-for-argo-cd-using-dex, managing-local-users-in-argo-cd]
             reviewed: { version: "1.21", date: 2026-10-15 }
           - book: declarative_cluster_configuration
             cited_product: openshift_gitops
             status: active
             skill: ocp-gitops-operator
-            sections: [default-permissions-of-an-argocd-instance_configuring-an-openshift-cluster-by-deploying-an-application-with-cluster-configurations, gitops-installing-olm-operators-using-gitops_configuring-an-openshift-cluster-by-deploying-an-application-with-cluster-configurations, creating-an-application-by-using-the-oc-tool_configuring-an-openshift-cluster-by-deploying-an-application-with-cluster-configurations, synchronizing-your-application-application-with-your-git-repository_configuring-an-openshift-cluster-by-deploying-an-application-with-cluster-configurations]
+            sections: [gitops-installing-olm-operators-using-gitops_configuring-an-openshift-cluster-by-deploying-an-application-with-cluster-configurations]
             reviewed: { version: "1.21", date: 2026-10-15 }
       machine_management_configuration_and_nodes:
         routes:
           - book: machine_management
             status: active
             skill: ocp-machine-management
-            sections: [overview-of-machine-management, managing-compute-machines-with-the-machine-api, manually-scaling-machineset, modifying-machineset, machine-phases-lifecycle, deleting-machine, applying-autoscaling, deploying-machine-health-checks, managing-control-plane-machines]
+            sections: [overview-of-machine-management, managing-compute-machines-with-the-machine-api, manually-scaling-machineset, modifying-machineset, deleting-machine]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: machine_configuration
             status: not-deployed
@@ -1397,7 +1076,7 @@ products:
           - book: nodes
             status: active
             skill: ocp-machine-management
-            sections: [overview-of-nodes, working-with-pods, controlling-pod-placement-onto-nodes-scheduling, working-with-nodes, working-with-containers, working-with-clusters, nodes-dashboard-using]
+            sections: [controlling-pod-placement-onto-nodes-scheduling]
             reviewed: { version: "4.22", date: 2026-10-15 }
       specialized_hardware_and_driver_enablement:
         routes:
@@ -1405,12 +1084,12 @@ products:
             topics: [node_feature_discovery]
             status: active
             skill: rhoai-nvidia-gpu-accelerators
-            sections: [about-hardware-enablement, psap-node-feature-discovery-operator, driver-toolkit, kernel-module-management-operator]
+            sections: [psap-node-feature-discovery-operator, driver-toolkit, kernel-module-management-operator]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: hardware_accelerators
             status: active
             skill: rhoai-nvidia-gpu-accelerators
-            sections: [about-hardware-accelerators, nvidia-gpu-architecture]
+            sections: [nvidia-gpu-architecture]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: specialized_hardware_and_driver_enablement
             topics:
@@ -1426,7 +1105,7 @@ products:
           - book: web_console
             status: active
             skill: ocp-web-console
-            sections: [web-console-overview, dynamic-plugins, configuring-web-console, customizing-web-console, using-dashboard-to-get-cluster-info, web-terminal, creating-quick-start-tutorials, disabling-web-console]
+            sections: [dynamic-plugins, customizing-web-console]
             reviewed: { version: "4.22", date: 2026-10-15 }
       networking:
         routes:
@@ -1434,13 +1113,13 @@ products:
             topics: [ingress, routes, gateway_api]
             status: active
             skill: ocp-ingress-gateway-routes
-            sections: [configuring-gateway-api, enable-gateway-api_understand-gateway-api, gateway-api-implementation-specifics_understand-gateway-api, controlling-incoming-traffic-gateway-listeners, assigning-network-addresses-gateways, securing-client-connections-edge-tls_securing-httproutes, verifying-gateway-infrastructure-status, routes, nw-ingress-creating-an-edge-route-with-a-custom-certificate_securing-routes, nw-configuring-route-timeouts_configuring-routes, configuring-ingress-cluster-traffic, nw-configuring-elb-timeouts-aws-classic_configuring-ingress-cluster-traffic-aws]
+            sections: [configuring-gateway-api, enable-gateway-api_understand-gateway-api, controlling-incoming-traffic-gateway-listeners, assigning-network-addresses-gateways, securing-client-connections-edge-tls_securing-httproutes, verifying-gateway-infrastructure-status, nw-ingress-creating-an-edge-route-with-a-custom-certificate_securing-routes, nw-configuring-route-timeouts_configuring-routes, nw-configuring-elb-timeouts-aws-classic_configuring-ingress-cluster-traffic-aws]
             reviewed: { version: "4.22", date: 2026-10-15, note: "replaces the 4.20 networking book, which 4.22 split" }
           - book: security_and_compliance
             topics: [certificates]
             status: active
             skill: ocp-ingress-gateway-routes
-            sections: [replacing-default-ingress, add-service-serving]
+            sections: [replacing-default-ingress]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: network_security
             topics: [admin_network_policy]
@@ -1466,12 +1145,12 @@ products:
           - book: images
             status: active
             skill: ocp-image-registry-and-mirroring
-            sections: [managing-image-streams, using-imagestreams-with-kube-resources, image-configuration-classic, using-images]
+            sections: [managing-image-streams, using-imagestreams-with-kube-resources]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: registry
             status: active
             skill: ocp-image-registry-and-mirroring
-            sections: [registry-overview, configuring-registry-operator, setting-up-and-configuring-the-registry, accessing-the-registry, securing-exposing-registry]
+            sections: [configuring-registry-operator, setting-up-and-configuring-the-registry, accessing-the-registry, securing-exposing-registry]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: disconnected_environments
             topics: [oc_mirror, mirroring, imagedigestmirrorset, imagetagmirrorset]
@@ -1485,7 +1164,6 @@ products:
     skill_prefix: ocp-devspaces-
     docs_slug: red_hat_openshift_dev_spaces
     docs_version: "3.31"
-    # 2026-12-02: pruned to 3 skills (about into admin, release-notes into install); routes repointed to the owners.
     # MCP verification 2026-11-10: 5 skills, all 83 linked 3.31 pages read; no drift. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
@@ -1502,20 +1180,8 @@ products:
             status: active
             skill: ocp-devspaces-admin
             sections:
-              - discover-con_what_is_devspaces
-              - discover-con_what_problems_devspaces_solves
-              - discover-con_cloud_vs_local_development
               - discover-assembly_architecture
-              - discover-con_architecture_overview
-              - discover-con_server_components
-              - discover-con_devspaces_operator
               - discover-con_devworkspace_operator
-              - discover-con_gateway
-              - discover-con_dashboard
-              - discover-con_devspaces_server
-              - discover-con_plugin_registry
-              - discover-con_user_workspaces
-              - discover-ref_roles_and_tasks
               - plan-supported_platforms_ref
             reviewed: { version: "3.31", date: 2026-10-27, note: "3.31 documentation is topic pages; sections are page slugs" }
       whats_new:
@@ -1526,15 +1192,8 @@ products:
             skill: ocp-devspaces-admin
             sections:
               - whats_new-ref_release_notes
-              - whats_new-ref_new_features
               - whats_new-ref_deprecated_functionalities
-              - whats_new-ref_removed_functionalities
-              - whats_new-ref_changed_features
               - whats_new-ref_known_issues
-              - whats_new-ref_bug_fixes
-              - whats_new-ref_cve_fixes
-              - whats_new-ref_differences_between_devspaces_and_che
-              - whats_new-ref_frequently_asked_questions
             reviewed: { version: "3.31", date: 2026-10-27, note: "3.31 is based on Che 7.121/7.123, DevWorkspace Operator 1.0.0 and OpenShift 4.16-4.22; 3.31 has no patch-release or Technology Preview page" }
       install:
         description: Operator installation, dsc CLI, CheCluster CR, restricted network, Keycloak OIDC.
@@ -1545,17 +1204,10 @@ products:
             sections:
               - install-proc_deploying_devspaces_using_gitops
               - install-con_installation_overview
-              - install-proc_installing_dev_spaces_using_cli
               - install-proc_verifying_the_installation
-              - install-proc_finding_the_fqdn
-              - install-proc_deploying_devspaces_using_gitops_in_a_restricted_environment
-              - install-proc_installing_dev_spaces_on_openshift_with_keycloak_as_oidc
-              - install-proc_uninstalling_dev_spaces
               - plan-supported_platforms_ref
-              - plan-proc_calculating_resource_requirements
               - upgrade-con_upgrade_overview
               - upgrade-proc_specifying_update_approval_strategy
-              - upgrade-ref_pre_upgrade_checklist
               - upgrade-proc_verify_upgrade_completed
               - upgrade-proc_repairing_devworkspace_operator
             reviewed: { version: "3.31", date: 2026-10-27, note: "the guide says the Subscription must target openshift-operators; the repo does so since 2026-10-15" }
@@ -1566,29 +1218,19 @@ products:
             status: active
             skill: ocp-devspaces-admin
             sections:
-              - configure-con_understanding_the_checluster_custom_resource
               - configure-ref_checluster_custom_resource_fields
-              - configure-ref_devworkspace_operator_custom_resources
-              - configure-con_configuring_projects
               - configure-proc_provisioning_projects_in_advance
-              - configure-proc_limiting_workspaces_per_user
               - configure-proc_enabling_multiple_workspaces_simultaneously
               - configure-proc_configuring_allowed_urls_for_cde
-              - configure-proc_enabling_container_run_capabilities
-              - configure-con_storage_requirements
               - configure-proc_configuring_storage_strategy
-              - configure-proc_configuring_storage_sizes
               - configure-con_persistent_user_home
               - configure-proc_configuring_network_policies
-              - configure-proc_importing_untrusted_tls_certificates
               - secure-proc_configuring_cluster_roles_for_users
-              - secure-proc_configuring_advanced_authorization
               - integrate-proc_setting_up_the_gitlab_authorized_application
               - integrate-proc_applying_the_gitlab_authorized_application_secret
               - extend-proc_applying_editor_configurations
               - extend-proc_configuring_open_vsx_registry_url
               - observe-proc_enabling_devspaces_metrics
-              - observe-ref_collecting_logs_using_dsc
             reviewed: { version: "3.31", date: 2026-10-27 }
           - book: develop-con_devfile_introduction
             status: active
@@ -1598,19 +1240,11 @@ products:
               - develop-con_customizing_workspace_components
               - troubleshoot-ref_troubleshooting_devfile_issues
               - get_started-proc_starting_a_workspace_from_a_git_repository_url
-              - develop-proc_starting_a_workspace_from_a_raw_devfile_url
               - develop-ref_url_parameter_for_the_existing_workspace_name
-              - develop-proc_adding_factory_badge_for_contributors
-              - develop-con_using_credentials_and_configurations_in_workspaces
               - develop-proc_mounting_secrets
               - develop-proc_mounting_configmaps
-              - develop-proc_mounting_git_configuration
               - extend-proc_configuring_default_extensions
-              - develop-proc_automating_installation_of_vscode_extensions
-              - extend-proc_adding_or_removing_extensions_in_a_workspace
               - develop-con_using_ai_assistants_in_workspaces
-              - extend-proc_configuring_ai_providers
-              - develop-proc_preventing_workspace_idling_for_long_running_commands
               - develop-con_requesting_persistent_storage_for_workspaces
               - troubleshoot-proc_viewing_workspace_logs_in_cli_2
               - troubleshoot-proc_debugging_a_workspace
@@ -1623,7 +1257,6 @@ products:
     skill_prefix: ocp-lightspeed-
     docs_slug: red_hat_openshift_lightspeed
     docs_version: "2.0"
-    # 2026-12-02: pruned to 3 skills (install, operate and release-notes into about); routes repointed to the owners.
     # Moved to the 2.0 set 2026-11-12: every cited anchor checked on the rendered 2.0 pages; four About-book data-handling anchors moved to the _ols-model-provider-evaluation-results suffix.
     deployed: true
     pin:
@@ -1646,23 +1279,16 @@ products:
             status: active
             skill: ocp-lightspeed-configure
             sections:
-              - ols-openshift-lightspeed-overview_ols-about-openshift-lightspeed
               - ols-large-language-model-requirements_ols-about-openshift-lightspeed
               - rhoai_ols-large-language-model-requirements
               - ols-data-flow-architecture_ols-model-provider-evaluation-results
-              - ols-about-data-use_ols-model-provider-evaluation-results
             reviewed: { version: "2.0", date: 2026-11-12 }
           - book: release_notes
             status: active
             skill: ocp-lightspeed-configure
             sections:
               - ols-release-notes
-              - ols-2-0-1-release-notes_ols-release-notes
-              - ols-2-0-release-notes_ols-release-notes
               - ols-2-0-known-issues_ols-release-notes
-              - ols-1-1-4-release-notes_ols-release-notes
-              - ols-1-1-4-known-issues_ols-release-notes
-              - ols-1-1-release-notes_ols-release-notes
             reviewed: { version: "2.0", date: 2026-11-12 }
       installing:
         description: Operator installation via OperatorHub or software catalog.
@@ -1689,6 +1315,10 @@ products:
               - ols-configuring-deploying-agentic-lightspeed
               - olsconfig-api
               - spec-llm-providers-2
+              - ols-configuring-lightspeed-with-a-trusted-ca-certificate-for-the-llm_ols-configuring-openshift-lightspeed
+              - ols-verifying-openshift-lightspeed-deployment_ols-configuring-openshift-lightspeed
+              - ols-filtering-and-redacting-information_ols-configuring-openshift-lightspeed
+              - ols-ref-tool-result-safety-inspection_ols-configuring-openshift-lightspeed
             reviewed: { version: "2.0", date: 2026-11-12 }
       operations:
         description: Chat usage, conversations, resource attachments, feedback, data collection, REST API.
@@ -1697,10 +1327,7 @@ products:
             status: active
             skill: ocp-lightspeed-configure
             sections:
-              - ols-initiating-chat-using-chat-window_ols-using-openshift-lightspeed
               - ols-disabling-data-collection-operator_ols-using-openshift-lightspeed
-              - ols-interacting-with-the-api
-              - ols-api-authentication-matrix_ols-interacting-with-the-api
             reviewed: { version: "2.0", date: 2026-11-12 }
       troubleshoot:
         description: 502 errors, OperatorHub visibility, API auth failures, prompt-too-long, truncated responses, conversation history.
@@ -1711,7 +1338,8 @@ products:
             sections:
               - ols-troubleshooting-openshift-lightspeed
               - ols-502-bad-gateway-errors_ols-troubleshooting-openshift-lightspeed
-              - ols-troubleshoot-api-authentication-failures_ols-troubleshooting-openshift-lightspeed
+              - ols-proc-error-prompt-is-too-long_ols-troubleshooting-openshift-lightspeed
+              - ols-proc-resolving-truncated-responses_ols-troubleshooting-openshift-lightspeed
             reviewed: { version: "2.0", date: 2026-11-12 }
 
   ocp_pipelines:
@@ -1720,7 +1348,6 @@ products:
     skill_prefix: ocp-pipelines-
     docs_slug: red_hat_openshift_pipelines
     docs_version: "1.24"
-    # 2026-12-02: pruned to 3 skills (about, performance, as-code, cli-reference, observability and tekton-hub into cicd; release-notes into install-config); routes repointed to the owners.
     # MCP verification 2026-11-10: 10 skills; release notes now include 1.24.2. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
@@ -1737,10 +1364,6 @@ products:
             sections:
               - op-release-notes-1-24
               - compatibility-support-matrix_op-release-notes-1-24
-              - op-release-notes-1-24-1_op-release-notes-1-24
-              - breaking-changes-1-24-1_op-release-notes-1-24
-              - op-release-notes-1-24-0_op-release-notes-1-24
-              - new-features-and-enhancements-1-24-0_op-release-notes-1-24
               - deprecated-features-1-24-0_op-release-notes-1-24
               - removed-features-1-24-0_op-release-notes-1-24
             reviewed: { version: "1.24", date: 2026-10-15 }
@@ -1748,15 +1371,9 @@ products:
             status: active
             skill: ocp-pipelines-cicd
             sections:
-              - about-pipelines
-              - op-key-features_understanding-openshift-pipelines
               - op-pipelines-concepts_understanding-openshift-pipelines
-              - about-tasks_understanding-openshift-pipelines
-              - about-pipelines_understanding-openshift-pipelines
-              - about-pipelinerun_understanding-openshift-pipelines
               - about-workspaces_understanding-openshift-pipelines
               - about-podtemplate_understanding-openshift-pipelines
-              - about-triggers_understanding-openshift-pipelines
               - op-about-must-gather_op-proc-gathering-diagnostic-information
             reviewed: { version: "1.24", date: 2026-10-15 }
       installing_and_configuring:
@@ -1771,20 +1388,13 @@ products:
               - op-disabling-automatic-creation-of-rbac-resources_customizing-configurations-in-the-tektonconfig-cr
               - op-configuration-rbac-trusted-ca-flags.adoc_customizing-configurations-in-the-tektonconfig-cr
               - default-pruner-configuration_customizing-configurations-in-the-tektonconfig-cr
-              - op-disabling-pipeline-triggers_customizing-configurations-in-the-tektonconfig-cr
-              - uninstalling-pipelines
             reviewed: { version: "1.24", date: 2026-10-15, note: "coschedule and disable-affinity-assistant appear in no 1.24 Red Hat book (install, release notes, about, performance, cicd checked); the repo relies on upstream Tekton behaviour verified live" }
           - book: managing_performance_and_resource_use
             status: active
             skill: ocp-pipelines-cicd
             sections:
-              - improving-performance_managing-pipelines-performance
-              - op-override-step-resources-pipelinerun_reducing-pipelines-resource-consumption
               - op-setting-compute-resources-for-a-task-step_reducing-pipelines-resource-consumption
               - alternative-approaches-compute-resource-quota-pipelines_setting-compute-resource-quota-for-openshift-pipelines
-              - specifying-pipelines-resource-quota-using-priority-class_setting-compute-resource-quota-for-openshift-pipelines
-              - protecting-tekton-workloads-from-eviction-during-node-drains
-              - configuring-multicluster-support
             reviewed: { version: "1.24", date: 2026-10-15 }
       security:
         description: Tekton Chains, supply chain security, signing, authentication, and security contexts.
@@ -1795,11 +1405,8 @@ products:
             sections:
               - using-tekton-chains-for-openshift-pipelines-supply-chain-security
               - using-tekton-chains-to-sign-and-verify-image-and-provenance_using-tekton-chains-for-openshift-pipelines-supply-chain-security
-              - configuring-security-context-for-pods
               - op-running-pipeline-run-and-task-run-with-custom-scc-and-service-account_configuring-security-context-for-pods
               - unprivileged-building-of-container-images-using-buildah
-              - nonroot-buildah-user-namespaces_unprivileged-building-of-container-images-using-buildah
-              - using-buildah-ns-tekton-task
               - op-providing-secure-connection_securing-webhooks-with-event-listeners
               - providing-secrets-using-workspaces_authenticating-pipelines-repos-using-secrets
             reviewed: { version: "1.24", date: 2026-10-15, note: "the guide's user-namespace methods use CRI-O annotations; the repo uses hostUsers false with the OpenShift nested-container SCC" }
@@ -1836,14 +1443,12 @@ products:
             status: active
             skill: ocp-pipelines-cicd
             sections:
-              - creating-pipeline-tasks_creating-applications-with-cicd-pipelines
               - assembling-a-pipeline_creating-applications-with-cicd-pipelines
               - running-a-pipeline_creating-applications-with-cicd-pipelines
               - adding-triggers_creating-applications-with-cicd-pipelines
               - creating-webhooks_creating-applications-with-cicd-pipelines
-              - gitlab-cluster-trigger-bindings_using-clustertriggerbindings
               - remote-pipelines-tasks-resolvers
-              - migrate-from-clustertask-to-cluster-resolver
+              - op-filtering-pull-requests-using-GitHub-interceptor_creating-applications-with-cicd-pipelines
             reviewed: { version: "1.24", date: 2026-10-15, note: "no GitLab-interceptor section in 1.24; CEL is linked through the GitHub interceptor section" }
       custom_tekton_hub_instance:
         description: Legacy TektonHub retirement; current 1.24 migration to Artifact Hub.
@@ -1877,7 +1482,6 @@ products:
     skill_prefix: odf-
     docs_slug: red_hat_openshift_data_foundation
     docs_version: "4.22"
-    # 2026-12-02: pruned to 2 skills (multicloud-gateway and storage-classes into storagecluster); routes repointed to the owners.
     # MCP verification 2026-11-10: 4 skills; NooBaa DB backup lives in managing_hybrid_and_multicloud_resources. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
@@ -1907,22 +1511,13 @@ products:
             topics:
               - operator_installation
               - standalone_multicloud_object_gateway
-            status: active
-            skill: odf-storagecluster
-            sections:
-              - deploy-standalone-multicloud-object-gateway
-              - creating-standalone-multicloud-object-gateway_rhodf
-              - uninstalling_openshift_data_foundation
-            reviewed: { version: "4.22", date: 2026-10-15 }
-          - book: deploying_openshift_data_foundation_using_amazon_web_services
-            topics:
-              - standalone_multicloud_object_gateway
               - noobaa
             status: active
             skill: odf-storagecluster
             sections:
               - deploy-standalone-multicloud-object-gateway
               - creating-standalone-multicloud-object-gateway_rhodf
+              - installing-openshift-data-foundation-operator-using-the-operator-hub_rhodf
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: updating_openshift_data_foundation
             status: active
@@ -1971,7 +1566,6 @@ products:
             skill: odf-storagecluster
             sections:
               - downloading-log-files-and-diagnostic-information_rhodf
-              - troubleshooting-alerts-and-errors-in-openshift-data-foundation
             reviewed: { version: "4.22", date: 2026-10-15 }
 
   mta:
@@ -1980,7 +1574,6 @@ products:
     skill_prefix: mta-
     docs_slug: migration_toolkit_for_applications
     docs_version: "8.3"
-    # 2026-12-02: pruned to 6 skills (mta-intellij into mta-vscode, mta-release-notes into mta-install); routes repointed to the owners.
     # MCP verification 2026-11-10: 8 skills; 8.3 settings table lists rwo_storage_class; release notes cover 8.3.0 only (repo pin 8.3.3). Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
@@ -1996,14 +1589,6 @@ products:
             skill: mta-install
             sections:
               - mta-8-3_release-notes
-              - mta-8-3-0_mta-8-3
-              - new-features-and-enhancements-8-3-0_mta-8-3-0
-              - mta_agents
-              - mta_ops_command_line_interface
-              - tech-previews-8-3-0_mta-8-3-0
-              - known-issues-8-3-0_mta-8-3-0
-              - fixed-issues-8-3-0_mta-8-3-0
-              - mta-8-2-1_mta-8-2
             reviewed: { version: "8.3", date: 2026-10-15, note: "the book describes 8.3.0 only; the repo pins operator 8.3.3" }
       install:
         description: Operator installation, Tackle CR, CLI zip install, disconnected install.
@@ -2016,15 +1601,11 @@ products:
               - creating-mta-instance_installing-mta-ui
               - custom-resource-settings_installing-mta-ui
               - persistent-volume-requirements_installing-mta-ui
-              - hub-oidc-authentication_installing-mta-title
-              - enable-authentication-cr_hub-oidc-authentication
-              - red-hat-build-of-keycloak_installing-mta-title
               - roles-personas-users-permissions_red-hat-build-of-keycloak
               - create-secret-idp-client_identity-provider-authentication
               - configure-identity-provider-cr_identity-provider-authentication
               - authentication-fields-tackle-cr_installing-mta-title
               - uri-templating-wildcard-patterns_installing-mta-title
-              - installing-mta-cli_installing-mta-title
             reviewed: { version: "8.3", date: 2026-10-15 }
       ai:
         description: Developer Lightspeed AI-assisted code migration, LLM providers, Solution Server, Agent AI mode.
@@ -2033,24 +1614,12 @@ products:
             status: active
             skill: mta-lightspeed
             sections:
-              - how-developerlightspeed-works_intro-to-the-developer-lightspeed
               - solution-server_dl-context
-              - agent-ai_solution-server
               - enabling-agent-mode_agent-ai
-              - prerequisites_getting-started
-              - llm-proxy-workflow_getting-started
               - tackle-llm-secret_getting-started
               - tackle-enable-llm-proxy_getting-started
-              - supported-large-language-models-and-providers_configuring-llm
-              - ip-protection-risk-disclosure_configuring-llm
               - ip-protection-mitigation_configuring-llm
-              - llm-service-openshift-ai_configuring-llm
               - llm-provider-settings_configuring-llm
-              - configuring-developer-lightspeed-ide-settings_configuring-dev-lightspeed-ide
-              - configuring-developer-lightspeed-profile-settings_configuring-dev-lightspeed-ide
-              - developer-lightspeed-logs_mta-developer-lightspeed
-              - llm-proxy-log-access_assembly-llm-proxy-interaction-monitoring
-              - llm-proxy-shutdown-overview_assembly-emergency-llm-proxy-shutdown
               - disable-llm-proxy-cli_assembly-emergency-llm-proxy-shutdown
               - reenable-llm-proxy_assembly-emergency-llm-proxy-shutdown
             reviewed: { version: "8.3", date: 2026-10-15 }
@@ -2061,52 +1630,30 @@ products:
             status: active
             skill: mta-vscode
             sections:
-              - cli-command-structure_about-the-command-line-tool
-              - deprecated-commands-and-options_about-the-command-line-tool
-              - analyzing-single-app-wth-mta-cli_analyzing-applications-mta-cli
               - running-the-containerless-mta-cli_analyzing-applications-mta-cli
               - mta-cli-analyze-flags_analyzing-applications-mta-cli
-              - provider-and-rules-command-options_analyzing-nonjava-applications
-              - connect-cli-hub_analyzing-apps-profiles
-              - analyzing-app-with-profile_analyzing-apps-profiles
-              - analysis-report-sections_reviewing-analysis-reports
-              - reviewing-analysis-issues-and-incidents_reviewing-analysis-reports
-              - cli-known-issues_cli-guide
-              - transforming-application-source-code_performing-transformation
             reviewed: { version: "8.3", date: 2026-10-15, note: "also cites the install book anchors installing-cli-zip_installing-mta-cli and installing-mta-disconnected-environment_installing-mta-cli" }
           - book: configuring_and_managing_the_migration_toolkit_for_applications_user_interface
             status: active
             skill: mta-lightspeed
             sections:
-              - agent-workflow_configuring-and-using-mta-agents
               - agent-prerequisites_configuring-and-using-mta-agents
               - enable-agent-in-tackle_cluster-configuration
               - llm-gateway-secret_cluster-configuration
               - llm-gateway-configuration_cluster-configuration
-              - deploy-large-language-model-gateways_cluster-configuration
               - agents-skills-and-workflow-configuration_configuring-and-using-mta-agents
-              - configuring-and-using-agent-and-workflow-runs_configuring-and-using-mta-agents
               - troubleshooting-agents_configuring-and-using-mta-agents
-              - configuring-and-running-an-application-analysis_analyzing-applications
-              - centralized-configurations_user-interface-guide
-              - reviewing-a-task-log_controlling-tasks-with-task-manager
-              - configuring-credentials_configuring-mta-instance-environment
-              - creating-custom-migration-targets_configuring-mta-instance-environment
-              - assessing-an-application_assessing-applications
             reviewed: { version: "8.3", date: 2026-10-15 }
           - book: configuring_and_using_the_visual_studio_code_extension_for_mta
             status: active
             skill: mta-vscode
             sections:
-              - intro-to-vscode-for-mta_vsc-extension-guide
               - installing-vscode-extension_vsc-extension-guide
               - installing-analyzer-rpc_vsc-extension-guide
               - configuring-lighstspeed-ide-settings_vsc-extension-guide
               - configuring-profile-settings_vsc-extension-guide
-              - vscode-analyzing-application_vsc-extension-guide
               - configure-oidc-authentication-ide-extension_vsc-extension-guide
               - analyzing-application-profiles_vsc-extension-guide
-              - vscode-reviewing-and-resolving-issues_vsc-extension-guide
             reviewed: { version: "8.3", date: 2026-10-15, note: "the book exposes chapter anchors only" }
           - book: intellij_idea_plugin_guide
             status: not-deployed
@@ -2153,7 +1700,7 @@ products:
     skill_prefix: rhdh-
     docs_slug: red_hat_developer_hub
     docs_version: "1.10"
-    # 2026-11-29: pruned to 14 skills (8 merged, 15 routes not-deployed). MCP verification 2026-11-10: 36 skills; Adoption Insights is preinstalled and enabled by default; 1.10 known issues hold no Orchestrator item. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
+    # MCP verification 2026-11-10: 36 skills; Adoption Insights is preinstalled and enabled by default; 1.10 known issues hold no Orchestrator item. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
       file: gitops/stages/070-advanced-app-platform/070-rhdh/rhdh-operator/subscription.yaml
@@ -2167,18 +1714,9 @@ products:
             status: active
             skill: rhdh-configure
             sections:
-              - understanding-internal-developer-platforms_about-rhdh
               - key-features
               - system-architecture-for-deployment-planning_about-rhdh
-              - external-data-dependencies
-              - compare-the-helm-chart-and-operator-to-choose-the-optimal-deployment-method_about-rhdh
-              - high-availability-with-database-and-cache-layers_about-rhdh
-              - database-high-availability
               - sizing-requirements-for-rhdh_about-rhdh
-              - integrations-in-rhdh_about-rhdh
-              - integration-with-red-hat-openshift-container-platform
-              - supported-platforms_about-rhdh
-              - rhdh-support_about-rhdh
             reviewed: { version: "1.10", date: 2026-10-15, note: "supported OpenShift versions not on the page (lifecycle link only)" }
       whats_new:
         description: Release notes, new features, bug fixes, known issues, deprecated features, and preview capabilities.
@@ -2187,14 +1725,12 @@ products:
             status: active
             skill: rhdh-install-ocp
             sections:
-              - new-features-and-enhancements
               - technology-preview-features
               - developer-preview-features
               - deprecated-features
               - removed-features
               - known-issues
               - fixed-issues
-              - fixed-issues-in-1-10-5
               - fixed-security-issues
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: explore_preview_of_emerging_and_supplemental_capabilities
@@ -2212,35 +1748,12 @@ products:
             skill: rhdh-configure
             sections:
               - checklist-to-run-your-first-rhdh-instance-in-production_setting-up-and-configuring-your-first-red-hat-developer-hub-instance
-              - install-the-rhdh-operator_setting-up-and-configuring-your-first-red-hat-developer-hub-instance
-              - prepare-your-external-services_setting-up-and-configuring-your-first-red-hat-developer-hub-instance
-              - provision-your-custom-rhdh-configuration_setting-up-and-configuring-your-first-red-hat-developer-hub-instance
-              - understand-authentication-and-user-provisioning_enable-authentication-in-rhdh-with-mandatory-steps-only
-              - disable-the-guest-login_enable-or-disable-authentication-with-the-guest-user
-              - share-a-secret-with-rhbk_enable-authentication-in-rhdh-with-mandatory-steps-only
-              - import-users-and-groups-from-rhbk_enable-authentication-in-rhdh-with-mandatory-steps-only
-              - enable-authentication-with-rhbk_enable-authentication-in-rhdh-with-mandatory-steps-only
-              - use-the-rhdh-operator-to-run-rhdh-with-your-custom-configuration_enable-authentication-in-rhdh-with-mandatory-steps-only
-              - manage-role-based-access-controls-rbac-using-the-rhdh-web-ui_enable-authentication-in-rhdh-with-mandatory-steps-only
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: navigate_red_hat_developer_hub_on_your_first_day
             status: active
             skill: rhdh-develop
             sections:
               - overview-of-the-onboarding-workflow_purpose-and-structure-of-rhdh
-              - log-in-and-verify-your-profile
-              - log-in-to-rhdh_purpose-and-structure-of-rhdh
-              - navigate-the-rhdh-interface_log-in-to-rhdh
-              - using-the-global-header
-              - find-software-components-to-discover-assets_purpose-and-structure-of-rhdh
-              - verify-api-contracts-before-integrating-with-backend-services_search-for-relevant-content-in-technical-documentation-techdocs
-              - create-a-software-component-using-software-templates_import-and-use-an-existing-software-template-for-faster-development
-              - search-for-relevant-content-in-technical-documentation-techdocs_import-and-use-an-existing-software-template-for-faster-development
-              - find-resources-and-documentation-using-search_verify-api-contracts-before-integrating-with-backend-services
-              - get-ai-assisted-help-for-your-development-tasks_find-resources-and-documentation-using-search
-              - integrate-and-customize-your-daily-tools-using-extensions_get-ai-assisted-help-for-your-development-tasks
-              - customize-your-rhdh-interface-settings_get-ai-assisted-help-for-your-development-tasks
-              - manage-starred-items-for-quick-access_customize-your-rhdh-interface-settings
             reviewed: { version: "1.10", date: 2026-10-15 }
       install:
         description: Installation on OCP, AKS, EKS, OSD-GCP, GKE, and air-gapped environments using Operator or Helm chart.
@@ -2250,11 +1763,7 @@ products:
             skill: rhdh-install-ocp
             sections:
               - rhdh-installation-methods-on-ocp_installing-rhdh-on-ocp
-              - install-rhdh-on-ocp-with-the-operator_installing-rhdh-on-ocp
               - install-the-rhdh-operator_install-rhdh-on-ocp-with-the-operator
-              - provision-your-custom-rhdh-configuration_install-rhdh-on-ocp-with-the-operator
-              - use-the-rhdh-operator-to-run-rhdh-with-your-custom-configuration_install-rhdh-on-ocp-with-the-operator
-              - install-rhdh-on-ocp-with-the-helm-chart_installing-rhdh-on-ocp
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: installing_red_hat_developer_hub_on_microsoft_azure_kubernetes_service_aks
             status: not-deployed
@@ -2306,8 +1815,6 @@ products:
             skill: rhdh-install-ocp
             sections:
               - upgrade-the-rhdh-operator_upgrade-rhdh
-              - upgrade-the-rhdh-helm-chart_upgrade-rhdh
-              - upgrade-rhdh-from-1-8-to-using-the-helm-chart_upgrade-rhdh
             reviewed: { version: "1.10", date: 2026-10-15, note: "guide names no channel or approval strategy; channel semantics come from the install guide 2.1" }
       configure:
         description: Config maps, secrets, Backstage CR, Helm values, customization, branding, TechDocs plugin.
@@ -2316,22 +1823,14 @@ products:
             status: active
             skill: rhdh-configure
             sections:
-              - rhdh-configuration-files-overview_understanding-rhdh-configuration-files
               - application-configuration-file_understanding-rhdh-configuration-files
               - rhdh-secrets_understanding-rhdh-configuration-files
               - custom-resource_understanding-rhdh-configuration-files
-              - configuration-precedence_understanding-rhdh-configuration-files
-              - use-the-rhdh-operator-to-run-rhdh-with-your-custom-configuration_provision-and-use-your-custom-rhdh-configuration
-              - rhdh-default-configuration_configuring-rhdh
               - inject-extra-files-and-environment-variables-into-containers_configuring-rhdh
               - mount-secrets-and-pvcs-to-specific-containers_configuring-rhdh
               - configure-rhdh-deployment-when-using-the-operator_configuring-rhdh
               - configure-trust-for-corporate-certificate-authority-with-node-extra-ca-certs_configuring-rhdh
-              - configure-a-route-with-an-external-tls-certificate-by-using-the-operator_configuring-rhdh
               - configure-external-postgresql-databases_configuring-rhdh
-              - configure-high-availability-in-rhdh_configuring-rhdh
-              - catalog-entity-descriptor-reference_rhdh-default-configuration
-              - define-locations-in-the-catalog_rhdh-default-configuration
               - troubleshoot-rhdh-configuration-issues_configuring-rhdh
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: customizing_red_hat_developer_hub
@@ -2340,34 +1839,14 @@ products:
             sections:
               - customize-your-rhdh-title_customizing-rhdh
               - customize-your-rhdh-base-url_customizing-rhdh
-              - about-software-templates_customizing-rhdh
-              - version-a-software-template-in-rhdh_about-software-templates
-              - enable-automated-template-updates_automated-software-template-lifecycle-management
-              - software-templates-in-rhdh_standardize-project-development-with-software-templates
-              - create-a-basic-software-template_standardize-project-development-with-software-templates
-              - share-software-templates-with-your-organization_standardize-project-development-with-software-templates
-              - configure-the-global-header-in-rhdh_customizing-rhdh
               - customize-your-rhdh-global-header_configure-the-global-header-in-rhdh
               - mount-points-for-dynamic-plugin-integration_configure-the-global-header-in-rhdh
-              - configure-a-floating-action-button-in-rhdh_customizing-rhdh
-              - customize-rhdh-theme-and-branding_customizing-rhdh
-              - customize-rhdh-navigation_customizing-rhdh
-              - localization-in-rhdh_customizing-rhdh
             reviewed: { version: "1.10", date: 2026-10-15, note: "guide does not say whether a custom global-header mountPoints list replaces or merges with the default; replace is a live repo observation (2026-07-14); chapter anchors 4-16 and 18 come from the body headings, not the TOC" }
           - book: techdocs_for_red_hat_developer_hub
             status: active
             skill: rhdh-develop
             sections:
-              - about-techdocs_techdocs-for-rhdh
               - configure-techdocs_techdocs-for-rhdh
-              - configuring-storage-for-techdocs-files_configure-techdocs
-              - configure-amazon-s3-for-file-storage_configure-techdocs
-              - configure-for-file-storage_configure-techdocs
-              - make-object-storage-accessible-to-containers-by-using-the-operator_configure-techdocs
-              - configuring-ci-cd-to-generate-and-publish-techdocs-sites_configure-techdocs
-              - techdocs-add-ons_techdocs-for-rhdh
-              - install-and-configure-an-external-techdocs-add-on-using-the-operator_install-and-configure-a-techdocs-add-on
-              - create-a-techdocs-add-on_techdocs-for-rhdh
             reviewed: { version: "1.10", date: 2026-10-15 }
       control_access:
         description: Authentication providers, SSO, RBAC, permission policies, and role management.
@@ -2382,21 +1861,14 @@ products:
               - share-a-secret-with-rhbk_share-a-secret-with-your-identity-provider
               - import-users-and-groups-from-rhbk_import-users-and-groups-from-your-identity-provider
               - enable-authentication-with-rhbk_enable-authentication-with-your-identity-provider
-              - manage-session-expiration_enable-authentication-with-external-services
-              - troubleshoot-authentication-issues_enable-authentication-with-external-services
               - troubleshoot-login-failed-errors_troubleshoot-authentication-issues
-              - enable-authentication-with-gitlab_enable-authentication-with-your-identity-provider
-              - enable-service-to-service-authentication_enable-authentication-with-external-services
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: authorization_in_red_hat_developer_hub
             status: active
             skill: rhdh-authentication
             sections:
-              - role-based-access-control-in-rhdh_authorization-in-rhdh
               - enable-and-give-access-to-the-role-based-access-control-rbac-feature_authorization-in-rhdh
               - determine-permission-policy-and-role-configuration-source_authorization-in-rhdh
-              - design-your-policy-rules_authorization-in-rhdh
-              - manage-authorizations-by-using-external-files_authorization-in-rhdh
               - define-authorizations-in-external-files-by-using-the-operator_manage-authorizations-by-using-external-files
               - permission-policies-reference_authorization-in-rhdh
               - catalog-permissions_permission-policies-reference
@@ -2405,9 +1877,6 @@ products:
               - topology-permissions_permission-policies-reference
               - tekton-permissions_permission-policies-reference
               - argocd-permissions_permission-policies-reference
-              - manage-role-based-access-controls-rbac-using-the-rhdh-web-ui_authorization-in-rhdh
-              - manage-authorizations-by-using-the-rest-api_authorization-in-rhdh
-              - conditional-policies-in-rhdh_authorization-in-rhdh
             reviewed: { version: "1.10", date: 2026-10-15 }
       integrate:
         description: Git providers, Developer Lightspeed AI, MCP server tools, and OpenShift AI Connector.
@@ -2462,29 +1931,16 @@ products:
             skill: rhdh-develop
             sections:
               - centralize-your-software-components-in-the-rhdh-catalog_streamline-software-development-and-management-in-rhdh
-              - add-new-components-to-your-rhdh-instance_centralize-your-software-components-in-the-rhdh-catalog
               - register-components-manually-in-your-rhdh-instance_centralize-your-software-components-in-the-rhdh-catalog
-              - update-existing-components-in-your-rhdh-catalog_centralize-your-software-components-in-the-rhdh-catalog
-              - find-components-by-kind-in-the-rhdh-catalog_centralize-your-software-components-in-the-rhdh-catalog
-              - review-the-yaml-configuration-of-your-rhdh-software-catalog_centralize-your-software-components-in-the-rhdh-catalog
               - create-a-software-component-using-software-templates_import-and-use-an-existing-software-template-for-faster-development
-              - search-and-filter-software-templates-in-your-rhdh-instance_import-and-use-an-existing-software-template-for-faster-development
               - import-an-existing-software-template_import-and-use-an-existing-software-template-for-faster-development
-              - import-your-team-s-codebase-from-git_streamline-software-development-and-management-in-rhdh
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: manage_and_consume_technical_documentation_within_red_hat_developer_hub
             status: active
             skill: rhdh-develop
             sections:
               - add-documentation-to-techdocs-for-your-project_manage-and-consume-technical-documentation-within-rhdh
-              - import-documentation-into-techdocs-from-a-remote-repository_add-documentation-to-techdocs-for-your-project
-              - create-standalone-documentation-in-techdocs_add-documentation-to-techdocs-for-your-project
               - enable-documentation-for-an-existing-entity_add-documentation-to-techdocs-for-your-project
-              - search-for-relevant-content_manage-and-consume-technical-documentation-within-rhdh
-              - access-and-navigate-documentation_manage-and-consume-technical-documentation-within-rhdh
-              - make-changes-to-project-documentation-in-techdocs_manage-and-consume-technical-documentation-within-rhdh
-              - add-video-content-to-enhance-techdocs_manage-and-consume-technical-documentation-within-rhdh
-              - streamline-documentation-builds-using-github-actions_manage-and-consume-technical-documentation-within-rhdh
             reviewed: { version: "1.10", date: 2026-10-15, note: "procedures expect mkdocs.yml and docs/index.md and show only techdocs-ref dir:.; the repo uses url:<tree> and has no mkdocs.yml; rendering unverified" }
       observability:
         description: Adoption analytics, audit logs, monitoring, telemetry, scorecards, and diagnostic data.
@@ -2520,13 +1976,7 @@ products:
             status: active
             skill: rhdh-dynamic-plugins-configure
             sections:
-              - telemetry-data-collection-and-analysis_telemetry-data-collection-and-analysis
-              - disable-telemetry-data-collection-in-rhdh_telemetry-data-collection-and-analysis
               - disable-telemetry-data-collection-using-the-operator_disable-telemetry-data-collection-in-rhdh
-              - enable-telemetry-data-collection-in-rhdh_telemetry-data-collection-and-analysis
-              - enable-telemetry-data-collection-using-the-operator_enable-telemetry-data-collection-in-rhdh
-              - customize-segment-source_telemetry-data-collection-and-analysis
-              - customize-segment-source-using-the-operator_customize-segment-source
             reviewed: { version: "1.10", date: 2026-10-15, note: "telemetry is on by default (analytics-provider-segment); the repo disables it (2026-10-15)" }
           - book: evaluate_project_health_using_scorecards
             status: not-deployed
@@ -2577,13 +2027,8 @@ products:
             skill: rhdh-dynamic-plugins-configure
             sections:
               - install-dynamic-plugins-with-the-rhdh-operator_install-dynamic-plugins-in-rhdh
-              - dynamic-plugins-dependency-management_install-dynamic-plugins-in-rhdh
               - enable-plugins-added-in-the-rhdh-container-image_plugins-in-rhdh
-              - plugins-in-rhdh_mirror-rhdh-dynamic-plugins-in-disconnected-environments
-              - mirror-rhdh-dynamic-plugins-in-disconnected-environments_install-dynamic-plugins-in-rhdh
-              - install-plugins-from-oci-registries-by-using-custom-certificates_mirror-rhdh-dynamic-plugins-in-disconnected-environments
               - extensions-in-rhdh_plugins-in-rhdh
-              - front-end-plugin-wiring_plugins-in-rhdh
               - using-mount-points_front-end-plugin-wiring
               - troubleshoot-a-pod-startup-failure-after-enabling-a-plugin_plugins-in-rhdh
             reviewed: { version: "1.10", date: 2026-10-15 }
@@ -2594,21 +2039,15 @@ products:
               - use-the-argo-cd-plugin_using-dynamic-plugins-in-rhdh
               - use-the-tekton-plugin_using-dynamic-plugins-in-rhdh
               - use-the-topology-plugin_using-dynamic-plugins-in-rhdh
-              - enable-users-to-use-the-topology-plugin_use-the-topology-plugin
-              - use-keycloak_using-dynamic-plugins-in-rhdh
-              - use-the-jfrog-artifactory-plugin_using-dynamic-plugins-in-rhdh
-              - use-the-nexus-repository-manager-plugin_using-dynamic-plugins-in-rhdh
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: dynamic_plugins_reference
             status: active
             skill: rhdh-dynamic-plugins-configure
             sections:
-              - preinstalled-dynamic-plugins_dynamic-plugins-reference
               - ga-plugins_dynamic-plugins-reference
               - technology-preview-plugins_dynamic-plugins-reference
               - community-supported-plugins_dynamic-plugins-reference
               - deprecated-plugins_dynamic-plugins-reference
-              - other-installable-plugins_dynamic-plugins-reference
             reviewed: { version: "1.10", date: 2026-10-15 }
           - book: configuring_dynamic_plugins
             status: active
@@ -2617,15 +2056,9 @@ products:
               - install-and-configure-argo-cd_configuring-dynamic-plugins
               - enable-the-argo-cd-plugin_install-and-configure-argo-cd
               - enable-the-tekton-plugin_configuring-dynamic-plugins
-              - install-the-topology-plugin_configuring-dynamic-plugins
-              - configure-the-topology-plugin_install-the-topology-plugin
               - view-openshift-routes_configure-the-topology-plugin
               - view-tekton-pipelineruns_configure-the-topology-plugin
-              - manage-labels-and-annotations-for-topology-plugins_install-the-topology-plugin
               - add-entity-annotations-and-labels-for-the-kubernetes-plugin_manage-labels-and-annotations-for-topology-plugins
-              - bulk-importing-in-rhdh_install-the-topology-plugin
-              - kubernetes-custom-actions-in-rhdh_install-the-topology-plugin
-              - override-core-backend-service-configuration_install-the-topology-plugin
             reviewed: { version: "1.10", date: 2026-10-15, note: "the 1.10 Argo CD section documents argocd/app-selector and argocd/instance-name; the repo's argocd/app-name is not in it" }
       reference:
         description: Helm Chart configuration values, parameters, and customization options.
@@ -2650,7 +2083,6 @@ products:
     skill_prefix: rhcl-
     docs_slug: red_hat_connectivity_link
     docs_version: "1.4"
-    # 2026-12-02: pruned to 6 skills (rhcl-about into rhcl-configure, rhcl-install-mcp and rhcl-mcp-config into rhcl-mcp-gateway, rhcl-release-notes into rhcl-update); routes repointed to the owners.
     # MCP verification 2026-11-10: 10 skills; 1.4.4 needs channel stable-1.4 (release notes, install guide; the update guide says stable). Live catalog: stable=1.4.3, stable-1.4=1.4.4; the repo moved to stable-1.4. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
@@ -2673,7 +2105,6 @@ products:
             skill: rhcl-configure
             sections:
               - about-connectivity-link_rhcl-introduction
-              - rhcl-supported-configs_rhcl-introduction
             reviewed: { version: "1.4", date: 2026-10-15 }
           - book: mcp_gateway
             status: not-deployed
@@ -2689,9 +2120,7 @@ products:
             skill: rhcl-install
             sections:
               - rhcl-relnotes-about_rhcl-release-notes
-              - rhcl-relnotes-tech-preview_rhcl-release-notes
               - rhcl-relnotes-known-issues_rhcl-release-notes
-              - rhcl-relnotes-1.4.3-z-stream_rhcl-release-notes
             reviewed: { version: "1.4", date: 2026-10-15 }
       install:
         description: Installing Connectivity Link and the MCP gateway.
@@ -2700,11 +2129,7 @@ products:
             status: active
             skill: rhcl-install
             sections:
-              - rhcl-required-platforms-components_install-on-ocp
-              - rhcl-optional-components_install-on-ocp
               - proc-install-on-ocp-cmd-cio_install-on-ocp
-              - proc-install-on-ocp-cmd-istio_install-on-ocp
-              - rhcl-install-disconnected
             reviewed: { version: "1.4", date: 2026-10-15 }
           - book: install_the_mcp_gateway
             status: not-deployed
@@ -2722,10 +2147,8 @@ products:
             skill: rhcl-configure
             sections:
               - proc-set-default-auth-policy_rhcl-config-deploy-gateway-policies
-              - proc-set-default-rate-limit-policy_rhcl-config-deploy-gateway-policies
               - con-about-token-based-rate-limiting_rhcl-config-deploy-gateway-policies
-              - con-about-grpc-support_connect-secure-apis-services
-              - rhcl-planpolicy
+              - rhcl-token-rate-limiting_rhcl-config-deploy-gateway-policies
             reviewed: { version: "1.4", date: 2026-10-15 }
           - book: develop_apis_with_the_web_console
             status: not-deployed
@@ -2748,10 +2171,6 @@ products:
             skill: rhcl-install
             sections:
               - rhcl-enable-observability-monitor_rhcl-observability
-              - rhcl-about-configuring-observability-dashboards_rhcl-observability
-              - rhcl-obs-about-tracing_rhcl-observability
-              - ref-obs-configure-access-logs_rhcl-observability
-              - mcp-gateway-observe
             reviewed: { version: "1.4", date: 2026-10-15 }
           - book: troubleshoot
             status: not-deployed
@@ -2768,6 +2187,7 @@ products:
             sections:
               - rhcl-supported-configs_updating-rhcl
               - proc-update-rhcl-with-web-console_updating-rhcl
+              - con-update-rhcl-with-web-console_updating-rhcl
             reviewed: { version: "1.4", date: 2026-10-15 }
 
 # Products cited by skills or component READMEs that have no skill family of
@@ -2838,7 +2258,7 @@ route_update_rules:
     - Set docs_version here to the same minor; the checker fails until both agree.
     - Run .agents/tools/check-doc-links.py --upgrade <family> before the change; it lists
       the pin, every link at the old version, the routes reviewed at it and every
-      version-specific statement in the family's skills and rule file.
+      version-specific statement in the family's skills and the scoped AGENTS.md files.
     - Rewrite the links, check each anchor at the new version, re-read the release notes
       and each route's sections (set reviewed), and keep, update or delete each listed
       statement. Skills carry no version of their own.
