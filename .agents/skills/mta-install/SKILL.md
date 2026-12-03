@@ -61,7 +61,7 @@ The component is `gitops/stages/070-advanced-app-platform/070-mta/` (Application
 - The Application ignores `/spec/startingCSV` on the Subscription (`gitops/applications/070-mta.yaml`). After the first install a new value in Git does not change the live Subscription. The approver's allowlist is what admits an update, so a commit that changes only `startingCSV` updates nothing.
 - The approver refuses an InstallPlan that holds a CSV outside its allowlist. Do not approve that plan by hand: review the CSV and change the allowlist in Git.
 - The operator fixes the memory of `agentic-controller` in its Deployment. Removing the VPA brings the OOMKill back when the pod is next created. The Deployment still shows the operator's value because the VPA acts on pods: `docs/TROUBLESHOOTING.md#mta-83-solution-server-crashes-or-its-agentic-controller-oomkills`.
-- `docs/TROUBLESHOOTING.md#mta-openshift-login-does-not-appear` describes an earlier design (Stage 130, an `OAuthClient`, another Job). Today the hook is `job-configure-mta-platform-sso` in this component and the object to check is the `IdentityProvider`.
+- No OpenShift login on the Hub: the hook is `job-configure-mta-platform-sso` in this component and the object to check is the `IdentityProvider` (`docs/TROUBLESHOOTING.md#mta-openshift-login-does-not-appear`; that runbook's names and commands were corrected from Git and not re-verified on a cluster).
 - The release notes at the linked version describe 8.3.0 only. For a fix in a later z-stream, read the errata of that CSV.
 
 ## Official documentation

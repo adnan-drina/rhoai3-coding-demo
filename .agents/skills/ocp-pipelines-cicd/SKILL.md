@@ -80,7 +80,7 @@ Component: `gitops/stages/070-advanced-app-platform/070-pipelines/` (Application
 - Enrollment stays pending until the reconciler validates the issue: `docs/TROUBLESHOOTING.md#stage-070-gitlab-project-enrollment-is-pending`.
 - An evicted TaskRun on a node that also holds model images is node disk pressure: `docs/TROUBLESHOOTING.md#pipeline-or-workspace-pods-evicted-for-ephemeral-storage`.
 - A quota on a build namespace needs requests on every step, which the project Tasks do not set. Read [Quota alternatives][quota-alt] first.
-- Enabling Chains also needs signing secrets ([cosign key pair][cosign]). `BACKLOG.md` lists the item under the old pipeline name `app-platform-push`.
+- Enabling Chains also needs signing secrets ([cosign key pair][cosign]). `BACKLOG.md` holds the item.
 - Two PVC workspaces in one run work only with the `coschedule` setting that `ocp-pipelines-install-config` owns.
 
 ## Official documentation

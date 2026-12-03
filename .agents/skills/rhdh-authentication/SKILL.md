@@ -57,7 +57,7 @@ Done when `validate.sh` reports "Developer Hub sign-in redirects to the platform
 
 ## Pitfalls
 
-- After a cluster suspend and resume the backend can keep stale connections and fail every sign-in with 504 while Keycloak is healthy. Restart the Deployment; do not rotate secrets or re-run the hook: `docs/TROUBLESHOOTING.md#red-hat-developer-hub-oidc-sign-in-fails-with-504-gateway-timeout`. The diagnosis commands of that entry still name the retired MTA Keycloak route and `mta` realm: check the `keycloak` Route in namespace `keycloak` and the `platform` realm instead.
+- After a cluster suspend and resume the backend can keep stale connections and fail every sign-in with 504 while Keycloak is healthy. Restart the Deployment; do not rotate secrets or re-run the hook: `docs/TROUBLESHOOTING.md#red-hat-developer-hub-oidc-sign-in-fails-with-504-gateway-timeout`.
 - Sign-in returns 500 after a restart when the backend started before Keycloak answered, because the OIDC provider keeps a failed discovery read. `wait-for-sso` prevents it; recovery: `docs/TROUBLESHOOTING.md#developer-hub-sign-in-returns-500-after-a-cluster-restart`.
 - A user who signs in without a matching `User` entity fails with "unable to resolve user identity" ([Login failed errors][loginfail]). Add the entity to `catalog/all.yaml`; do not work around it with another resolver.
 - Listing a plugin in `pluginsWithPermission` puts its permissions under the CSV. Read its reference ([Tekton][perm-tekton], [Topology][perm-topology]) and add the rows first, or its views can disappear for `ai-developer`.
