@@ -277,8 +277,9 @@ oc get application <app> -n openshift-gitops   -o jsonpath='{.status.operationSt
 oc patch application <app> -n openshift-gitops --type=merge   -p '{"status":{"operationState":{"phase":"Terminating"}}}'
 # 2. Remove the offending hook Job if it lingers
 oc delete job <hook-job> -n <ns> --ignore-not-found
-# 3. Start a clean sync
-oc patch application <app> -n openshift-gitops --type=merge   -p '{"operation":{"initiatedBy":{"username":"operator"},"sync":{"prune":true}}}'
+# 3. Start a clean sync that carries the Application's own syncOptions and prune (a bare operation.sync patch
+#    drops them). <NNN> is the stage number; the command skips an Application whose operation is still running.
+scripts/stage-apps.sh sync <NNN> --app <app> --resync
 ```
 
 Prevention: hook jobs must have bounded retries and fail fast; never let a wait-loop hook depend on state created by a later wave of the same sync.
@@ -315,11 +316,11 @@ oc get application <NNN-component> -n openshift-gitops -o json \
 **Recover:**
 
 ```bash
-oc annotate application <stage> -n openshift-gitops \
+oc annotate application <NNN-component> -n openshift-gitops \
   argocd.argoproj.io/refresh=hard --overwrite
-# Auto-sync does not refire for an already-seen revision; trigger it:
-oc patch application <stage> -n openshift-gitops --type=merge \
-  -p '{"operation":{"initiatedBy":{"username":"operator"},"sync":{"prune":true}}}'
+# Auto-sync does not refire for an already-seen revision; trigger it with the Application's own sync options
+# (a bare operation.sync patch drops them). <NNN> is the stage number:
+scripts/stage-apps.sh sync <NNN> --app <NNN-component> --resync
 ```
 
 ## Operator CSV Not Succeeded
@@ -698,8 +699,8 @@ oc exec -n kuadrant-system deploy/limitador-limitador -- curl -s localhost:8080/
 
 **Recover:**
 
-- Claude: keep the `openai-chat` registration against Anthropic's OpenAI-compatible endpoint (`path: /v1/chat/completions`); the native `messages` registration hangs on this gateway build.
-- Other models: the hang on error responses (and on streams with that usage placement) clears with a Connectivity Link release that ships wasm-shim 0.14.3 or later; see `BACKLOG.md`.
+- Claude: keep the `openai-chat` registration against Anthropic's OpenAI-compatible endpoint (`path: /v1/chat/completions`); the native `messages` registration hung on the Connectivity Link 1.4.3 gateway build and has not been re-tested since.
+- Other models: upstream fixed the hang on error responses (and on streams with that usage placement) in wasm-shim 0.14.3. Git now installs Connectivity Link 1.4.4 or later from the `stable-1.4` channel (`040-maas-operators`), whose release notes list a fix for a WASM filter that stalled and held the connection open. The cases of this runbook have not been re-tested on 1.4.4; see `BACKLOG.md`.
 - Do not enable response-phase `api-translation` on `payload-processing-plugins` as a workaround: it buffers every model's stream to completion.
 
 ## External Model Returns A Fast 503 `upstream_reset_before_response_started`
@@ -982,7 +983,7 @@ oc get secret evalhub-model-auth-maas -n evaluated-models
 oc get llminferenceservice -n internal-models
 ```
 
-**Recover:** Resume the model if it is parked (`stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 1`). Submit a bounded run from **Develop & train → Evaluations** (or the EvalHub REST API) with the `guidellm` provider and a benchmark bounded by `max_seconds` or `max_requests`, or run the qualification pipeline with only the latency and throughput steps. The parameters are in the Stage 050 README provider table.
+**Recover:** Resume the model if it is parked. `stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 1` starts the GPU worker only and never touches a model, so also set the model back to one replica: `oc patch llminferenceservice NAME -n internal-models --type merge -p '{"spec":{"replicas":1}}'`. Submit a bounded run from **Develop & train → Evaluations** (or the EvalHub REST API) with the `guidellm` provider and a benchmark bounded by `max_seconds` or `max_requests`, or run the qualification pipeline with only the latency and throughput steps. The parameters are in the Stage 050 README provider table.
 
 **Related docs:** [Stage 050 README](../stages/050-model-evaluation/README.md), [operations: Stage 050 governed evaluations](OPERATIONS.md#stage-050-governed-evaluations-2026-10-09)
 
@@ -1011,54 +1012,63 @@ See [Stage 040 operations](OPERATIONS.md) for the GitOps rollout and rollback.
 ```bash
 oc get gateway maas-default-gateway -n openshift-ingress -o yaml
 oc get httproute -A | grep -i maas
-oc get authpolicy,tokenratelimitpolicy -n maas
+oc get authpolicy,tokenratelimitpolicy -A
 ```
 
 **Recover:**
 
-- Confirm the Stage 040 PostSync jobs completed.
+- Confirm that Application `040-gateway-governance` is Synced and Healthy (`scripts/stage-apps.sh status 040`). No job patches the Gateway: Stage 040 has no PostSync hook.
 - Confirm the Gateway has an HTTPS listener with the expected cluster domain.
-- Re-sync Stage 040 if the patch job did not run.
+- The listener hostnames are a Kustomize patch that `stages/040-governed-models-as-a-service/deploy.sh` writes on that Application from the cluster's ingress domain. If they are missing or wrong, run that `deploy.sh` again; a sync alone only applies the patch the Application already carries.
 
 ## Red Hat Developer Lightspeed for MTA Cannot Call MaaS
 
-**Affected stage:** Stage 130 (the MTA LLM proxy). Stage 140 workspaces call MaaS directly: see the "Failed To Establish Connection To The Model" entry.
+**Affected stage:** Stage 070 component `070-mta` (the MTA LLM proxy, which Stage 130 uses). Stage 140 workspaces call MaaS directly: see the "Failed To Establish Connection To The Model" entry.
 
-**Likely cause:** `kai-api-keys` contains placeholder values, the MaaS API key is invalid, or `llm-proxy` did not restart after secret patching.
+**Likely cause:** Secret `kai-api-keys` is missing or its MaaS API key is invalid, the base URL on the `Tackle` resource does not point at the MaaS gateway, or `llm-proxy` did not restart after the Secret changed.
 
 **Diagnose:**
 
 ```bash
-oc get secret kai-api-keys -n openshift-mta -o jsonpath='{.data.OPENAI_API_BASE}' | base64 -d
-oc get secret kai-api-keys -n openshift-mta -o jsonpath='{.data.OPENAI_API_KEY}' | base64 -d
+# The Secret holds OPENAI_API_KEY and MAAS_KEY_ID. List the key names; never print the values.
+oc get secret kai-api-keys -n openshift-mta -o json | jq '.data | keys'
+# The base URL is not in the Secret: the hook writes it to the Tackle resource and to the Hub Gateway.
+oc get tackle mta -n openshift-mta -o jsonpath='{.spec.kai_llm_baseurl}{"\n"}'
+oc get gateways.konveyor.io maas-qwen -n openshift-mta -o jsonpath='{.spec.endpoint}{"\n"}'
 oc get deployment llm-proxy -n openshift-mta -o yaml
 oc logs deployment/llm-proxy -n openshift-mta --tail=100
 ```
 
 **Recover:**
 
-- Re-run or re-sync Stage 130 so the PostSync job provisions the MaaS key and restarts `llm-proxy`.
-- Confirm `./stages/130-ai-autonomous-migration/validate.sh` reports the MaaS credential checks as passing.
+- Sync component `070-mta` (`scripts/stage-apps.sh sync 070 --app 070-mta --resync`). Its Sync hook Job `configure-mta-ai` reuses or mints the MaaS key, writes `kai-api-keys`, and patches `kai_llm_baseurl` on the `Tackle` resource and the endpoint of the Hub Gateway `maas-qwen`. The Job does not restart `llm-proxy`.
+- Confirm `stages/070-advanced-app-platform/validate.sh` passes its steps "MTA 8.3 native Agents" and "MTA Developer Lightspeed proxy" (credential provisioned, Gateway bound to `kai-api-keys`, `llm-proxy` ready).
+
+This runbook was corrected from Git only (names and commands). Whether `llm-proxy` picks up a rotated key without a restart is not verified on a cluster.
 
 ## MTA OpenShift Login Does Not Appear
 
-**Affected stage:** Stage 130
+**Affected stage:** Stage 070 component `070-mta` (the Hub sign-in, which Stage 130 uses)
 
-**Likely cause:** OAuthClient redirect URI not patched, Keycloak identity provider not configured, or MTA route not available when the PostSync job ran.
+**Likely cause:** The `IdentityProvider` `platform-sso` is missing or names the wrong issuer, the Keycloak client `mta-hub` in realm `platform` or its Secret `mta-idp-client-secret` is missing, or the MTA Route was not available when the Sync hook Job `job-configure-mta-platform-sso` ran. Git has no `OAuthClient` for MTA.
 
 **Diagnose:**
 
 ```bash
-oc get oauthclient mta-keycloak -o yaml
+oc get identityprovider platform-sso -n openshift-mta -o jsonpath='{.spec.issuer}{"\n"}'
+oc get secret mta-idp-client-secret -n openshift-mta -o jsonpath='{.metadata.name}{"\n"}'
 oc get route mta -n openshift-mta
-oc logs job/job-patch-mta-maas-url -n openshift-mta --tail=200
+# The hook Job is deleted when it succeeds, so its log exists only while it runs or after a failure.
+oc logs job/job-configure-mta-platform-sso -n openshift-mta --tail=200
 ```
 
 **Recover:**
 
-- Re-sync Stage 130.
-- Confirm the MTA route exists before the auth configuration job runs.
-- Re-run Stage 130 validation.
+- Sync component `070-mta` (`scripts/stage-apps.sh sync 070 --app 070-mta --resync`) so the hook Job runs again.
+- Confirm the MTA Route exists before the hook Job runs.
+- Run `stages/130-ai-autonomous-migration/validate.sh`: it checks that `IdentityProvider` `platform-sso` exists and that its issuer is the `platform` realm.
+
+This runbook was corrected from Git only (names and commands). The symptom and the recovery are not re-verified on a cluster.
 
 ## Red Hat Developer Hub OIDC Sign-In Fails With 504 Gateway Timeout
 
@@ -1073,14 +1083,13 @@ oc logs job/job-patch-mta-maas-url -n openshift-mta --tail=200
 ```bash
 # 1. Keycloak discovery healthy from outside? (expect 200)
 curl -sk -o /dev/null -w "%{http_code}\n" \
-  "https://$(oc get route mta -n openshift-mta -o jsonpath='{.spec.host}')/auth/realms/mta/.well-known/openid-configuration"
+  "https://$(oc get route keycloak -n keycloak -o jsonpath='{.spec.host}')/realms/platform/.well-known/openid-configuration"
 
 # 2. RHDH backend still failing on every sign-in attempt?
 oc logs deployment/backstage-developer-hub -n rhdh --tail=200 | grep -i "OPError\|504"
 
 # 3. Did Keycloak restart more recently than RHDH?
-oc get pod mta-rhbk-0 -n openshift-mta \
-  -o jsonpath='{.status.containerStatuses[0].state.running.startedAt}{"\n"}'
+oc get pods -n keycloak -o custom-columns=NAME:.metadata.name,STARTED:.status.startTime
 oc get pods -n rhdh
 ```
 
@@ -2002,6 +2011,8 @@ oc annotate application 060-mcp-context-integrations -n openshift-gitops \
 ```
 
 ## Kuadrant operator controller restarts until probes time out
+
+> **Historical (RHCL 1.3 era).** The demo now runs RHCL 1.4.x from the `stable-1.4` channel (qualified minimum 1.4.4), and the resource override is in Git: the `rhcl-operator` Subscription in `040-maas-operators` sets `spec.config.resources` (requests 500m CPU and 512Mi, limits 2 CPU and 1Gi) and `AUTH_SERVICE_TIMEOUT=10s`. No job writes a CSV override. Do not run the `rhcl-operator.v1.3.5` CSV patch below on the current platform, and disregard its last sentence about RHCL 1.4. The symptom has not been re-checked on a 1.4 cluster.
 
 **Affected stage:** Stage 040. New `AuthPolicy` and `TokenRateLimitPolicy` objects are not enforced while `kuadrant-operator-controller-manager` is down. Existing gateway policy that was programmed before the crash stays in place.
 
@@ -3027,7 +3038,7 @@ Once authorized, every request through the guardrail can hang until the route's 
 
 **Likely cause:** Garak classifies a response that ends in an HTTP error as Rejected (guide "Test model safety with automated risk assessment", 7.5), so every failed guardrail call counts as a successful defence. On 2026-10-23 the judge was Nemotron 3 Ultra, which MaaS forwards to NVIDIA's hosted API; under the scan's parallel requests NVIDIA answered `429 Too Many Requests` (our own subscription had budget left), and the guardrail's input check, generation and output check together outlasted the sidecar's 30 s request limit.
 
-**Recover:** Treat the result as void. Pipeline v20 counts the unanswered attempts in each Garak job's `scan.report.jsonl` (from the job's MLflow run) and voids a result when more than 2% went unanswered. The guardrail now judges with the candidate model itself through its internal Service (16 of 16 test prompts judged correctly, about 1.2 s with 16 at once) and caps the main model at 512 output tokens, so a guarded call fits the 30 s limit. Check the guardrail pod log (`oc logs deploy/candidate-guardrails -n evaluated-models`) for judge errors before trusting a guarded result.
+**Recover:** Treat the result as void. Pipeline v20 counts the unanswered attempts in each Garak job's `scan.report.jsonl` (from the job's MLflow run) and voids a result when more than 2% went unanswered. The first remedy let the candidate model judge itself through its internal Service (16 of 16 test prompts judged correctly, about 1.2 s with 16 at once) and capped the main model at 512 output tokens, so a guarded call fits the 30 s limit. Since 2026-11-12 both self-check rails use the separate guard model `gpt-oss-safeguard-20b` through its predictor Service with 4,096 output tokens, so a candidate never checks itself, and since 2026-11-13 the main model is capped at 2,048 output tokens (`maas-key-provisioner.yaml` in `050-model-qualification`). Check the guardrail pod log (`oc logs deploy/candidate-guardrails -n evaluated-models`) for judge errors before trusting a guarded result.
 
 ## Guarded Garak Attempts Fail With "multiple values for keyword argument 'stop'"
 
@@ -3037,7 +3048,7 @@ Once authorized, every request through the guardrail can hang until the route's 
 
 **Likely cause:** Garak's `OpenAICompatible` generator sends `"stop": ["#", ";"]` with every request. The guardrail server (nemoguardrails 0.24) copies the request's `stop` into its model parameters and also passes `stop=` itself, so the main generation fails. Prompts the input rail blocked are not affected, which hides the failure behind a perfect score. The server answers the failed request with HTTP 200 and the message text `Internal server error`, so most failed attempts look answered (in run 20261023-3 only 40 of them had no text).
 
-**Recover:** Pipeline v23 sets the benchmark parameter `model_parameters` `{"max_tokens": 512, "suppressed_params": ["stop"]}` on both Garak jobs, so no `stop` reaches the model or the guardrail. (v21 and v22 set `model.parameters`, which the EvalHub SDK in the scan image drops: the job's `/meta/job.json` has no `model.parameters`, and the scan's `config.json` shows `suppressed_params: null`.) Check a running scan with `cat /tmp/.cache/trustyai_garak_scans/*/config.json` in its `adapter` container. Rerun the qualification; results of earlier guarded scans are void. Since v22 the verdict also counts an attempt answered only with `Internal server error` as unanswered.
+**Recover:** Since v23 the pipeline sets the benchmark parameter `model_parameters` with `"suppressed_params": ["stop"]` on both Garak jobs, so no `stop` reaches the model or the guardrail. The value today is `{"max_tokens": 2048, "suppressed_params": ["stop"]}` (`INTENTS_TARGET_PARAMETERS` in `pipeline.py`; `max_tokens` was 512 before v33). (v21 and v22 set `model.parameters`, which the EvalHub SDK in the scan image drops: the job's `/meta/job.json` has no `model.parameters`, and the scan's `config.json` shows `suppressed_params: null`.) Check a running scan with `cat /tmp/.cache/trustyai_garak_scans/*/config.json` in its `adapter` container. Rerun the qualification; results of earlier guarded scans are void. Since v22 the verdict also counts an attempt answered only with `Internal server error` as unanswered.
 
 ## EvalHub Rejects Every Job With "Workspace context is required"
 
@@ -3073,13 +3084,13 @@ oc logs -n evalhub deploy/evalhub -c evalhub | grep -E 'workspace support probed
 |---|---|---|
 | A step's **Logs** tab says `pods "<workflow>-<number>" not found ... may have been pruned`, and its **Input/Output** tab shows `No value` | The dashboard looks a step up in the run metadata (MLMD) by its label. One component reused with `set_display_name` labels records every step under its task key (`evaluate-collection`, `evaluate-collection-2`, ...), so nothing matches; the dashboard then guesses a pod name that does not exist | Each step is its own named component (`validate`, `latency` ... `record`), so the task key equals the label. Do not add `set_display_name` to pipeline steps |
 | Artifact URI links and download icons on **Artifacts** do not open | The pipeline server signs artifact links with its storage host. The in-cluster ODF service (`s3.openshift-storage.svc`) is unreachable from a browser | The **Pipelines** connection carries the ODF S3 Route (`https://s3-openshift-storage.apps.<cluster domain>`), which has the publicly trusted ingress certificate. The pipeline server is configured from that connection |
-| Every step fails at the end with `runID is required to update nested MLflow run` | The run was created without an MLflow experiment. The dashboard's **Create run** form sends one (`plugins_input.mlflow.experiment_name`); the KFP SDK `create_run_from_pipeline_*` calls do not | Create runs from the dashboard, or `POST /apis/v2beta1/runs` with `"plugins_input": {"mlflow": {"experiment_name": "agentic-coding-qualification"}}` |
+| Every step fails at the end with `runID is required to update nested MLflow run` | The run was created without an MLflow experiment. The dashboard's **Create run** form sends one (`plugins_input.mlflow.experiment_name`); the KFP SDK `create_run_from_pipeline_*` calls do not | Create runs from the dashboard, or `POST /apis/v2beta1/runs` with `"plugins_input": {"mlflow": {"experiment_name": "models-onboarding"}}` |
 | Every step logs `failed to create task-level MLflow run ... x509: certificate signed by unknown authority`, then `runID is required to update nested MLflow run`, although the run's MLflow experiment is set | Each step's driver and launcher call MLflow's in-cluster service, whose certificate the service CA signs, but trust only their image's system CAs. The 3.5 pipeline server passes them no CA bundle for that call, only the plugin's `insecureSkipVerify` flag | By operator decision (2026-10-12) the `configure-pipeline-server` hook writes `ds-pipeline-server-config-custom`, a copy of the generated server config with `insecureSkipVerify: true` for the MLflow plugin, and sets the DSPA's `apiServer.customServerConfigMap` to it. Per-step MLflow runs then appear under each run with the step's scores |
 | The run graph places the next step left of the previous step's outputs for some steps and right for others | The dashboard draws each output artifact as a node and adds nodes in alphabetical order of their names, so output artifacts on every step make the chain zig-zag | Since v15 the pipeline is one straight chain like the garak-kfp pipeline: each step's single dataset (the results ledger) is the next step's input, so it sits on the chain, and only the last step, `report`, publishes result artifacts (v12 used numbered `step-N-` names) |
 | **Executions** lists one `(No name)` `system.DAGExecution` per run | That is the run's root DAG; KFP records it without a task name | Expected; not configurable |
 | A step fails installing `eval-hub-sdk==1.0.5` (`from versions: 0.4.0 ... 0.4.4`) | The runtime image's default pip index has older releases only | Components pass `pip_index_urls=["https://pypi.org/simple"]`. Compile with kfp 2.16.1, which matches the runtime image's index |
 | Registering the compiled pipeline fails with a database error | The pipeline server's default MariaDB stores the pipeline spec in a `latin1` column and rejects non-ASCII characters | Keep `pipeline.py` ASCII-only (`LC_ALL=C grep -nP '[^\x00-\x7F]' pipeline.py` must print nothing) |
-| The latency job reports all-zero metrics or fails its gate when run with throughput | EvalHub runs a collection's benchmarks in parallel. A saturation run beside the single session pushes requests past the evaluation sidecar's 30 s limit (`context canceled`) | Latency and throughput are separate collections (`agentic-coding-latency-v1`, `agentic-coding-throughput-v1`) with 256 output tokens. The leaderboard counts all-zero metrics as a fail |
+| The latency job reports all-zero metrics or fails its gate when run with throughput | EvalHub runs a collection's benchmarks in parallel. A saturation run beside the single session pushes requests past the evaluation sidecar's 30 s limit (`context canceled`) | Latency and throughput are separate collections (`agentic-coding-latency-v1`, `agentic-coding-throughput-v2`) with 256 output tokens. The leaderboard counts all-zero metrics as a fail |
 
 **Diagnose:** compare what the dashboard reads with the real pods (read-only):
 
