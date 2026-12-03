@@ -2,42 +2,19 @@
 # Session start hook: report the cluster login so the agent knows which cluster the guard will compare against.
 # Wired in .claude/settings.json (SessionStart), which Cursor also runs.
 # Fail open. Never block the session. Drain stdin (the tool sends JSON).
-# No GNU timeout / bash 4 `wait -n` — those are missing on macOS /bin/bash 3.2.
+# macOS /bin/bash 3.2 has no GNU timeout: oc's own --request-timeout bounds each call.
 cat >/dev/null || true
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-python3 - "$ROOT" <<'PY' || echo '{"additional_context":""}'
-import json
-import os
-import subprocess
-import sys
 
-root = sys.argv[1]
-lines = []
+user=$(oc --request-timeout=5s whoami 2>/dev/null)
+if [[ -n "$user" ]]; then
+    server=$(oc --request-timeout=5s whoami --show-server 2>/dev/null)
+    context="Cluster: ${server:-(server unknown)} (logged in as $user)"
+else
+    context="WARNING: Not logged in to OpenShift. Run 'oc login' before cluster operations."
+fi
 
-try:
-    who = subprocess.run(
-        ["oc", "whoami"], capture_output=True, text=True, timeout=5
-    )
-    if who.returncode == 0 and who.stdout.strip():
-        srv = subprocess.run(
-            ["oc", "whoami", "--show-server"],
-            capture_output=True,
-            text=True,
-            timeout=5,
-        )
-        server = (srv.stdout or "").strip() or "(server unknown)"
-        lines.append(f"Cluster: {server} (logged in as {who.stdout.strip()})")
-    else:
-        lines.append(
-            "WARNING: Not logged in to OpenShift. Run 'oc login' before cluster operations."
-        )
-except Exception:
-    lines.append(
-        "WARNING: Not logged in to OpenShift. Run 'oc login' before cluster operations."
-    )
-
-context = "\n".join(lines) + "\n"
 # One object, two shapes: additional_context (Cursor) and hookSpecificOutput (Claude Code).
-print(json.dumps({"additional_context": context,
-                  "hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": context}}))
-PY
+jq -cn --arg c "$context" \
+    '{additional_context: $c, hookSpecificOutput: {hookEventName: "SessionStart", additionalContext: $c}}' \
+    2>/dev/null || echo '{"additional_context":""}'
+exit 0

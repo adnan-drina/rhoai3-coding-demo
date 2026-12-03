@@ -16,7 +16,7 @@ This directory contains tool-neutral shared agent guidance. It is the canonical 
 | Hook | Purpose | Wired in |
 |------|---------|----------|
 | `guard-openshift-command.py` | Block a mutating `oc`/`kubectl` command or a stage `deploy.sh` unless the logged-in API server is the one `.env` names. Block `git commit -s`/`--signoff` and a forced push to `main` | `.claude/settings.json` (PreToolUse, Bash), `.codex/hooks.json` (PreToolUse, Bash) |
-| `validate-yaml.sh` | Run `kustomize build` after an edit to a GitOps YAML file and tell the agent when it fails | `.claude/settings.json` (PostToolUse) |
+| `validate-yaml.sh` | Run `oc kustomize` after an edit to a GitOps YAML file and tell the agent when it fails | `.claude/settings.json` (PostToolUse) |
 | `session-init.sh` | Report the cluster login at session start | `.claude/settings.json` (SessionStart) |
 
 The guard reads `.env` from the checkout, or from the main checkout when the session runs in a linked Git worktree. A hook that blocks must be wired for every tool: `python3 .agents/tools/skill-inventory.py` fails with `HOOK-PARITY` otherwise.

@@ -1,13 +1,13 @@
 #!/bin/bash
-# After an agent edits a GitOps YAML file, run `kustomize build` on its component and tell the agent when it fails.
+# After an agent edits a GitOps YAML file, render its component with `oc kustomize` and tell the agent when it fails.
 # Wired after file edits in .claude/settings.json: PostToolUse (Edit|Write|MultiEdit), which Cursor also runs.
 # Never blocks: the edit has already happened. Exit 0 with no output when there is nothing to say.
 
 input=$(cat)
 file_path=$(echo "$input" | jq -r '.tool_input.file_path // .tool_input.path // .file_path // empty' 2>/dev/null)
 
-# Only GitOps YAML files, and only where kustomize is installed.
-if [[ -z "$file_path" ]] || [[ "$file_path" != *gitops*/*.yaml ]] || ! command -v kustomize >/dev/null 2>&1; then
+# Only GitOps YAML files. oc is a documented prerequisite; without it there is nothing to run.
+if [[ -z "$file_path" ]] || [[ "$file_path" != *gitops*/*.yaml ]] || ! command -v oc >/dev/null 2>&1; then
     exit 0
 fi
 
@@ -21,8 +21,8 @@ if [[ ! -f "$dir/kustomization.yaml" ]]; then
     exit 0
 fi
 
-if ! kustomize build "$dir" > /dev/null 2>&1; then
-    message="WARNING: kustomize build failed for $dir after your edit. Run 'kustomize build $dir' to see errors."
+if ! oc kustomize "$dir" > /dev/null 2>&1; then
+    message="WARNING: oc kustomize failed for $dir after your edit. Run 'oc kustomize $dir' to see errors."
     # One object, two shapes: additional_context (Cursor) and hookSpecificOutput (Claude Code).
     jq -cn --arg m "$message" \
         '{additional_context: $m, hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $m}}'
