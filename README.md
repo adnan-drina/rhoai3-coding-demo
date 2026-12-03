@@ -63,7 +63,7 @@ The central design choice: developers and their tools never connect directly to 
 
 ## What The Demo Shows
 
-The demo follows a ten-stage flow organized in two parts.
+The demo follows an eleven-stage flow organized in two parts.
 
 **Part 1: Building the platform (GitOps-driven)**
 
@@ -162,7 +162,7 @@ rhoai3-coding-demo/
 |-- CONTRIBUTING.md
 |-- env.example
 |-- scripts/                         # lib.sh, stage-apps.sh, validate-stage-flow.sh (shared by every stage)
-|-- .agents/                         # Tool-neutral shared agent guidance: rules, skills, hooks, references
+|-- .agents/                         # Tool-neutral shared agent guidance: skills, hooks, checkers, references
 |-- gitops/
 |   |-- bootstrap/                   # Declarative OpenShift GitOps bootstrap (stage 010)
 |   |-- applications/                # Argo CD Applications: one file per component, named after it
@@ -173,7 +173,7 @@ rhoai3-coding-demo/
 
 ## This Repository Practices What It Demonstrates
 
-Stage 120 teaches agentic development with `AGENTS.md` and reusable skills. This repository is maintained the same way: [`AGENTS.md`](AGENTS.md) is the agent entry point, and [`.agents/`](.agents/README.md) holds tool-neutral rules, doc-grounded skills for every Red Hat product in the demo, and safety hooks (including a cluster guard that blocks mutating `oc`/`kubectl` commands against unintended clusters). Tool-specific directories such as `.cursor/` contain only thin bridge files that point at the shared layer.
+Stage 120 teaches agentic development with `AGENTS.md` and reusable skills. This repository is maintained the same way: [`AGENTS.md`](AGENTS.md) is the agent entry point, the rules that bind a directory are in its own `AGENTS.md` (`gitops/`, `stages/`, `stages/130-ai-autonomous-migration/`), and [`.agents/`](.agents/README.md) holds doc-grounded skills for every Red Hat product in the demo, checkers, and safety hooks (including a cluster guard that blocks mutating `oc`/`kubectl` commands against unintended clusters). Tool-specific directories such as `.cursor/` contain only thin bridge files that point at the shared layer.
 
 ## Demo Personas
 
