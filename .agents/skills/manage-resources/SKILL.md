@@ -2,119 +2,104 @@
 name: manage-resources
 metadata:
   author: rhoai3-coding-demo
-  version: 1.1.1
-  platform-family: "rhoai"
-  platform-baseline: "repo"
-  ocp-baseline: "repo"
+  version: 2.0.0
   skill-group: "Demo Environment"
 disable-model-invocation: true
 description: >
-  Scale models and GPU MachineSets up or down in the RHOAI demo environment.
-  Use when the user wants to stop/start models, scale GPU nodes, save costs,
-  manage cluster resources, reduce cloud spend overnight, or shut down GPU
-  capacity. For resuming Stage 020/030 after GPU nodes were scaled to zero,
-  use the resume-gpu-demo skill instead.
-  Do NOT use for deploying or re-deploying stages (use deploy.sh scripts),
-  troubleshooting failures (use rhoai-troubleshoot), or manifest review
-  (use review-gitops-change skill).
+  Use when starting, parking or resuming GPU capacity and served models on the
+  live cluster: GPU MachineSets through the Stage 020 deploy.sh --gpus,
+  LLMInferenceService replicas in internal-models, and the stopped Stage 050
+  InferenceServices, for a shutdown, a restart or to save cost.
 ---
 
-# Manage Demo Resources
+# Park and resume GPU capacity and models
 
-Scale MachineSets and model-serving resources without conflicting with Argo CD. For the Stage 020/030 private model-serving path, prefer the first-class resume script:
+Git declares every GPU pool at zero replicas; the running count is a run-time value that operators set. The cluster guard is in root `AGENTS.md` ("OpenShift Safety Guard"). Scaling a pool down deletes nodes, so it needs the user's go-ahead: do it for cost saving or a shutdown, not on your own initiative.
 
-```bash
-stages/020-gpu-infrastructure-private-ai/validate.sh
-stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 0
-stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 1
-```
+## What is scaled at run time
 
-Manual scaling should remain operational and temporary. Git remains the desired state for the demo.
+| Object | Application | In Git | Changed with |
+|---|---|---|---|
+| GPU `MachineSet`s in `openshift-machine-api` | `020-gpu-machinesets` | zero replicas; `/spec/replicas` is ignored | `stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus N` |
+| `LLMInferenceService`s in `internal-models` | `040-local-models` | one replica; `/spec/replicas` is ignored | `oc patch` (below) |
+| Stage 050 `InferenceService`s in `evaluated-models` | `050-model-qualification` | annotation `serving.kserve.io/stop`; not ignored | a commit on the tracked branch; Argo CD syncs it |
 
-## Prerequisites
+- The ignored fields are in `ignoreDifferences` of the Application files under `gitops/applications/`. Argo CD keeps `selfHeal` on and tolerates the live value; nothing is disabled to scale.
+- Model names, queues and instance types are in `gitops/stages/040-governed-models-as-a-service/040-local-models/README.md` and `gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-machinesets/README.md`. Each GPU worker has one GPU and each served model takes one.
+- Which Stage 050 model uses which pool, and when to set its stop annotation: `gitops/stages/050-model-evaluation/050-model-qualification/README.md` and `docs/OPERATIONS.md` ("Shutdown state").
 
-- Logged in with `oc` (cluster-admin)
-- ArgoCD Applications 020/030 use `selfHeal: true` with `ignoreDifferences` on MachineSet `/spec/replicas` and model replicas — manual scaling is tolerated via ignoreDifferences, not by disabling selfHeal
-
-## Resource Inventory
-
-Discover the current state before making changes:
+## State (read-only)
 
 ```bash
-# Models (if any deployed)
-oc get llminferenceservice -n internal-models -o custom-columns='NAME:.metadata.name,READY:.status.conditions[?(@.type=="Ready")].status'
-
-# GPU-backed demo path
-stages/020-gpu-infrastructure-private-ai/validate.sh
-
-# ArgoCD sync status (all apps)
-oc get applications -n openshift-gitops -o custom-columns='APP:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status'
+stages/020-gpu-infrastructure-private-ai/validate.sh   # prints the replicas per pool; its node checks fail while the pools are at zero
 ```
 
-## Scale Down a Model
+Model replicas and readiness: the read-only block under "Validation" in the `040-local-models` README.
 
-Patch the LLMInferenceService replicas to 0. The resource remains; only the serving pods are removed.
+## Park
 
-```bash
-oc patch llminferenceservice <MODEL_NAME> -n internal-models --type merge \
-  -p '{"spec":{"replicas":0}}'
-```
+1. Models first, each served model:
 
-## Scale Down a GPU MachineSet
+   ```bash
+   oc patch llminferenceservice NAME -n internal-models --type merge -p '{"spec":{"replicas":0}}'
+   ```
 
-Scale the MachineSet to 0 replicas. The GPU node drains and terminates. Pods on that node are evicted (models become unavailable).
+   At zero replicas the Stage 040 `validate.sh` reports the model as parked. A model left at one replica without a GPU fails as "model not Ready".
+2. Then the pools:
 
-```bash
-stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 0
-```
+   ```bash
+   stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 0
+   ```
 
-**Dependency chain — scale down in this order:**
+   It scales every GPU pool to zero, so that no forgotten pool keeps billing.
 
-1. Stop models that use the GPU node first
-2. Then scale down the MachineSet
+## Resume
 
-## Scale Back Up
+1. After a full stop and start of the cluster, check the Stage 020 components first: `scripts/stage-apps.sh status 020`. Run the plain Stage 020 `deploy.sh` only when one is not reconciled; it deploys the tracked branch.
+2. Start capacity:
 
-Reverse order — start the MachineSet first, wait for the node, then start models.
+   ```bash
+   stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 1                 # one worker in the default pool
+   stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 2                 # two workers: one per served model
+   GPU_POOL=l40s stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 1   # the other pool
+   ```
 
-```bash
-stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 1
-```
+   The script header names the pools, `GPU_ZONE` and the wait time.
+3. Start the models: the same `oc patch` with `"replicas":1`.
+4. Validate:
 
-## Restore Full Git State
+   ```bash
+   stages/020-gpu-infrastructure-private-ai/validate.sh
+   stages/040-governed-models-as-a-service/validate.sh
+   ```
 
-To bring everything back to the Git-declared state, sync via ArgoCD:
+   Expect the pool's replicas ready, the GPU nodes Ready with an allocatable `nvidia.com/gpu`, a Kueue `Workload` per model and each model Ready.
 
-```bash
-# Sync one stage's Applications (or one of them with --app NAME); this carries
-# each Application's own syncOptions, which a bare operation.sync patch drops
-scripts/stage-apps.sh sync NNN [--app <STAGE_APP_NAME>]
-```
+## What `--gpus N` does
 
-Do not hand-write an `operation.sync` patch (`gitops-move-applications`). A
-manual sync can also reset parked replicas: check them afterwards.
+- It sets the replica count of one MachineSet: the one of the selected pool (`GPU_POOL`) and zone (`GPU_ZONE`). N is the count, not an increment. A worker that runs in another zone stays.
+- It refuses a MachineSet that the Application `020-gpu-machinesets` does not track.
+- It waits for Ready nodes with an allocatable GPU and for the NVIDIA `ClusterPolicy`.
+- It does nothing else: no Argo CD sync, no validation, no model start or stop, no Machine deletion.
 
-## Verification
+## Pitfalls
 
-After any scaling operation, verify the state:
+- **GPU Machines stuck `Stopped` after a cloud shutdown and start never recover.** Run `--gpus 0`, delete the stopped Machines, then run `--gpus N` again: new Machines are provisioned and take their labels and taint from the MachineSet template (`docs/TROUBLESHOOTING.md#gpu-nodes-do-not-appear`). Park the pools before a planned shutdown.
+- **A hand-started sync can write Git's replicas back**: one per model, zero per pool. Check the replicas after any manual sync. Start a sync with `scripts/stage-apps.sh sync NNN --app NAME`, which carries the Application's sync options (`docs/TROUBLESHOOTING.md#application-outofsync-on-delegated-configmaps-or-playground-mcp-entries-vanish`).
+- **From two workers to one, the MachineSet picks the Machine it deletes.** When one model must keep running, mark the other Machine for deletion first (`ocp-machine-management`).
+- **A serving change on a running one-GPU model deadlocks**: the new pod waits for a second GPU. Set replicas to zero, apply the change, set one (`docs/TROUBLESHOOTING.md#qwen-serving-change-never-finishes-rolling-out`).
+- **A parked Qwen makes OpenShift Lightspeed unready.** Switch its default model with `stages/040-governed-models-as-a-service/lightspeed/select-model.sh nemotron`, and back with `qwen` after the resume (`docs/TROUBLESHOOTING.md#lightspeed-api-unready-while-qwen-is-parked`).
+- **A Machine stays `Provisioning`**: the zone has no capacity and the Machine API keeps retrying it. Run `--gpus 0`, then try another `GPU_ZONE` (`docs/TROUBLESHOOTING.md#gpu-machine-stays-provisioning-or-fails-capacity-or-spot-policy`).
+- A cluster stop and start breaks more than GPUs. `docs/OPERATIONS.md` ("Resuming GPU-Backed Stages After Shutdown") lists the other restarts; for a symptom, use `rhoai-troubleshoot`.
 
-```bash
-# Check ArgoCD shows expected status
-oc get applications -n openshift-gitops \
-  -o custom-columns='APP:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status'
+## Related skills
 
-# Check model readiness (if applicable)
-oc get llminferenceservice -n internal-models
-
-# Check node availability
-oc get nodes -l node-role.kubernetes.io/gpu
-```
-
-## ArgoCD Behavior Reference
-
-| Action | ArgoCD Status | Auto-heal? |
-|--------|---------------|------------|
-| Manual scale down model | Synced (ignored field) | Tolerated via ignoreDifferences |
-| Manual scale down MachineSet | Synced (ignored field) | Tolerated via ignoreDifferences on `/spec/replicas` |
-| Push Git change to the stage | Auto-syncs | Yes (automated=true, selfHeal=true) |
-| Click Sync in ArgoCD UI | Synced | Restores Git state |
+| Skill | Use it for |
+|---|---|
+| `rhoai-troubleshoot` | A model or node that does not come back after the resume |
+| `rhoai-nvidia-gpu-accelerators` | The GPU operator and node labels |
+| `rhoai-kueue-workload-management` | Queues, flavors and why a model pod is gated |
+| `ocp-machine-management` | MachineSets, a new pool, Machine deletion |
+| `rhoai-distributed-inference-llmd` | The `LLMInferenceService` itself |
+| `rhoai-evaluation` | Starting the Stage 050 models for a qualification run |
+| `run-guidellm-load-test` | Load on a resumed model |

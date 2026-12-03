@@ -2865,7 +2865,7 @@ oc get persesdashboard dashboard-1-model dashboard-1-model-admin -n redhat-ods-m
   -o custom-columns=NAME:.metadata.name,OWNER:.metadata.ownerReferences[0].kind
 ```
 
-**Recover:** Resume the GPUs and models (skill `resume-gpu-demo`), or pick a time range that covers when they served (for example **Last 6 hours** or **Last 24 hours**), and set **Project** back to **All**. Use the admin **Models** dashboard as a cluster administrator; the other one is for project users.
+**Recover:** Resume the GPUs and models (skill `manage-resources`), or pick a time range that covers when they served (for example **Last 6 hours** or **Last 24 hours**), and set **Project** back to **All**. Use the admin **Models** dashboard as a cluster administrator; the other one is for project users.
 
 ## Start Evaluation Run Offers No Model To Choose
 

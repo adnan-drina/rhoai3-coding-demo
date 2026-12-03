@@ -2,54 +2,34 @@
 name: run-guidellm-load-test
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
-  platform-family: "rhoai"
-  platform-baseline: "repo"
-  ocp-baseline: "repo"
+  version: 3.0.0
   skill-group: "Demo Environment"
 description: >
-  Run an on-demand GuideLLM latency or throughput test against a
-  MaaS-published model through the Stage 050 EvalHub `guidellm` provider.
-  Use when the user asks to benchmark a private model, generate MaaS
-  traffic, compare model latency or throughput, find a model's capacity
-  knee, or rerun a GuideLLM test with different rate, profile or token
-  settings. Do NOT use for Stage 020/030 GPU recovery (use
-  resume-gpu-demo), qualifying a candidate model end to end (use
-  rhoai-evaluation), quality benchmarks such as LiveCodeBench (use
-  rhoai-evaluation), or broad cluster troubleshooting (use
-  rhoai-troubleshoot).
+  Use when running a GuideLLM latency or throughput test against a
+  MaaS-published model through the Stage 050 EvalHub guidellm provider
+  (stages/050-model-evaluation/evaluation/submit.sh): a benchmark, a capacity
+  knee, or a rerun with another rate, profile or token shape.
 ---
 
-# Run GuideLLM Load Test
+# Run a GuideLLM load test
 
-GuideLLM runs as an EvalHub job in the **Evaluated Models** tenant
-(`evaluated-models`), submitted with
-`stages/050-model-evaluation/evaluation/submit.sh` or from **Develop & train →
-Evaluations**. The job reaches the model through the MaaS gateway with the
-`model-qualification` subscription key in Secret `evalhub-model-auth-maas`, so
-the load is metered and shows in MaaS usage like any other consumer. The former
-Stage 040 wrapper script was removed on 2026-10-14.
+GuideLLM runs as an EvalHub job in the tenant `evaluated-models`. `stages/050-model-evaluation/evaluation/submit.sh` submits it; the dashboard's Evaluations page does the same. The job reaches the model through the MaaS gateway with the key of the `model-qualification` subscription (Secret `evalhub-model-auth-maas`), so the load is metered and shows in MaaS usage like any other consumer.
 
-## Preconditions
+## Before a run
 
-- Load the environment and pass the cluster guard (`load_env`,
-  `check_oc_logged_in` from `scripts/lib.sh`); `submit.sh` runs the guard itself.
-- Run as the installation administrator: `submit.sh` reads the EvalHub Route
-  and the model's pods, which `rhods-admins` members cannot read.
-- Stage 050 is deployed: `oc get secret evalhub-model-auth-maas -n evaluated-models`.
-- The target model is running. The production model `qwen3-8-27b` is often
-  parked; resume it with `stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 1`
-  and wait for Stage 030 validation before a large run.
+- `submit.sh` runs the cluster guard itself (root `AGENTS.md`, "OpenShift Safety Guard"). Who can run it and what it changes: `stages/050-model-evaluation/evaluation/README.md`.
+- Stage 050 is deployed: the Secret above exists in the tenant.
+- The target model is running. Resume a parked model with `manage-resources`, then run the Stage 040 `validate.sh`.
+- Start with one short run. Raise the rate or the duration only when the user asks: the load counts against the token budget of the subscription (`gitops/stages/040-governed-models-as-a-service/040-model-access/model-qualification-access.yaml`) and competes with developer traffic on the same GPU.
 
-## Fixed shapes: the qualification collections
+## Fixed shapes: the two collections
 
-Two native collections carry reviewed GuideLLM definitions (Git:
-`gitops/stages/050-model-evaluation/050-evaluation-content/edd/`):
-
-| Collection | Shape | Gate |
+| Collection | Measures | Definition in Git |
 |---|---|---|
-| `agentic-coding-latency-v1` | `concurrent`, rate 1, 120 s, 8,000 prompt / 256 output tokens | mean TTFT ≤ 2,000 ms |
-| `agentic-coding-throughput-v2` | `throughput`, 8 in flight, 64 requests, same shape | output tokens/s ≥ 60 |
+| `agentic-coding-latency-v1` | Time to first token with one request in flight | `gitops/stages/050-model-evaluation/050-evaluation-content/edd/agentic-coding-latency-v1.yaml` |
+| `agentic-coding-throughput-v2` | Output tokens per second with several requests in flight | `gitops/stages/050-model-evaluation/050-evaluation-content/edd/agentic-coding-throughput-v2.yaml` |
+
+The request shape, the bound and the pass threshold are the `parameters` and `pass_criteria` of each file. They are two collections because EvalHub runs the benchmarks of one collection in parallel, and latency must not be measured under saturation.
 
 ```bash
 stages/050-model-evaluation/evaluation/submit.sh \
@@ -57,23 +37,14 @@ stages/050-model-evaluation/evaluation/submit.sh \
   --collection agentic-coding-latency-v1 --wait
 ```
 
-## Custom shapes: one `guidellm` benchmark
+## Custom shape: one `guidellm` benchmark
 
-Write the benchmark parameters to a JSON file outside the repo, with the same
-fields the collections use, and submit the single benchmark. Always bound the
-run with `max_seconds` or `max_requests`: catalog entries such as
-`quick_perf_test` carry no bound and run until stopped.
+Copy the `parameters` block of a collection into a JSON file outside the repo and change what the test needs: `profile`, `rate`, the bound, `data` (the token shape).
 
-```json
-{
-  "profile": "concurrent",
-  "rate": 8,
-  "max_seconds": 120,
-  "data": "prompt_tokens=8000,output_tokens=256",
-  "processor": "RedHatAI/Qwen3.8-27B-INT4",
-  "request_type": "chat_completions"
-}
-```
+- **Always bound the run with `max_seconds` or `max_requests`.** Catalog entries such as `quick_perf_test` carry no bound and run until stopped.
+- `rate` is required for the `concurrent` and `constant` profiles.
+- `processor` is the tokenizer that sizes the synthetic prompts. The collections use one that the Qwen models share.
+- Keep one request inside the sidecar's request limit and the job inside the adapter's limit. Both are in `stages/050-model-evaluation/README.md`.
 
 ```bash
 stages/050-model-evaluation/evaluation/submit.sh \
@@ -84,32 +55,29 @@ stages/050-model-evaluation/evaluation/submit.sh \
   --parameters /path/to/guidellm.parameters.json --dry-run
 ```
 
-Drop `--dry-run` to submit. GuideLLM needs the `/v1` base URL (collections add
-it automatically; a single benchmark does not). `rate` is required for the
-`concurrent` and `constant` profiles. To find a capacity knee, repeat with
-rising `rate` (for example 6, 12, 16, 24) and compare total tokens/s and mean
-TTFT; the knee sits where TTFT jumps while tokens/s flattens.
+- Drop `--dry-run` to submit. `--dry-run` and `--status` change nothing. Every submit creates a new EvalHub job.
+- A single benchmark needs a base URL that ends in `/v1`, hence `--model-url`. For a collection, `submit.sh` adds it.
+- The default URL is the gateway's `api` listener. A model on a listener of its own needs that listener's hostname; the model table in `gitops/stages/040-governed-models-as-a-service/040-local-models/README.md` says which.
+- A single benchmark gets a verdict only from a threshold in the provider catalog or from `--threshold`. Without either, read the numbers.
 
-## Evidence to capture
+## Capacity knee
 
-- `submit.sh --status JOB_ID --wait` prints each benchmark's verdict on its
-  primary metric and threshold.
-- The job run in MLflow experiment `models-onboarding`: GuideLLM logs no
-  adapter run, so compare runs by selecting their job runs.
-- Report the model, profile, rate, bound and token shape, the accelerator
-  (`submit.sh` tags the run with the GPU node), mean TTFT, inter-token latency
-  and total and output tokens/s. Never print the API key.
-- To keep a result on the model, link it from the registry version with
-  `stages/050-model-evaluation/evaluation/record.sh`.
+Repeat the `concurrent` benchmark with a rising `rate`. Compare total tokens per second and mean time to first token across the runs. The knee is the rate where time to first token jumps while tokens per second flatten.
 
-## Safety notes
+## Evidence
 
-- Start small (one short run) and raise rate or duration only when the user
-  asks. The load counts against the `model-qualification` subscription's
-  token budget and competes with developer traffic on the same GPU.
-- Each submission creates a new EvalHub job; `--status` and `--dry-run`
-  change nothing.
+- `stages/050-model-evaluation/evaluation/submit.sh --status JOB_ID --wait` prints each benchmark's verdict on its primary metric and threshold.
+- The numbers are in the EvalHub job, not in MLflow: GuideLLM logs no run or metric there, and the job's run in experiment `models-onboarding` holds only the evaluation card (`BACKLOG.md`).
+- Report the model, profile, rate, bound and token shape, the accelerator (`submit.sh` tags the run with the GPU product of the serving node), mean time to first token, inter-token latency, and total and output tokens per second. Never print the API key.
+- To keep a result on the model, link it from the registry version with `stages/050-model-evaluation/evaluation/record.sh`.
 
-Run sizing limits (the sidecar's 30 s per request, the adapter's one hour)
-are in the Stage 050 README; failure modes are in docs/TROUBLESHOOTING.md
-"GuideLLM Load Test Does Not Run".
+A run that does not start: `docs/TROUBLESHOOTING.md#guidellm-load-test-does-not-run`.
+
+## Related skills
+
+| Skill | Use it for |
+|---|---|
+| `manage-resources` | Resuming the GPU worker and the model before a run |
+| `rhoai-evaluation` | Quality benchmarks, collections, the qualification pipeline |
+| `rhoai-maas-governance` | The subscription, its key and its token limits |
+| `rhoai-troubleshoot` | A job or a model that fails for another reason |

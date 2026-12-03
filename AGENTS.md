@@ -79,7 +79,7 @@ Skills live in `.agents/skills/<name>/SKILL.md`. If your tool does not list them
 |-------|--------|--------|
 | Project Structure | `project-*` | `maintain-rules-and-skills`, `prepare-pr-summary`, `project-demo-stage-authoring`, `project-documentation-authoring`, `project-red-hat-doc-skill-authoring` |
 | GitOps & Manifests |  | `review-gitops-change`, `gitops-move-applications` |
-| Demo Environment |  | `validate-demo-step`, `rhoai-troubleshoot`, `inspect-cluster`, `manage-resources`, `resume-gpu-demo`, `run-guidellm-load-test`, `workaround-review` |
+| Demo Environment |  | `rhoai-troubleshoot`, `manage-resources`, `run-guidellm-load-test` |
 | RHOAI Platform | `rhoai-*` | `rhoai-self-managed-installation`, `rhoai-dsci-dsc-configuration`, `rhoai-kueue-workload-management`, `rhoai-nvidia-gpu-accelerators`, `rhoai-observability`, `rhoai-users-groups-access`, `rhoai-project-workflows`, `rhoai-model-deployment`, `rhoai-maas-governance`, `rhoai-distributed-inference-llmd`, `rhoai-model-catalog-sources`, `rhoai-gen-ai-playground`, `rhoai-model-registry`, `rhoai-ai-pipelines`, `rhoai-mlflow`, `rhoai-evaluation`, `rhoai-guardrails-safety` |
 | OpenShift Platform | `ocp-*` | `ocp-authentication-identity-providers`, `ocp-gitops-operator`, `ocp-image-registry-and-mirroring`, `ocp-ingress-gateway-routes`, `ocp-machine-management`, `ocp-observability`, `ocp-web-console` |
 | OpenShift Dev Spaces | `ocp-devspaces-*` | `ocp-devspaces-admin`, `ocp-devspaces-user-guide` |
@@ -91,4 +91,3 @@ Skills live in `.agents/skills/<name>/SKILL.md`. If your tool does not list them
 | Developer Hub | `rhdh-*` | `rhdh-about`, `rhdh-getting-started-navigate`, `rhdh-install-ocp`, `rhdh-upgrade`, `rhdh-configure`, `rhdh-customize`, `rhdh-authentication`, `rhdh-authorization`, `rhdh-git-integration`, `rhdh-techdocs`, `rhdh-develop`, `rhdh-telemetry`, `rhdh-dynamic-plugins-install`, `rhdh-dynamic-plugins-configure` |
 | Hermes Agent | `hermes-*` | `hermes-kanban` |
 | Agent Skills Standard | `agentskills-*` | `agentskills-authoring` |
-| Assets & Miscellaneous |  | `red-hat-quick-deck` |

@@ -1208,7 +1208,7 @@ products:
             source_type: repo_specific
             status: active
             skill: rhoai-troubleshoot
-            reviewed: { version: "3.5", date: 2026-10-15, note: "links only book landing pages (release_notes, installing_and_uninstalling_openshift_ai_self-managed, deploying_models, govern_llm_access_with_models-as-a-service, working_with_ai_pipelines); references/diagnostic-commands.md and diagnostic-patterns.md are repo-owned and were refreshed (3.3/4.20 text, stale dependency-operator table, Service Mesh manual-approval claim and the force-sync patch removed; patterns now index docs/TROUBLESHOOTING.md anchors)" }
+            reviewed: { version: "3.5", date: 2026-12-02, note: "links the release notes landing page only; the symptom index is docs/TROUBLESHOOTING.md. The two reference files were folded into the skill" }
 
   ocp:
     name: Red Hat OpenShift Container Platform
