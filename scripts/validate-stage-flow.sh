@@ -40,7 +40,7 @@ for dir in stages/*/; do
     while IFS= read -r extra; do
         fail "stages/$name/$extra: only deploy.sh and validate.sh sit at a stage's top level; put a stage action in a task subfolder"
     done < <(find "$dir" -maxdepth 1 -type f \( -name '*.sh' -o -name '*.py' \) ! -name deploy.sh ! -name validate.sh -exec basename {} \;)
-    # Stage actions live as task scripts in a named subfolder that documents them (.agents/rules/scripts.md).
+    # Stage actions live as task scripts in a named subfolder that documents them (stages/AGENTS.md).
     while IFS= read -r task; do
         [[ -f "$task/README.md" ]] || fail "${task%/}: a task-script folder needs a README.md"
     done < <(find "$dir" -mindepth 2 -maxdepth 2 -type f -name '*.sh' ! -path '*/scaffold-repo/*' -exec dirname {} \; | sort -u)
@@ -73,7 +73,7 @@ for file in gitops/applications/*; do
         fail "$file: name = file name with stage prefix, stage label $id, project rhoai-demo, source.path $path, destination openshift-gitops"
     grep -qx "$name" <<<"$names" && fail "$file: duplicate Application name"
     names+="$name"$'\n'
-    # Each component documents why, what, how and its alignment with official guidance (.agents/rules/gitops.md).
+    # Each component documents why, what, how and its alignment with official guidance (gitops/AGENTS.md).
     jq -e -n --argjson want "$READMES" --argjson got "$(grep -xE '## (Why|What|How|Validation|Alignment with official guidance|References)' \
         "$path/README.md" 2>/dev/null | jq -R . | jq -s -c .)" '$got == $want' >/dev/null ||
         fail "$path/README.md must exist with the headings $(jq -r 'join(", ")' <<<"$READMES") in that order"
@@ -135,7 +135,7 @@ for kustomization in gitops/stages/*/*/kustomization.yaml; do
 done
 
 log_step "Stage scripts"
-# Applications are applied, synced and waited for by scripts/stage-apps.sh (.agents/rules/gitops.md), never by the
+# Applications are applied, synced and waited for by scripts/stage-apps.sh (gitops/AGENTS.md), never by the
 # argocd CLI, whose core mode depends on the kube-context namespace and the client version.
 if git grep -n -E '(^|[^A-Za-z_./-])argocd +(--core|app +(sync|wait|set|create))' -- 'stages/*/deploy.sh' 'stages/*/validate.sh' 'stages/*/*/*.sh' 'scripts/*.sh'; then
     fail "a stage script calls the argocd CLI; use scripts/stage-apps.sh apply/sync/wait"

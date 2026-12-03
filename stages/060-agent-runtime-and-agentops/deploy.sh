@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stage 060: the five component Applications, each deployed by this script tracking GIT_REPO_BRANCH (default main) after
-# its own read-only preflight (060 components sync manually by design, .agents/rules/gitops.md):
+# its own read-only preflight (060 components sync manually by design, gitops/AGENTS.md):
 #   060-openshell-identity  Keycloak realm import, then the OpenShift broker, clients and the two curated personas
 #   060-openshell-runtime   the agent sandbox operator and OpenShell gateway, its retained key and issuer, the
 #                           startup barrier, and the ai-agents workspace with ai-admin as its administrator

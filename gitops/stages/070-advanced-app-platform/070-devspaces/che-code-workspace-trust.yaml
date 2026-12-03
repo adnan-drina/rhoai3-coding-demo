@@ -15,7 +15,7 @@
 # mount-on-start: applying or changing these never restarts a running
 # workspace; a workspace picks them up at its next start. The demo runs a
 # relaxed security posture and these namespaces start only platform-owned
-# GitLab sources (.agents/rules/env.md, CheCluster allowedSources).
+# GitLab sources (root AGENTS.md "Security posture", CheCluster allowedSources).
 ---
 apiVersion: v1
 kind: ConfigMap
