@@ -159,6 +159,8 @@ class InventoryTest(unittest.TestCase):
         self.write(".agents/skills/wrong-folder/SKILL.md",
                    skill("other-name", body="| Channel `stable-3.5`, minimum `3.5.0` |\n"))
         (self.root / ".agents/skills/empty").mkdir(parents=True)
+        (self.root / ".claude").mkdir()
+        (self.root / ".claude/skills").symlink_to("../.agents/skills")
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -222,7 +224,7 @@ class InventoryTest(unittest.TestCase):
 
 
 class BudgetTest(unittest.TestCase):
-    """Size budgets, run references, machine paths, version copies and hook parity."""
+    """Size budgets, run references, machine paths, version copies, hook parity and the skills link."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -233,6 +235,8 @@ class BudgetTest(unittest.TestCase):
                                 "| Project | `project-*` | `project-one`, `project-two` |\n")
         self.write(".agents/skills/project-one/SKILL.md", skill("project-one", description="Use when one."))
         self.write(".agents/skills/project-two/SKILL.md", skill("project-two", description="Use when two."))
+        (self.root / ".claude").mkdir()
+        (self.root / ".claude/skills").symlink_to("../.agents/skills")
 
     def tearDown(self):
         for key, value in self.saved.items():
@@ -318,6 +322,19 @@ class BudgetTest(unittest.TestCase):
         self.assertEqual(self.findings("HOOK-PARITY"), [])  # lint.sh does not block: one tool is enough
         self.write(".codex/hooks.json", "[]")
         self.assertIn((".codex/hooks.json", "not a JSON object with a hooks mapping"), self.findings("HOOK-PARITY"))
+
+    def test_skills_link(self):
+        link = self.root / ".claude/skills"
+        self.assertEqual(self.findings("SKILLS-LINK"), [])
+        self.assertNotIn("SKILLS-LINK", inv.REPORT_ONLY)
+        link.unlink()
+        link.mkdir()  # a copied folder is not the shared catalogue
+        self.assertEqual([w for w, _ in self.findings("SKILLS-LINK")], [".claude/skills"])
+        link.rmdir()
+        self.assertIn("not a symbolic link", self.findings("SKILLS-LINK")[0][1])
+        self.write("docs/x.md", "x\n")
+        link.symlink_to("../docs")
+        self.assertEqual(self.findings("SKILLS-LINK"), [(".claude/skills", "links to ../docs, not to ../.agents/skills")])
 
 
 if __name__ == "__main__":

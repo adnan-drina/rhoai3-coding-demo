@@ -26,6 +26,7 @@ The guard reads `.env` from the checkout, or from the main checkout when the ses
 Each tool directory tracks wiring only. Everything else in it is gitignored and local.
 
 - `.claude/settings.json` holds the Claude Code hook wiring. VS Code Copilot reads the same hooks (a Preview feature).
+- `.claude/skills` is a link to `.agents/skills`, because Claude Code scans no other project folder for skills. `python3 .agents/tools/skill-inventory.py` fails with `SKILLS-LINK` when the link is missing.
 - `.codex/hooks.json` holds the Codex hook wiring. Codex runs a project hook only after you review and trust it once.
 - `.cursor/` holds `hooks.json` (event wiring), `mcp.json` (shared MCP servers) and `agents/*.md` (thin subagent stubs that point to shared skills).
 - `.mcp.json` (repo root) is the Claude Code project MCP config; it lists the same secret-free servers as `.cursor/mcp.json`.

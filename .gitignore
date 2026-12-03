@@ -29,9 +29,11 @@ Thumbs.db
 # Tool-specific agent config (local runtime preferences, not project governance)
 # Shared skills, hooks and checkers live in .agents/ and are tracked in git.
 # Tool directories track only thin bridges that wire .agents/: .claude/settings.json (hooks),
-# .codex/hooks.json, and in .cursor/ hooks.json, mcp.json and agents/*.md. Everything else is local.
+# .claude/skills (a link to .agents/skills), .codex/hooks.json, and in .cursor/ hooks.json, mcp.json
+# and agents/*.md. Everything else is local.
 .claude/*
 !.claude/settings.json
+!.claude/skills
 .codex/*
 !.codex/hooks.json
 .cursor/.DS_Store

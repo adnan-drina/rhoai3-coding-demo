@@ -37,6 +37,8 @@ files under gitops/ and stages/, and the hook wiring files, and reports:
   VERSION-COPY    a product version in root AGENTS.md or a skill description
   HOOK-PARITY     a hook script wired on a blocking event in one tool's
                   wiring file and missing from another's
+  SKILLS-LINK     .claude/skills is not a symbolic link to .agents/skills
+                  (Claude Code scans .claude/skills only)
 
 The budgets come from the maintain-rules-and-skills skill. LOCAL-PATH and
 VERSION-COPY are report-only until the harness refactor has cleared the
@@ -56,6 +58,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -63,6 +66,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS = Path(".agents/skills")
 RULES = Path(".agents/rules")
+CLAUDE_SKILLS = Path(".claude/skills")
 AGENTS = Path("AGENTS.md")
 REPORT_ONLY = {"ORPHAN", "COPIED-MIN",
                # Until the harness refactor has cleared the existing findings:
@@ -186,6 +190,16 @@ def hook_parity(root: Path) -> list[tuple[str, str]]:
             if script not in scripts:
                 out.append((rel, f"{script} blocks in {first} but is not wired here"))
     return out
+
+
+def skills_link(root: Path) -> list[tuple[str, str]]:
+    """(path, message) when .claude/skills is not a symbolic link to .agents/skills."""
+    link = root / CLAUDE_SKILLS
+    if not link.is_symlink():
+        return [(str(CLAUDE_SKILLS), f"not a symbolic link: link it to ../{SKILLS}, Claude Code scans no other skills folder")]
+    if link.resolve() != (root / SKILLS).resolve():
+        return [(str(CLAUDE_SKILLS), f"links to {os.readlink(link)}, not to ../{SKILLS}")]
+    return []
 
 
 def policy_minimums(lib_text: str) -> dict[str, str]:
@@ -445,6 +459,8 @@ class Inventory:
                     self.add("LOCAL-PATH", str(path.relative_to(self.root)), m.group(0))
         for where, message in hook_parity(self.root):
             self.add("HOOK-PARITY", where, message)
+        for where, message in skills_link(self.root):
+            self.add("SKILLS-LINK", where, message)
 
         if (self.root / RULES).exists():
             self.add("RULE-GHOST", str(RULES), "no tool loads a rules directory: use a scoped AGENTS.md")
