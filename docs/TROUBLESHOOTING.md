@@ -363,6 +363,7 @@ oc describe machineset <gpu-machineset> -n openshift-machine-api
 - Wait if machines are still provisioning.
 - Check cloud quota and instance availability.
 - Inspect Machine API events.
+- GPU Machines that stay `Stopped` after a cloud shutdown and start do not recover (observed on the cluster, not re-checked from Git). Run `stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 0`, delete the stopped Machines, then run `deploy.sh --gpus N` again: new Machines are provisioned and take their labels and taint from the MachineSet template. Park the pools before a planned shutdown.
 - Re-run `./stages/020-gpu-infrastructure-private-ai/validate.sh`.
 
 ## GPU Metrics Empty After A GPU Operator Update (DCGM Names Renamed)
@@ -3170,6 +3171,22 @@ The Stage 050 candidate `InferenceService` uses `deploymentStrategy: Recreate` a
 ```
 
 Applications track `GIT_REPO_BRANCH`; move a stage to another branch or tag with its `deploy.sh --revision`. For a one-off change of a single Application, `oc patch` its `spec.source.targetRevision` (and `spec.ignoreDifferences` when needed), not re-apply the whole object; the next stage `deploy.sh` sets it back. When an explicit operation is needed, pass the Application's options with it: `{"operation":{"sync":{"revision":"<branch>","syncOptions":["RespectIgnoreDifferences=true","ServerSideDiff=true", ...]}}}`, or use `argocd --core app sync`.
+
+## Namespaces Lose Their openshift.io/sa.scc Annotations After An Ignore Rule Is Removed
+
+**Affected stage:** Stage 070 namespaces (any Application whose `ignoreDifferences` rule is removed)
+
+**Symptom:** After a change that drops an `ignoreDifferences` rule from an Application, the objects it owns lose labels or annotations that no manifest declares. On 2026-10-14 the Stage 070 namespaces lost OpenShift's `openshift.io/sa.scc.*` allocations this way, when the rule on the Namespace annotations was dropped (commit `f0c46282`).
+
+**Likely cause:** With `RespectIgnoreDifferences=true`, Argo CD records the ignored live values in `kubectl.kubernetes.io/last-applied-configuration` as if it had applied them. The first apply without the rule deletes every recorded key that the manifest does not declare, including keys that another controller owns.
+
+**Diagnose:** Before the change, compare the labels and annotations in each object's last-applied configuration with the new manifest:
+
+```bash
+oc get namespace <name> -o json | jq '.metadata.annotations["kubectl.kubernetes.io/last-applied-configuration"] | fromjson | .metadata | {labels, annotations}'
+```
+
+**Recover:** On 2026-10-14 the allocations were reallocated and restored by hand; Git records no procedure for it. Prevent the loss: keep the rule, or declare the keys the manifest must keep, before the first apply without it (`gitops/AGENTS.md`, "Changes that delete or re-key objects"). Never ignore all of `/metadata/annotations` or `/metadata/labels`.
 
 ## A Listener Or List Entry Removed From Git Stays On The Live Resource
 
