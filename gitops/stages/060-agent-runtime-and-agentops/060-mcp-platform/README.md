@@ -9,8 +9,8 @@ API to run the OpenShift MCP servers.
 |---|---|
 | Argo CD Application | `060-mcp-platform` ([manifest](../../../applications/060-mcp-platform.yaml)) |
 | Deployed by | [`stages/060-agent-runtime-and-agentops/deploy.sh --component 060-mcp-platform [--revision REF]`](../../../../stages/060-agent-runtime-and-agentops/deploy.sh --component 060-mcp-platform) (own deploy script) |
-| Validated by | [`stages/060-agent-runtime-and-agentops/validate.sh --component 060-mcp-platform`](../../../../stages/060-agent-runtime-and-agentops/validate.sh --component 060-mcp-platform) (Application at its pinned revision; DSC component `Managed`; `MCPLifecycleOperatorReady`; component CR owned by the DSC and Ready; one operator Deployment owned by the component, ready, running the image in `operator-source.json`; CRD `mcpservers.mcp.x-k8s.io` established and serving `v1alpha1`) |
-| Sync | Manual (documented exception in `gitops/AGENTS.md`). The script pins it to the selected published SHA and starts a hook-strategy sync through `scripts/stage-apps.sh`. Sync option `RespectIgnoreDifferences=true`. |
+| Validated by | [`stages/060-agent-runtime-and-agentops/validate.sh --component 060-mcp-platform`](../../../../stages/060-agent-runtime-and-agentops/validate.sh --component 060-mcp-platform) (Application at the tracked ref; DSC component `Managed`; `MCPLifecycleOperatorReady`; component CR owned by the DSC and Ready; one operator Deployment owned by the component, ready, running the image in `operator-source.json`; CRD `mcpservers.mcp.x-k8s.io` established and serving `v1alpha1`) |
+| Sync | Manual (documented exception in `gitops/AGENTS.md`). The script sets `targetRevision` to the selected ref (the branch `GIT_REPO_BRANCH`, or the `--revision` ref) and starts a hook-strategy sync through `scripts/stage-apps.sh`. Sync option `RespectIgnoreDifferences=true`. |
 | Depends on | `010-rhoai-platform`: owns DSC `default-dsc` and delegates `/spec/components/mcplifecycleoperator` through `ignoreDifferences`; dashboard flag `mcpCatalog` must already be `true`, set by the Stage 030 model-discovery hook (the deploy script refuses otherwise). |
 | Used by | `060-agent-tools` (`MCPServer` resources in `mcp-servers`); the dashboard MCP Catalog deploy action. |
 
@@ -47,8 +47,8 @@ Objects not in Git, created by the RHOAI operator: the `MCPLifecycleOperator` co
 - **Delegation.** Stage 010 writes `mcplifecycleoperator: Removed` in Git and lists the field in its
   `ignoreDifferences`. This Job sets the live value to `Managed`. `stages/060-agent-runtime-and-agentops/deploy.sh --component 060-mcp-platform` asserts that the
   delegation exists (`stage_apps.delegated`) before it writes anything.
-- **Guards.** The script selects the reviewed commit (`stage-apps.sh select`: the stage source is clean and the
-  repository advertises the commit), refuses
+- **Guards.** The script selects the ref (`stage-apps.sh select`: the stage source in the checkout equals what the
+  repository serves for the ref), refuses
   a foreign or busy Application and foreign-owned prerequisite objects, and checks the RBAC rules match exactly.
 - **Hook lifecycle.** Only `BeforeHookCreation`, so the completed Job and its pod stay until the next sync [6].
 - **Dashboard flag.** `mcpCatalog` is required by the docs for the catalog deploy action [1]; it is set by the

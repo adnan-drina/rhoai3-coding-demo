@@ -9,7 +9,7 @@ agent tools.
 | | |
 |---|---|
 | Argo CD Application | `060-agent-tools` ([manifest](../../../applications/060-agent-tools.yaml)) |
-| Deployed by | [`stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-tools [--revision REF]`](../../../../stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-tools) (own deploy script). It runs the preflight, applies the Application pinned to the SHA, syncs it and waits; protocol qualification is a separate step. `--publish-studio` runs Stage 040 `stages/040-governed-models-as-a-service/deploy.sh`. |
+| Deployed by | [`stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-tools [--revision REF]`](../../../../stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-tools) (own deploy script). It runs the preflight, applies the Application at the selected ref, syncs it and waits; protocol qualification is a separate step. `--publish-studio` runs Stage 040 `stages/040-governed-models-as-a-service/deploy.sh`. |
 | Validated by | [`stages/060-agent-runtime-and-agentops/validate.sh`](../../../../stages/060-agent-runtime-and-agentops/validate.sh) `--component 060-agent-tools` (Application Synced at the expected revision; ownership of every customer object; hosting project metadata and `ai-admin` binding; per server: Route presence or absence, effective `config.toml` policy, image pin, `Ready` condition, operator-owned Deployment/Service/NetworkPolicy, ServiceAccount, running pod image digest). Protocol and caller isolation are not checked (the former Stage 040 qualifier `qualify-catalog-mcp.sh` is in git history at `82092e01`). |
 | Sync | Manual. Annotation `compare-options: ServerSideDiff=true`; sync option `RespectIgnoreDifferences=true` (no `ignoreDifferences` defined). The Application carries `sync-wave: "60"`, which has no effect because no parent Application manages it. |
 | Depends on | `060-mcp-platform` (MCPServer API and lifecycle operator). Namespaces `demo-sandbox`, `internal-models`, `external-models`, `models-as-a-service` for the read-only RoleBindings (Stages 030/040). |
@@ -114,7 +114,7 @@ ServiceAccount's permissions without a token. Keep its grants limited to non-sen
 - GitOps owns only the MCPServers and their customer configuration (ConfigMaps, ServiceAccounts, RBAC, Route). The
   lifecycle operator owns the workloads. Restart, scale and delete go through the MCPServer (UID-bound cleanup) [2].
 - `stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-tools` refuses unpublished source, runs the read-only `scripts/stage-apps.sh preflight` (never adopts an
-  existing Service without an MCPServer), then applies the Application at the exact SHA, syncs it and waits. Then run
+  existing Service without an MCPServer), then applies the Application at the selected ref, syncs it and waits. Then run
   the validator.
 - Registry: the RHOAI 3.5 catalog has no Register action next to Deploy, so `stages/060-agent-runtime-and-agentops/deploy.sh`
   registers both servers through the installed MLflow MCP registry API, in workspace `mcp-servers`: each entry and its

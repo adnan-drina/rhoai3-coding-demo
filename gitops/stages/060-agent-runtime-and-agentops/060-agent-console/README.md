@@ -8,8 +8,8 @@ deleted through the authenticated OpenShell CLI (`060-openshell-runtime`), never
 |---|---|
 | Argo CD Application | `060-agent-console` ([manifest](../../../applications/060-agent-console.yaml)) |
 | Deployed by | [`stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-console [--revision REF]`](../../../../stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-console) (own deploy script) |
-| Validated by | [`stages/060-agent-runtime-and-agentops/validate.sh --component 060-agent-console`](../../../../stages/060-agent-runtime-and-agentops/validate.sh --component 060-agent-console) (Application Synced and Healthy at its pinned revision; `agentOps` is `true`; `ai-admin` and `ai-developer` can get/list Sandboxes and Services in their own workspace, cannot create or delete Sandboxes there, and cannot list Sandboxes in the other workspace) |
-| Sync | Manual (documented exception in `gitops/AGENTS.md`). The script pins it to the selected published SHA and starts a hook-strategy sync through `scripts/stage-apps.sh`. Sync option `RespectIgnoreDifferences=true`. |
+| Validated by | [`stages/060-agent-runtime-and-agentops/validate.sh --component 060-agent-console`](../../../../stages/060-agent-runtime-and-agentops/validate.sh --component 060-agent-console) (Application Synced and Healthy at the tracked ref; `agentOps` is `true`; `ai-admin` and `ai-developer` can get/list Sandboxes and Services in their own workspace, cannot create or delete Sandboxes there, and cannot list Sandboxes in the other workspace) |
+| Sync | Manual (documented exception in `gitops/AGENTS.md`). The script sets `targetRevision` to the selected ref (the branch `GIT_REPO_BRANCH`, or the `--revision` ref) and starts a hook-strategy sync through `scripts/stage-apps.sh`. Sync option `RespectIgnoreDifferences=true`. |
 | Depends on | `060-openshell-runtime` Synced and Healthy, with the `sandboxes.agents.x-k8s.io` CRD established and namespaces `openshell-admin` and `openshell-developer` present. `010-rhoai-platform` delegating `/spec/dashboardConfig/agentOps` of `odh-dashboard-config`. |
 | Used by | Dashboard users `ai-admin` and `ai-developer` (AgentOps / agent deployments view). |
 
@@ -50,8 +50,8 @@ the `admin` binding for group `rhods-admins` in `060-openshell-runtime`; `ai-dev
 
 - **Delegation.** Stage 010 lists `/spec/dashboardConfig/agentOps` in its `ignoreDifferences`. `stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-console`
   checks this with `stage_apps.delegated` before any write.
-- **Guards.** The script selects the reviewed commit (`stage-apps.sh select`: the stage source is clean and the
-  repository advertises the commit), requires the runtime Application to be
+- **Guards.** The script selects the ref (`stage-apps.sh select`: the stage source in the checkout equals what the
+  repository serves for the ref), requires the runtime Application to be
   Healthy and Synced and the Sandbox CRD to be established, and refuses foreign-owned objects with the same names.
 - **Hook lifecycle.** `BeforeHookCreation` only, so the completed Job stays until the next sync [3].
 - **Least privilege.** Read verbs only, two resources, one user per namespace, bound by exact user name. Sandbox

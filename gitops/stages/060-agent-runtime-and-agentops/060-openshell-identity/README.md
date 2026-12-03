@@ -10,7 +10,7 @@ OpenShift identity broker and the enrolled personas are added afterwards by `sta
 | Argo CD Application | `060-openshell-identity` ([manifest](../../../applications/060-openshell-identity.yaml)) |
 | Deployed by | [`stages/060-agent-runtime-and-agentops/deploy.sh`](../../../../stages/060-agent-runtime-and-agentops/deploy.sh) (own deploy script, `demo.rhoai.io/deploy-script`); a full run then deploys `060-openshell-runtime` |
 | Validated by | No dedicated validator. `deploy.sh` waits for the import condition `Done`, and its identity setup step asserts the realm, clients, broker and personas. [`validate.sh`](../../../../stages/060-agent-runtime-and-agentops/validate.sh) reports the whole stage as pending (exit 2). |
-| Sync | Manual (documented exception in `gitops/AGENTS.md`). The script pins it to the selected published SHA and starts a hook-strategy sync through `scripts/stage-apps.sh`. Annotation `compare-options: ServerSideDiff=true`. Sync options `CreateNamespace=true`, `SkipDryRunOnMissingResource=true`, `RespectIgnoreDifferences=true` (and a `ServerSideDiff=true` entry, which Argo CD ignores as a sync option). |
+| Sync | Manual (documented exception in `gitops/AGENTS.md`). The script sets `targetRevision` to the selected ref (the branch `GIT_REPO_BRANCH`, or the `--revision` ref) and starts a hook-strategy sync through `scripts/stage-apps.sh`. Annotation `compare-options: ServerSideDiff=true`. Sync options `CreateNamespace=true`, `SkipDryRunOnMissingResource=true`, `RespectIgnoreDifferences=true` (and a `ServerSideDiff=true` entry, which Argo CD ignores as a sync option). |
 | Depends on | The `keycloak` Keycloak CR in namespace `keycloak` and its re-encrypt Route `keycloak` (not in this repository's Git; no Argo CD tracking). The Red Hat build of Keycloak operator 26.4. OpenShift Users `ai-admin` and `ai-developer` (cluster identity provider; Stage 010 adds them to the RHOAI groups). |
 | Used by | `060-openshell-runtime`: the runtime setup step of `stages/060-agent-runtime-and-agentops/deploy.sh` derives the issuer `https://<keycloak-host>/realms/openshell` and writes it to ConfigMap `openshell/openshell-identity`; the gateway reads it as `OPENSHELL_OIDC_ISSUER`. The OpenShell CLI logs in through client `openshell-cli`. |
 
@@ -51,7 +51,7 @@ Objects deliberately not in Git, created by [`stages/060-agent-runtime-and-agent
 
 - **Ordering.** `deploy.sh` checks that the published branch head equals the local revision and that the scoped
   files have no local diff, refuses a foreign or busy Application, runs its identity preflight and `scripts/stage-apps.sh preflight`, applies the
-  Application pinned to the SHA, syncs and waits, waits for `keycloakrealmimport/openshell-realm` condition `Done`,
+  Application at the selected ref, syncs and waits, waits for `keycloakrealmimport/openshell-realm` condition `Done`,
   then runs its identity setup step and, in a full run, deploys `060-openshell-runtime`.
 - **Pre-linked enrollment only.** The first-login flow denies every broker login that is not already linked. Keycloak's
   default first-login flow creates a user automatically [2]; replacing it with a deny step means only the two users

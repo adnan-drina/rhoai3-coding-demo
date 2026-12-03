@@ -10,8 +10,8 @@ through the OpenShell CLI, from a laptop through the gateway Route; the AgentOps
 |---|---|
 | Argo CD Application | `060-openshell-runtime` ([manifest](../../../applications/060-openshell-runtime.yaml)) |
 | Deployed by | [`stages/060-agent-runtime-and-agentops/deploy.sh`](../../../../stages/060-agent-runtime-and-agentops/deploy.sh) `--component 060-openshell-runtime` (also part of a full `deploy.sh` run) |
-| Validated by | No component validator. `deploy.sh --component 060-openshell-runtime` gates on its runtime setup step, `check_operator_policy` and `stage-apps.sh wait` (Synced and Healthy at the SHA). Opt-in qualification: [`sandboxes/qualify.sh`](../../../../stages/060-agent-runtime-and-agentops/sandboxes/README.md) (`host`, `inference`, `opencode`, `hermes`, `client`). [`validate.sh`](../../../../stages/060-agent-runtime-and-agentops/validate.sh) reports the stage as pending (exit 2). |
-| Sync | Manual (documented exception in `gitops/AGENTS.md`). The script pins it to the selected published SHA and starts a hook-strategy sync through `scripts/stage-apps.sh`. Annotation `compare-options: ServerSideDiff=true`. Sync option `RespectIgnoreDifferences=true`; `ignoreDifferences` on `/data` of three runtime-owned objects. |
+| Validated by | No component validator. `deploy.sh --component 060-openshell-runtime` gates on its runtime setup step, `check_operator_policy` and `stage-apps.sh wait` (Synced and Healthy at the selected ref). Opt-in qualification: [`sandboxes/qualify.sh`](../../../../stages/060-agent-runtime-and-agentops/sandboxes/README.md) (`host`, `inference`, `opencode`, `hermes`, `client`). [`validate.sh`](../../../../stages/060-agent-runtime-and-agentops/validate.sh) reports the stage as pending (exit 2). |
+| Sync | Manual (documented exception in `gitops/AGENTS.md`). The script sets `targetRevision` to the selected ref (the branch `GIT_REPO_BRANCH`, or the `--revision` ref) and starts a hook-strategy sync through `scripts/stage-apps.sh`. Annotation `compare-options: ServerSideDiff=true`. Sync option `RespectIgnoreDifferences=true`; `ignoreDifferences` on `/data` of three runtime-owned objects. |
 | Depends on | `060-openshell-identity` (realm `openshell` must exist for the issuer check). Stage 040 MaaS (`MaaSSubscription` API, model `internal-models/qwen3-8-27b`). Stage 050 MLflow (`mlflow.kubeflow.org` authorization). Group `rhods-admins` (Stage 010). The `redhat-operators` catalog with package `agent-sandbox-operator`. |
 | Used by | `060-agent-console` (needs this Application Healthy and the Sandbox CRD). OpenCode and Hermes sandboxes in `ai-agents` and the developer's OpenCode sandbox in `openshell-developer`, created through the gateway by [`sandboxes/create.sh`](../../../../stages/060-agent-runtime-and-agentops/sandboxes/README.md), and the 2026-10 trace clients (MLflow experiment `agent-runtime-traces`). |
 
@@ -134,7 +134,7 @@ a cluster that has it: `oc delete imagestream opencode-runtime -n openshell`.
   contracts 18. Hooks run in the Sync phase in wave order [13].
 - **The startup gate.** The gateway Pod needs the issuer, the KEK and a ready Sandbox API, and none of these can be in
   Git. `deploy.sh --component 060-openshell-runtime` therefore starts the sync and works alongside it:
-  1. applies the Application pinned to the published SHA and starts the sync;
+  1. applies the Application at the selected ref and starts the sync;
   2. waits for the three placeholders, then runs the prepare part of its runtime setup, which writes `issuer` (derived
      from the `keycloak` Route and checked against the realm's OIDC discovery) and a 32-byte KEK. It reuses an existing
      KEK and refuses to create a new one while a gateway claim exists, because the KEK encrypts the stored credentials;
@@ -174,7 +174,7 @@ a cluster that has it: `oc delete imagestream opencode-runtime -n openshell`.
 ## Validation
 
 There is no read-only validator for this component; `validate.sh` deliberately reports the stage as pending.
-`deploy.sh --component 060-openshell-runtime` ends with `stage-apps.sh wait` (Synced and Healthy at the SHA) and then checks the `ai-agents`
+`deploy.sh --component 060-openshell-runtime` ends with `stage-apps.sh wait` (Synced and Healthy at the selected ref) and then checks the `ai-agents`
 workspace and its `ai-admin` membership. By hand:
 
 ```bash
