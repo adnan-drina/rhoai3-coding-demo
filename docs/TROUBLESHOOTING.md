@@ -898,6 +898,28 @@ oc logs -n demo-sandbox <failing-pod> --previous | grep -A3 'already exists with
 
 A request sent directly to the pod returns `401` from the model: the dashboard supplies the MaaS key per request. Check chat from the playground.
 
+## Gen AI Playground Rollout Stuck On A Multi-Attach Error
+
+**Affected stage:** Stage 040
+
+**Symptom:** after an OpenShift AI update (the `rhods-operator` Subscription approves z-streams automatically) or another change to the playground's pod template, a new `lsd-genai-playground` pod stays `ContainerCreating` while the previous pod keeps serving. Its events show `FailedAttachVolume` with `Multi-Attach error` for the volume of `genai-playground-state`.
+
+**Likely cause:** the OGX operator rolls out the playground Deployment with `RollingUpdate`, and the retained PVC is ReadWriteOnce. A new pod scheduled on another node cannot attach the volume, and the Deployment keeps the old pod until the new one is ready. Deleting only the old pod does not help: its ReplicaSet recreates it, and the replacement can take the volume first.
+
+**Diagnose:**
+
+```bash
+oc get pods -n demo-sandbox -o wide | grep lsd-genai-playground
+oc get events -n demo-sandbox --field-selector reason=FailedAttachVolume
+```
+
+**Recover:** scale the Deployment to zero. The OGX operator sets it back to one replica within seconds, and once both pods are gone only the new revision starts. The playground is down for about a minute; the state on the PVC is kept.
+
+```bash
+oc scale deploy lsd-genai-playground -n demo-sandbox --replicas=0
+oc get deploy lsd-genai-playground -n demo-sandbox -o jsonpath='{.status.updatedReplicas}/{.status.availableReplicas}{"\n"}'
+```
+
 ## Gen AI Playground Lists A Model Twice
 
 **Affected stage:** Stage 040
