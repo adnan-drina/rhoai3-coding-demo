@@ -65,9 +65,9 @@ spec:
         - name: SUBSCRIPTION
           value: rhdh
         - name: EXPECTED_CSV
-          value: rhdh-operator.v1.10.7
+          value: rhdh-operator.v1.10.8
         - name: ALLOWED_CSVS
-          value: rhdh-operator.v1.10.7
+          value: rhdh-operator.v1.10.8
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:

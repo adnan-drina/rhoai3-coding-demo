@@ -1550,7 +1550,7 @@ products:
     skill_prefix: mta-
     docs_slug: migration_toolkit_for_applications
     docs_version: "8.3"
-    # MCP verification 2026-11-10: 8 skills; 8.3 settings table lists rwo_storage_class; release notes cover 8.3.0 only (repo pin 8.3.3). Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
+    # MCP verification 2026-11-10: 8 skills; 8.3 settings table lists rwo_storage_class; release notes cover 8.3.0 only (repo pin 8.3.4). Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
     pin:
       file: gitops/stages/070-advanced-app-platform/070-mta/mta-operator/subscription.yaml
@@ -1565,7 +1565,7 @@ products:
             skill: mta-install
             sections:
               - mta-8-3_release-notes
-            reviewed: { version: "8.3", date: 2026-10-15, note: "the book describes 8.3.0 only; the repo pins operator 8.3.3" }
+            reviewed: { version: "8.3", date: 2026-10-15, note: "the book describes 8.3.0 only; the repo pins operator 8.3.4" }
       install:
         description: Operator installation, Tackle CR, CLI zip install, disconnected install.
         routes:
