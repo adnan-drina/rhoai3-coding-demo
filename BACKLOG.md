@@ -452,6 +452,17 @@ Compatibility objectives (`loop.compatibility_objectives: v1`) and plan semantic
 - [ ] Confirm whether `ExternalModel` and external inference through the same MaaS subscription are supported enough to drop any remaining upstream coexistence assumption.
 - [ ] `qwen3-8-27b` (RedHatAI NVFP4, and the prepared FP8) is local compatibility, not a Red Hat validated-model-matrix row; the RTX PRO 6000 appears in Red Hat AI 3.5 supported accelerators but in no quantization table. Do not relabel a passing local inference test as validation.
 
+## RHOAI 3.6 upgrade (prepared 2026-12-21)
+
+RHOAI 3.6 is GA; the platform runs `stable-3.5` (Git baseline tag `rhoai-3.5-stable`). The preparation branch pins the DataScienceCluster v2 API in every hook and script, keeps the IPP dataplane, and restarts Connectivity Link on `MissingDependency`. The channel change itself is a separate change made in the upgrade window.
+
+- [ ] Pre-flight on the live cluster: `rhai-cli lint --target-version 3.6.0`, the 3.6 channel name in the `rhods-operator` package manifest, and the RHCL 1.5 channel and the Authorino, Limitador and DNS operator versions it brings (the 3.6 MaaS prerequisites recommend RHCL 1.5.1; RHCL 1.5 runs the Limitador operator in the RHCL namespace).
+- [ ] Upgrade window: a known 3.5 to 3.6 issue can set AI Hub, the dashboard and Feature Store to `Removed`. Scale `deployment/rhods-operator` in `redhat-ods-operator` to 0 and stop automated sync on `010-rhoai-platform` before approving the new channel, then check `aiHub` and `dashboard.standard` are `Managed`.
+- [ ] After the upgrade: move `datasciencecluster.yaml`, the `010-rhoai-platform` `ignoreDifferences` paths, the hook patches and the validators to the v3 field names (`modelregistry` becomes `aiHub`, `dashboard` becomes `dashboard.standard`, `kserve.modelsAsService` becomes `aigateway.modelsAsAService`), then drop the `.v2.` resource pins.
+- [ ] **Security finding (3.6 known issue):** token rate limits are not enforced on `/v1/messages` and `/v1/responses`. MaaS models here are published on `/v1/chat/completions`; do not publish a model on either path while the issue is open.
+- [ ] Remap the 397 links at RHOAI 3.5 to the 3.6 topic pages (`check-doc-links.py --upgrade rhoai --to 3.6`); 3.6 has no `html-single` books.
+- [ ] Recheck on 3.6: the playground guardrail adapter (3.6 accepts inline guardrail configs again), the garak-kfp dashboard model authentication, EvalHub with the MLflow route CA, and the MCP Lifecycle Operator network policy for each MCPServer.
+
 ## Workarounds still required
 
 A workaround entry says what the workaround does, why it is needed, which files hold it and the condition that removes it. A comment in the implementing code names its entry. When a workaround goes, remove the entry and put the date and the validating evidence in the commit message.
@@ -471,6 +482,8 @@ A workaround entry says what the workaround does, why it is needed, which files 
 - [ ] **Perses demo dashboard RBAC, Prometheus API gate, and MaaS tab labels.** Revert when the product opens the real Perses namespace and discovers the Cluster, Models and Usage tabs without demo labels.
 - [ ] **`models-as-a-service` namespace** for `MaaSAuthPolicy` and `MaaSSubscription` until the operator-owned layout is confirmed.
 - [ ] **Dashboard Route** via the `rh-ai.*` hostname through `data-science-gateway`.
+- [ ] **MaaS tenant pinned to the IPP dataplane** (2026-12-21, `040-maas-platform/jobs/enable-maas-job.yaml`). RHOAI 3.6 moves each tenant from IPP to Praxis ExtProc, which has no plugin for the Stage 040 external-metering profile (`040-showback-demo/metering/profile.yaml`); the hook sets `maas.opendatahub.io/payload-processing-type: ipp` on `default-tenant`. Remove it once showback metering runs on Praxis or on the 3.6 Loki usage logs.
+- [ ] **Connectivity Link restart on `MissingDependency`** (2026-12-21, `kuadrant_dependencies` in `stages/040-governed-models-as-a-service/deploy.sh`). An RHCL operator that starts before its dependencies never enforces the MaaS policies, and requests without a key get HTTP 200 (RHOAI 3.6 known issue on RHCL 1.4.3 and 1.5.0). Remove when an RHCL release re-checks its dependencies.
 - [ ] **ExternalModel credential Secret label** `inference.llm-d.ai/ipp-managed=true` (formerly `inference.networking.k8s.io/bbr-managed=true`).
 - [ ] **Community Grafana CRDs** may remain after the custom Grafana stack was removed. They are not active MaaS architecture unless Grafana custom resources reappear.
 - [x] **Stage 010 monitoring transport cleanup.** Retired the COO 1.4 compatibility approval overlay, service-CA copy Job and Perses backend ingress workaround after native COO 1.5.3 installation, current Monitoring readiness, real metrics queries, native Perses backend queries and exact trace retrieval passed on RHOAI 3.5.1. Persona-dependent dashboard RBAC remains pending actual UI/access evidence.

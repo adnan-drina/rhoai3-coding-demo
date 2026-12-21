@@ -2033,6 +2033,22 @@ oc annotate application 060-mcp-context-integrations -n openshift-gitops \
 ./stages/060-mcp-context-integrations/validate.sh
 ```
 
+## Model requests without a key return 200 (Kuadrant MissingDependency)
+
+**Affected stage:** Stage 040. Every MaaS model endpoint is served without authentication or rate limits.
+
+**Symptom:** `validate.sh` fails "Kuadrant Ready" and the request without a key gets HTTP 200. `oc get kuadrant kuadrant -n kuadrant-system` shows `Ready=False` with reason `MissingDependency`, although Authorino, Limitador and the gateway are running. The generated `AuthPolicy` and `TokenRateLimitPolicy` objects report `Accepted=False`; `MaaSSubscription` and `MaaSAuthPolicy` report `Degraded`.
+
+**Cause:** the Connectivity Link operator started before one of its dependencies (Authorino or Limitador CRDs, or the Gateway API provider) and checks them only at startup. The RHOAI 3.6 release notes list it as a known issue on RHCL 1.4.3 and 1.5.0; it is common on a fresh install. The condition never clears on its own. Stage 040 `deploy.sh` restarts the operator once when it sees the reason.
+
+**Recover:** restart the operator pod. The `app=kuadrant` selector spares the Limitador operator, which shares the `control-plane` label in RHCL 1.5.
+
+```bash
+oc delete pod -n openshift-operators -l app=kuadrant,control-plane=controller-manager
+oc wait kuadrant/kuadrant -n kuadrant-system --for=condition=Ready --timeout=120s
+./stages/040-governed-models-as-a-service/validate.sh
+```
+
 ## Kuadrant operator controller restarts until probes time out
 
 > **Historical (RHCL 1.3 era).** The demo now runs RHCL 1.4.x from the `stable-1.4` channel (qualified minimum 1.4.4), and the resource override is in Git: the `rhcl-operator` Subscription in `040-maas-operators` sets `spec.config.resources` (requests 500m CPU and 512Mi, limits 2 CPU and 1Gi) and `AUTH_SERVICE_TIMEOUT=10s`. No job writes a CSV override. Do not run the `rhcl-operator.v1.3.5` CSV patch below on the current platform, and disregard its last sentence about RHCL 1.4. The symptom has not been re-checked on a 1.4 cluster.
