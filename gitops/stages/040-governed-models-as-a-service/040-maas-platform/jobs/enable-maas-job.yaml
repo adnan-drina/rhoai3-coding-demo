@@ -68,7 +68,9 @@ spec:
           IFS='|' read -r uid rv deleting tracking owners owner_api owner_kind owner_name owner_uid <<< "$tenant"
           [[ "$uid" =~ ^[a-f0-9-]{36}$ && "$rv" =~ ^[0-9]+$ && "$deleting" == '<no value>' && "$tracking" == '<no value>' && "$owners" == 1 && "$owner_api" == maas.opendatahub.io/v1alpha1 && "$owner_kind" == Config && "$owner_name" == default && "$owner_uid" == "$config_uid" ]] || { echo 'ERROR: unexpected native MaaS tenant ownership or lifecycle' >&2;exit 1; }
           # UID is immutable; resourceVersion rejects concurrent replacement/configuration updates.
-          oc --request-timeout=10s patch maastenantconfigs.maas.opendatahub.io default-tenant -n models-as-a-service --type=merge -p "{\"metadata\":{\"uid\":\"$uid\",\"resourceVersion\":\"$rv\"},\"spec\":{\"telemetry\":{\"enabled\":true,\"metrics\":{\"captureOrganization\":true,\"captureUser\":true,\"captureGroup\":false,\"captureModelUsage\":true}}}}" >/dev/null
+          # payload-processing-type=ipp keeps the legacy IPP dataplane that runs the Stage 040 metering profile.
+          # RHOAI 3.6 otherwise moves the tenant to Praxis ExtProc, which has no metering plugin; 3.5 ignores it.
+          oc --request-timeout=10s patch maastenantconfigs.maas.opendatahub.io default-tenant -n models-as-a-service --type=merge -p "{\"metadata\":{\"uid\":\"$uid\",\"resourceVersion\":\"$rv\",\"annotations\":{\"maas.opendatahub.io/payload-processing-type\":\"ipp\"}},\"spec\":{\"telemetry\":{\"enabled\":true,\"metrics\":{\"captureOrganization\":true,\"captureUser\":true,\"captureGroup\":false,\"captureModelUsage\":true}}}}" >/dev/null
           echo 'PASS Native MaaS attributed telemetry configured; usage samples require separately verified requests.'
           echo 'PASS Current native AIGateway and OGX controllers; project playground and functional inference remain separate.'
     metadata:
