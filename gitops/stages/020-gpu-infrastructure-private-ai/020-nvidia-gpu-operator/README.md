@@ -2,18 +2,18 @@
 
 This Application installs the certified NVIDIA GPU Operator and its `ClusterPolicy`. The operator installs the
 driver, container toolkit, device plugin, GPU Feature Discovery and DCGM exporter on every GPU node, so each GPU
-shows up as one schedulable `nvidia.com/gpu` unit. The Application also publishes the NVIDIA DCGM dashboard and the
-NVIDIA GPU console plugin in the OpenShift console and lets OpenShift AI administrators query GPU metrics. Model serving in Stages 030 to 050
-consumes the GPUs; administrators consume the dashboard.
+shows up as one schedulable `nvidia.com/gpu` unit. The GPU nodes come from the environment. The Application also
+publishes the NVIDIA DCGM dashboard in the OpenShift console and lets OpenShift AI administrators query GPU metrics.
+Model serving in Stages 030 to 050 consumes the GPUs; administrators consume the dashboard.
 
 | | |
 |---|---|
 | Argo CD Application | `020-nvidia-gpu-operator` ([manifest](../../../applications/020-nvidia-gpu-operator.yaml)) |
 | Deployed by | [`stages/020-gpu-infrastructure-private-ai/deploy.sh`](../../../../stages/020-gpu-infrastructure-private-ai/deploy.sh) (deploy-order 2) |
-| Validated by | [`stages/020-gpu-infrastructure-private-ai/validate.sh`](../../../../stages/020-gpu-infrastructure-private-ai/validate.sh) (metrics Role binding, pinned dashboard, CSV, `ClusterPolicy` ready, validator/DCGM DaemonSets, DCGM metric list and console plugin, per-node driver; `--functional` adds CUDA vectorAdd and DCGM metrics) |
+| Validated by | [`stages/020-gpu-infrastructure-private-ai/validate.sh`](../../../../stages/020-gpu-infrastructure-private-ai/validate.sh) (metrics Role binding, pinned dashboard, CSV, `ClusterPolicy` ready, validator/DCGM DaemonSets, DCGM metric list and legacy-name rule, per-node driver; `--functional` adds CUDA vectorAdd and DCGM metrics) |
 | Sync | Automated, prune and self-heal; `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences`; Server-Side Diff by compare-options annotation; retry 10, 5s to 3m |
-| Depends on | `020-node-feature-discovery` (GPU node labels); `certified-operators` catalog; group `rhods-admins` and Role `cluster-monitoring-metrics-api` (platform monitoring); `010-console-observability` (enables `console-plugin-nvidia-gpu` in the console plugin list) |
-| Used by | `020-gpu-quotas` (GPU capacity behind the queues); Stage 030/040/050 model servers; `stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus N` (waits for allocatable GPUs) |
+| Depends on | `020-node-feature-discovery` (GPU node labels); `certified-operators` catalog; group `rhods-admins` and Role `cluster-monitoring-metrics-api` (platform monitoring); GPU nodes provided by the environment |
+| Used by | `020-gpu-quotas` (GPU capacity behind the queues; its flavors select the GPU Feature Discovery label `nvidia.com/gpu.product`); Stage 030/040/050 model servers; `stages/020-gpu-infrastructure-private-ai/deploy.sh` (waits for a node that advertises `nvidia.com/gpu` with a product label, then sizes the GPU queues) |
 
 ## Why
 
@@ -27,13 +27,8 @@ The console dashboard follows NVIDIA's OpenShift procedure: a ConfigMap with the
 `openshift-config-managed` with the label `console.openshift.io/dashboard=true` (upstream) [3]. Querying cluster
 GPU metrics needs the `cluster-monitoring-metrics-api` permissions in `openshift-monitoring` [4].
 
-The console Cluster utilization card shows CPU, memory, filesystem, network and pods only. The NVIDIA GPU
-administration dashboard is a dynamic console plugin that adds GPU rows to **Home > Overview** and a
-**Compute > GPUs** page from DCGM exporter metrics; its install has the DCGM exporter collect a custom metric list (upstream) [5].
-It uses the documented `console.cluster-overview/utilization-item` and related extension types [6].
-
-The operator, its policy, the DCGM metric list, the dashboard, the console plugin and the metrics binding share one
-lifecycle (GPU node software and its observability), so they form one Application.
+The operator, its policy, the DCGM metric list, the dashboard and the metrics binding share one lifecycle (GPU node
+software and its observability), so they form one Application.
 
 ## What
 
@@ -57,15 +52,7 @@ DCGM metric list (`dcgm-metrics/`):
 | Kind | Name | Namespace | Purpose |
 |---|---|---|---|
 | ConfigMap | `nvidia-dcgm-metrics` | `nvidia-gpu-operator` | Key `dcgm-metrics.csv`, generated from the local `dcgm-metrics.csv`; read by `ClusterPolicy` `dcgmExporter.config.name` |
-| PrometheusRule | `nvidia-dcgm-legacy-names` | `nvidia-gpu-operator` | Records `DCGM_FI_PROF_GR_ENGINE_ACTIVE`, `DCGM_FI_PROF_PIPE_TENSOR_ACTIVE`, `DCGM_FI_DEV_POWER_USAGE` and `DCGM_FI_DEV_GPU_TEMP` from their 4.9 names (platform monitoring evaluates it) |
-
-Console plugin (`console-plugin/`, rendered from chart `console-plugin-nvidia-gpu` 0.3.0, Apache-2.0):
-
-| Kind | Name | Namespace | Purpose |
-|---|---|---|---|
-| Deployment | `console-plugin-nvidia-gpu` | `nvidia-gpu-operator` | Serves the plugin bundle over TLS on 9443; image `quay.io/edge-infrastructure/console-plugin-nvidia-gpu:release-0.3.0` pinned by digest |
-| Service | `console-plugin-nvidia-gpu` | `nvidia-gpu-operator` | Port 9443; service CA writes the `plugin-serving-cert` Secret |
-| ConsolePlugin | `console-plugin-nvidia-gpu` | cluster-scoped | Registers the bundle; display name `NVIDIA GPU` |
+| PrometheusRule | `nvidia-dcgm-legacy-names` | `nvidia-gpu-operator` | Records `DCGM_FI_PROF_PIPE_TENSOR_ACTIVE`, `DCGM_FI_DEV_POWER_USAGE` and `DCGM_FI_DEV_GPU_TEMP` from their 4.9 names for the pinned console dashboard (platform monitoring evaluates it) |
 
 Console dashboard (`console-dashboard/`):
 
@@ -77,8 +64,9 @@ Objects not in Git (operator-owned): the CSV; the operand DaemonSets in `nvidia-
 (`nvidia-driver-daemonset-<rhcos-version>`, container toolkit, device plugin, GFD, DCGM, DCGM exporter, node status
 exporter, MIG manager, operator validator); the `gpu-operator`, `nvidia-dcgm-exporter` and
 `nvidia-node-status-exporter` ServiceMonitors; the `nvidia.com/gpu.*` node labels. The Role
-`cluster-monitoring-metrics-api` is owned by the Cluster Monitoring Operator. While the GPU pools are parked at
-zero replicas, the operand DaemonSets schedule no pods and the `ClusterPolicy` still reports `ready`.
+`cluster-monitoring-metrics-api` is owned by the Cluster Monitoring Operator. The GPU nodes themselves belong to the
+environment. On a cluster without GPU nodes the operand DaemonSets schedule no pods and the `ClusterPolicy` still
+reports `ready`.
 
 ### `rhoai-monitoring/`: GPU metrics for OpenShift AI
 
@@ -97,8 +85,8 @@ zero replicas, the operand DaemonSets schedule no pods and the `ClusterPolicy` s
 - **`ClusterPolicy` fields.** The spec is the operator's default example with these intentional choices:
   - `operator.use_ocp_driver_toolkit: true` and `driver.enabled: true`: the driver is built with the OpenShift
     Driver Toolkit, so its DaemonSet is named per RHCOS version [2]. `validate.sh` relies on that name.
-  - `daemonsets.tolerations` adds `nvidia-gpu-only:NoSchedule` next to `nvidia.com/gpu`. The GPU MachineSets taint
-    their nodes with `nvidia-gpu-only` (see `020-gpu-machinesets`); without this toleration no operand would run there.
+  - `daemonsets.tolerations` tolerates `nvidia.com/gpu:NoSchedule`, the taint NVIDIA documents for dedicated GPU
+    nodes, so the operands run on the environment's GPU nodes whether or not it taints them.
   - `dcgmExporter.serviceMonitor.enabled: true`: DCGM metrics reach platform monitoring and the console dashboard.
   - `dcgmExporter.config.name: nvidia-dcgm-metrics`: the exporter collects the Git metric list (see DCGM metric list).
   - No time-slicing or MIG partitioning is configured (`mig.strategy: single`, no device-plugin config): one
@@ -112,21 +100,18 @@ zero replicas, the operand DaemonSets schedule no pods and the `ClusterPolicy` s
 - **Metrics access.** The RoleBinding gives `rhods-admins` the namespaced `cluster-monitoring-metrics-api` Role
   (Prometheus and Thanos Querier API access on port 9091) [4], not `cluster-monitoring-view` across the cluster.
 - **DCGM metric list.** GPU Operator v26.7 ships dcgm-exporter 4.9.0, which renamed its default metrics to DCGM 4.7
-  names and changed some units (for example `DCGM_FI_DEV_GPU_UTIL` in percent became `DCGM_FI_DEV_GPU_UTIL_RATIO`) [7].
-  The plugin 0.3.0, the pinned dashboard, the `rhoai-monitoring/` ServiceMonitor and `validate.sh --functional`
-  still query the old names. A custom list replaces the exporter defaults, so `dcgm-metrics.csv` repeats the 4.9.0
+  names and changed some units (for example `DCGM_FI_DEV_GPU_UTIL` in percent became `DCGM_FI_DEV_GPU_UTIL_RATIO`) [5].
+  The pinned dashboard, the `rhoai-monitoring/` ServiceMonitor and `validate.sh --functional` still query the old
+  names. A custom list replaces the exporter defaults, so `dcgm-metrics.csv` repeats the 4.9.0
   defaults and then adds the old names that are still their own DCGM field with the old unit (`GPU_UTIL`,
   `MEM_COPY_UTIL`, `FB_USED`, the clocks). The exporter exports one name per DCGM field and the first CSV row wins
-  without a warning (seen live), so four old names share a field with a default and cannot come from the CSV:
-  `nvidia-dcgm-legacy-names` records them from the new names, which have the same unit. The file was checked with
-  `dcgm-exporter config explain -- --collectors <file>` on the running image (exit 0) and against live output. The
-  upstream procedure installs the chart's 11-metric list as the whole list [5]; that would drop the 4.9 defaults.
-- **Console plugin.** The upstream procedure installs the plugin with Helm and enables it with `oc patch` [5]. Here the chart was
-  rendered once into plain manifests, as for GitLab in Stage 070: no Helm release, the image pinned by digest, the
-  chart's test Pod and its unused `nginx-conf` volume (a ConfigMap the chart never creates) dropped, restricted pod
-  security settings and small resource requests added. `010-console-observability` owns the console plugin list,
-  so the plugin is enabled there, not by patch. Red Hat does not support custom plugin code [6]; the plugin is
-  maintained by the Red Hat ecosystem edge team on GitHub.
+  without a warning (seen live), so old names that share a field with a default cannot come from the CSV:
+  `nvidia-dcgm-legacy-names` records the three the dashboard uses (tensor activity, power, temperature) from the
+  new names, which have the same unit. The file was checked with `dcgm-exporter config explain -- --collectors
+  <file>` on the running image (exit 0) and against live output.
+- **No GPU console plugin.** The community NVIDIA GPU console plugin (GPU rows on the cluster overview) is not
+  installed: its image comes from a community registry and Red Hat does not support it. GPU metrics are in the
+  pinned DCGM console dashboard and the OpenShift AI dashboards.
 - **ignoreDifferences / delegated fields.** None.
 - **Secrets.** None. vGPU licensing (`licensingConfig.secretName`) is empty because vGPU is not used.
 - **Cluster-specific values.** None.
@@ -138,9 +123,9 @@ zero replicas, the operand DaemonSets schedule no pods and the `ClusterPolicy` s
 `validate.sh --readiness` checks: the RoleBinding subject and the Role rules; the dashboard ConfigMap label,
 tracking, title and SHA-256; the CSV `Succeeded`; `ClusterPolicy` state `ready`; `nvidia-operator-validator` and
 `nvidia-dcgm-exporter` DaemonSets owned by the policy and ready on every GPU node; the `ClusterPolicy` reading
-`nvidia-dcgm-metrics` with old and new names and the legacy-name rule, the plugin Deployment available, its `ConsolePlugin` backend and the
-plugin enabled on the console; one current Driver Toolkit driver DaemonSet per GPU node RHCOS version. `--functional` adds the CUDA vectorAdd validator result and a
-port-forwarded DCGM `/metrics` scrape per node. GPU node checks fail while the pools are parked at zero.
+`nvidia-dcgm-metrics` with old and new names and the legacy-name rule; one current Driver Toolkit driver DaemonSet
+per GPU node RHCOS version. `--functional` adds the CUDA vectorAdd validator result and a port-forwarded DCGM
+`/metrics` scrape per node. The GPU node checks fail when the environment provides no GPU node.
 
 ```bash
 oc get clusterpolicy gpu-cluster-policy -o jsonpath='{.status.state}{"\n"}'
@@ -154,12 +139,11 @@ oc get ds -n nvidia-gpu-operator
 | Prerequisite order | NFD Operator and instance before the NVIDIA GPU Operator [1] | NFD is deploy-order 1, this Application deploy-order 2 | Aligned |
 | Install source | `gpu-operator-certified` from `certified-operators`, namespace `nvidia-gpu-operator`, OperatorGroup targeting it (upstream) [2] | Same | Aligned |
 | Approval | NVIDIA CLI example uses Manual approval (upstream) [2] | Automatic within channel `v26.7`, release family checked by `check_operator_policy` | Deviation (justified: repository operator policy; channel pins the major release) |
-| `ClusterPolicy` content | Create from defaults; an empty spec fails (upstream) [2] | Default example plus GPU taint toleration | Aligned |
+| `ClusterPolicy` content | Create from defaults; an empty spec fails (upstream) [2] | Default example with the `nvidia.com/gpu` taint toleration | Aligned |
 | Driver build | Driver Toolkit DaemonSet `nvidia-driver-daemonset-<RHCOS-version>` (upstream) [2] | `use_ocp_driver_toolkit: true` | Aligned |
 | OpenShift AI dashboard refresh | After installing, delete `migration-gpu-status` ConfigMap and restart `rhods-dashboard` [1] | Not done by GitOps; the ConfigMap does not exist on this cluster | Gap (the one-time step is not documented in the stage runbook) |
-| GPU verification | Node reports `nvidia.com/gpu` capacity; run a CUDA vectorAdd test [1][2] | `validate.sh` checks allocatable `nvidia.com/gpu=1` and the operator's CUDA validator | Aligned |
+| GPU verification | Node reports `nvidia.com/gpu` capacity; run a CUDA vectorAdd test [1][2] | `validate.sh` checks allocatable `nvidia.com/gpu` with a product label on every GPU node and the operator's CUDA validator | Aligned |
 | Console dashboard | ConfigMap in `openshift-config-managed` labelled `console.openshift.io/dashboard=true` (upstream) [3] | Same, with pinned local JSON | Aligned |
-| GPU console plugin | Install `console-plugin-nvidia-gpu` with Helm, enable it with `oc patch`, point `dcgmExporter.config` at the chart's metric ConfigMap [5] (upstream) | Rendered manifests from chart 0.3.0, enabled in the Git console plugin list, metric list is the 4.9 defaults plus the chart's names | Deviation (justified: GitOps ownership of the plugin list; the chart's list alone would drop the dcgm-exporter 4.9 defaults) |
 | Metrics API access | Bind `cluster-monitoring-metrics-api` in `openshift-monitoring` for Prometheus/Thanos API access [4] | RoleBinding for `rhods-admins` | Aligned |
 
 ## References
@@ -168,6 +152,4 @@ oc get ds -n nvidia-gpu-operator
 2. Installing the NVIDIA GPU Operator on OpenShift, NVIDIA GPU Operator on Red Hat OpenShift (latest) (upstream). https://docs.nvidia.com/datacenter/cloud-native/openshift/latest/install-gpu-ocp.html
 3. Enabling the GPU Monitoring Dashboard, NVIDIA GPU Operator on Red Hat OpenShift (latest) (upstream). https://docs.nvidia.com/datacenter/cloud-native/openshift/latest/enable-gpu-monitoring-dashboard.html
 4. Accessing monitoring APIs by using the CLI, Accessing metrics, Monitoring stack for Red Hat OpenShift 4.22. https://docs.redhat.com/en/documentation/monitoring_stack_for_red_hat_openshift/4.22/get_started-accessing_monitoring_apis_by_using_the_cli
-5. OpenShift Console NVIDIA GPU plugin, release-0.3.0 (upstream; the OpenShift Monitoring book documented its install as "The NVIDIA GPU administration dashboard" up to 4.12 and has no later edition). https://github.com/rh-ecosystem-edge/console-plugin-nvidia-gpu/tree/release-0.3.0
-6. Dynamic plugins, Web console, OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/extend-develop_dynamic_plugins_con
-7. DCGM Exporter 4.9.0 release notes (upstream). https://github.com/NVIDIA/dcgm-exporter/releases/tag/4.9.0
+5. DCGM Exporter 4.9.0 release notes (upstream). https://github.com/NVIDIA/dcgm-exporter/releases/tag/4.9.0

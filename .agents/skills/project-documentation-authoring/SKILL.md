@@ -2,7 +2,7 @@
 name: project-documentation-authoring
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 2.0.1
   skill-group: "Project Structure"
 description: >
   Use when writing or changing README.md, a stage or component README,

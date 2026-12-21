@@ -2,7 +2,7 @@
 name: ocp-web-console
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 4.0.0
   product: ocp
   skill-group: "OpenShift Platform"
 description: >
@@ -33,7 +33,7 @@ The monitoring `UIPlugin` in the same component belongs to `ocp-observability`.
 | Git declares the complete `spec.plugins` list of `Console/cluster`. The file is the list. The official procedure appends one name by patch; the repo owns the whole field, because the list is atomic and any writer replaces it | `gitops/stages/010-openshift-ai-platform-foundation/010-console-observability/console-plugins.yaml` | [Dynamic plugins][plugins] |
 | The `Console` resource carries the sync options annotation with server-side apply and no prune or delete: Git owns only this field of the cluster singleton, and never deletes it | same file | none: the reason is the comment in the file |
 | The component is deployed and validated by one mode of the Stage 010 scripts, not with the stage | `gitops/applications/010-console-observability.yaml` (`demo.rhoai.io/deploy-script`) | none: repo flow |
-| The NVIDIA GPU plugin is the one plugin the repo deploys itself: `ConsolePlugin`, Deployment and Service. Operator plugins need only a list entry | `gitops/stages/020-gpu-infrastructure-private-ai/020-nvidia-gpu-operator/console-plugin/` | [Dynamic plugins][plugins] |
+| Every listed plugin is shipped by an operator, so a plugin needs only a list entry. The repo deploys no `ConsolePlugin`, Deployment or Service of its own and adds no community plugin outside a supported operator (GPU metrics use the DCGM console dashboard instead) | `gitops/stages/010-openshift-ai-platform-foundation/010-console-observability/console-plugins.yaml` | [Dynamic plugins][plugins] |
 | Application menu links hold a placeholder `href` in Git. A hook writes the live URL, and the Application ignores `/spec/href` and `/spec/applicationMenu/imageURL` | `git grep -l -E "^kind: ConsoleLink$" -- gitops` | [Customizing the web console][customize] |
 | The GPU dashboard is a console dashboard ConfigMap in `openshift-config-managed`, with the dashboard JSON kept in Git | `gitops/stages/020-gpu-infrastructure-private-ai/020-nvidia-gpu-operator/console-dashboard/` | none: NVIDIA's OpenShift procedure, see the component README |
 
@@ -76,8 +76,8 @@ The monitoring `UIPlugin` in the same component belongs to `ocp-observability`.
 ## Related skills
 
 - `ocp-observability`: the monitoring `UIPlugin`, Perses dashboards and metrics.
-- `rhoai-nvidia-gpu-accelerators`: the GPU operator component that holds the GPU plugin
-  and dashboard.
+- `rhoai-nvidia-gpu-accelerators`: the GPU operator component that holds the GPU
+  dashboard.
 - `rhdh-configure`, `mta-install`: the products behind two of the menu links.
 
 [plugins]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/extend-develop_dynamic_plugins_con

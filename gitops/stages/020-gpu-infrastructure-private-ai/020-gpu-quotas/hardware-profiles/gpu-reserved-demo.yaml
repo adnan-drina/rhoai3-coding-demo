@@ -20,7 +20,7 @@ spec:
     resourceType: CPU
     defaultCount: 2
     minCount: 1
-    # One g6e.2xlarge (8 vCPU / 64 GiB) minus system reservations, as for the RTX profile.
+    # One pod fits a GPU node of 8 vCPU / 64 GiB after system reservations, as for the RTX profile.
     maxCount: 7
   - identifier: memory
     displayName: Memory

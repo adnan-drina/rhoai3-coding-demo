@@ -5,7 +5,7 @@
 # guardrail and the guarded risk assessment does not measure a model against itself; separate from the risk assessment
 # judge so that the guard's blind spots cannot hide in the verdict. openai/gpt-oss-safeguard-20b from the model catalog
 # (source Other): a policy-following safety classifier (Apache 2.0), MXFP4 weights (about 14 GB) on one L40S
-# (gpu-reserved-demo: GPU_POOL=l40s deploy.sh --gpus 2 while the risk assessment model runs). The catalog's ModelCar is
+# (gpu-reserved-demo; a second L40S when the risk assessment model also runs). The catalog's ModelCar is
 # pinned by digest (tag 3.0). Stage 050 deploy.sh registers it in demo-registry and links this InferenceService.
 # Stop it with serving.kserve.io/stop "true" to hand the GPU back.
 apiVersion: serving.kserve.io/v1beta1

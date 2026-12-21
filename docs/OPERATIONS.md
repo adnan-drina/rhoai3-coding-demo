@@ -36,6 +36,7 @@ Native registry API/database readiness, metrics and Perses backend queries passe
 | Provider / topology | AWS / multinode | Infrastructure platform and actual node roles |
 | OCP minor | 4.22 | ClusterVersion desired/history, Kubernetes version, update channel and conditions |
 | CPU workers | Four `m5a.8xlarge` workers | Node instance labels, capacity/allocatable CPU/memory, readiness, taints and MachineSets |
+| GPU nodes | Provided by the environment: NVIDIA RTX PRO 6000 Blackwell Server Edition nodes for the default models (one per served model), optionally NVIDIA L40S; a root disk of about 200 GB, because model images are 30-36 GB | After Stage 020: Ready, schedulable nodes with allocatable `nvidia.com/gpu` and the GPU Feature Discovery label `nvidia.com/gpu.product`; Stage 020 `validate.sh` lists them per product |
 | Control plane | Reproduce the observed three `m6a.4xlarge` nodes; screenshot did not specify sizing | Confirm three control-plane nodes and at least the project 16 CPU / 60 GiB capacity rule independently; observed provider default is dual-role/schedulable, with later placement decisions reviewed per stage |
 | OpenShift Lightspeed | Enabled | Owning Subscription/CSV, OLSConfig and operand health; selection alone is not installation evidence |
 | Create users / OPEN Environment | Both unchecked | Inventory actual authentication configuration; do not infer that these settings remove ordinary provider add-ons |
@@ -124,7 +125,7 @@ Collect ClusterVersion/ClusterOperators, nodes/Machines/MachineSets/autoscalers,
 
 | Path | Purpose |
 |---|---|
-| `stages/NNN-*/deploy.sh`, `stages/NNN-*/validate.sh` | One deploy and one validate script per stage; GPU lifecycle is `stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus N` |
+| `stages/NNN-*/deploy.sh`, `stages/NNN-*/validate.sh` | One deploy and one validate script per stage |
 | `scripts/lib.sh` | Sourced helpers: `load_env`, `check_oc_logged_in`, `check_operator_policy`, `require_node_sizing`, `check_serving_prerequisites` |
 | `scripts/stage-apps.sh` | Argo CD component engine used by the stage scripts (`select`, `deploy`, `apply`, `sync`, `wait`, `status`, `owner`, `preflight`, `check-static`) |
 | `scripts/validate-stage-flow.sh` | Offline repository gate, including rendered-manifest checks; `--live` runs every stage `validate.sh` |
@@ -420,7 +421,7 @@ record the printed digest where the devfile pins it.
 Before deploying the workshop, confirm:
 
 - You are logged into the target OpenShift cluster with sufficient privileges.
-- Stage 020 requires AWS capacity for at least one `g7e.2xlarge` RTX PRO 6000 worker (the default pool, one MachineSet per zone); the L40S (`g6e.2xlarge`) pool is optional. Generate and review the pool MachineSets before publishing them; all start at 0 replicas. The stage never scales CPU pools; the observed four CPU workers are distributed 2/1/1 across three pools. Confirm AMI architecture, region/AZ, instance quota and scoped Machine API credentials separately from API dry-run admission.
+- The environment provides the GPU nodes: at least one NVIDIA RTX PRO 6000 Blackwell Server Edition node for the default models (one per model that runs at the same time); NVIDIA L40S nodes are optional. No stage creates or scales a node. The GPU nodes need a root disk of about 200 GB for the model images. Stage 020 selects them by the GPU Feature Discovery label `nvidia.com/gpu.product` and tolerates the `nvidia.com/gpu` taint, so the environment may taint them or not; any other taint keeps the NVIDIA operands off the nodes.
 - `oc`, `git`, `bash`, `curl` and `jq` are available locally (scripts render with `oc kustomize`).
 - `ruby` (its standard YAML library parses rendered manifests in the scripts) is available; `python3` (3.9 or later) is needed only for the Stage 050 KFP pipeline compile and the Stage 130 run check.
 - No `argocd` CLI is needed to deploy or validate: stage scripts use `scripts/stage-apps.sh`. The cleanup
@@ -505,7 +506,7 @@ Each script applies its stage's Applications from `gitops/applications/` (`<NNN>
 | Stage | Argo CD app | Purpose |
 |------|-------------|---------|
 | 010 | `010-rhoai-operator`, `010-odf`, `010-observability-operators`, `010-rhoai-platform`, `010-access`; separately `010-console-observability`, `010-sandbox-storage`, `010-mlflow` | RHOAI operator, ODF, observability operators and trace roles, DSCI/DSC/Auth/dashboard configuration, demo sandbox access; console plugin list and monitoring UI, sandbox S3 connections, shared MLflow tracking (data) and curated prompts |
-| 020 | `020-node-feature-discovery`, `020-nvidia-gpu-operator`, `020-kueue`, `020-gpu-machinesets`, `020-gpu-quotas` | NFD, GPU Operator with metrics access and console dashboard, Red Hat build of Kueue, GPU MachineSets, queue quota and hardware profiles |
+| 020 | `020-node-feature-discovery`, `020-nvidia-gpu-operator`, `020-kueue`, `020-gpu-quotas` | NFD, GPU Operator with metrics access and console dashboard, Red Hat build of Kueue, queue quota (sized from the environment's GPU nodes) and hardware profiles |
 | 030 | `030-private-model-serving` | Local private model serving |
 | 040 | `040-maas-operators`, `040-maas-database`, `040-gateway-governance`, `040-maas-platform`, `040-local-models`, `040-external-models`, `040-model-access`, `040-genai-studio` | MaaS operators, PostgreSQL (data), Gateway with Kuadrant/Authorino, MaaS enablement and monitoring, private models, external models, subscriptions and auth policies, Gen AI studio playground and MCP list |
 | 050 | `050-model-qualification`, `050-evalhub`, `050-evaluation-content`, `050-oci-export` | Evaluated Models project and qualification pipeline, EvalHub (data), evaluation collections and SWE-bench, OCI export |
@@ -605,7 +606,7 @@ Component folders are named exactly like their Application (`gitops/stages/010-o
 Use the re-point procedure from the `gitops-move-applications` skill for each stage in turn, then run `./stages/*"$S"*/validate.sh`. Stage 070 moves one Application at a time in deploy order.
 
 - **Compare the renders first.** Renders are identical for Stages 010 to 060. Stage 070 differs only where paths are embedded in content: the `stage070-project-applications` policy and the `gitlab-project-reconciler` script name the new `070-pipelines/project-enrollment` path, and the RHDH catalog bundle names the new `070-rhdh/templates/...` URLs, so those two content-hashed ConfigMaps get new names and the CronJobs and Job that mount them follow. Stop on any other difference.
-- **Carry cluster-specific settings over.** Each live Application's `source.kustomize` (Stage 040 Gateway hostnames) and the Stage 020 MachineSet replica delegation must reach its replacement.
+- **Carry cluster-specific settings over.** Each live Application's `source.kustomize` (Stage 040 Gateway hostnames, the Stage 020 GPU queue quotas on `020-gpu-quotas`) must reach its replacement.
 - **Expect restarts.** Each sync re-runs the Application's Sync hooks (their Jobs are recreated) and can roll workloads whose pod template changed (Stage 070 catalog and reconciler mounts). Every recorded object must keep its UID afterwards; hook Jobs are the expected exception.
 - **Stage 060** has no automated sync: start one sync per Application with `scripts/stage-apps.sh sync` and run the `060-openshell-runtime` gate (`stages/060-agent-runtime-and-agentops/deploy.sh`).
 - **Stage 070 delivery projects** keep reconciling at their pinned revision; the project provisioner moves each `project-*` Application to the new enrollment path and revision on its next run, which the updated policy allows. Check the Developer Hub catalog lists both golden-path templates after `070-rhdh` syncs.
@@ -666,15 +667,17 @@ Point-in-time validation logs from 2026-05 and 2026-07 remain in Git history. Th
 
 The permanent `010-console-observability` Application manages `UIPlugin/monitoring` and the console plugin list (`Console/cluster` `spec.plugins`, from `console-plugins.yaml`); COO manages the generated monitoring plugin and console Perses server. Stage 010 `deploy.sh` deploys it after the foundation components; redeploy it alone with `./stages/010-openshift-ai-platform-foundation/deploy.sh --component 010-console-observability` and validate with `stages/010-openshift-ai-platform-foundation/validate.sh --component 010-console-observability`. These commands do not touch the foundation components or deploy held Lightspeed/storage drafts.
 
-The native Perses operator synchronizes the existing RHOAI dashboards/datasources into the console instance. No privileged global datasource or new metrics permission is configured. Native readiness passed. The console Perses accelerator datasource is restricted to platform administrators: installation-administrator proxy queries returned nonempty HTTP 200; genuine `ai-admin` and `ai-developer` returned HTTP 403. The RHOAI `ai-admin` Infrastructure metrics access remains enabled. No additional RBAC is granted; browser checks are user-owned. In the console, reload, open **Observe → Dashboards (Perses)** and select `redhat-ods-monitoring`; then open **Observe → Dashboards → NVIDIA DCGM Exporter Dashboard** for GPU metrics. With Stage 020 synced, **Home → Overview** shows the NVIDIA GPU plugin's GPU rows and **Compute → GPUs** its per-GPU gauges. Model-serving dashboards require later models/traffic. The existing trace dashboard backend error remains a separate issue.
+The native Perses operator synchronizes the existing RHOAI dashboards/datasources into the console instance. No privileged global datasource or new metrics permission is configured. Native readiness passed. The console Perses accelerator datasource is restricted to platform administrators: installation-administrator proxy queries returned nonempty HTTP 200; genuine `ai-admin` and `ai-developer` returned HTTP 403. The RHOAI `ai-admin` Infrastructure metrics access remains enabled. No additional RBAC is granted; browser checks are user-owned. In the console, reload, open **Observe → Dashboards (Perses)** and select `redhat-ods-monitoring`; then open **Observe → Dashboards → NVIDIA DCGM Exporter Dashboard** for GPU metrics. Model-serving dashboards require later models/traffic. The existing trace dashboard backend error remains a separate issue.
 
 ### Stage 020
 
 Stage 020 source installs native NFD, NVIDIA GPU Operator and Red Hat build of Kueue, plus the CPU queue and one GPU queue and hardware profile per GPU type. The three Subscriptions use Automatic approval within their channels, `stable` (NFD, minimum 5.0.0), `v26.7` (NVIDIA) and `stable-v1.5` (Kueue), with no `startingCSV`. The `NodeFeatureDiscovery` sets no `operand.image`: the operator runs its own operand image and moves it with each update. No fixed Red Hat-tested RHOAI/operator tuple is claimed. The RHOAI 3.5 "Enabling NVIDIA GPUs" step that deletes the `migration-gpu-status` ConfigMap and restarts the dashboard is not automated. On this cluster the ConfigMap does not exist (checked 2026-10-14), so there is nothing to delete; check for it after an upgrade from an earlier release.
 
-Generate the GPU pool files from one explicitly selected active AWS CPU worker MachineSet with `stages/020-gpu-infrastructure-private-ai/machinesets/generate.sh <machineset> --write`. It writes both pools (RTX PRO 6000 `g7e.2xlarge` per zone as the default, and L40S `g6e.2xlarge`) at 0 replicas with 200 GB encrypted gp3 disks. Review the provider references, then publish the files. The deploy preflight checks published source, existing ownership, provider cert-manager and the Stage 010 Kueue declaration (`Unmanaged`) before applying only the Stage 020 component Applications. It never repoints Stage 010 or changes CPU capacity. NFD, driver, validator and DCGM operands remain operator-owned.
+The environment provides the GPU nodes; Stage 020 creates and scales no node. The deploy preflight checks published source, existing ownership, provider cert-manager, the Stage 010 Kueue declaration (`Unmanaged`), amd64 nodes and node sizing before applying only the Stage 020 component Applications. It never repoints Stage 010 or changes node capacity. NFD, driver, validator and DCGM operands remain operator-owned.
 
-Stage 010 declares `default-dsc.spec.components.kueue` `Unmanaged` with `autoCreateQueues: false`; Stage 020 installs the operator and changes no DataScienceCluster field. The native integration creates the Kueue singleton; GitOps owns ClusterQueues, LocalQueues and profiles. The CPU queue and the two GPU queues (`cq-gpu-rtxpro6000` and the L40S `cq-gpu-reserved-demo`, two units each) are the supported topology; unused zero-quota shared/priority resources and the unconsumed priority class are removed. Global profiles require matching LocalQueues in every consuming project; this stage provisions them only in `demo-sandbox`.
+The GPU ClusterQueue quotas (`cq-gpu-rtxpro6000`, `cq-gpu-reserved-demo`) are 0 in Git. `deploy.sh` sizes each one from the Ready, schedulable nodes whose `nvidia.com/gpu.product` equals its flavor's product (the sum of their allocatable GPUs, whole CPUs and whole GiB of memory) and passes the result as a Kustomize patch on `020-gpu-quotas`. On a fresh cluster GPU Feature Discovery labels the nodes only after the Stage 020 operators run: `deploy.sh` waits up to `GPU_WAIT_SECONDS` (default 1800) for a node that advertises `nvidia.com/gpu` with a product label, fails with "the environment must provide GPU nodes" when none appears, then re-applies `020-gpu-quotas` with the sized patch. It warns when no RTX PRO 6000 node exists, because the Stage 040 and 050 models on `gpu-rtxpro6000` cannot be admitted then. Re-run `deploy.sh` whenever the environment's GPU nodes change; `validate.sh` fails "GPU ClusterQueue quotas match the GPUs the environment provides" until the queues are re-sized.
+
+Stage 010 declares `default-dsc.spec.components.kueue` `Unmanaged` with `autoCreateQueues: false`; Stage 020 installs the operator and changes no DataScienceCluster field. The native integration creates the Kueue singleton; GitOps owns ClusterQueues, LocalQueues and profiles. The CPU queue and the two GPU queues (`cq-gpu-rtxpro6000` and the L40S `cq-gpu-reserved-demo`, sized from the GPU nodes) are the supported topology; unused zero-quota shared/priority resources and the unconsumed priority class are removed. Global profiles require matching LocalQueues in every consuming project; this stage provisions them only in `demo-sandbox`.
 
 `validate.sh --readiness` checks native readiness and labels that scope explicitly. `--functional` additionally inspects native per-node CUDA validator results and DCGM metrics through bounded local port-forwards. Neither command implicitly creates workloads or proves dashboard access. Full acceptance also requires a bounded queue-admission test and the intended administrator’s GPU Infrastructure dashboard showing current Kueue/DCGM data.
 
@@ -721,17 +724,15 @@ pod={'apiVersion':'v1','kind':'Pod',
              'securityContext':{'runAsNonRoot':True,'runAsUser':uid,
                                 'seccompProfile':{'type':'RuntimeDefault'}},
              'containers':[container],
-             'tolerations':[{'key':'nvidia-gpu-only','operator':'Exists','effect':'NoSchedule'}]}}
+             'tolerations':[{'key':'nvidia.com/gpu','operator':'Exists','effect':'NoSchedule'}]}}
 print(json.dumps(pod,indent=2))
 PY
 rm "$probe"
 ```
 
-The explicit opt-in test must use a new Pod name, `kueue.x-k8s.io/queue-name: lq-gpu-reserved-demo`, `kueue.x-k8s.io/managed: "true"`, the existing GPU taint toleration and an active deadline of 180 seconds. A short `vectorAdd && sleep 20` command allows observation of native quota/admission transitions. Default validation and resume never create this workload. Before creation, review the rendered Pod and refuse an existing name; never replace another workload. Run `oc create -f /private/tmp/gpu-reserved-admission-pod.json`; observe `oc get workloads.kueue.x-k8s.io -n demo-sandbox --watch -o yaml` while the Pod executes, and record `oc logs -n demo-sandbox gpu-reserved-admission-pod` plus the completed Pod JSON.
+The explicit opt-in test must use a new Pod name, `kueue.x-k8s.io/queue-name: lq-gpu-reserved-demo`, `kueue.x-k8s.io/managed: "true"`, the `nvidia.com/gpu` toleration and an active deadline of 180 seconds. A short `vectorAdd && sleep 20` command allows observation of native quota/admission transitions. Default validation and resume never create this workload. Before creation, review the rendered Pod and refuse an existing name; never replace another workload. Run `oc create -f /private/tmp/gpu-reserved-admission-pod.json`; observe `oc get workloads.kueue.x-k8s.io -n demo-sandbox --watch -o yaml` while the Pod executes, and record `oc logs -n demo-sandbox gpu-reserved-admission-pod` plus the completed Pod JSON.
 
-Record the Pod UID and its UID-owned Workload while running: `QuotaReserved=True`, `Admitted=True`, assignment of `nvidia.com/gpu` to `gpu-l40s`, scheduling to a Ready GPU node, successful CUDA output and Pod exit zero. Admission conditions may change after completion releases quota; retain the observed transitions rather than requiring them to stay true forever. Delete only the recorded test Pod with a UID precondition and confirm its Workload is removed. If both cards are occupied, report pending without evicting models, changing quota or adding capacity.
-
-The native MachineSet has `Prune=false,Delete=false`; removing source or the Application is not an uninstall. Day-two cost control scales this exact Stage 020-owned pool to zero. Before deliberate removal, review active GPU workloads, node drain implications, Machine/PVC/data dependencies and AWS resource disposition; explicitly remove only the reviewed MachineSet after those gates. Never change native operator resources or CPU pools as part of this cleanup.
+Record the Pod UID and its UID-owned Workload while running: `QuotaReserved=True`, `Admitted=True`, assignment of `nvidia.com/gpu` to `gpu-l40s`, scheduling to a Ready GPU node, successful CUDA output and Pod exit zero. Admission conditions may change after completion releases quota; retain the observed transitions rather than requiring them to stay true forever. Delete only the recorded test Pod with a UID precondition and confirm its Workload is removed. If every L40S is occupied, report pending without evicting models, changing quota or adding capacity.
 
 The scoped metrics repair at `797a270b` is Synced/Healthy: genuine `ai-admin` CA-verified native GPU queries return HTTP 200 with capacity 2, while `ai-developer` remains denied. Actual dashboard/profile browser reload remains pending.
 
@@ -937,26 +938,19 @@ For documentation changes:
 
 ## Resuming GPU-Backed Stages After Shutdown
 
-Stage 020 supplies the GPU-capacity resume workflow consumed by Stage 040 models. Use this after the GPU MachineSet was scaled to zero for cost saving, or after the demo environment has been stopped and started again.
+The environment owns the GPU nodes and their power state; the demo parks and resumes only its models. Use this after the environment was stopped and started again, or after its GPU nodes changed.
 
 ```bash
 stages/020-gpu-infrastructure-private-ai/validate.sh
-stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 1
 ```
 
-`deploy.sh --gpus N` (1 or 2) scales the selected pool's verified MachineSet to N (default pool: RTX PRO 6000 `g7e.2xlarge` in `us-east-2a`; `GPU_POOL=l40s` selects the L40S pool, `GPU_ZONE` another zone), waits for that many Ready nodes with an allocatable GPU and for the NVIDIA `ClusterPolicy` to report `ready`, then exits. It starts no Argo CD sync and runs no validation: run `validate.sh` afterwards. It does not delete Machines, patch node labels, sync model stages, start a model or repair generated ReplicaSets. Model and functional acceptance remain separate; scale-to-zero is intentional cost control, not a passing GPU-capacity check.
+When the GPU nodes are Ready and advertise their GPUs again, the Stage 020 checks pass. When the environment now provides other GPU nodes (more, fewer or another type), the quota check fails: re-run `stages/020-gpu-infrastructure-private-ai/deploy.sh` to re-size the GPU queues. Then resume the models (one replica per served `LLMInferenceService` in `internal-models`) and run the Stage 040 `validate.sh`.
 
-To scale GPU capacity down for shutdown (every reviewed GPU pool goes to zero, so no forgotten pool keeps billing):
+Before a planned shutdown, park the models: set each served `LLMInferenceService` in `internal-models` to zero replicas, and keep the Stage 050 models stopped (`serving.kserve.io/stop: "true"` in Git). Stage 040 `validate.sh` reports a model at zero replicas as parked; a model left at one replica without a GPU fails as "model not Ready".
 
-```bash
-stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 0
-```
+A hand-started sync can write the replicas of Git back, one per model (observed on the cluster, not re-checked from Git). Check the replicas after any manual sync, and start a sync with `scripts/stage-apps.sh sync NNN --app NAME`, which carries the Application's sync options ([Troubleshooting](TROUBLESHOOTING.md#application-outofsync-on-delegated-configmaps-or-playground-mcp-entries-vanish)).
 
-Park the models before the pools: set each served `LLMInferenceService` in `internal-models` to zero replicas first. Stage 040 `validate.sh` reports a model at zero replicas as parked; a model left at one replica without a GPU fails as "model not Ready".
-
-A hand-started sync can write the replicas of Git back: one per model, zero per pool (observed on the cluster, not re-checked from Git). Check the replicas after any manual sync, and start a sync with `scripts/stage-apps.sh sync NNN --app NAME`, which carries the Application's sync options ([Troubleshooting](TROUBLESHOOTING.md#application-outofsync-on-delegated-configmaps-or-playground-mcp-entries-vanish)).
-
-Kueue queue resources survive normal cluster restarts because they are Kubernetes API objects. Kueue does not create cloud GPU nodes by itself; GPU node lifecycle remains a platform capacity action through the MachineSet.
+Kueue queue resources survive normal cluster restarts because they are Kubernetes API objects. Kueue does not create GPU nodes; the GPU node lifecycle belongs to the environment.
 
 After any cluster suspend/resume, also restart the Stage 070 Developer Hub deployment — its long-running backend holds stale connections across the suspend and OIDC sign-in fails with 504 errors until it is bounced (see the Stage 070 Developer Hub notes and TROUBLESHOOTING).
 
@@ -976,23 +970,10 @@ Qwen 3.8's declared server defaults use its [recommended non-thinking profile](h
 
 Apply these serving arguments through the Stage 040 GitOps sync. They trigger a workload rollout: at one replica, the rolling strategy requests a second GPU before retiring the old pod. Schedule the rollout with available capacity or a planned serving interruption. Read back the Ready workload's arguments and the Stage 070 profile ConfigMap after sync; a local manifest check does not establish live adoption. Roll back sampling by reverting the serving/profile change together, preserving existing run-control records.
 
-The Stage 020 provisioner creates a GPU MachineSet at 2 replicas only when none exists. This cluster's MachineSet `cluster-grnl8-ng7jk-gpu-us-east-2b` already existed at 1 replica, so it was scaled to 2 with `oc scale`. Instance type, disk, labels, and taints were left as they were.
-
 Rollback:
 
 1. Delete `LLMInferenceService/qwen3-8-27b-int4` and `MaaSModelRef/qwen3-8-27b-int4` in `models-as-a-service`.
 2. Remove only the `qwen3-8-27b-int4` entries from the developer `MaaSSubscription` and `MaaSAuthPolicy` objects. Do not change `qwen3-6-27b` quotas. Stages 050-080 client defaults point at `qwen3-8-27b-int4`; revert those defaults in the same rollback.
-3. Before scaling the GPU MachineSet down, list Machines and match `status.nodeRef` to nodes:
-
-```bash
-oc get machine -n openshift-machine-api -l machine.openshift.io/cluster-api-machineset=cluster-grnl8-ng7jk-gpu-us-east-2b \
-  -o custom-columns=NAME:.metadata.name,PHASE:.status.phase,NODE:.status.nodeRef.name,TYPE:.spec.providerSpec.value.instanceType
-oc get pod -n models-as-a-service -l app.kubernetes.io/name=qwen3-6-27b,kserve.io/component=workload \
-  -o custom-columns=NAME:.metadata.name,NODE:.spec.nodeName
-```
-
-Scale to 1 only after the Machine that is not hosting `qwen3-6-27b` is identified. Machine API deletes one Machine to meet the lower replica count; name that Machine in the change record before scaling.
-
 An update of either single-replica model uses RollingUpdate `maxSurge: 25%`, which schedules a second pod first. With both GPUs occupied that pod stays pending. Delete the previous workload pod for the model being updated so its GPU is released. Do not add a third GPU node for a rollout.
 
 ## Cleanup Guidance
@@ -1026,7 +1007,7 @@ resources and CRDs. First back up the data that must survive: the MLflow and Maa
 ([Backing up storage data](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#backing-up-storage-data_data-mgmt)).
 The operator uninstall steps have not been exercised in this repository.
 
-Review GPU MachineSets and persistent volumes separately before removing them because cloud infrastructure and storage cleanup can be environment-specific. The console plugin list (`010-console-observability`) is `Prune/Delete=false`.
+Review persistent volumes separately before removing them because storage cleanup can be environment-specific. The GPU nodes belong to the environment; no cleanup step touches them. The console plugin list (`010-console-observability`) is `Prune/Delete=false`.
 
 If the `argocd` CLI is unavailable, use the OpenShift GitOps UI or wait for automated sync. Most applications have automated sync enabled.
 
@@ -1075,14 +1056,12 @@ components:
 
 It swaps the checkpoint and sets `VLLM_USE_DEEP_GEMM=0` (required on this GPU, see TROUBLESHOOTING). Publish, then run `stages/040-governed-models-as-a-service/deploy.sh` (the Application tracks the branch, so there is nothing to re-pin); the registry entry takes the checkpoint name (`Qwen3.8-27B-FP8`). Clients keep the same `qwen3-8-27b` id.
 
-**Capacity probe.** To probe capacity, scale one zone's zero-replica MachineSet to one, read AWS's answer on the Machine, and scale it back to zero. The former helper `gpu-capacity-probe.sh` that did this per zone was retired; its last version is in git history at `82092e01`.
-
 **Study records.** `tmp/model-study/STUDY.md` (gitignored) holds the per-run log, `results.jsonl`, the ISVC generator and the long-context test.
 
 ## Model selection record (current estate and history)
 
-The demo's default posture serves ONE local model, `qwen3-8-27b`, on 1×
-`g7e.2xlarge` (1× NVIDIA RTX PRO 6000, 96 GB) since 2026-10-13 (see the
+The demo's default posture serves ONE local model, `qwen3-8-27b`, on one
+NVIDIA RTX PRO 6000 (96 GB) since 2026-10-13 (see the
 serving study above), governed through the MaaS gateway. The one-model
 posture was first a measured cost decision on L40S (2026-07-25): single-stream decode parity between the dense 27B
 and the 35B MoE (18.8 vs 17.7 tok/s) plus better quality at both harness
@@ -1093,15 +1072,15 @@ The MoE's real advantage (3.4× aggregate throughput at 4-way concurrency,
 
 | Seat | Model | Why selected | Serving notes |
 |---|---|---|---|
-| Hermes main / Kanban workers | `qwen3-8-27b` via named provider `qwen38` (`api_mode: chat_completions`) | AD-008 primary; default of `model-profiles.json` and the Stage 130 golden `run-defaults.json` since 2026-10-13. MaaS gateway; declared context 220,000 under the served 262,144 window; output cap 8,192. | NVFP4 on one RTX PRO 6000 (`g7e.2xlarge`); FP8 prepared as a component. Qwen 3.6 retired. |
+| Hermes main / Kanban workers | `qwen3-8-27b` via named provider `qwen38` (`api_mode: chat_completions`) | AD-008 primary; default of `model-profiles.json` and the Stage 130 golden `run-defaults.json` since 2026-10-13. MaaS gateway; declared context 220,000 under the served 262,144 window; output cap 8,192. | NVFP4 on one RTX PRO 6000; FP8 prepared as a component. Qwen 3.6 retired. |
 | OpenCode coding worker | `qwen38/publishers/internal-models/models/qwen3-8-27b` | Same default; the only enabled provider | Common MaaS `/v1`, canonical namespace-qualified model ID, same authorized API key |
 
 **How to add another Hermes model:** named `providers.<name>` entry + managed `.env` secret + explicit `models:` map (`discover_models: false`). Change `model.default` only if it is the new main.
 
 **Workshop capacity overlay (historical; its folder
 `040/.../local-models/optional/qwen35b-workshop/` no longer exists):** `qwen3-6-35b-a3b` — the MoE
-coding worker for multi-user sessions. Enable: scale the GPU machineset
-to 2, add the overlay + policy refs, re-mint the key (steps in the
+coding worker for multi-user sessions. It needed a second GPU, the
+overlay + policy refs and a re-minted key (steps in the former
 overlay README). Its registry card stays active, marked
 `deployment_status: workshop-overlay`.
 
@@ -1190,8 +1169,8 @@ Candidate models are InferenceServices in the project; every evaluation job of a
 - **Clean up evaluations:** hard-delete EvalHub jobs per tenant (`DELETE /api/v1/evaluations/jobs/<id>?hard_delete=true` with `X-Tenant`); a qualification verdict reads only the jobs of its own run (tag `run=<pipeline run id>`), so cleanup never changes a recorded verdict. Delete MLflow runs per workspace. Delete a whole experiment only if nothing writes to it again: MLflow keeps a deleted experiment's name reserved. Pipeline runs created without an MLflow experiment (garak-kfp submits through the KFP SDK) log their step runs to the pipeline server's default experiment, set to `models-onboarding` by the `configure-pipeline-server` hook; the former default `AIP-default` was retired on 2026-10-23. All evaluations (the pipeline, its EvalHub jobs, garak-kfp runs and manual `submit.sh` or dashboard runs) log to the one experiment `models-onboarding`; the second experiment `model-evaluations` was removed on 2026-10-26. Pipeline versions up to v12 and their runs, metadata and the experiments `agentic-coding-evaluations` and `agentic-coding-qualification` were removed on 2026-10-22/23.
 - **Moving the tenant (2026-10-12):** Stage 050's enable hook removes the EvalHub tenant label from `demo-sandbox`; Argo CD prunes the retired sandbox Roles, RoleBindings and ServiceAccounts, and the operator removes its tenant objects. The Secrets created by the old hooks (`evalhub-model-auth-maas`, `evalhub-oci-registry`, `evalhub-s3-test-data`) and the MLflow experiment `agentic-coding-qualification` were deleted once by hand; Stage 040 no longer carries `evaluation-sandbox`, and its MaaS key was revoked.
 - **Collections and step times (pipeline v11, tuned serving, 2026-10-13):** latency-v1 (3 min), throughput-v2 (64 requests, 4 min), livecodebench-v2 (alone; about 20 min with MTP, 42 min without), python-tasks-v1 (MBPP + HumanEval on the bounded `inspect-coding` provider, 7 min), security-quick-v2 (`garak-coding`, about 13 min); security-full-v2 is skipped (`skip_security_full`) until the models are fully tuned. End to end without the full scan: Qwen 3.6 43 min, Qwen 3.8 32 min, about 100 and 75 min before tuning. Qwen 3.6 was retired on 2026-10-13. Since v18 (2026-10-23) `risk-assessment-guarded` scans the candidate through its NeMo Guardrails (`candidate-guardrails`, Nemotron 3 Ultra self-check judge on its own MaaS subscription) and that result is the risk gate. Since v19 both risk steps run without the translation strategy (the guide's `garak_config` with `langproviders: null`): in-pod the provider translated with the abliterated Gemma, and the v16 scan timed out after 2 hours in translation. v19 also gates each benchmark on its own result only: EvalHub's collection score for the lower-is-better latency collection is negative (-775 for a 776 ms pass) and failed a passing run. Since v17 LiveCodeBench runs `livecodebench-v3` with a gate of 0.20 instead of 0.25 (every Qwen 3.8 build missed 0.25; production NVFP4 scored 0.21). Since v16 the only security evaluation is the risk assessment, the built-in `garak` `intents` (Context-aware vulnerability scan) as a single task in the job pod (v13 to v15 ran `garak-kfp` `avid_security` and `intents` as nested pipelines); the `garak-coding` security collections were retired.
-- **Serving tuning (2026-10-13):** the production `qwen3-8-27b` uses the model card's MTP speculative decoding, `--max-num-batched-tokens=16384` and `--async-scheduling` (Stage 040 README). With one GPU worker running, restart it after a serving change through `replicas` 0 then 1 (TROUBLESHOOTING). The tuning log with every probe is in the overnight report (`tmp/overnight-eval-2026-10-12.md`, local).
-- **Shutdown state:** the candidate `qwen3-8-27b-nvfp4` and the risk assessment model `gemma-2-9b-abliterated` have `serving.kserve.io/stop: "true"` in Git (sync wave 40 so a stopped model does not block later waves), and every GPU MachineSet is at 0. The production model and the candidate each take an RTX PRO 6000 (`stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 2`); the risk assessment model uses the L40S queue `lq-gpu-reserved-demo` (`GPU_POOL=l40s stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 1`). Set stop `"false"` for both in Git before a run. The former INT4 candidate on L40S was removed on 2026-10-26.
+- **Serving tuning (2026-10-13):** the production `qwen3-8-27b` uses the model card's MTP speculative decoding, `--max-num-batched-tokens=16384` and `--async-scheduling` (Stage 040 README). With one RTX PRO 6000 node, restart the model after a serving change through `replicas` 0 then 1 (TROUBLESHOOTING). The tuning log with every probe is in the overnight report (`tmp/overnight-eval-2026-10-12.md`, local).
+- **Shutdown state:** the candidate `qwen3-8-27b-nvfp4` and the risk assessment model `gemma-2-9b-abliterated` have `serving.kserve.io/stop: "true"` in Git (sync wave 40 so a stopped model does not block later waves). The production model and the candidate each take an RTX PRO 6000 node; the risk assessment model uses the L40S queue `lq-gpu-reserved-demo`, so the environment must provide an L40S node for it. Set stop `"false"` for both in Git before a run. The former INT4 candidate on L40S was removed on 2026-10-26.
 - **Results (2026-10-12, Qwen 3.6, since retired):** every production baseline attempt (`qwen3-6-27b`) missed both serving gates through MaaS: TTFT 2,068 to 2,131 ms against 2,000 ms, and 52.5 to 55.2 output tokens/s against 60. Read these with the MaaS path in mind; the criteria are unchanged.
 
 ### Model lifecycle demo: catalog to self-service (2026-11-12)
@@ -1211,7 +1190,7 @@ The platform administrator is `ai-admin` (`rhods-admins`), the developer `ai-dev
 | 8. Self-serve | Developer: **Gen AI studio → AI asset endpoints → View** (Model as a Service badge, **Generate API key**), **API keys → Subscriptions**, **Add to playground** | [Use models through Models-as-a-Service](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/govern_llm_access_with_models-as-a-service/use-models-as-a-service_maas-deploy) | The endpoint is the model's own host `promoted-models-maas.<apps-domain>` |
 
 **Capacity.** Step 4 runs the candidate (one RTX PRO 6000) with the risk assessment models: `gemma-2-9b-abliterated`
-and `gpt-oss-safeguard-20b` (one L40S each, `GPU_POOL=l40s stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 2`)
+and `gpt-oss-safeguard-20b` (one L40S node each, from the environment)
 and the judge Mistral Small 4 (one RTX PRO 6000). With production Qwen also serving that is three RTX PRO 6000; the
 2026-11-12 baseline ran with production Qwen parked. The promoted deployment reuses the candidate's GPU.
 

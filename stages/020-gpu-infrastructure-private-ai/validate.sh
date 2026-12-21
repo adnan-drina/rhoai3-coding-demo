@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Read-only Stage 020 checks: operators, NFD, the NVIDIA ClusterPolicy and its workloads, GPU MachineSets and
-# nodes, Kueue, flavors, queues and hardware profiles. --functional adds per-GPU CUDA vectorAdd and DCGM metrics
+# Read-only Stage 020 checks: operators, NFD, the NVIDIA ClusterPolicy and its workloads, the GPU nodes the
+# environment provides, Kueue, flavors, queues sized from those nodes and hardware profiles. --functional adds per-GPU CUDA vectorAdd and DCGM metrics
 # evidence. Queue admission and dashboard persona visibility are separate acceptance (OPERATIONS).
 # Usage: stages/020-gpu-infrastructure-private-ai/validate.sh [--readiness|--functional]
 set -euo pipefail
@@ -26,9 +26,9 @@ JQ_DEFS='def cond($t): any(.status.conditions[]?; .type == $t and .status == "Tr
 # jq with the definitions above; options first, filter last (as with jq).
 jqd() { local n=$# filter="${!#}"; jq "${@:1:n-1}" "$JQ_DEFS $filter"; }
 
-# Reviewed GPU pools: MachineSet label cluster-api/accelerator -> instance type, GFD product, Kueue flavor.
-POOLS='{"nvidia-gpu": ["g6e.2xlarge", "NVIDIA-L40S", "gpu-l40s"],
-  "nvidia-rtxpro6000": ["g7e.2xlarge", "NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition", "gpu-rtxpro6000"]}'
+# GPU flavor -> its ClusterQueue and the nvidia.com/gpu.product it selects in Git.
+FLAVORS='{"gpu-l40s": ["cq-gpu-reserved-demo", "NVIDIA-L40S"],
+  "gpu-rtxpro6000": ["cq-gpu-rtxpro6000", "NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition"]}'
 
 applications() {
     local out
@@ -60,21 +60,15 @@ console_dashboard() {
         and (.data["dcgm-exporter-dashboard.json"] | fromjson | .title) == "NVIDIA DCGM Exporter Dashboard"' \
         <<<"$cm" >/dev/null && echo yes || echo no
 }
-# The ClusterPolicy reads the Git metric list, and the NVIDIA console plugin is served, registered and enabled.
-console_plugin() {
-    local cm rule deploy plugin console
+# The ClusterPolicy reads the Git metric list, and the legacy-name rule feeds the pinned console dashboard.
+dcgm_metric_list() {
+    local cm rule
     cm=$(read_json configmap nvidia-dcgm-metrics -n nvidia-gpu-operator)
     rule=$(read_json prometheusrule nvidia-dcgm-legacy-names -n nvidia-gpu-operator)
-    deploy=$(read_json deployment console-plugin-nvidia-gpu -n nvidia-gpu-operator)
-    plugin=$(read_json consoleplugin console-plugin-nvidia-gpu)
-    console=$(read_json console.operator.openshift.io cluster)
-    jq -n -e --argjson cp "$cp" --argjson cm "$cm" --argjson r "$rule" --argjson d "$deploy" --argjson p "$plugin" --argjson c "$console" \
+    jq -n -e --argjson cp "$cp" --argjson cm "$cm" --argjson r "$rule" \
         '$cp.spec.dcgmExporter.config.name == "nvidia-dcgm-metrics"
         and ($cm.data["dcgm-metrics.csv"] | test("(?m)^DCGM_FI_DEV_GPU_UTIL,") and test("(?m)^DCGM_FI_DEV_GPU_UTIL_RATIO,"))
-        and ([$r.spec.groups[].rules[].record] | index("DCGM_FI_PROF_GR_ENGINE_ACTIVE")) != null
-        and $d.status.observedGeneration == $d.metadata.generation and ($d.status.availableReplicas // 0) >= 1
-        and $p.spec.backend.service == {name: "console-plugin-nvidia-gpu", namespace: "nvidia-gpu-operator", port: 9443, basePath: "/"}
-        and ($c.spec.plugins // [] | index("console-plugin-nvidia-gpu")) != null' >/dev/null && echo yes || echo no
+        and ([$r.spec.groups[].rules[].record] | index("DCGM_FI_DEV_POWER_USAGE")) != null' >/dev/null && echo yes || echo no
 }
 # Automatic approval rolls within the reviewed channel; check-operator-policy.py above guards the release family.
 operator_current() {
@@ -112,19 +106,10 @@ owned_daemonset() {
         'controlled_by($uid) and current and $n > 0 and .status.desiredNumberScheduled == $n
         and .status.numberReady == $n and .status.updatedNumberScheduled == $n' >/dev/null && echo yes || echo no
 }
-machinesets=$(read_json machinesets -n openshift-machine-api | jq -c --argjson pools "$POOLS" \
-    '[.items[] | select(.metadata.labels["cluster-api/accelerator"] as $l | $pools | has($l // ""))]')
-pools_reviewed() {
-    jqd --argjson pools "$POOLS" -e 'length > 0 and all(.[];
-        .spec.template.spec.providerSpec.value.instanceType == $pools[.metadata.labels["cluster-api/accelerator"]][0]
-        and current and (.status.readyReplicas // 0) == .spec.replicas)' <<<"$machinesets" >/dev/null && echo yes || echo no
-}
+# Every schedulable GPU node is Ready and advertises whole GPUs with a GPU Feature Discovery product label.
 gpu_nodes_ready() {
-    jqd --argjson pools "$POOLS" -e 'length > 0 and all(.[]; $pools[.metadata.labels["cluster-api/accelerator"] // ""] as $p
-        | $p != null and cond("Ready") and .status.allocatable["nvidia.com/gpu"] == "1"
-        and .metadata.labels["nvidia.com/gpu.product"] == $p[1]
-        and any(.spec.taints[]?; .key == "nvidia-gpu-only" and .effect == "NoSchedule"))' \
-        <<<"$gpu_nodes" >/dev/null && echo yes || echo no
+    jqd -e 'length > 0 and all(.[]; cond("Ready") and ((.status.allocatable["nvidia.com/gpu"] // "0") | tonumber) >= 1
+        and (.metadata.labels["nvidia.com/gpu.product"] // "") != "")' <<<"$gpu_nodes" >/dev/null && echo yes || echo no
 }
 # The node's driver DaemonSet (selected by its RHCOS build) is current, and a Ready driver pod runs on the node.
 driver_ready() {
@@ -156,11 +141,24 @@ kueue_ready() {
     native_workload deployment kueue-controller-manager openshift-kueue-operator "$uid" && echo yes || echo no
 }
 flavors() {
-    local label flavor
-    for label in $(jq -r 'keys[]' <<<"$POOLS"); do
-        flavor=$(jq -r --arg l "$label" '.[$l][2]' <<<"$POOLS")
-        read_json resourceflavor "$flavor" | jq -e --arg l "$label" '.spec.nodeLabels == {"cluster-api/accelerator": $l}
-            and any(.spec.tolerations[]?; .key == "nvidia-gpu-only")' >/dev/null || { echo "$flavor"; return; }
+    local flavor product
+    for flavor in $(jq -r 'keys[]' <<<"$FLAVORS"); do
+        product=$(jq -r --arg f "$flavor" '.[$f][1]' <<<"$FLAVORS")
+        read_json resourceflavor "$flavor" | jq -e --arg p "$product" '.spec.nodeLabels == {"nvidia.com/gpu.product": $p}
+            and any(.spec.tolerations[]?; .key == "nvidia.com/gpu" and .operator == "Exists")' >/dev/null || { echo "$flavor"; return; }
+    done
+    echo yes
+}
+# Each GPU ClusterQueue's GPU quota equals the GPUs allocatable on the Ready nodes of its flavor's product.
+quota_sized() {
+    local flavor cq product want have
+    for flavor in $(jq -r 'keys[]' <<<"$FLAVORS"); do
+        cq=$(jq -r --arg f "$flavor" '.[$f][0]' <<<"$FLAVORS"); product=$(jq -r --arg f "$flavor" '.[$f][1]' <<<"$FLAVORS")
+        want=$(jqd --arg p "$product" '[.[] | select(cond("Ready") and .metadata.labels["nvidia.com/gpu.product"] == $p)
+            | .status.allocatable["nvidia.com/gpu"] | tonumber] | add // 0' <<<"$gpu_nodes")
+        have=$(read_json clusterqueue "$cq" | jq -r --arg f "$flavor" '[.spec.resourceGroups[].flavors[] | select(.name == $f)
+            | .resources[] | select(.name == "nvidia.com/gpu") | .nominalQuota | tostring] | first // "missing"')
+        [[ "$have" == "$want" ]] || { echo "$cq has $have GPUs, nodes provide $want (re-run deploy.sh)"; return; }
     done
     echo yes
 }
@@ -180,12 +178,16 @@ check "NFD Available with fresh native worker/master" nfd_ready yes
 check "ClusterPolicy native ready" clusterpolicy_ready yes
 check "nvidia-operator-validator native owner/current readiness" "owned_daemonset nvidia-operator-validator" yes
 check "nvidia-dcgm-exporter native owner/current readiness" "owned_daemonset nvidia-dcgm-exporter" yes
-check "DCGM metric list from Git; NVIDIA GPU console plugin available and enabled" console_plugin yes
-check "Reviewed GPU MachineSets (L40S g6e.2xlarge, RTX PRO 6000 g7e.2xlarge) at their desired replicas" pools_reviewed yes
-jq -r 'group_by(.metadata.labels["cluster-api/accelerator"])[]
-    | "  pool \(.[0].metadata.labels["cluster-api/accelerator"]): \(map("\(.metadata.name)=\(.spec.replicas)") | join(", "))"' \
-    <<<"$machinesets"
-check "Ready GPU workers each advertise one full GPU matching their pool, with the intended taint" gpu_nodes_ready yes
+check "DCGM metric list and legacy-name rule from Git" dcgm_metric_list yes
+check "The environment's GPU nodes are Ready and advertise labelled NVIDIA GPUs" gpu_nodes_ready yes
+jq -r 'group_by(.metadata.labels["nvidia.com/gpu.product"] // "unlabelled")[]
+    | "  \(.[0].metadata.labels["nvidia.com/gpu.product"] // "unlabelled"): \(map(.metadata.name) | join(", "))"' <<<"$gpu_nodes"
+if jq -e --argjson f "$FLAVORS" '[$f[][1]] as $p | any(.[]; .metadata.labels["nvidia.com/gpu.product"] as $l | $p | index($l))' \
+    <<<"$gpu_nodes" >/dev/null; then
+    record "A GPU node matches a demo GPU flavor" pass
+else
+    record_warn "A GPU node matches a demo GPU flavor" "no node carries $(jq -r '[.[][1]] | join(" or ")' <<<"$FLAVORS")"
+fi
 index=0
 for node in $(jq -r '.[].metadata.name' <<<"$gpu_nodes"); do
     index=$((index + 1))
@@ -193,7 +195,8 @@ for node in $(jq -r '.[].metadata.name' <<<"$gpu_nodes"); do
 done
 check "Kueue Unmanaged with autoCreateQueues=false" kueue_declared yes
 check "Native Kueue Available with fresh owned controller" kueue_ready yes
-check "Each GPU ResourceFlavor selects exactly its own pool" flavors yes
+check "Each GPU ResourceFlavor selects its GPU product and tolerates nvidia.com/gpu" flavors yes
+check "GPU ClusterQueue quotas match the GPUs the environment provides" quota_sized yes
 for suffix in cpu-default gpu-reserved-demo gpu-rtxpro6000; do
     check "ClusterQueue $suffix Active" "queue_active clusterqueue cq-$suffix" yes
     check "Sandbox LocalQueue $suffix Active" "queue_active localqueue lq-$suffix -n demo-sandbox" yes

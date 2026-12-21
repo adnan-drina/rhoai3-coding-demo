@@ -22,7 +22,7 @@ Read this when you write or restructure a stage README or the root README. The h
 - A screenshot is a PNG file in `images/` in the stage directory. A platform stage numbers its files in reading order (`01-<name>.png`). A workflow stage gives a file a descriptive name: the tool and the screen or the moment it shows.
 - Check what the `images/` folder of a stage holds before you add to it. In Stage 060 it is a task folder that builds container images.
 - Capture the page in a 16:9 shape, without a loading state unless that state is the point. Nothing the security posture in root `AGENTS.md` forbids in Git may be readable in a screenshot: a token, a key, a private cluster URL.
-- Use the administrator view when a component is visible only there (queues, MachineSets). Annotate only when the screenshot alone is ambiguous.
+- Use the administrator view when a component is visible only there (queues, flavors). Annotate only when the screenshot alone is ambiguous.
 - Retake a screenshot when the screen it shows changes.
 
 ## Workflow stage

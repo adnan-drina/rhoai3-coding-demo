@@ -2,20 +2,20 @@
 name: rhoai-nvidia-gpu-accelerators
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 4.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
   Use when changing or debugging GPU enablement in Stage 020: Node Feature
-  Discovery (020-node-feature-discovery), the NVIDIA GPU Operator and its
-  ClusterPolicy, DCGM metrics and the GPU console plugin
-  (020-nvidia-gpu-operator), or a GPU node that does not advertise
-  nvidia.com/gpu.
+  Discovery (020-node-feature-discovery), the NVIDIA GPU Operator, its
+  ClusterPolicy and DCGM metrics (020-nvidia-gpu-operator), the GPU node label
+  and taint, or a GPU node that does not advertise nvidia.com/gpu.
 ---
 
 # NVIDIA GPU enablement
 
-Two Stage 020 Applications make a GPU node usable: `020-node-feature-discovery`
+The environment provides the GPU nodes; no stage creates or scales a node. Two
+Stage 020 Applications make a GPU node usable: `020-node-feature-discovery`
 labels the hardware, `020-nvidia-gpu-operator` installs the driver stack and
 its observability. Their READMEs explain the design for people:
 `gitops/stages/020-gpu-infrastructure-private-ai/020-node-feature-discovery/README.md` and
@@ -25,7 +25,8 @@ its observability. Their READMEs explain the design for people:
 
 - A change touches `gitops/stages/020-gpu-infrastructure-private-ai/020-node-feature-discovery/` or `gitops/stages/020-gpu-infrastructure-private-ai/020-nvidia-gpu-operator/`.
 - A GPU node lacks `feature.node.kubernetes.io/pci-10de.present`, the driver, or allocatable `nvidia.com/gpu`.
-- GPU metrics are missing in the console, the DCGM dashboard or an OpenShift AI dashboard.
+- GPU metrics are missing in the DCGM console dashboard or an OpenShift AI dashboard.
+- A change touches how workloads select or tolerate GPU nodes (`nvidia.com/gpu.product`, the `nvidia.com/gpu` taint).
 - The NFD or GPU Operator release family moves.
 
 ## Repo decisions
@@ -40,14 +41,15 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 | One `NodeFeatureDiscovery` `nfd-instance` with no `spec.operand.image`: the operator runs its own operand image, which each Automatic update moves | `020-node-feature-discovery/nodefeaturediscovery.yaml` | [Node Feature Discovery Operator][nfd] |
 | The worker publishes vendor-only PCI labels (`deviceLabelFields: [vendor]`), which gives `pci-10de.present` for NVIDIA. The whitelist keeps class `03`, the display controllers | `020-node-feature-discovery/nodefeaturediscovery.yaml` (`workerConfig`) | [Node Feature Discovery Operator][nfd] |
 | GPU Operator `gpu-operator-certified` from `certified-operators` with Automatic approval. The channel is in the Subscription; the qualified channel and minimum are `OPERATOR_POLICY["gpu-operator-certified"]` | `020-nvidia-gpu-operator/subscription.yaml`, `scripts/lib.sh` | [Enable NVIDIA GPUs][nvidia] |
-| `ClusterPolicy` `gpu-cluster-policy` is the operator's default example plus a toleration for the `nvidia-gpu-only` taint, the DCGM ServiceMonitor, and sandbox workloads off. Field detail is NVIDIA's: see the component README | `020-nvidia-gpu-operator/cluster-policy.yaml` | [Enable NVIDIA GPUs][nvidia] |
+| `ClusterPolicy` `gpu-cluster-policy` is the operator's default example with the `nvidia.com/gpu` toleration only, the DCGM ServiceMonitor, and sandbox workloads off. Field detail is NVIDIA's: see the component README | `020-nvidia-gpu-operator/cluster-policy.yaml` | [Enable NVIDIA GPUs][nvidia] |
 | The driver is built with the OpenShift Driver Toolkit (`operator.use_ocp_driver_toolkit`), so its DaemonSet is named per RHCOS version. `validate.sh` finds it through the NFD label `feature.node.kubernetes.io/system-os_release.OSTREE_VERSION` | `020-nvidia-gpu-operator/cluster-policy.yaml`, `stages/020-gpu-infrastructure-private-ai/validate.sh` | [Driver Toolkit][dtk] |
 | No time slicing and no MIG partitioning (`mig.strategy: single`, no device plugin config): one card is one `nvidia.com/gpu`, one model per card | `020-nvidia-gpu-operator/cluster-policy.yaml` | [GPU time slicing][timeslice], [NVIDIA GPU architecture][ocp-gpu] |
-| The DCGM exporter reads a metric list from Git (`dcgmExporter.config.name`): the exporter defaults plus the older metric names that the console plugin, the dashboards and `validate.sh --functional` still query. A PrometheusRule records the old names that share a DCGM field with a default | `020-nvidia-gpu-operator/dcgm-metrics/` | none: see the component README, "DCGM metric list" |
-| The GPU console plugin and the DCGM console dashboard belong to this Application. The plugin is enabled in the console plugin list that `010-console-observability` owns, not by a patch | `020-nvidia-gpu-operator/console-plugin/`, `020-nvidia-gpu-operator/console-dashboard/`, `gitops/stages/010-openshift-ai-platform-foundation/010-console-observability/console-plugins.yaml` | none |
+| The DCGM exporter reads a metric list from Git (`dcgmExporter.config.name`): the exporter defaults plus the older metric names that the dashboards and `validate.sh --functional` still query. A PrometheusRule records the old names that share a DCGM field with a default and that the pinned console dashboard uses | `020-nvidia-gpu-operator/dcgm-metrics/` | none: see the component README, "DCGM metric list" |
+| The DCGM console dashboard belongs to this Application. No GPU console plugin: the community NVIDIA plugin is unsupported and its image comes from a community registry | `020-nvidia-gpu-operator/console-dashboard/` | none |
 | GPU utilization for the OpenShift AI dashboards comes from the ServiceMonitor `accelerator-gpu-utilization`, a workaround listed in `BACKLOG.md`. `rhods-admins` is bound to the monitoring Role `cluster-monitoring-metrics-api` | `020-nvidia-gpu-operator/rhoai-monitoring/`, `020-nvidia-gpu-operator/rolebinding-gpu-metrics-admins.yaml` | skill `rhoai-observability` |
 | The `migration-gpu-status` ConfigMap delete and dashboard restart of the NVIDIA procedure are not automated. Look for the ConfigMap after an upgrade from an earlier release | `docs/OPERATIONS.md#stage-020` | [Enable NVIDIA GPUs][nvidia] |
-| The GPU pools (instance type, pool label, taint, root disk, replicas) are the MachineSets of `020-gpu-machinesets`: skill `ocp-machine-management` | `020-gpu-machinesets/` | none |
+| GPU nodes are selected by NVIDIA's standard keys only: the GPU Feature Discovery label `nvidia.com/gpu.product` (Kueue flavors, `deploy.sh` queue sizing) and the `nvidia.com/gpu:NoSchedule` toleration (`ClusterPolicy`, flavors, `LLMInferenceService`s), so any environment that taints its GPU nodes with that key, or not at all, works. Consumers: `git grep -n 'nvidia.com/gpu' -- gitops stages` | `020-gpu-quotas/queues/gpu-*.yaml`, `020-nvidia-gpu-operator/cluster-policy.yaml`, `stages/020-gpu-infrastructure-private-ai/deploy.sh` | [Controlling pod placement onto nodes][placement] |
+| Control plane and CPU workers belong to the provisioner. Every stage `deploy.sh` stops in `require_node_sizing` when one is too small; nodes that advertise an NVIDIA GPU are exempt | `scripts/lib.sh` (`REQUIRED_NODE_VCPU`, `REQUIRED_NODE_MEM_GIB`) | none: a project rule |
 
 ## Procedure
 
@@ -60,21 +62,24 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
    ./stages/020-gpu-infrastructure-private-ai/validate.sh --functional
    ```
 
-   The default run checks the three operator CSVs, NFD, the `ClusterPolicy`, the validator and DCGM DaemonSets, the metric list and the console plugin, one driver DaemonSet per GPU node, and one GPU plus the taint on every Ready GPU node. `--functional` adds the CUDA vectorAdd result and a DCGM scrape per node. The GPU node checks fail by design while the pools are at zero.
+   `deploy.sh` waits up to `GPU_WAIT_SECONDS` (default 1800) for a node that advertises `nvidia.com/gpu` with a product label and fails when the environment provides none. The default validation checks the three operator CSVs, NFD, the `ClusterPolicy`, the validator and DCGM DaemonSets, the metric list and the legacy-name rule, one driver DaemonSet per GPU node, and that every schedulable GPU node is Ready with allocatable GPUs and a product label; it warns when no node matches a demo GPU flavor. `--functional` adds the CUDA vectorAdd result and a DCGM scrape per node.
 3. By hand, after the cluster guard in root `AGENTS.md`:
 
    ```bash
    oc get nodefeaturediscovery nfd-instance -n openshift-nfd -o jsonpath='{.status.conditions[?(@.type=="Available")].status}{"\n"}'
    oc get clusterpolicy gpu-cluster-policy -o jsonpath='{.status.state}{"\n"}'
-   oc get nodes -L feature.node.kubernetes.io/pci-10de.present -L nvidia.com/gpu.present
-   oc get nodes -l node-role.kubernetes.io/gpu -o custom-columns='NAME:.metadata.name,GPU:.status.allocatable.nvidia\.com/gpu'
+   oc get nodes -L feature.node.kubernetes.io/pci-10de.present -L nvidia.com/gpu.present -L nvidia.com/gpu.product
+   oc get nodes -l nvidia.com/gpu.present=true -o custom-columns='NAME:.metadata.name,GPU:.status.allocatable.nvidia\.com/gpu,TAINTS:.spec.taints[*].key'
    oc get configmap -A --field-selector metadata.name=migration-gpu-status
    ```
 
 ## Pitfalls
 
-- Changing the taint key means changing the `ClusterPolicy` tolerations, both GPU ResourceFlavors (`020-gpu-quotas/queues/gpu-*.yaml`), the MachineSet generator and the taint check in `validate.sh` together.
-- With the pools at zero the `ClusterPolicy` still reports `ready`, and no node carries a GPU label. Scale a pool before judging the operator (`ocp-machine-management`). No GPU node at all is a MachineSet question, not an operator one.
+- The `ClusterPolicy`, the flavors and the model servers tolerate only `nvidia.com/gpu`. A GPU node with another `NoSchedule` taint gets no driver and never advertises a GPU; the fix is the environment's taint, not a new toleration in one consumer.
+- Without GPU nodes the `ClusterPolicy` still reports `ready`, and no node carries a GPU label. No GPU node at all is a question for the environment's owner, not an operator one (`docs/TROUBLESHOOTING.md#gpu-nodes-do-not-appear`).
+- GPU Feature Discovery labels a node only after the driver runs, so on a fresh cluster the queue sizing in `deploy.sh` happens after the operators. Do not move the sizing before the wait.
+- Model images are 30-36 GB: a GPU node root disk below about 200 GB hits kubelet `DiskPressure` during the first pull (`docs/TROUBLESHOOTING.md#model-image-pull-stalls-on-a-gpu-node`).
+- An overloaded control plane shows first as API timeouts. Check the node size, and never lower `REQUIRED_NODE_VCPU` or `REQUIRED_NODE_MEM_GIB` to get a deploy through.
 - The `nfd-worker` DaemonSet runs on every node, control plane included. A node without a worker pod has no feature labels.
 - A custom DCGM metric list replaces the exporter defaults, and the exporter exports one name per DCGM field: the first row wins without a warning. After an exporter update follow `docs/TROUBLESHOOTING.md#gpu-metrics-empty-after-a-gpu-operator-update-dcgm-names-renamed`.
 - Kernel Module Management is not installed and not needed: the GPU Operator builds the driver. A verification list in [Enable accelerators][accel] that names it does not make it a prerequisite here ([Kernel Module Management Operator][kmm]).
@@ -87,12 +92,13 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 | NFD | [Node Feature Discovery Operator][nfd] |
 | Driver build | [Driver Toolkit][dtk]; not used: [Kernel Module Management Operator][kmm] |
 | GPU sharing (not used) | [GPU time slicing][timeslice], [NVIDIA GPU architecture][ocp-gpu] |
+| Node selection and taints | [Controlling pod placement onto nodes][placement] |
 
-The `ClusterPolicy` fields, the console dashboard and the console plugin are documented by NVIDIA and upstream projects; the component README links them.
+The `ClusterPolicy` fields and the console dashboard are documented by NVIDIA; the component README links them.
 
 ## Related skills
 
-`ocp-machine-management` (GPU pools and scaling), `rhoai-kueue-workload-management` (flavors, queues and hardware profiles), `rhoai-observability` (OpenShift AI dashboards), `rhoai-troubleshoot` (live diagnosis).
+`rhoai-kueue-workload-management` (flavors, queues, their sizing and hardware profiles), `rhoai-observability` (OpenShift AI dashboards), `rhoai-troubleshoot` (live diagnosis).
 
 [nvidia]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_accelerators/index#enabling-nvidia-gpus_accelerators
 [accel]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_accelerators/index#enabling-accelerators_accelerators
@@ -102,3 +108,4 @@ The `ClusterPolicy` fields, the console dashboard and the console plugin are doc
 [dtk]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/configure-psap_driver_toolkit
 [kmm]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/configure-kmm_about_kmm_2
 [ocp-gpu]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-nvidia_gpu_enablement
+[placement]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/optimize-nodes_scheduler_node_selectors_pod

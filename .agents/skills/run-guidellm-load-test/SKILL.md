@@ -2,7 +2,7 @@
 name: run-guidellm-load-test
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 3.0.1
   skill-group: "Demo Environment"
 description: >
   Use when running a GuideLLM latency or throughput test against a
@@ -77,7 +77,7 @@ A run that does not start: `docs/TROUBLESHOOTING.md#guidellm-load-test-does-not-
 
 | Skill | Use it for |
 |---|---|
-| `manage-resources` | Resuming the GPU worker and the model before a run |
+| `manage-resources` | Resuming the model before a run |
 | `rhoai-evaluation` | Quality benchmarks, collections, the qualification pipeline |
 | `rhoai-maas-governance` | The subscription, its key and its token limits |
 | `rhoai-troubleshoot` | A job or a model that fails for another reason |

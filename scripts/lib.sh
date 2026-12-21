@@ -373,5 +373,5 @@ check_serving_prerequisites() {
             and $s.observedGeneration == .metadata.generation and ($s.numberReady // 0) == $n and ($s.updatedNumberScheduled // 0) == $n' \
             >/dev/null || { log_error "Scheduled native GPU workload $ds is not current/ready or has another owner"; return 1; }
     done
-    echo "PASS Existing native serving/GPU installation and scheduled workloads; parked capacity is not an update prerequisite"
+    echo "PASS Existing native serving/GPU installation and scheduled workloads; parked models are not an update prerequisite"
 }

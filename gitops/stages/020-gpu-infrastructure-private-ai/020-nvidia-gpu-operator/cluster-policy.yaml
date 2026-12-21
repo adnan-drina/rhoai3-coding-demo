@@ -53,7 +53,7 @@ spec:
       name: ''
   dcgmExporter:
     enabled: true
-    # Metric list from dcgm-metrics/: the 4.9 defaults plus pre-4.9 names the console plugin and dashboards query.
+    # Metric list from dcgm-metrics/: the 4.9 defaults plus pre-4.9 names the console dashboard queries.
     config:
       name: nvidia-dcgm-metrics
     serviceMonitor:
@@ -65,9 +65,6 @@ spec:
     rollingUpdate:
       maxUnavailable: '1'
     tolerations:
-    - key: nvidia-gpu-only
-      operator: Exists
-      effect: NoSchedule
     - key: nvidia.com/gpu
       operator: Exists
       effect: NoSchedule

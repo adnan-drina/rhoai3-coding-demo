@@ -2,7 +2,7 @@
 name: rhoai-troubleshoot
 metadata:
   author: rhoai3-coding-demo
-  version: 4.0.0
+  version: 4.0.1
   product: rhoai
   skill-group: "Demo Environment"
 description: >
@@ -68,7 +68,7 @@ description: >
 |---|---|---|
 | A CRD, a dashboard feature or a `DataScienceCluster` component is missing, or a setting reverts | Stage 010 declares every component and flag; a live value that differs from Git is reverted by self-heal. A missing CRD or workload means the component's prerequisite stage is not deployed yet. `scripts/stage-apps.sh check-delegations` fails offline when a hook Job patches the DSC or dashboard configuration. | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/README.md`, `gitops/AGENTS.md` |
 | The `DataScienceCluster` is not `Ready` after Stage 010 alone | Expected: Kueue waits for the Stage 020 operator and the AI gateway for Connectivity Link, Service Mesh and Leader Worker Set from Stage 040. Read the per-component conditions; the overall condition is a Stage 040 check. | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/README.md` ("DataScienceCluster") |
-| Stage 020 node checks fail, or Stage 040 reports "model not Ready" | GPU pools at zero replicas, or a model left at one replica without a GPU. Parked capacity, not a fault. | `manage-resources` |
+| Stage 020 node checks fail, or Stage 040 reports "model not Ready" | The environment provides no Ready GPU node, the GPU queue quotas no longer match the nodes, or a model left at one replica without a GPU. | `docs/TROUBLESHOOTING.md#gpu-nodes-do-not-appear`, `docs/TROUBLESHOOTING.md#gpu-queue-quotas-do-not-match-the-gpu-nodes`, `manage-resources` |
 | `050-model-qualification` is Suspended | By design: Git keeps its models stopped. | `gitops/stages/050-model-evaluation/050-model-qualification/README.md` |
 | A Stage 060 Application is OutOfSync after a change | By design, until the stage script syncs it. | `gitops/AGENTS.md` ("Applications") |
 | Synced at the new commit, but the change is not on the cluster | A stale render in Argo CD. | `docs/TROUBLESHOOTING.md#argo-cd-reports-synced-but-new-manifests-are-missing`, `docs/TROUBLESHOOTING.md#argo-cd-reports-synced-but-the-cluster-has-stale-manifests` |
@@ -95,7 +95,7 @@ Every other product section is linked from the product skill of the area.
 
 | Skill | Use it for |
 |---|---|
-| `manage-resources` | Parking and resuming GPU capacity and served models |
+| `manage-resources` | Parking and resuming the served models |
 | `review-gitops-change` | The gates for the fix before it is published |
 | `gitops-move-applications` | A fix that moves objects between Applications |
 | `rhoai-self-managed-installation` | Operator install and component enablement failures |

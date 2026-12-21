@@ -2,10 +2,10 @@
 # First block: the uncommented defaults of NVIDIA/dcgm-exporter 4.9.0 etc/default-counters.csv (commit 4e663a52),
 #   the exporter release GPU Operator v26.7 ships. A custom list replaces the defaults, so they are repeated here.
 # Second block: pre-4.9 names that 4.9 dropped from the defaults and that are still their own DCGM field with the
-#   old unit (percent, MiB, MHz). Consumers: console-plugin-nvidia-gpu 0.3.0, the pinned console dashboard, the
+#   old unit (percent, MiB, MHz). Consumers: the pinned console dashboard, the
 #   rhoai-monitoring ServiceMonitor and validate.sh --functional. The exporter exports one name per field and the
-#   first row wins, so old names that share a field with a default (GR_ENGINE_ACTIVE, PIPE_TENSOR_ACTIVE, POWER_USAGE,
-#   GPU_TEMP) are recorded by prometheusrule-legacy-names.yaml instead.
+#   first row wins, so old names that share a field with a default (PIPE_TENSOR_ACTIVE, POWER_USAGE, GPU_TEMP)
+#   are recorded by prometheusrule-legacy-names.yaml instead.
 # Checked with `dcgm-exporter config explain -- --collectors <file>` on the 4.9.0 image (exit 0) and live exporter output.
 # DCGM FIELD, Prometheus metric type, help message
 DCGM_FI_DEV_SM_CLOCK_HERTZ, gauge, SM clock frequency in hertz.

@@ -2,7 +2,7 @@
 name: rhoai-evaluation
 metadata:
   author: rhoai3-coding-demo
-  version: 5.0.0
+  version: 5.0.1
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
@@ -58,8 +58,8 @@ are explained in the component READMEs under `gitops/stages/050-model-evaluation
    oc get evalhub evalhub -n evalhub -o jsonpath='{.status.phase} {.status.ready}{"\n"}'
    ```
 
-3. Qualify a candidate: register it, start it and the helper models (the `serving.kserve.io/stop` annotation in Git,
-   GPUs through `stages/020-gpu-infrastructure-private-ai/deploy.sh`), then start a pipeline run with `model_name`
+3. Qualify a candidate: register it, start it and the helper models (the `serving.kserve.io/stop` annotation in Git;
+   each needs a free GPU of its type on the environment's GPU nodes), then start a pipeline run with `model_name`
    and `model_version_id` (`docs/OPERATIONS.md`, "Stage 050 model qualification pipeline").
 4. One evaluation by hand: dashboard **Develop & train > Evaluations**, or `submit.sh` and then `record.sh`
    (`stages/050-model-evaluation/evaluation/README.md`). Check a finished job with

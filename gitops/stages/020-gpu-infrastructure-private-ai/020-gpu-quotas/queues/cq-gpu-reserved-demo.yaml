@@ -11,6 +11,10 @@ metadata:
     app.kubernetes.io/component: workload-admission
     app.kubernetes.io/managed-by: argocd
 spec:
+  # One ClusterQueue per GPU type: a hardware profile names one LocalQueue, and inside a ClusterQueue Kueue picks
+  # the first fitting flavor, so users could not choose the GPU. The quotas are zero in Git: the Stage 020 deploy.sh
+  # sets them, as a Kustomize patch on 020-gpu-quotas, to the GPUs, whole CPUs and GiB of memory allocatable on the
+  # Ready nodes of this GPU type.
   namespaceSelector: {}
   resourceGroups:
   - coveredResources:
@@ -19,15 +23,14 @@ spec:
     flavors:
     - name: default-flavor
       resources:
-      # Two L40S workers at the profile maximum (7 CPU / 56Gi each), as for cq-gpu-rtxpro6000.
       - name: cpu
-        nominalQuota: '14'
+        nominalQuota: '0'
       - name: memory
-        nominalQuota: 112Gi
+        nominalQuota: 0Gi
   - coveredResources:
     - nvidia.com/gpu
     flavors:
     - name: gpu-l40s
       resources:
       - name: nvidia.com/gpu
-        nominalQuota: '2'
+        nominalQuota: '0'

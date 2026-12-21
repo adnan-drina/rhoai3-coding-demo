@@ -7,7 +7,7 @@ metadata:
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
     argocd.argoproj.io/sync-wave: '5'
     opendatahub.io/display-name: NVIDIA RTX PRO 6000 Blackwell (96 GB)
-    opendatahub.io/description: One RTX PRO 6000 Blackwell Server Edition per g7e.2xlarge worker; FP8 and NVFP4 capable. Kueue-admitted.
+    opendatahub.io/description: One RTX PRO 6000 Blackwell Server Edition GPU; FP8 and NVFP4 capable. Kueue-admitted.
     opendatahub.io/disabled: 'false'
   labels:
     app.kubernetes.io/name: gpu-rtxpro6000

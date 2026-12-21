@@ -224,7 +224,7 @@ oc get llminferenceservice qwen3-6-27b -n models-as-a-service \
 
 **Affected stage:** Stage 040 (first pull of a large modelcar)
 
-**Likely cause:** kubelet DiskPressure mid-pull. Modelcar images are large (~30-36GB); on a 100GB root volume the pull plus cached base images crosses the image-GC threshold and garbage collection thrashes the very layers being pulled. Fixed by the 200GB gp3 default in `stages/020-gpu-infrastructure-private-ai/machinesets/generate.sh`; note that MachineSet template changes only apply to newly created machines.
+**Likely cause:** kubelet DiskPressure mid-pull. Modelcar images are large (~30-36GB); on a 100GB root volume the pull plus cached base images crosses the image-GC threshold and garbage collection thrashes the very layers being pulled. The environment provides the GPU nodes, so their root disk size is the environment's: about 200GB avoids this.
 
 **Diagnose:**
 
@@ -236,7 +236,7 @@ oc debug node/<gpu-node> -- chroot /host df -h /var  # watch used% growth
 
 **Recover:**
 
-- If the volume is undersized, recreate the GPU machines: scale the GPU MachineSet to 0, regenerate with `stages/020-gpu-infrastructure-private-ai/machinesets/generate.sh <worker-machineset> --write` (200GB gp3 for every pool), sync Stage 020, scale back up with `stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus N`.
+- If the volume is undersized, ask the environment's owner for GPU nodes with a larger root disk (about 200GB). When the replaced nodes are Ready, re-run `stages/020-gpu-infrastructure-private-ai/deploy.sh` if their number or type changed.
 - If pressure already cleared, the pull resumes on its own; disk usage growth in /var confirms progress.
 
 ## Argo CD Operation Stuck On A Hook Job
@@ -329,30 +329,31 @@ oc describe installplan <name> -n <namespace>
 
 **Affected stage:** Stage 020
 
-**Likely cause:** MachineSet provisioning delay, cloud quota issue, instance type unavailable, or Machine API failure.
+**Symptom:** `deploy.sh` stops with "No node advertises an NVIDIA GPU (nvidia.com/gpu with nvidia.com/gpu.product) after 1800s; the environment must provide GPU nodes", or `validate.sh` fails "The environment's GPU nodes are Ready and advertise labelled NVIDIA GPUs".
+
+**Likely cause:** The environment provides no GPU node, a GPU node is not Ready, or the NVIDIA operands have not reached it: the driver is still building, NFD has not labelled the node (`feature.node.kubernetes.io/pci-10de.present`), or the node carries a taint other than `nvidia.com/gpu` that the `ClusterPolicy` does not tolerate. The `ClusterPolicy` state in the error message tells which.
 
 **Diagnose:**
 
 ```bash
-oc get machineset -n openshift-machine-api | grep -i gpu
-oc get machine -n openshift-machine-api | grep -i gpu
-oc get nodes -l node-role.kubernetes.io/gpu
-oc describe machineset <gpu-machineset> -n openshift-machine-api
+oc get nodes -L feature.node.kubernetes.io/pci-10de.present -L nvidia.com/gpu.present -L nvidia.com/gpu.product
+oc get nodes -o custom-columns='NAME:.metadata.name,GPU:.status.allocatable.nvidia\.com/gpu,TAINTS:.spec.taints[*].key'
+oc get clusterpolicy gpu-cluster-policy -o jsonpath='{.status.state}{"\n"}'
+oc get pods -n nvidia-gpu-operator -o wide
 ```
 
 **Recover:**
 
-- Wait if machines are still provisioning.
-- Check cloud quota and instance availability.
-- Inspect Machine API events.
-- GPU Machines that stay `Stopped` after a cloud shutdown and start do not recover (observed on the cluster, not re-checked from Git). Run `stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 0`, delete the stopped Machines, then run `deploy.sh --gpus N` again: new Machines are provisioned and take their labels and taint from the MachineSet template. Park the pools before a planned shutdown.
-- Re-run `./stages/020-gpu-infrastructure-private-ai/validate.sh`.
+- No node with `pci-10de.present`: the environment has no GPU node. Ask its owner for one; no stage creates nodes.
+- A GPU node without `nvidia.com/gpu.product`: wait for the driver and GPU Feature Discovery pods on that node (the driver build takes several minutes), or read their logs. A longer wait is `GPU_WAIT_SECONDS=3600 ./stages/020-gpu-infrastructure-private-ai/deploy.sh`.
+- A taint with another key on the GPU node: ask the environment's owner to use `nvidia.com/gpu:NoSchedule`, which the `ClusterPolicy`, the Kueue flavors and the model servers tolerate.
+- Re-run `./stages/020-gpu-infrastructure-private-ai/deploy.sh`, then `./stages/020-gpu-infrastructure-private-ai/validate.sh`.
 
 ## GPU Metrics Empty After A GPU Operator Update (DCGM Names Renamed)
 
 **Affected stage:** Stage 020, GPU Operator v26.7 (dcgm-exporter 4.9.0)
 
-**Symptom:** The NVIDIA GPU console plugin rows on **Home → Overview** or **Compute → GPUs**, the **NVIDIA DCGM Exporter Dashboard** or the RHOAI LLM Utilization GPU panel show no data, and `validate.sh --functional` fails "native DCGM metrics", while the GPU is busy.
+**Symptom:** The **NVIDIA DCGM Exporter Dashboard** or the RHOAI LLM Utilization GPU panel show no data, and `validate.sh --functional` fails "native DCGM metrics", while the GPU is busy.
 
 **Likely cause:** dcgm-exporter 4.9.0 renamed its default metrics to DCGM 4.7 names and changed some units (`DCGM_FI_DEV_GPU_UTIL` became `DCGM_FI_DEV_GPU_UTIL_RATIO`, `DCGM_FI_PROF_GR_ENGINE_ACTIVE` became `DCGM_FI_PROF_GR_ENGINE_UTIL_RATIO`). Consumers that query the old names get nothing if the `ClusterPolicy` no longer reads `nvidia-dcgm-metrics`, or the ConfigMap lost the old-name rows.
 
@@ -364,7 +365,7 @@ oc get configmap nvidia-dcgm-metrics -n nvidia-gpu-operator -o jsonpath='{.data.
 oc logs -n nvidia-gpu-operator ds/nvidia-dcgm-exporter | grep -iE 'error|warn' | tail
 ```
 
-**Recover:** Keep `dcgmExporter.config.name: nvidia-dcgm-metrics`, both blocks of `020-nvidia-gpu-operator/dcgm-metrics/dcgm-metrics.csv` (the exporter defaults, then the old names) and the `nvidia-dcgm-legacy-names` PrometheusRule. The exporter exports one name per DCGM field, first CSV row first, so an old name that shares a field with a default (`GR_ENGINE_ACTIVE`, `PIPE_TENSOR_ACTIVE`, `POWER_USAGE`, `GPU_TEMP`) only exists through that rule. After an exporter update, compare the defaults block with that release's `etc/default-counters.csv` and check the file with `dcgm-exporter config explain -- --collectors <file>` (see the component README). The exporter reloads the mounted list, so no pod restart is needed.
+**Recover:** Keep `dcgmExporter.config.name: nvidia-dcgm-metrics`, both blocks of `020-nvidia-gpu-operator/dcgm-metrics/dcgm-metrics.csv` (the exporter defaults, then the old names) and the `nvidia-dcgm-legacy-names` PrometheusRule. The exporter exports one name per DCGM field, first CSV row first, so an old name that shares a field with a default (`PIPE_TENSOR_ACTIVE`, `POWER_USAGE`, `GPU_TEMP`, which the dashboard queries) only exists through that rule. After an exporter update, compare the defaults block with that release's `etc/default-counters.csv` and check the file with `dcgm-exporter config explain -- --collectors <file>` (see the component README). The exporter reloads the mounted list, so no pod restart is needed.
 
 ## Kueue Or GPUaaS Queue Resources Are Missing
 
@@ -392,25 +393,29 @@ oc get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications \
 - If `demo-sandbox` or its reviewed LocalQueues are missing, reconcile the existing Stage 020 Application and confirm `lq-cpu-default` and `lq-gpu-reserved-demo` before running workloads.
 - Re-run `./stages/020-gpu-infrastructure-private-ai/validate.sh`.
 
-## Demo Was Restarted With Zero GPU Nodes
+## GPU Queue Quotas Do Not Match The GPU Nodes
 
-**Affected stage:** Stage 020 capacity; Stage 040 models that consume it
+**Affected stage:** Stage 020 queues; Stage 040 and 050 models that consume them
 
-**Likely cause:** The GPU MachineSet was intentionally scaled to zero for cost saving. Kueue queue resources persist, but private model pods cannot be admitted and run until GPU capacity returns. During model rollout, old ReplicaSets can also keep Kueue reservations in a two-GPU demo environment.
+**Symptom:** `validate.sh` fails "GPU ClusterQueue quotas match the GPUs the environment provides" with `cq-gpu-<type> has N GPUs, nodes provide M (re-run deploy.sh)`, or a model's Kueue `Workload` stays pending while a GPU of its type is free.
+
+**Likely cause:** The environment's GPU nodes changed since the last Stage 020 `deploy.sh`: nodes were added, removed or replaced, or a node is not Ready after the environment was stopped and started. The GPU quotas are 0 in Git and only `deploy.sh` sizes them, as a Kustomize patch on `020-gpu-quotas`. A tool that rewrote that Application without the patch also resets them to 0. During a model rollout, old ReplicaSets can also keep Kueue reservations.
 
 **Diagnose:**
 
 ```bash
-stages/020-gpu-infrastructure-private-ai/validate.sh
+oc get nodes -L nvidia.com/gpu.product -o custom-columns='NAME:.metadata.name,READY:.status.conditions[?(@.type=="Ready")].status,GPU:.status.allocatable.nvidia\.com/gpu,PRODUCT:.metadata.labels.nvidia\.com/gpu\.product'
+oc get clusterqueue cq-gpu-rtxpro6000 cq-gpu-reserved-demo -o yaml | grep -B2 -A1 'nvidia.com/gpu'
+oc get application 020-gpu-quotas -n openshift-gitops -o jsonpath='{.spec.source.kustomize.patches}{"\n"}'
 ```
 
-**Recover:**
+**Recover:** Wait until the GPU nodes are Ready again, then re-size the queues:
 
 ```bash
-stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 1
+stages/020-gpu-infrastructure-private-ai/deploy.sh
 ```
 
-The recovery script syncs the existing Stage 020 revision, restores its verified GPU MachineSet to two replicas, waits for allocatable GPUs and native ClusterPolicy readiness, and runs Stage 020 validation. It leaves model resources unchanged and does not sync Stage 030 or repair ReplicaSets. Functional CUDA/DCGM, admission, dashboard and Stage 040 model acceptance remain separate.
+It leaves model resources unchanged and does not sync Stage 030 or repair ReplicaSets. Functional CUDA/DCGM, admission, dashboard and Stage 040 model acceptance remain separate.
 
 ## Worker Nodes Evict Pods After A Cluster Resume (KubeNodeEviction)
 
@@ -988,7 +993,7 @@ oc get secret evalhub-model-auth-maas -n evaluated-models
 oc get llminferenceservice -n internal-models
 ```
 
-**Recover:** Resume the model if it is parked. `stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 1` starts the GPU worker only and never touches a model, so also set the model back to one replica: `oc patch llminferenceservice NAME -n internal-models --type merge -p '{"spec":{"replicas":1}}'`. Submit a bounded run from **Develop & train → Evaluations** (or the EvalHub REST API) with the `guidellm` provider and a benchmark bounded by `max_seconds` or `max_requests`, or run the qualification pipeline with only the latency and throughput steps. The parameters are in the Stage 050 README provider table.
+**Recover:** Resume the model if it is parked: set it back to one replica: `oc patch llminferenceservice NAME -n internal-models --type merge -p '{"spec":{"replicas":1}}'`. Submit a bounded run from **Develop & train → Evaluations** (or the EvalHub REST API) with the `guidellm` provider and a benchmark bounded by `max_seconds` or `max_requests`, or run the qualification pipeline with only the latency and throughput steps. The parameters are in the Stage 050 README provider table.
 
 **Related docs:** [Stage 050 README](../stages/050-model-evaluation/README.md), [operations: Stage 050 governed evaluations](OPERATIONS.md#stage-050-governed-evaluations-2026-10-09)
 
@@ -2847,18 +2852,18 @@ The Tempo operator warns that overriding the configuration could break the deplo
 
 **Symptom:** **Observe → Dashboards (Perses)** in project `redhat-ods-monitoring` lists **Models** twice, and **Models** shows `No data` in every panel.
 
-**Likely cause:** Two Models dashboards are expected. The RHOAI operator (owner `Dashboard/default-dashboard`) generates `dashboard-1-model-admin`, which reads cluster-wide Thanos (`cluster-prometheus-datasource`, port 9091) and filters by a **Project** variable. It also generates `dashboard-1-model`, which reads the tenancy Thanos (`cluster-prometheus-tenancy-datasource`, port 9092) and shows only the namespaces the viewer can access. The RHOAI dashboard (**Observe & monitor → Dashboard**) picks one per user, cluster administrators get the admin one ([Dashboards overview](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#observability-dashboards-overview_observability-dashboards)), while the console's Perses list shows both under the same title. They are operator-generated: do not delete or edit them. `No data` means no `kserve_vllm:*` series in the selected range. The vLLM engines are parked (`LLMInferenceService` `spec.replicas: 0`, GPU MachineSets at 0) and the range starts after they stopped: the console opens at **Last 1 hour**, and the **Model deployments** table only lists deployments that report at the end of the range. A **Project** variable with no value (the `All` chip cleared, or loaded while no series existed) also makes every admin-dashboard query match nothing. Scraping itself works: the `kserve-llm-isvc-vllm-engine` PodMonitors in `internal-models` add the `kserve_` prefix the dashboards query. The vLLM InferenceServices in `evaluated-models` (Stage 050) get no such prefix from the platform: if only they are missing, check that ServiceMonitor `evaluated-models-vllm-dashboard` exists there and that the model is not stopped (`serving.kserve.io/stop`).
+**Likely cause:** Two Models dashboards are expected. The RHOAI operator (owner `Dashboard/default-dashboard`) generates `dashboard-1-model-admin`, which reads cluster-wide Thanos (`cluster-prometheus-datasource`, port 9091) and filters by a **Project** variable. It also generates `dashboard-1-model`, which reads the tenancy Thanos (`cluster-prometheus-tenancy-datasource`, port 9092) and shows only the namespaces the viewer can access. The RHOAI dashboard (**Observe & monitor → Dashboard**) picks one per user, cluster administrators get the admin one ([Dashboards overview](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#observability-dashboards-overview_observability-dashboards)), while the console's Perses list shows both under the same title. They are operator-generated: do not delete or edit them. `No data` means no `kserve_vllm:*` series in the selected range. The vLLM engines are parked (`LLMInferenceService` `spec.replicas: 0`) and the range starts after they stopped: the console opens at **Last 1 hour**, and the **Model deployments** table only lists deployments that report at the end of the range. A **Project** variable with no value (the `All` chip cleared, or loaded while no series existed) also makes every admin-dashboard query match nothing. Scraping itself works: the `kserve-llm-isvc-vllm-engine` PodMonitors in `internal-models` add the `kserve_` prefix the dashboards query. The vLLM InferenceServices in `evaluated-models` (Stage 050) get no such prefix from the platform: if only they are missing, check that ServiceMonitor `evaluated-models-vllm-dashboard` exists there and that the model is not stopped (`serving.kserve.io/stop`).
 
 **Diagnose:**
 
 ```bash
 oc get llminferenceservice -n internal-models -o custom-columns=NAME:.metadata.name,REPLICAS:.spec.replicas
-oc get machineset -n openshift-machine-api | grep gpu
+oc get nodes -l nvidia.com/gpu.present=true
 oc get persesdashboard dashboard-1-model dashboard-1-model-admin -n redhat-ods-monitoring \
   -o custom-columns=NAME:.metadata.name,OWNER:.metadata.ownerReferences[0].kind
 ```
 
-**Recover:** Resume the GPUs and models (skill `manage-resources`), or pick a time range that covers when they served (for example **Last 6 hours** or **Last 24 hours**), and set **Project** back to **All**. Use the admin **Models** dashboard as a cluster administrator; the other one is for project users.
+**Recover:** Resume the models (skill `manage-resources`), or pick a time range that covers when they served (for example **Last 6 hours** or **Last 24 hours**), and set **Project** back to **All**. Use the admin **Models** dashboard as a cluster administrator; the other one is for project users.
 
 ## Start Evaluation Run Offers No Model To Choose
 
@@ -3105,23 +3110,13 @@ The Stage 050 candidate `InferenceService` uses `deploymentStrategy: Recreate` a
 
 ## Qwen 3.8 FP8 Crashes At Startup On RTX PRO 6000 ("Unknown recipe")
 
-**Affected stage:** Stage 040 `qwen3-8-27b` with the `qwen38-fp8` component (or any FP8 block-scaled checkpoint) on `g7e.2xlarge`
+**Affected stage:** Stage 040 `qwen3-8-27b` with the `qwen38-fp8` component (or any FP8 block-scaled checkpoint) on an NVIDIA RTX PRO 6000 Blackwell node
 
 **Symptom:** The vLLM container loads the weights, never becomes ready and exits after about four minutes. The log ends with `RuntimeError: Assertion error (.../external/deepgemm/.../layout.hpp:76): Unknown recipe` from `deep_gemm_warmup`, followed by `Engine core initialization failed`. The same log earlier says `Auto-disabled DeepGemm for model_type=qwen3_5_text on Blackwell`.
 
 **Likely cause:** vLLM 0.24.0+rhaiv.13 still runs the DeepGEMM kernel warm-up although it auto-disabled DeepGEMM for this model. DeepGEMM targets sm90/sm100 (H100, B200); the RTX PRO 6000 is sm120 and has no recipe. vLLM had already selected `CutlassFp8BlockScaledMMKernel`, which supports this GPU. NVFP4 is unaffected (FlashInfer CUTLASS NVFP4 path).
 
 **Recover:** Set `VLLM_USE_DEEP_GEMM=0` on the serving container. The `qwen38-fp8` component already does; add it to any other FP8 deployment on this GPU. Measured result with it: 966 ms TTFT, 249.8 tok/s.
-
-## GPU Machine Stays Provisioning Or Fails: Capacity Or Spot Policy
-
-**Affected stage:** Stage 020 GPU MachineSets (`g7e.2xlarge`, `g6e.2xlarge`; also the `p5.4xlarge` pool removed on 2026-10-14)
-
-**Symptom:** A scaled-up GPU Machine stays `Provisioning` with condition `MachineCreationFailed: ... InsufficientInstanceCapacity ... You can currently get ... capacity by not specifying an Availability Zone ... or choosing us-east-2a, us-east-2b`; or, for a Spot MachineSet, the Machine fails within seconds with `not authorized to perform: ec2:RunInstances ... with an explicit deny in a service control policy`.
-
-**Likely cause:** `InsufficientInstanceCapacity` is an AWS 5xx answer, so the Machine API keeps retrying the same subnet. The zone suggestion is generic text: each zone names the others, and on 2026-10-13 all three refused `p5.4xlarge` at once. A Machine always launches into one subnet, so "no zone" is not an option from OpenShift. The Spot denial comes from the AWS organization that owns this account, not from the cluster.
-
-**Recover:** Scale the zero-replica MachineSet of another zone to one, one zone at a time, returning each to zero if it fails, or wait and retry. For Spot, ask the account owner; nothing in the cluster can lift the policy. Scale the stuck MachineSet back to zero so it stops retrying.
 
 ## Application OutOfSync On Delegated ConfigMaps, Or Playground MCP Entries Vanish
 

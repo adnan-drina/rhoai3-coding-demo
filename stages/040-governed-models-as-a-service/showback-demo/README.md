@@ -58,10 +58,9 @@ Run the commands from the repository root after the usual cluster login. Each st
    ./stages/040-governed-models-as-a-service/deploy.sh --component 040-showback-demo --revision <full-sha>
    ```
 
-2. **Start the models you need.** Shared needs Qwen, External needs neither. Dedicated needs Mistral on a second GPU worker (the last command; Git declares one replica, so this only resumes a parked model).
+2. **Start the models you need.** Shared needs Qwen, External needs neither. Dedicated needs Mistral on a second RTX PRO 6000 node, which the environment must provide (the last command; Git declares one replica, so this only resumes a parked model).
 
    ```bash
-   stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 2
    oc patch llminferenceservice qwen3-8-27b -n internal-models --type=merge -p '{"spec":{"replicas":1}}'
    oc patch llminferenceservice mistral-small4-119b -n internal-models --type=merge -p '{"spec":{"replicas":1}}'
    ```
@@ -102,7 +101,7 @@ Run the commands from the repository root after the usual cluster login. Each st
    Engineering (default `gpt-6-luna`; `nemotron-3-ultra-550b-a55b` is free). Each run prints turns, tokens and tool calls
    per team. External calls are billed by the provider.
 
-5. **Stop the models** when the demo ends: set both replicas back to 0 and run `stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus 0`.
+5. **Stop the models** when the demo ends: set both replicas back to 0 to free their GPUs.
 
 ## MLflow traces per request
 
@@ -154,7 +153,7 @@ differ from the Showback charges by design. Talk track: the Showback 1 · By tea
 - **Fails open:** a failed export never stops the load; the summary prints `traced` and `trace_failed` per team.
   `--no-trace` skips tracing. Failed requests are traced as errors.
 - **Quality:** the CronJob `maas-quality-scorer` (component folder `quality/`) is a daily batch job at 17:00 UTC, the end
-  of the working day, while the judge models usually still run, so the GPU workers can be scaled down for the night. It grades every successful, unscored trace of the previous 25 hours (paged; at most 2000
+  of the working day, while the judge models usually still run, so the models can be parked for the night. It grades every successful, unscored trace of the previous 25 hours (paged; at most 2000
   per experiment and run), asks a judge three true/false questions and logs the verdicts as MLflow feedback: `relevance`,
   `completeness` (every part of the request answered) and `team_guidelines` (the guideline of the trace's team). A
   fourth verdict, `finished`, is code, not a judge: it is false when the trace's `finish_reason` is `length`, the

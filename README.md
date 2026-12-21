@@ -72,7 +72,7 @@ Stages 010–070 construct the three platform layers declaratively — platform 
 | Stage | Intent |
 |-------|--------|
 | [010 - OpenShift AI Platform Foundation](stages/010-openshift-ai-platform-foundation/README.md) | Establish the AI control plane: operator, dashboard, identity, and observability |
-| [020 - GPU Infrastructure for Private AI](stages/020-gpu-infrastructure-private-ai/README.md) | Provision GPU workers and quota-controlled scheduling for model workloads |
+| [020 - GPU Infrastructure for Private AI](stages/020-gpu-infrastructure-private-ai/README.md) | Enable the environment's GPU nodes and quota-controlled scheduling for model workloads |
 | [030 - Private Model Serving](stages/030-private-model-serving/README.md) | Prepare native KServe, Model Registry, Model Catalog and Agent Catalog discovery for governed model deployments |
 | [040 - Governed Models-as-a-Service](stages/040-governed-models-as-a-service/README.md) | Expose private and external models through a governed MaaS gateway with API keys, rate limits, and telemetry |
 | [050 - Model Evaluation](stages/050-model-evaluation/README.md) | Evaluate model behavior through EvalHub and retain experiments and artifacts in MLflow |
@@ -104,7 +104,7 @@ The READMEs explain the architecture. Use the commands below only in a prepared 
 
 The workshop uses an AWS multinode OpenShift Container Platform 5.0 foundation with OpenShift AI 3.6. See the [Operations Guide](docs/OPERATIONS.md) for environment requirements and deployment preparation.
 
-**Environment sizing (required).** The full stack (RHOAI + ODF + GPU + MaaS + model serving) puts heavy, sustained load on the control plane. Provision nodes with at least 16 vCPU / 60 GiB for the control plane *and* the CPU workers. A 4 vCPU / 16 GiB control plane is **not** sufficient: kube-apiserver exhausts the node's CPU/memory and masters fail one after another. GPU nodes are sized by accelerator (the default pool is `g7e.2xlarge`) and are exempt. The cluster must have exactly one default StorageClass: no claim in Git names a class. Every stage's `deploy.sh` runs `require_node_sizing` in `scripts/lib.sh` first and refuses to start on undersized nodes.
+**Environment sizing (required).** The full stack (RHOAI + ODF + GPU + MaaS + model serving) puts heavy, sustained load on the control plane. Provision nodes with at least 16 vCPU / 60 GiB for the control plane *and* the CPU workers. A 4 vCPU / 16 GiB control plane is **not** sufficient: kube-apiserver exhausts the node's CPU/memory and masters fail one after another. The environment provides the GPU nodes (at least one NVIDIA RTX PRO 6000 Blackwell for the default models); they are exempt from this rule. The cluster must have exactly one default StorageClass: no claim in Git names a class. Every stage's `deploy.sh` runs `require_node_sizing` in `scripts/lib.sh` first and refuses to start on undersized nodes.
 
 ```bash
 git clone https://github.com/adnan-drina/rhoai3-coding-demo.git
@@ -134,7 +134,7 @@ scripts/validate-stage-flow.sh
 
 Every Argo CD Application tracks `GIT_REPO_BRANCH` from `.env` (default `main`), so a push to that branch reaches the cluster through Argo CD alone. A stage `deploy.sh` runs only when its source in your checkout matches the branch on `GIT_REPO_URL`. To freeze the demo, set `GIT_REPO_BRANCH` to a tag such as `rhoai-3.4-stable` and re-run the stage scripts.
 
-Each stage has one `deploy.sh` and one `validate.sh`; stage capabilities are options of those two (for example Stage 020 `deploy.sh --gpus 1` starts a GPU worker, `--gpus 0` parks them all; Stage 060 `deploy.sh --component NAME` deploys one of its five components). See each stage README.
+Each stage has one `deploy.sh` and one `validate.sh`; stage capabilities are options of those two (for example Stage 060 `deploy.sh --component NAME` deploys one of its five components). See each stage README.
 
 **Validate the developer workflow stages.** Stages 110–140 are workflow-only: their developer tooling and infrastructure (workspaces, pipelines, quality gates, the MTA stack) are supplied by Stage 070; standalone agent hosting belongs to Stage 060. Each keeps a read-only `validate.sh` for its demo prerequisites:
 

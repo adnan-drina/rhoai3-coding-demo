@@ -11,11 +11,12 @@ metadata:
     app.kubernetes.io/component: workload-admission
     app.kubernetes.io/managed-by: argocd
 spec:
-  # Stamped by the L40S MachineSet (cluster-api/accelerator); nvidia.com/gpu.present matched
-  # every NVIDIA node, so L40S workloads could land on other GPU types.
+  # NVIDIA L40S (48 GB) nodes provided by the environment.
+  # GPU Feature Discovery (NVIDIA GPU Operator) sets nvidia.com/gpu.product on every GPU node; nvidia.com/gpu is the
+  # taint NVIDIA documents for dedicated GPU nodes (tolerated whether or not the environment sets it).
   nodeLabels:
-    cluster-api/accelerator: nvidia-gpu
+    nvidia.com/gpu.product: NVIDIA-L40S
   tolerations:
-  - key: nvidia-gpu-only
+  - key: nvidia.com/gpu
     operator: Exists
     effect: NoSchedule
