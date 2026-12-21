@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stage 040: MaaS operators, database, Gateway and policies, MaaS, models, access and Gen AI Studio, at one reviewed
-# published revision. Before the first write: Stages 010 and 030 reconciled and delegating what Stage 040 owns, the
+# published revision. Before the first write: Stages 010 and 030 reconciled and declaring what Stage 040 uses, the
 # adoption preflight, provider credentials available, and a retained MaaS database consistent with its credentials.
 # Then: the component Applications; provider and database credentials created in the cluster (never in Git); the
 # Studio catalog entries for the Stage 060 MCP servers (studio-mcp/publish.sh; deferred until Stage 060 deploys them); the model registry
@@ -103,6 +103,13 @@ kuadrant_dependencies() {
     log_success "Kuadrant Ready after the operator restart"
 }
 
+# The default ingress certificate Secret in openshift-ingress: the IngressController's defaultCertificate, or
+# OpenShift's generated router-certs-default when none is set.
+ingress_certificate() {
+    oc --request-timeout=10s get ingresscontrollers.operator.openshift.io default -n openshift-ingress-operator \
+        -o jsonpath='{.spec.defaultCertificate.name}' | sed 's/^$/router-certs-default/'
+}
+
 # ── Read-only preflight; prints "fresh" (no MaaS database yet) or "retained" ───────────────────────────────────
 stage_preflight() {
 
@@ -127,18 +134,16 @@ stage_preflight() {
             fail "existing $kind $name requires a reviewed adoption"
     }
 
-    # Prerequisite stages and the fields Stage 010 delegates to Stage 040.
+    # Prerequisite stages and the components and dashboard flags Stage 010 declares for Stage 040.
     "$STAGE_APPS" status 010 >/dev/null || fail "Stage 010 must be reconciled first"
     "$STAGE_APPS" status 030 --repo-url "$GIT_REPO_URL" >/dev/null || fail "Stage 030 must be reconciled from this repository first"
-    delegated=$("$STAGE_APPS" delegated 010 DataScienceCluster default-dsc --group datasciencecluster.opendatahub.io)
-    for field in aigateway ogx; do
-        grep -qx "/spec/components/$field" <<<"$delegated" || fail "Stage 010 must delegate /spec/components/$field"
-    done
-    delegated=$("$STAGE_APPS" delegated 010 OdhDashboardConfig odh-dashboard-config redhat-ods-applications --group opendatahub.io)
-    for field in genAiStudio genAiTracing modelAsService vLLMDeploymentOnMaaS externalModels llmdTemplates guardrails \
-        agentConfigManagement promptManagement; do
-        grep -qx "/spec/dashboardConfig/$field" <<<"$delegated" || fail "Stage 010 must delegate dashboardConfig.$field"
-    done
+    read_optional "datasciencecluster.v3.datasciencecluster.opendatahub.io" default-dsc | jq -e '.spec.components
+        | .aigateway.managementState == "Managed" and .aigateway.modelsAsAService.managementState == "Managed"
+          and .ogx.managementState == "Managed"' >/dev/null || fail "The Stage 010 DataScienceCluster must declare AI gateway, MaaS and OGX Managed"
+    read_optional odhdashboardconfig odh-dashboard-config -n redhat-ods-applications | jq -e '.spec.dashboardConfig as $f
+        | all("genAiStudio", "genAiTracing", "modelAsService", "vLLMDeploymentOnMaaS", "externalModels", "llmdTemplates",
+            "guardrails", "agentConfigManagement", "promptManagement"; $f[.] == true)' >/dev/null ||
+        fail "The Stage 010 dashboard configuration must enable MaaS and Gen AI Studio"
     [[ -z "$(read_optional applications.argoproj.io 040-governed-models-as-a-service -n openshift-gitops)" ]] ||
         fail "Retired single Stage 040 Application still exists; finish the component move (docs/OPERATIONS.md)"
 
@@ -174,10 +179,8 @@ stage_preflight() {
         and .subjects == [{kind: "ServiceAccount", name: "prepare-maas-route-access", namespace: "redhat-ods-applications"}]' \
         <<<"$binding" >/dev/null || fail "Namespace-label binding differs"
 
-    # The Gateway terminates TLS with the cluster's cert-manager ingress certificate (referenced, not copied).
-    [[ $(oc --request-timeout=10s get ingresscontrollers.operator.openshift.io default -n openshift-ingress-operator \
-        -o jsonpath='{.spec.defaultCertificate.name}') == cert-manager-ingress-cert ]] || fail "Ingress certificate source requires review"
-    [[ $(oc --request-timeout=10s get secret cert-manager-ingress-cert -n openshift-ingress \
+    # The Gateway terminates TLS with the cluster's default ingress certificate (referenced, not copied).
+    [[ $(oc --request-timeout=10s get secret "$(ingress_certificate)" -n openshift-ingress \
         -o go-template='{{if index .data "tls.crt"}}crt{{end}}|{{if index .data "tls.key"}}key{{end}}') == "crt|key" ]] ||
         fail "Gateway certificate Secret is incomplete"
 
@@ -221,8 +224,7 @@ stage_preflight() {
         and .metadata.deletionTimestamp == null and $db != null
         and all(.metadata.ownerReferences[]?; .uid == $db.metadata.uid))' <<<"$pvcs" >/dev/null ||
         fail "Unexpected or unavailable retained database storage"
-    [[ $(oc --request-timeout=10s get storageclass gp3-csi -o jsonpath='{.provisioner}') == ebs.csi.aws.com ]] ||
-        fail "Reviewed gp3 storage unavailable"
+    require_default_storage_class >/dev/null
 
     if [[ "$credential" == false && -z "$database" && "$pvcs" == '[]' && "$config" == false ]]; then echo fresh; else echo retained; fi
 }
@@ -635,13 +637,14 @@ require_node_sizing
 # The Gateway listener hostnames depend on this cluster's ingress domain; they reach the Gateway component as a
 # Kustomize patch on its Application, so Git stays cluster-neutral.
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
-oc --request-timeout=10s get ingresscontroller default -n openshift-ingress-operator -o json | jq -c '
+oc --request-timeout=10s get ingresscontroller default -n openshift-ingress-operator -o json | jq -c --arg cert "$(ingress_certificate)" '
   (.status.domain // "") as $d
   | if ($d | test("^[a-z0-9.-]+$")) | not then error("the default ingress domain is unavailable") else . end
   | {"040-gateway-governance": [{target: {group: "gateway.networking.k8s.io", version: "v1", kind: "Gateway",
       name: "maas-default-gateway", namespace: "openshift-ingress"},
-    patch: ("[" + ([["maas", "qwen3-8-maas", "mistral-small4-maas", "promoted-models-maas"] | to_entries[]
-      | "{\"op\": \"replace\", \"path\": \"/spec/listeners/\(.key)/hostname\", \"value\": \"\(.value).\($d)\"}"] | join(", ")) + "]")}]}' \
+    patch: ([["maas", "qwen3-8-maas", "mistral-small4-maas", "promoted-models-maas"] | to_entries[]
+      | {op: "replace", path: "/spec/listeners/\(.key)/hostname", value: "\(.value).\($d)"},
+        {op: "replace", path: "/spec/listeners/\(.key)/tls/certificateRefs/0/name", value: $cert}] | tojson)}]}' \
   > "$work/gateway-patches.json"
 # OpenShift Lightspeed (operator preinstalled by the provisioner): the Qwen and Nemotron provider URLs are this cluster's
 # MaaS api listener; the provisioner's Azure OpenAI provider keeps its endpoint, read from the live OLSConfig (never
@@ -673,12 +676,6 @@ kuadrant_dependencies
 # An installed optional showback component follows the same revision (it never auto-syncs on its own).
 if [[ -n "$(oc --request-timeout=10s get applications.argoproj.io 040-showback-demo -n openshift-gitops --ignore-not-found -o name)" ]]; then
   deploy_showback "$revision"
-fi
-
-# The enable-maas hook turns on Gen AI tracing; re-run the maas-platform hooks once if it is still off.
-if [[ "$(oc --request-timeout=10s get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications -o jsonpath='{.spec.dashboardConfig.genAiTracing}')" != true ]]; then
-  "$STAGE_APPS" sync 040 --app 040-maas-platform --resync
-  "$STAGE_APPS" wait 040 --app 040-maas-platform --revision "$revision" --repo-url "$GIT_REPO_URL" --timeout 900
 fi
 
 # Publish the OpenShift MCP servers to the AI asset catalog (deferred while Stage 060 has not deployed them).

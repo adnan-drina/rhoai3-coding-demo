@@ -4,7 +4,7 @@
 #   deploy.sh, no other top-level script, and a README.md in every task-script subfolder; every Argo CD component
 #   Application is named, labelled and placed as
 #   gitops/applications/<name>.yaml -> gitops/stages/<stage>/<name>/ with a documented README; each stage renders as
-#   the disjoint union of its components; Stage 010 delegations match the hook Jobs that write them; no YAML file
+#   the disjoint union of its components; no hook Job patches the Stage 010 shared singletons; no YAML file
 #   repeats a mapping key; every declared sync option survives its render; stage scripts never call the argocd CLI;
 #   every shell script parses.
 #   --live: the static gate, then each stage validate.sh in directory order (needs oc and .env).
@@ -90,11 +90,11 @@ for file in gitops/applications/*; do
     done
 done
 
-log_step "Stage renders, component ownership and Stage 010 delegations"
+log_step "Stage renders, component ownership and the Stage 010 shared singletons"
 for name in ${gitops_stages[@]+"${gitops_stages[@]}"}; do
     "$REPO_ROOT/scripts/stage-apps.sh" check-static "${name:0:3}" || fail "Stage ${name:0:3} components do not render the stage"
 done
-"$REPO_ROOT/scripts/stage-apps.sh" check-delegations || fail "Stage 010 delegations differ from the hook Jobs"
+"$REPO_ROOT/scripts/stage-apps.sh" check-delegations || fail "A hook Job patches, or 010-rhoai-platform ignores, the Stage 010 shared singletons"
 
 log_step "Rendered manifests: duplicate YAML keys and retained sync options"
 # Kustomize keeps the last of two equal mapping keys, so an earlier block (a second labels:) vanishes silently.

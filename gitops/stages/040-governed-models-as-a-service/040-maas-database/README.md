@@ -8,7 +8,7 @@ This Application runs the PostgreSQL database that OpenShift AI Models-as-a-Serv
 | Deployed by | `stages/040-governed-models-as-a-service/deploy.sh` (deploy-order 2); credentials from `stages/040-governed-models-as-a-service/deploy.sh`, which `deploy.sh` calls |
 | Validated by | `stages/040-governed-models-as-a-service/validate.sh` → `stages/040-governed-models-as-a-service/validate.sh` ("Current durable MaaS PostgreSQL and runtime credential presence"); `preflight.sh` (retained-data and ownership checks before deploy) |
 | Sync | Automated, `prune: true`, `selfHeal: true`; `CreateNamespace`, `SkipDryRunOnMissingResource`, `ServerSideDiff`, `RespectIgnoreDifferences` [6]; compare-option `ServerSideDiff=true` [5]; `ignoreDifferences` on `/data` of two runtime Secrets |
-| Depends on | Stage 010 (OpenShift AI with `aigateway` delegated, which creates `redhat-ai-gateway-infra`); the `gp3-csi` StorageClass |
+| Depends on | Stage 010 (OpenShift AI with `aigateway` `Managed`, which creates `redhat-ai-gateway-infra`); the cluster's default StorageClass |
 | Used by | `maas-api` (via `maas-db-config`); `040-maas-platform` (RoleBindings in `models-as-a-service`); the MaaS controller (tenant resources in `models-as-a-service`) |
 
 ## Why
@@ -29,7 +29,7 @@ The `models-as-a-service` namespace sits here for the same reason. It is the Maa
 | Namespace | `models-as-a-service-db` | (cluster) | Database namespace, Pod Security `restricted` audit/warn. Wave 1, `Prune=false,Delete=false` |
 | NetworkPolicy | `maas-postgres` | `models-as-a-service-db` | Ingress to PostgreSQL TCP 5432 only from `redhat-ai-gateway-infra` (wave 7) |
 | Service | `maas-postgres` | `models-as-a-service-db` | ClusterIP on 5432 (wave 8) |
-| StatefulSet | `maas-postgres` | `models-as-a-service-db` | One replica, `registry.redhat.io/rhel9/postgresql-16` pinned by digest, credentials from `envFrom` Secret `maas-postgres-credentials`, `pg_isready` probes, 100m/256Mi requests, 500m/1Gi limits, 5Gi `gp3-csi` RWO volume claim template. Wave 8, `Prune=false,Delete=false` |
+| StatefulSet | `maas-postgres` | `models-as-a-service-db` | One replica, `registry.redhat.io/rhel9/postgresql-16` pinned by digest, credentials from `envFrom` Secret `maas-postgres-credentials`, `pg_isready` probes, 100m/256Mi requests, 500m/1Gi limits, 5Gi RWO volume claim template on the default StorageClass. Wave 8, `Prune=false,Delete=false` |
 
 ### `jobs/`: credential barrier
 
@@ -57,12 +57,12 @@ The `models-as-a-service` namespace sits here for the same reason. It is the Maa
 - **`ignoreDifferences`.** The Application ignores `/data` on `maas-postgres-credentials` and `maas-db-config`. Neither Secret is rendered from Git, so these entries [4] only matter if Argo CD ever tracks them. `preflight.sh` accepts the Secrets only when they are untracked or tracked by a Stage 040 component.
 - **Tenant namespace label.** The kustomization's `replacements` set `app.kubernetes.io/part-of=modelsasservice` on `models-as-a-service`, which is the value the native AITenant controller writes, so Argo CD and the controller do not fight over it. The other `part-of` labels in the component stay `rhoai3-coding-demo`.
 - **Database namespace and Kueue.** The tenant namespace `models-as-a-service` carries `kueue.openshift.io/managed: "true"`. The database runs in its own namespace `models-as-a-service-db`, which does not carry the label (`database-namespace.yaml`). Keep the database outside a Kueue-managed namespace.
-- **Storage.** 5Gi `gp3-csi` (AWS EBS CSI). `preflight.sh` checks that the StorageClass exists with provisioner `ebs.csi.aws.com` and that any retained PVC is `data-maas-postgres-0`, Bound and owned by the StatefulSet.
+- **Storage.** 5Gi on the cluster's default StorageClass; the claim names no class. `preflight.sh` checks that exactly one default StorageClass exists (`require_default_storage_class` in `scripts/lib.sh`) and that any retained PVC is `data-maas-postgres-0`, Bound and owned by the StatefulSet.
 - **Cluster-specific values.** None in Git.
 
 ## Validation
 
-`stages/040-governed-models-as-a-service/validate.sh` requires the StatefulSet to be available, PVC `data-maas-postgres-0` to be Bound on `gp3-csi`, and both runtime Secrets to have their keys. It reads key names only. `preflight.sh` checks retained database state and ownership before every deploy.
+`stages/040-governed-models-as-a-service/validate.sh` requires the StatefulSet to be available, PVC `data-maas-postgres-0` to be Bound with a storage class set, and both runtime Secrets to have their keys. It reads key names only. `preflight.sh` checks retained database state and ownership before every deploy.
 
 By hand:
 

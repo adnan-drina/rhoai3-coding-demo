@@ -12,15 +12,6 @@ metadata:
     argocd.argoproj.io/sync-wave: '13'
 rules:
 - apiGroups:
-  - datasciencecluster.opendatahub.io
-  resources:
-  - datascienceclusters
-  verbs:
-  - get
-  - patch
-  resourceNames:
-  - default-dsc
-- apiGroups:
   - components.platform.opendatahub.io
   resources:
   - aigateways
@@ -36,14 +27,5 @@ rules:
   - configs
   resourceNames:
   - default
-  verbs:
-  - get
-# Playground custom endpoints: the Job declares the cluster ingress domain internal (genAiStudioConfig).
-- apiGroups:
-  - config.openshift.io
-  resources:
-  - ingresses
-  resourceNames:
-  - cluster
   verbs:
   - get

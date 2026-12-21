@@ -69,7 +69,6 @@ spec:
           app.kubernetes.io/name: maas-postgres
           app.kubernetes.io/component: database
       spec:
-        storageClassName: gp3-csi
         accessModes:
           - ReadWriteOnce
         resources:

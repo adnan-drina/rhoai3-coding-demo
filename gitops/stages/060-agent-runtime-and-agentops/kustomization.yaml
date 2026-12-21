@@ -7,6 +7,5 @@ kind: Kustomization
 resources:
   - 060-openshell-identity
   - 060-openshell-runtime
-  - 060-mcp-platform
   - 060-agent-tools
   - 060-agent-console

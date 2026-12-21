@@ -1,6 +1,6 @@
 # OpenShift Dev Spaces (`070-devspaces`)
 
-This Application installs Red Hat OpenShift Dev Spaces 3.31 and the workspace side of the developer platform: the operator, the `CheCluster`, the persona workspace namespaces, the standing `coolstore-inventory-service` workspace, and governed MaaS model access for workspaces. Developers in Stages 110–130 open their IDE here. Developer Hub templates create new workspaces against this instance, and Stage 130 migration runs use its per-run identity and model-profile contract.
+This Application installs Red Hat OpenShift Dev Spaces 3.32 and the workspace side of the developer platform: the operator, the `CheCluster`, the persona workspace namespaces, the standing `coolstore-inventory-service` workspace, and governed MaaS model access for workspaces. Developers in Stages 110–130 open their IDE here. Developer Hub templates create new workspaces against this instance, and Stage 130 migration runs use its per-run identity and model-profile contract.
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@ This Application installs Red Hat OpenShift Dev Spaces 3.31 and the workspace si
 | Deployed by | `stages/070-advanced-app-platform/deploy.sh` → `stage-apps.sh deploy 070` (deploy-order 3) |
 | Validated by | `stages/070-advanced-app-platform/validate.sh` (operator, "Existing identity and Dev Spaces" and credential checks); `validate.sh --static` (authoring tests) |
 | Sync | Automated, `prune: true`, `selfHeal: true`; `CreateNamespace`, `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences`, `ClientSideApplyMigration=false`; compare-option `ServerSideDiff=true`; retry 10 times with backoff |
-| Depends on | `070-namespaces` (deploy-order 1), `070-identity` (deploy-order 2); Stage 040 (`maas-default-gateway` and the `devspaces-coding-models` subscription); `gp3-csi` storage class |
+| Depends on | `070-namespaces` (deploy-order 1), `070-identity` (deploy-order 2); Stage 040 (`maas-default-gateway` and the `devspaces-coding-models` subscription); the cluster default StorageClass |
 | Used by | `070-gitlab` (GitLab OAuth Secret, CheCluster Git service and allowed sources, workspace remotes), `070-pipelines` (migration-run provisioner, Sonar token mirror), `070-rhdh` (workspace links in templates), Stages 110, 120 and 130 |
 
 ## Why
@@ -73,13 +73,13 @@ Not in Git: the GitLab OAuth Secret `gitlab-oauth-config`, the CheCluster `gitSe
 
 ## How
 
-**Installation.** The Subscription lives in `openshift-operators` (AllNamespaces) with `Automatic` approval on `stable`, as the 3.31 GitOps guide shows [1]. `check_operator_policy` in `scripts/lib.sh` (run by Stage 070 `deploy.sh`) refuses another channel or an offered version outside the qualified 3.31 line (minimum 3.31.0). The webhook-wait hook then holds the CheCluster until the operator, which runs in `openshift-operators`, answers admission calls; its Role there reads only the `devspaces-operator` Deployment and Service. Until 2026-10-15 the Subscription lived in `openshift-devspaces` with Manual approval and its own approver hook; `docs/OPERATIONS.md` records the move.
+**Installation.** The Subscription lives in `openshift-operators` (AllNamespaces) with `Automatic` approval on `stable`, as the 3.31 GitOps guide shows [1]. `check_operator_policy` in `scripts/lib.sh` (run by Stage 070 `deploy.sh`) refuses another channel or an offered version outside the qualified 3.32 line (minimum 3.32.0). The webhook-wait hook then holds the CheCluster until the operator, which runs in `openshift-operators`, answers admission calls; its Role there reads only the `devspaces-operator` Deployment and Service.
 
 **Dev Workspace Operator.** Git declares one Subscription, `devspaces`. The Dev Workspace Operator is its dependency: OLM creates that Subscription itself, under a generated name and on that operator's own channel (observed on the cluster, not re-checked from Git). It is not in Git and is not a drift to fix. A duplicate after a cluster upgrade has a product repair [14].
 
 **CheCluster choices** (field reference [3]):
 
-- `storage.pvcStrategy: per-workspace`, 20 Gi on `gp3-csi`, with `persistUserHome.enabled: true`. One volume per workspace lets factory workspaces run beside `coolstore-inventory-service` without sharing an RWO claim.
+- `storage.pvcStrategy: per-workspace`, 20 Gi on the default StorageClass, with `persistUserHome.enabled: true`. One volume per workspace lets factory workspaces run beside `coolstore-inventory-service` without sharing an RWO claim.
 - `secondsOfInactivityBeforeIdling: -1` disables idling, because agent workers run unattended for long periods. `startTimeoutSeconds: 1200` allows the large tooling image and the postStart bootstrap.
 - `maxNumberOfRunningWorkspacesPerUser: 3`; `containerResourceCaps` caps containers at 6 CPU / 12 Gi.
 - `allowedSources.urls` starts as an `.invalid` placeholder; `070-gitlab` replaces it with the GitLab workload and platform groups. Only those sources can start a workspace.
@@ -101,7 +101,7 @@ Operations: [Stage 070 Dev Spaces](../../../../docs/OPERATIONS.md#stage-070--dev
 
 `validate.sh` (live, read-only):
 
-- `devspaces installed revision` = `devspacesoperator.v3.31.*` and `devspacesoperator.v3.31.* succeeded`.
+- `devspaces stays on selected minor` (an installed `devspacesoperator.v3.32.*` CSV) and `<installed CSV> succeeded`.
 - `Dev Spaces Active`, `Dev Spaces per-workspace storage`, `Dev Spaces GitLab OAuth configured`.
 - `wksp-ai-developer standing workspace uses GitLab` and the same for `wksp-ai-admin`.
 - `Scoped integration Secret openshift-devspaces/gitlab-oauth-config exists`.
@@ -123,7 +123,7 @@ oc get devworkspace -n wksp-ai-developer
 | GitOps installation | Subscription, CheCluster v2 and Kustomization in Git, reconciled by Argo CD [1] | Same | Aligned |
 | Subscription namespace | Subscription in `openshift-operators` (AllNamespaces); "Do not place the Subscription in the `openshift-devspaces` namespace" [1] | Same | Aligned |
 | Channel and approval | `stable`, `Automatic` in the example [1] | Same; the operator policy check holds the qualified minimum | Aligned |
-| PVC strategy | Default `per-user`; `per-workspace` gives one PVC per workspace [3] | `per-workspace`, 20 Gi, `gp3-csi` | Deviation (justified: concurrent factory workspaces) |
+| PVC strategy | Default `per-user`; `per-workspace` gives one PVC per workspace [3] | `per-workspace`, 20 Gi, default StorageClass | Deviation (justified: concurrent factory workspaces) |
 | Home persistence | `persistUserHome` requires `per-user` or `per-workspace` [3] | Enabled with `per-workspace` | Aligned |
 | Idling | Default 1800 s; `-1` disables [3] | `-1` | Deviation (justified: unattended agent runs) |
 | Start timeout | Default 300 s [3] | 1200 s | Deviation (justified: large image and bootstrap) |
@@ -134,10 +134,10 @@ oc get devworkspace -n wksp-ai-developer
 | Default extensions | `DEFAULT_EXTENSIONS` lists local VSIX paths, which a postStart command may download [8] | Kilo Code 7.4.8 VSIX downloaded to `/tmp` at postStart | Aligned (no checksum on the download) |
 | Mounted credentials | `mount-to-devworkspace` Secrets restart running workspaces when applied unless annotated `mount-on-start` [6] | `migration-model-profiles` uses `mount-on-start`; `workspace-maas-credentials` and `devspace-ai-tools-init` do not | Gap: a credential or init-script change can restart running workspaces |
 | GitLab OAuth | Secret `gitlab-oauth-config` with the `oauth-scm-configuration` labels and annotations, keys `id`/`secret` [7]; app callback `/api/oauth/callback`, Confidential, scopes `api write_repository openid` [9] | Written by `070-gitlab` exactly so; CheCluster `gitServices.gitlab[].endpoint` also set | Aligned; the endpoint field is deprecated in favor of the annotation [3] |
-| Tooling image | Use the release's UDI | `udi-rhel9:3.29.1` digest under Dev Spaces 3.31 | Gap: image two minors behind the operator |
+| Tooling image | Use the release's UDI | `udi-rhel9:3.29.1` digest under Dev Spaces 3.32 | Gap: image three minors behind the operator |
 | Least privilege | `get`/`list` on Secrets reveals them; workload creators inherit namespace SA rights [10] | Provisioner SA outside the workspace namespace; key reader by name; key and Sonar writers namespace-wide | Partly aligned (namespace-wide Secret writers remain) |
 | API egress | AdminNetworkPolicy `nodes` peer for host-network destinations [11] | `workspace-allow-kapi-egress` to control-plane nodes, TCP 6443 | Aligned |
-| Extension registry | `pluginRegistry.openVSXURL` names an alternative registry [15]. From 3.32 new installations default to the internal Open VSX registry (`spec.components.openVSXRegistry`), and the embedded plugin registry is removed in 3.34 [16] | `openVSXURL: https://open-vsx.org`, set explicitly | Aligned on 3.31; re-check the choice at the 3.32 upgrade |
+| Extension registry | `pluginRegistry.openVSXURL` names an alternative registry [15]. From 3.32 new installations default to the internal Open VSX registry (`spec.components.openVSXRegistry`), and the embedded plugin registry is removed in 3.34 [16] | `openVSXURL: https://open-vsx.org`, set explicitly | Not re-checked on 3.32: the explicit URL stays, the internal registry default is not used |
 
 ## References
 

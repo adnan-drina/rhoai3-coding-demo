@@ -48,14 +48,13 @@ they write.
 
 - **Installation.** `stable` channel with Automatic approval, no `startingCSV`. The repository policy is to follow
   the channel and check the release family at deploy time: `check_operator_policy` in `scripts/lib.sh` requires
-  the offered version to stay on 4.22 and at least `4.22.0`. Installed on this cluster:
-  `nfd.4.22.0-202611040403` (updated by the channel on 2026-11-06, after `nfd.4.22.0-202610231407` on 2026-10-27; first install `nfd.4.22.0-202610140833`).
+  the offered version to stay on 5.0 and at least `5.0.0`.
 - **Ordering.** The Subscription and the instance are both sync-wave 1. The instance CRD does not exist on the
   first sync, so `SkipDryRunOnMissingResource` and the Application retry/backoff carry the sync until OLM
   installs the CRD.
-- **Operand image.** `spec.operand.image` is pinned by digest to `ose-node-feature-discovery-rhel9`. OpenShift
-  documents this field as mandatory and notes that OLM sets it automatically when it deploys the operator [2].
-  Because Git now writes it, Automatic operator updates do not move the operand image.
+- **Operand image.** Git sets no `spec.operand.image`. OpenShift documents this field as mandatory and notes that
+  OLM sets it automatically when it deploys the operator [2]: the operator runs its own operand image
+  (`NODE_FEATURE_DISCOVERY_IMAGE` in its CSV), and every Automatic update moves it with the operator.
 - **Worker configuration.** `sleepInterval: 60s` is the documented default re-labeling interval [2].
   `deviceClassWhitelist: ["0200", "03", "12"]` publishes network controllers, display controllers (GPUs) and
   processing accelerators; the documented default is `["03", "0b40", "12"]` [2]. `deviceLabelFields: [vendor]`
@@ -83,7 +82,7 @@ oc get nodes -L feature.node.kubernetes.io/pci-10de.present
 | Namespace and OperatorGroup | `openshift-nfd`, OperatorGroup targeting `openshift-nfd` [2] | Same | Aligned |
 | Subscription | `nfd`, channel `stable`, `redhat-operators` [2] | Same, Automatic approval | Aligned |
 | Namespace monitoring label | Example Namespace sets `openshift.io/cluster-monitoring: "true"` [2] | Set | Aligned |
-| Operand image | The CLI install example sets `operand.image` [2] | Pinned digest in Git, equal to the installed CSV's operand image; Stage 020 validate fails when they differ, so an Automatic operator update means updating the pin | Aligned |
+| Operand image | The CLI install example sets `operand.image` [2] | Not set in Git; the operator's own operand image, which moves with each Automatic update | Deviation (justified: OLM sets the field [2], and a Git pin would hold the operand back after an operator update) |
 | PCI whitelist | The CLI install example uses `["0200", "03", "12"]` [2] | Same | Aligned |
 | Re-detection interval | Default `60s` [2] | `60s` | Aligned |
 

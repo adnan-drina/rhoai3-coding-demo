@@ -11,7 +11,7 @@ metadata:
     app.kubernetes.io/component: operator
     app.kubernetes.io/managed-by: argocd
 spec:
-  channel: stable-v1.4
+  channel: stable-v1.5
   installPlanApproval: Automatic
   name: kueue-operator
   source: redhat-operators

@@ -46,13 +46,7 @@ wait_until() {
 # storage nor workload is new, and its credentials may be generated once. Existing storage without its credential
 # Secret is retained data whose credentials must be restored.
 mlflow_preflight() {
-  local pvc obc storage secret dashboard_fields dsc_fields field
-  dashboard_fields=$("$STAGE_APPS" delegated 010 OdhDashboardConfig odh-dashboard-config "$APPS" --group opendatahub.io)
-  dsc_fields=$("$STAGE_APPS" delegated 010 DataScienceCluster default-dsc --group datasciencecluster.opendatahub.io)
-  for field in /spec/dashboardConfig/globalProjectPrompts /spec/globalMLflowNamespaces; do
-    grep -qx "$field" <<<"$dashboard_fields" || fail "010-rhoai-platform has not delegated $field (global prompt configuration)"
-  done
-  grep -qx /spec/components/mlflowoperator <<<"$dsc_fields" || fail "010-rhoai-platform has not delegated /spec/components/mlflowoperator"
+  local pvc obc storage secret
   read_json odhdashboardconfig odh-dashboard-config -n "$APPS" | jq -e '.spec.globalMLflowNamespaces // [] | . == [] or . == ["ai-curated-prompts"]' >/dev/null ||
     fail "Foreign global prompt configuration requires a reviewed merge before deployment"
   read_json argocd openshift-gitops -n openshift-gitops | jq -e '.spec.extraConfig["resource.customizations.health.mlflow.opendatahub.io_MLflow"] // ""
@@ -149,6 +143,7 @@ fi
 
 # Fail fast if the nodes are too small for the demo stack, before any changes.
 require_node_sizing
+require_default_storage_class
 
 # ── Portable wait helper (no GNU `timeout` dependency; macOS lacks it) ─────────
 # wait_for <timeout-seconds> <label> <command...>
@@ -204,7 +199,16 @@ echo "✓ AppProject rhoai-demo created"
 echo ""
 echo "── Step 4: Applying Stage 010 component Argo CD Applications ──"
 echo "  Argo CD syncs ODF and RHOAI; this takes 10–20 minutes."
-"$STAGE_APPS" deploy 010 --revision "$selected_commit" --repo-url "$GIT_REPO_URL"
+# The Gen AI Studio custom-endpoint domain is this cluster's ingress domain; it reaches 010-rhoai-platform as a
+# Kustomize patch on its Application, so Git stays cluster-neutral.
+patches=$(mktemp); trap 'rm -f "$patches"' EXIT
+oc --request-timeout=10s get ingresses.config.openshift.io cluster -o json | jq -c '(.spec.domain // "") as $d
+  | if ($d | test("^[a-z0-9.-]+$")) | not then error("the cluster ingress domain is unavailable") else . end
+  | {"010-rhoai-platform": [{target: {group: "opendatahub.io", version: "v1alpha", kind: "OdhDashboardConfig",
+      name: "odh-dashboard-config", namespace: "redhat-ods-applications"},
+    patch: ([{op: "replace", path: "/spec/genAiStudioConfig/aiAssetCustomEndpoints/clusterDomains/0", value: $d}] | tojson)}]}' \
+  > "$patches"
+"$STAGE_APPS" deploy 010 --revision "$selected_commit" --repo-url "$GIT_REPO_URL" --kustomize-patches "$patches"
 check_operator_policy "$ROOT_DIR/gitops/stages/010-openshift-ai-platform-foundation" --wait 1800
 
 deploy_component 010-sandbox-storage

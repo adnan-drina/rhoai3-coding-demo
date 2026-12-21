@@ -35,7 +35,7 @@ The `sonarqube` namespace comes from `070-namespaces`.
 |---|---|---|---|
 | ServiceAccount, Role, RoleBinding | `job-ensure-sonardb-secret` | `sonarqube` | Secrets `get`/`create` for the hook below (wave 3, standing) |
 | Job (Sync hook) | `job-ensure-sonardb-secret` | `sonarqube` | Wave 4, `BeforeHookCreation,HookSucceeded`. Creates Secrets `sonarqube-monitoring` (`passcode`) and `sonardb` (user, password, database name) only when absent |
-| PersistentVolumeClaim | `sonardb-data` | `sonarqube` | 5Gi RWO `gp3-csi` (wave 5) |
+| PersistentVolumeClaim | `sonardb-data` | `sonarqube` | 5Gi RWO, default StorageClass (wave 5) |
 | Deployment, Service | `sonardb` | `sonarqube` | `registry.redhat.io/rhel9/postgresql-16`, pinned by digest, `Recreate` strategy, port 5432 (wave 6) |
 
 ### SonarQube (`generated/`, chart `sonarqube-2026.5.1002`)
@@ -44,7 +44,7 @@ The `sonarqube` namespace comes from `070-namespaces`.
 |---|---|---|---|
 | ConfigMap | `sonarqube-config`, `sonarqube-install-plugins`, `sonarqube-jdbc-config` | `sonarqube` | Chart configuration; the JDBC URL points at `sonardb.sonarqube.svc:5432/sonar` (wave 6) |
 | Secret | `sonarqube-http-proxies` | `sonarqube` | Empty proxy keys rendered by the chart; `ServerSideApply=true` (wave 6) |
-| PersistentVolumeClaim | `sonarqube` | `sonarqube` | 10Gi RWO `gp3-csi`, `Prune=false` (wave 6) |
+| PersistentVolumeClaim | `sonarqube` | `sonarqube` | 10Gi RWO, default StorageClass, `Prune=false` (wave 6) |
 | Service, Route | `sonarqube` | `sonarqube` | ClusterIP 9000; edge-terminated Route that redirects HTTP (wave 6) |
 | StatefulSet | `sonarqube` | `sonarqube` | 1 replica, image `docker.io/library/sonarqube:26.9.0.129388-community` pinned by digest, no service-account token mount, restricted container security context, requests 500m/2Gi, limits 800m/4Gi (wave 10) |
 
@@ -68,7 +68,7 @@ Not in Git: Secrets `sonardb`, `sonarqube-monitoring` and `sonarqube-admin` (cre
 - **Quality gate.** The Job creates `AI Platform Gate` with the condition `new_violations > 0` and makes it the default gate.
 - **Coolstore quality profile.** The Job creates the Java profile `AI Platform Way (Coolstore)`, which inherits Sonar way and adds `java:S2221` (catch specific exceptions, not `Exception`), and binds it to the `coolstore-inventory-service` project, creating that project when it is missing (private, as the reconciler does; the reconciler accepts an existing key). The Stage 110 prompt asks for a catch-all; with this rule the gate fails on it every run, whatever the model does with the other flawed instructions. Every other project keeps Sonar way.
 - **SSO.** `configure-sso.py` reads the issuer of the `rhbk` OpenID provider from the cluster OAuth config. It requires that issuer to be the base `sso` realm. It fetches the realm's SAML descriptor and checks the entity ID, the signing certificate and the login endpoint. It then sets `sonar.core.serverBaseURL` and the SAML application ID, provider ID, login URL, certificate and the `login`/`name`/`email` attributes [2]. SAML is enabled last. Local users, tokens, groups and permissions are kept. The matching SAML client is created by `070-identity`.
-- **Storage.** Both PVCs name `gp3-csi`, as the deploy contract requires. Argo CD ignores the controller-written `/spec/volumeName`. The SonarQube data PVC carries `Prune=false`.
+- **Storage.** Neither PVC names a StorageClass, so both use the cluster default; the Stage 070 `deploy.sh` requires exactly one default class. Argo CD ignores the controller-written `/spec/volumeName`. The SonarQube data PVC carries `Prune=false`.
 - **Secrets as placeholders.** The kustomization adds `argocd.argoproj.io/sync-options: ServerSideApply=true` to the one rendered Secret, so Argo CD's server-side apply manager owns only the declared fields.
 
 Failure handling, password recovery and the coverage-gate diagnosis are in [Troubleshooting](../../../../docs/TROUBLESHOOTING.md#stage-070-shared-sso-refuses-a-user-or-sonarqube-login) and [SonarQube gate fails on new_coverage](../../../../docs/TROUBLESHOOTING.md#sonarqube-gate-fails-on-new_coverage-0-despite-passing-tests).

@@ -1,19 +1,20 @@
 # OpenShift AI platform configuration (`010-rhoai-platform`)
 
 This Application owns the shared OpenShift AI singletons: the DSCInitialization `default-dsci`, the
-DataScienceCluster `default-dsc`, the `Auth` resource and the dashboard configuration `odh-dashboard-config`. In Stage
-010 it turns on the Dashboard, Workbenches and the native observability stack. It also sets up the group-based access.
-Later stages turn on their own components on the same DSC and dashboard configuration through a delegation model,
-described under [How](#how).
+DataScienceCluster `default-dsc`, the `Auth` resource and the dashboard configuration `odh-dashboard-config`. It
+declares the whole platform in one place: every DSC component and every dashboard flag the demo uses, in its final
+state, the native observability stack and the group-based access. No later stage patches the DSC or the dashboard
+configuration; a component whose prerequisite a later stage installs reports Ready once that stage has run (see
+[How](#how)).
 
 | | |
 |---|---|
 | Argo CD Application | `010-rhoai-platform` ([manifest](../../../applications/010-rhoai-platform.yaml)) |
 | Deployed by | [`stages/010-openshift-ai-platform-foundation/deploy.sh`](../../../../stages/010-openshift-ai-platform-foundation/deploy.sh) (deploy-order 2) |
-| Validated by | [`validate.sh`](../../../../stages/010-openshift-ai-platform-foundation/validate.sh) (DSCI, DSC and Auth Ready; monitoring fields; `observabilityDashboard`; foundation component ownership; dashboard route); [`stages/010-openshift-ai-platform-foundation/validate.sh`](../../../../stages/010-openshift-ai-platform-foundation/validate.sh) (metrics query and one synthetic trace round trip) |
-| Sync | Automated, prune and self-heal; `CreateNamespace`, `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences`; Server-Side Diff via annotation; `ignoreDifferences` on the DSC and the OdhDashboardConfig |
+| Validated by | [`validate.sh`](../../../../stages/010-openshift-ai-platform-foundation/validate.sh) (DSCI and Auth Ready; DSC current with Dashboard, Workbenches and MLflow ready; DSC and dashboard configuration match Git; monitoring fields; `observabilityDashboard`; dashboard route); [`stages/010-openshift-ai-platform-foundation/validate.sh`](../../../../stages/010-openshift-ai-platform-foundation/validate.sh) (metrics query and one synthetic trace round trip) |
+| Sync | Automated, prune and self-heal; `CreateNamespace`, `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences`; Server-Side Diff via annotation; no `ignoreDifferences`; one Kustomize patch (the cluster ingress domain) set by `deploy.sh` |
 | Depends on | `010-rhoai-operator` (CRDs and controller); `010-observability-operators` (COO, OpenTelemetry and Tempo CRDs for `spec.monitoring`) |
-| Used by | All later stages: 020 (Kueue), 030 (KServe, model registry, catalogs), 040 (AI Gateway/MaaS, OGX, Gen AI Studio), 010-mlflow (MLflow), 050 (TrustyAI, AI pipelines, evaluation), 060 (MCP lifecycle, AgentOps); `010-access` (Auth groups) |
+| Used by | All later stages, whose `deploy.sh` checks the components and flags it needs: 020 (Kueue), 030 (KServe, AI Hub model registry, catalogs), 040 (AI Gateway/MaaS, OGX, Gen AI Studio), 010-mlflow (MLflow, global prompts), 050 (TrustyAI, AI pipelines, evaluation), 060 (MCP Lifecycle Operator, AgentOps); `010-access` (Auth groups) |
 
 ## Why
 
@@ -33,9 +34,9 @@ These singletons change together and have one owner, so they form one Applicatio
 |---|---|---|---|---|
 | Namespace | `redhat-ods-monitoring` | (cluster) | 1 | Monitoring namespace, created before the DSCI with `openshift.io/cluster-monitoring: "true"`. The operator also labels it `opendatahub.io/generated-namespace` |
 | DSCInitialization | `default-dsci` | (cluster) | 2 | Applications namespace `redhat-ods-applications`; monitoring `Managed` in `redhat-ods-monitoring`; trusted CA bundle `Managed` |
-| DataScienceCluster | `default-dsc` | (cluster) | 3 | `dashboard` and `workbenches` Managed; every other component `Removed` in Git (see delegation) |
+| DataScienceCluster | `default-dsc` | (cluster) | 3 | Every component in the state the demo uses (see How) |
 | Auth | `auth` | (cluster) | 4 | `adminGroups: [rhods-admins]`, `allowedGroups: [rhods-admins, rhoai-developers]` |
-| OdhDashboardConfig | `odh-dashboard-config` | `redhat-ods-applications` | 4 | Foundation dashboard flags (see How) |
+| OdhDashboardConfig | `odh-dashboard-config` | `redhat-ods-applications` | 4 | Every dashboard flag the demo uses, the global prompt namespace and the Gen AI Studio custom-endpoint domain (see How) |
 | Config (`imageregistry.operator.openshift.io`) | `cluster` | (cluster) | 0 | Partial manifest: `spec.defaultRoute: true` only, `Prune=false,Delete=false`; exposes the internal registry route that Stage 050 OCI export uses |
 
 The kustomization adds `SkipDryRunOnMissingResource=true` to every object. There are no hooks.
@@ -68,77 +69,85 @@ prerequisites [3]. This component therefore depends on `010-observability-operat
 so the order comes from Argo CD retry and from the RHOAI operator's own reconcile loop.
 
 **DataScienceCluster.**
-The DSC uses `datasciencecluster.opendatahub.io/v2`, the API version in the 3.5 example [1]. Stage 010 manages only
-`dashboard` and `workbenches` (`workbenchNamespace: rhods-notebooks` [1]). Every other component is `Removed`, so the
-foundation validates before GPUs, serving or MaaS exist. `llamastackoperator` is listed as `Removed`. The live 3.5 CRD
-marks it as deprecated in favour of `ogx`.
+The DSC uses `datasciencecluster.opendatahub.io/v3`, the API version OpenShift AI 3.6 stores, and follows the Red Hat
+GitOps reference chart [6]. It declares every component in the state the demo uses:
+
+| Component | State | Used by |
+|---|---|---|
+| `dashboard` | `standard` Managed, `maasPortal` Removed | All stages |
+| `workbenches` | Managed, `workbenchNamespace: rhods-notebooks` [1], `workbenchesV2` Removed | Notebook work in a project |
+| `kueue` | `Unmanaged`, `autoCreateQueues: false` | Stage 020: the Red Hat build of Kueue Operator owns Kueue, and the demo declares its queues in Git |
+| `kserve` | Managed, `nim` and `modelExpress` Removed | Stage 030 model serving |
+| `aiHub` | Managed, `instancesNamespace: rhoai-model-registries` | Stage 030 model registry `demo-registry`; in v3 it takes the place of the v2 `modelregistry` component |
+| `mlflowoperator` | Managed | `010-mlflow` |
+| `aigateway` | Managed, `modelsAsAService` Managed, `batchGateway` Removed | Stage 040 Models-as-a-Service |
+| `ogx` | Managed | Stage 040 Gen AI Studio playground |
+| `trustyai`, `aipipelines` | Managed | Stage 050 evaluation and AI pipelines |
+| `mcplifecycleoperator` | Managed | Stage 060 MCP Catalog and the MCP servers |
+| `ray`, `trainer`, `sparkoperator`, `data.featureStore`, `databaseservice` | Removed | Not used by the demo |
+
+A component needs its prerequisite operator before it reports Ready: Kueue needs the operator from Stage 020, and the
+AI gateway needs Connectivity Link, Service Mesh and Leader Worker Set from Stage 040. The overall DSC `Ready`
+condition is therefore `True` only after Stage 040. Stage 010 checks the conditions of its own components instead
+(`DashboardReady`, `WorkbenchesReady`, `MLflowOperatorReady`), and Stage 040 checks the overall condition.
 
 Workbenches are for notebook and data work in a project such as `demo-sandbox`; users create them in the dashboard and
 Git declares none. The basic workbench, which runs in `rhods-notebooks`, is in no stage flow: no stage script, check or
 exercise uses it.
 
-**Delegation model.**
-Git keeps all components `Removed` except the two above. A later stage turns on its component by patching the live DSC
-from an Argo CD `Sync` hook Job in its own Application. For that to work, `010-rhoai-platform` must not revert the
-patch. Two settings on the Application ensure this:
-
-1. `spec.ignoreDifferences` lists each delegated field as a JSON pointer, so the patched value does not show as drift [4].
-2. `syncOptions: RespectIgnoreDifferences=true` makes a sync also skip those fields. Without it, Argo CD applies the
-   Git value during a sync [5].
-
-`scripts/stage-apps.sh delegated 010 DataScienceCluster default-dsc --group datasciencecluster.opendatahub.io`
-reads the live Application and returns the delegated pointers. It returns nothing if `RespectIgnoreDifferences` is
-off. The `deploy.sh` of Stages 010 to 060 each assert that the pointers they depend on are delegated.
-`validate.sh` uses the same list: it requires `dashboard`/`workbenches` Managed and the 3.5 components that are not
-delegated (`sparkoperator`, `trainer`) Removed. Delegated fields and their runtime owners:
-
-| Delegated DSC field | Runtime owner (hook Job) | Live value |
-|---|---|---|
-| `/spec/components/kueue` | Stage 020 `020-kueue/dsc-enablement/job.yaml` | `Unmanaged`, `autoCreateQueues: false` |
-| `/spec/components/kserve` | Stage 030 `030-private-model-serving/dsc-enablement/enable-job.yaml` | `Managed` |
-| `/spec/components/modelregistry` | Stage 030 `030-private-model-serving/model-discovery/enable-job.yaml` | `Managed` |
-| `/spec/components/aigateway`, `/spec/components/ogx` | Stage 040 `040-maas-platform/jobs/enable-maas-job.yaml` | `Managed` |
-| `/spec/components/mlflowoperator` | Stage 010 `010-mlflow/enablement/enable-job.yaml` | `Managed` |
-| `/spec/components/trustyai`, `/spec/components/aipipelines` | Stage 050 `050-model-qualification/evaluation-enablement/enable-job.yaml` | `Managed` |
-| `/spec/components/mcplifecycleoperator` | Stage 060 `060-mcp-platform/enable-job.yaml` | `Managed` |
-
-The same model applies to `odh-dashboard-config`. Stage 030 owns `agentsCatalog`, `disableModelCatalog`,
-`disableModelRegistry`, `toolCalling`, `mcpCatalog` and `mcpRegistry`. Stage 040 owns `genAiStudio`, `genAiTracing`,
-`modelAsService`, `vLLMDeploymentOnMaaS`, `externalModels`, `llmdTemplates`, `guardrails`, `agentConfigManagement`,
-`promptManagement`, `aiAssetCustomEndpoints` and `/spec/genAiStudioConfig`. `010-mlflow` owns `globalProjectPrompts` and
-`/spec/globalMLflowNamespaces`. Stage 050 owns `disableLMEval`. Stage 060 owns `agentOps`. Some delegated fields have a Git
-value in this folder (for example `genAiStudio: false`). That value applies only on the first creation. After that,
-the owning stage's value wins.
+**One declaration.**
+Git holds the final state of the DSC and of `odh-dashboard-config`. No hook Job patches them, and the Application
+ignores none of their fields, so Argo CD self-heal reverts a live edit. A later stage reads what it needs: its
+`deploy.sh` stops when the DSC or the dashboard configuration does not declare its component or flag, for example
+Stage 030 when KServe or AI Hub is not `Managed`. `scripts/stage-apps.sh check-delegations` (run by
+`scripts/validate-stage-flow.sh`) fails when a hook Job patches either object or when `010-rhoai-platform` ignores one
+of their fields.
 
 Rules for changes:
 
-- To delegate a field, add its pointer to the Application. Never edit the live DSC by hand.
-- To remove a stage, first turn its component off through that stage. Removing a pointer from `ignoreDifferences`
-  makes Argo CD restore the Git value (`Removed`) on the next sync, and that uninstalls the component.
+- To change a component or a flag, change it in this folder. Never edit the live DSC by hand.
+- Setting a component to `Removed` uninstalls it at the next sync. Remove the stage that uses it first.
 
 **Auth.**
 `rhods-admins` is the admin group. `rhoai-developers` (created by `010-access`) is the second user group. Together
-they replace the default access for every authenticated user (`system:authenticated`) [6]. The admin and user groups
-must exist in OpenShift [6]. `rhods-admins` is created by the operator, and `rhoai-developers` by `010-access`.
+they replace the default access for every authenticated user (`system:authenticated`) [4]. The admin and user groups
+must exist in OpenShift [4]. `rhods-admins` is created by the operator, and `rhoai-developers` by `010-access`.
 
 **OdhDashboardConfig.**
-Values that differ from the documented defaults [2]:
+Every flag the demo uses is written in its final state, grouped by the stage that uses it:
+
+| Stage | Flags |
+|---|---|
+| 010 | `connectionTest`, `disableKueue: false`, `observabilityDashboard`, `disableTracking: false`; `globalProjectPrompts` for the curated prompts in `010-mlflow` |
+| 030 | `disableModelCatalog: false`, `disableModelRegistry: false`, `agentsCatalog`, `toolCalling`, `mcpCatalog`, `mcpRegistry` |
+| 040 | `modelAsService`, `vLLMDeploymentOnMaaS`, `externalModels`, `llmdTemplates`, `genAiStudio`, `genAiTracing`, `guardrails`, `agentConfigManagement`, `promptManagement`, `aiAssetCustomEndpoints` |
+| 050 | `disableLMEval: false` (the Evaluations view) |
+| 060 | `agentOps` |
+
+A flag without a value in this table is `true`. `autorag` and `automl` are `false`: both features are outside the demo
+scope. Values that differ from the documented defaults [2]:
 
 | Field | Value | Default [2] | Reason |
 |---|---|---|---|
 | `connectionTest` | `true` | `false` (Technology Preview) | Lets users test S3 connections in the dashboard |
 | `disableKueue` | `false` | `true` (Developer Preview) | Shows Kueue-backed hardware profiles and queues from Stage 020 |
-| `disableModelCatalog`, `disableModelRegistry` | `true` | `false` | Hidden until Stage 030 delivers the registry and catalogs (delegated) |
-| `modelAsService` | `false` | `true` (Technology Preview) | Hidden until Stage 040 delivers MaaS (delegated) |
-| `genAiStudio` | `false` | `true` | Hidden until Stage 040 delivers Gen AI studio (delegated) |
+| `agentsCatalog` | `true` | `false` | Shows the Stage 030 Agent Catalog |
+| `vLLMDeploymentOnMaaS` | `true` | `false` | Turns on a Stage 040 Models-as-a-Service deployment option |
 
-`autorag`, `automl`, `agentsCatalog` and `vLLMDeploymentOnMaaS` are set to `false`, their documented
-default. `observabilityDashboard` and `disableTracking` keep their defaults (`true`, `false`). Writing them down makes
-the intent visible and lets `validate.sh` check `observabilityDashboard`.
+`observabilityDashboard` and `disableTracking` keep their defaults (`true`, `false`). Writing them down makes the
+intent visible and lets `validate.sh` check `observabilityDashboard`.
+
+`spec.globalMLflowNamespaces` is `[ai-curated-prompts]`, the namespace `010-mlflow` creates for the curated prompts.
+`spec.genAiStudioConfig.aiAssetCustomEndpoints` sets `externalProviders: false`, so third-party external providers stay
+off, and lists the cluster ingress domain in `clusterDomains`: the MaaS gateway hostnames live under that domain, so the
+playground treats them as internal.
 
 **Credentials.** None. `trustedCABundle.customCABundle` is empty.
 
-**Cluster-specific values.** None.
+**Cluster-specific values.** One: the ingress domain in `genAiStudioConfig.aiAssetCustomEndpoints.clusterDomains`. Git
+holds the placeholder `apps.placeholder.example.com`. `stages/010-openshift-ai-platform-foundation/deploy.sh` reads
+`ingresses.config.openshift.io/cluster` and passes the domain to the Application as a Kustomize patch
+(`scripts/stage-apps.sh deploy 010 --kustomize-patches`), so Git stays cluster-neutral.
 
 ## Validation
 
@@ -147,9 +156,11 @@ the intent visible and lets `validate.sh` check `observabilityDashboard`.
 - DSCI phase and Ready condition.
 - The DSCI monitoring fields (`Managed`, namespace, replicas `1`, size `5Gi`, backend `pv`, ratio `0.1`).
 - `observabilityDashboard: true`.
-- The DSC is Ready at the current generation.
+- The DSC status is current, with `DashboardReady`, `WorkbenchesReady` and `MLflowOperatorReady` True. The overall
+  DSC `Ready` condition is a Stage 040 check (see How).
 - The `Auth` CR is Ready at the current generation.
-- Foundation component ownership, using `stage_apps.delegated`.
+- The DSC and the dashboard configuration match Git: the live Application ignores none of their fields and both are
+  `Synced`.
 - The `rhods-dashboard` route answers.
 
 `stages/010-openshift-ai-platform-foundation/validate.sh` runs authenticated probes as an administrator:
@@ -162,31 +173,30 @@ the intent visible and lets `validate.sh` check `observabilityDashboard`.
 Check by hand:
 
 ```bash
-oc get dsci default-dsci -o jsonpath='{.status.phase}{"\n"}'; oc get dsc default-dsc -o jsonpath='{.status.phase}{"\n"}'
-scripts/stage-apps.sh delegated 010 DataScienceCluster default-dsc --group datasciencecluster.opendatahub.io
+oc get dsci default-dsci -o jsonpath='{.status.phase}{"\n"}'
+oc get dsc default-dsc -o jsonpath='{range .status.conditions[*]}{.type}={.status}{"\n"}{end}'
+scripts/stage-apps.sh check-delegations
 ```
 
 ## Alignment with official guidance
 
 | Topic | Official guidance (link) | This repository | Status |
 |---|---|---|---|
-| DSC API and components | `datasciencecluster.opendatahub.io/v2`, `managementState` Managed/Removed per component [1] | v2; Dashboard and Workbenches Managed, the rest Removed or delegated | Aligned |
+| DSC API and components | `managementState` Managed/Removed per component [1]; the Red Hat GitOps reference chart declares the DSC at `datasciencecluster.opendatahub.io/v3` with every component [6] | v3; every component declared in its final state | Aligned |
 | Workbench namespace | `workbenchNamespace` sets a custom namespace [1] | `rhods-notebooks` | Aligned |
 | Observability prerequisites | COO, Tempo and OpenTelemetry operators installed first [3] | Installed by `010-observability-operators`; same batch, ordered by Argo CD retry | Aligned |
 | `spec.monitoring` fields | Example values: `5Gi`, `90d`, `replicas: 1`, `pv`, `'0.1'`, `2160h` [3] | Same values | Aligned |
 | Observability dashboard | Available automatically once metrics are enabled [3]; `observabilityDashboard` default `true` [2] | `true`, written down | Aligned |
-| Access groups | Select admin and user groups; groups must exist; `system:authenticated` allows all users [6]; groups set in the `Auth` resource [2] | `Auth` from Git with explicit groups | Aligned |
-| Usage data collection | The options table says `disableTracking: true` hides the Settings section and disables tracking [2]. "Hide the usage data collection section in the dashboard UI" describes the same flag as hiding the section only, and "Disable usage data collection by using the CLI" is a separate procedure on the ConfigMap `odh-segment-key-config` [7] | `disableTracking: false`, the default: the section stays visible and collection stays at the product default. Git holds no `odh-segment-key-config` | Aligned. The two sections disagree on what `true` does: to stop the collection, add the change from the CLI procedure [7] as a Stage 010 manifest and record it here, not the flag alone |
+| Access groups | Select admin and user groups; groups must exist; `system:authenticated` allows all users [4]; groups set in the `Auth` resource [2] | `Auth` from Git with explicit groups | Aligned |
+| Usage data collection | The options table says `disableTracking: true` hides the Settings section and disables tracking [2]. "Hide the usage data collection section in the dashboard UI" describes the same flag as hiding the section only, and "Disable usage data collection by using the CLI" is a separate procedure on the ConfigMap `odh-segment-key-config` [5] | `disableTracking: false`, the default: the section stays visible and collection stays at the product default. Git holds no `odh-segment-key-config` | Aligned. The two sections disagree on what `true` does: to stop the collection, add the change from the CLI procedure [5] as a Stage 010 manifest and record it here, not the flag alone |
 | Dashboard options | Documented options and defaults [2] | Four non-default values (table above), two of them Technology or Developer Preview | Deviation (justified: demo features; `disableKueue: false` enables a Developer Preview UI) |
-| Deprecated component | Live CRD: `llamastackoperator` deprecated, use OGX | Kept `Removed` in Git and enforced by Argo CD (no delegation) | Aligned |
-| Ownership of shared CRs | GitOps diffing with `ignoreDifferences` and `RespectIgnoreDifferences` (upstream) [4][5] | Delegated pointers, enforced by `stage_apps.delegated` | Aligned |
+| Ownership of shared CRs | The reference chart declares the DSC once, with every component [6] | One manifest per singleton; no hook Job patches them and no `ignoreDifferences`, checked by `scripts/stage-apps.sh check-delegations` | Aligned |
 
 ## References
 
 1. Installing and deploying OpenShift AI, Install and manage Red Hat OpenShift AI components by using the CLI. Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/installing_and_uninstalling_openshift_ai_self-managed/installing-and-deploying-openshift-ai_install#installing-openshift-ai-components-using-cli_component-install
 2. Customize the dashboard (Dashboard configuration options). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_resources/customizing-the-dashboard
 3. Manage observability (Enable the observability stack; Enable the observability dashboards). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-observability_managing-rhoai
-4. Diffing Customization, Application Level Configuration (upstream). Argo CD. https://argo-cd.readthedocs.io/en/stable/user-guide/diffing/
-5. Sync Options, Respect Ignore Difference Configs (upstream). Argo CD. https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
-6. Manage users and groups (Select admin and user groups). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-users-and-groups
-7. Managing resources, Managing the collection of usage data (Disable usage data collection by using the CLI; Hide the usage data collection section in the dashboard UI). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_resources/managing-collection-of-usage-data
+4. Manage users and groups (Select admin and user groups). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-users-and-groups
+5. Managing resources, Managing the collection of usage data (Disable usage data collection by using the CLI; Hide the usage data collection section in the dashboard UI). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_resources/managing-collection-of-usage-data
+6. rhai-on-openshift-chart, branch `rhoai-3.6` (Red Hat GitOps reference). red-hat-data-services/odh-gitops. https://github.com/red-hat-data-services/odh-gitops/tree/rhoai-3.6/charts/rhai-on-openshift-chart

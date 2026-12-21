@@ -17,4 +17,3 @@ spec:
   # No storageDeviceSets are defined, so no OSDs/Ceph are provisioned.
   multiCloudGateway:
     reconcileStrategy: standalone
-    dbStorageClassName: gp3-csi

@@ -2,7 +2,7 @@
 name: rhoai-ai-pipelines
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 4.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
@@ -29,7 +29,7 @@ edit `stages/050-model-evaluation/qualification/pipeline.py` or write a new pipe
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| `aipipelines` is `Removed` in Stage 010 and set `Managed` by the `enable-model-evaluation` Sync hook, on a delegated field | `gitops/stages/050-model-evaluation/050-model-qualification/evaluation-enablement/enable-job.yaml` | [Manage AI pipelines][manage] |
+| `aipipelines` is `Managed` in the DSC that Stage 010 declares; the Stage 050 `deploy.sh` checks it | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml`, `stages/050-model-evaluation/deploy.sh` | [Manage AI pipelines][manage] |
 | One pipeline server: DSPA `dspa` in `evaluated-models`, created by the `configure-pipeline-server` Sync hook with the values of the dashboard form. The DSPA is not in Git, so Argo CD neither prunes nor self-heals it | `gitops/stages/050-model-evaluation/050-model-qualification/pipeline-server.yaml` | [Configure a pipeline server][server] |
 | The default on-cluster database is accepted for the demo; the product documents it for development and test | `gitops/stages/050-model-evaluation/050-model-qualification/pipeline-server.yaml` | [Configure a pipeline server][server] |
 | Object storage comes from the Pipelines connection, which carries the external ODF S3 Route so that signed artifact links open in a browser | `gitops/stages/050-model-evaluation/050-model-qualification/storage/connection-job.yaml` | [Data storage with pipelines][storage] |

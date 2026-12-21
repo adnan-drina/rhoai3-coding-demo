@@ -102,9 +102,9 @@ Red Hat's role in this architecture is integration, lifecycle, support posture, 
 
 The READMEs explain the architecture. Use the commands below only in a prepared OpenShift environment.
 
-The workshop uses an AWS multinode OpenShift Container Platform 4.22 foundation with OpenShift AI 3.5. See the [Operations Guide](docs/OPERATIONS.md) for environment requirements and deployment preparation.
+The workshop uses an AWS multinode OpenShift Container Platform 5.0 foundation with OpenShift AI 3.6. See the [Operations Guide](docs/OPERATIONS.md) for environment requirements and deployment preparation.
 
-**Environment sizing (required).** The full stack (RHOAI + ODF + GPU + MaaS + model serving) puts heavy, sustained load on the control plane. Provision `m6a.4xlarge`-class nodes (16 vCPU / 64 GiB) for the control plane *and* the CPU workers. The `m6a.xlarge` (4 vCPU / 16 GiB) control plane is **not** sufficient: kube-apiserver exhausts the node's CPU/memory and masters fail one after another. GPU nodes are sized by accelerator (the default pool is `g7e.2xlarge`) and are exempt. Every stage's `deploy.sh` runs `require_node_sizing` in `scripts/lib.sh` first and refuses to start on undersized nodes.
+**Environment sizing (required).** The full stack (RHOAI + ODF + GPU + MaaS + model serving) puts heavy, sustained load on the control plane. Provision nodes with at least 16 vCPU / 60 GiB for the control plane *and* the CPU workers. A 4 vCPU / 16 GiB control plane is **not** sufficient: kube-apiserver exhausts the node's CPU/memory and masters fail one after another. GPU nodes are sized by accelerator (the default pool is `g7e.2xlarge`) and are exempt. The cluster must have exactly one default StorageClass: no claim in Git names a class. Every stage's `deploy.sh` runs `require_node_sizing` in `scripts/lib.sh` first and refuses to start on undersized nodes.
 
 ```bash
 git clone https://github.com/adnan-drina/rhoai3-coding-demo.git
@@ -205,4 +205,4 @@ Stage 120 teaches agentic development with `AGENTS.md` and reusable skills. This
 - [A guide to AI code assistants with Red Hat OpenShift Dev Spaces](https://developers.redhat.com/articles/2026/01/28/guide-ai-code-assistants-red-hat-openshift-dev-spaces)
 - [Vibes, specs, skills, and agents: The four pillars of AI coding](https://developers.redhat.com/articles/2026/03/30/vibes-specs-skills-agents-ai-coding)
 
-Fresh platform deployment uses native Automatic operator approval on selected release channels, with compatible-version preflight and bounded readiness checks. `startingCSV` does not freeze future updates. The standard cluster-credential prerequisite and rolling-channel exceptions are listed in [Fresh operator deployment](docs/OPERATIONS.md#fresh-operator-deployment).
+Fresh platform deployment uses native Automatic operator approval on selected release channels, with compatible-version preflight and bounded readiness checks. No Subscription sets `startingCSV`. The standard cluster-credential prerequisite and rolling-channel exceptions are listed in [Fresh operator deployment](docs/OPERATIONS.md#fresh-operator-deployment).

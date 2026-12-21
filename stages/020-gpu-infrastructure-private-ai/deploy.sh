@@ -140,10 +140,14 @@ app_manifest="$ROOT_DIR/gitops/applications/020-gpu-machinesets.yaml"
 [[ -f "$stage_gitops/020-gpu-machinesets/machineset-gpu.yaml" ]] || { echo 'ERROR: generate, review and publish the environment MachineSets first (machinesets/generate.sh SOURCE --write).' >&2; exit 1; }
 # All prerequisites are read-only and run before the first Application write.
 "$STAGE_APPS" status 010 >/dev/null || { echo "ERROR: Stage 010 must be reconciled first" >&2; exit 1; }
-"$STAGE_APPS" delegated 010 DataScienceCluster default-dsc --group datasciencecluster.opendatahub.io |
-  grep -qx /spec/components/kueue || { echo "ERROR: Stage 010 must delegate /spec/components/kueue" >&2; exit 1; }
-oc --request-timeout=10s get csv -A -o json | jq -e 'any(.items[]; (.metadata.name | startswith("cert-manager-operator.v1.20."))
-  and .status.phase == "Succeeded")' >/dev/null || { echo "ERROR: Provider cert-manager prerequisite unavailable" >&2; exit 1; }
+oc --request-timeout=10s get "datasciencecluster.v3.datasciencecluster.opendatahub.io" default-dsc -o json | jq -e '.spec.components.kueue.managementState == "Unmanaged"' >/dev/null ||
+  { echo "ERROR: the Stage 010 DataScienceCluster must declare Kueue Unmanaged" >&2; exit 1; }
+# cert-manager comes with the environment (Red Hat cert-manager Operator, Automatic on its own channel): any Succeeded
+# release with the Certificate API established satisfies the Kueue and KServe prerequisite.
+oc --request-timeout=10s get csv -A -o json | jq -e 'any(.items[]; (.metadata.name | startswith("cert-manager-operator."))
+  and .status.phase == "Succeeded")' >/dev/null &&
+  oc --request-timeout=10s wait --for=condition=Established crd/certificates.cert-manager.io --timeout=10s >/dev/null ||
+  { echo "ERROR: Provider cert-manager prerequisite unavailable" >&2; exit 1; }
 # Existing Applications and objects must already be ours; MachineSets are checked against their sources below.
 "$STAGE_APPS" preflight 020 --repo-url "$GIT_REPO_URL" --skip-kind MachineSet
 

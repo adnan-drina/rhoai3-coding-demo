@@ -154,8 +154,8 @@ record "Evaluation dashboard configuration" "$(read_json odhdashboardconfig odh-
   yes_no '.spec.dashboardConfig.disableLMEval == false')"
 record "evalhub PostgreSQL current and ready" "$(read_json statefulset evalhub-postgresql -n evalhub |
   yes_no "$FRESH"' fresh and (.status.currentRevision // "") != "" and .status.currentRevision == .status.updateRevision')"
-record "evalhub durable gp3 PostgreSQL PVC Bound" "$(read_json pvc evalhub-postgresql -n evalhub |
-  yes_no '.status.phase == "Bound" and .spec.storageClassName == "gp3-csi"')"
+record "evalhub durable PostgreSQL PVC Bound" "$(read_json pvc evalhub-postgresql -n evalhub |
+  yes_no '.status.phase == "Bound" and (.spec.storageClassName // "") != ""')"
 has_keys evalhub-db-credentials evalhub database-user database-password database-name db-url && R=pass || R="keys missing"
 record "evalhub database Secret has its required keys" "$R"
 MLFLOW=$(read_json mlflows.mlflow.opendatahub.io mlflow)

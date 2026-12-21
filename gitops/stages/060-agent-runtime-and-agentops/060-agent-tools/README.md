@@ -10,9 +10,9 @@ agent tools.
 |---|---|
 | Argo CD Application | `060-agent-tools` ([manifest](../../../applications/060-agent-tools.yaml)) |
 | Deployed by | [`stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-tools [--revision REF]`](../../../../stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-tools) (own deploy script). It runs the preflight, applies the Application at the selected ref, syncs it and waits; protocol qualification is a separate step. `--publish-studio` runs Stage 040 `stages/040-governed-models-as-a-service/deploy.sh`. |
-| Validated by | [`stages/060-agent-runtime-and-agentops/validate.sh`](../../../../stages/060-agent-runtime-and-agentops/validate.sh) `--component 060-agent-tools` (Application Synced at the expected revision; ownership of every customer object; hosting project metadata and `ai-admin` binding; per server: Route presence or absence, effective `config.toml` policy, image pin, `Ready` condition, operator-owned Deployment/Service/NetworkPolicy, ServiceAccount, running pod image digest). Protocol and caller isolation are not checked (the former Stage 040 qualifier `qualify-catalog-mcp.sh` is in git history at `82092e01`). |
+| Validated by | [`stages/060-agent-runtime-and-agentops/validate.sh`](../../../../stages/060-agent-runtime-and-agentops/validate.sh) `--component 060-agent-tools` (first the `mcp-lifecycle` checks: DSC component `Managed` and `MCPLifecycleOperatorReady`, component CR owned by the DSC and Ready, one rolled-out operator Deployment, CRD `mcpservers.mcp.x-k8s.io` serving `v1alpha1`; then Application Synced at the expected revision; ownership of every customer object; hosting project metadata and `ai-admin` binding; per server: Route presence or absence, effective `config.toml` policy, image pin, `Ready` condition, operator-owned Deployment/Service/NetworkPolicy, ServiceAccount, running pod image digest). Protocol and caller isolation are not checked (the former Stage 040 qualifier `qualify-catalog-mcp.sh` is in git history at `82092e01`). |
 | Sync | Manual. Annotation `compare-options: ServerSideDiff=true`; sync option `RespectIgnoreDifferences=true` (no `ignoreDifferences` defined). The Application carries `sync-wave: "60"`, which has no effect because no parent Application manages it. |
-| Depends on | `060-mcp-platform` (MCPServer API and lifecycle operator). Namespaces `demo-sandbox`, `internal-models`, `external-models`, `models-as-a-service` for the read-only RoleBindings (Stages 030/040). |
+| Depends on | `010-rhoai-platform` (`mcplifecycleoperator` `Managed` in the DSC, which brings the MCPServer API and the lifecycle operator; `mcpCatalog: true` in the dashboard configuration). Namespaces `demo-sandbox`, `internal-models`, `external-models`, `models-as-a-service` for the read-only RoleBindings (Stages 030/040). |
 | Used by | Stage 040 `040-genai-studio`: discovery entries `OpenShift-MCP` and `OpenShift-MCP-ReadWrite` in ConfigMap `gen-ai-aa-mcp-servers`, written by `stages/040-governed-models-as-a-service/deploy.sh`, and the OpenShift Ops Assistant agent profile. Stage 070 Dev Spaces workspaces (in-cluster read-only URL). MLflow MCP Registry entry (written by the former helper `publish-mcp-registry.py`, in git history at `82092e01`). |
 
 ## Why
@@ -113,7 +113,12 @@ ServiceAccount's permissions without a token. Keep its grants limited to non-sen
 
 - GitOps owns only the MCPServers and their customer configuration (ConfigMaps, ServiceAccounts, RBAC, Route). The
   lifecycle operator owns the workloads. Restart, scale and delete go through the MCPServer (UID-bound cleanup) [2].
-- `stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-tools` refuses unpublished source, runs the read-only `scripts/stage-apps.sh preflight` (never adopts an
+- The MCP Lifecycle Operator is the RHOAI component `mcplifecycleoperator`, declared `Managed` by Stage 010 [1], [5].
+  The RHOAI operator then deploys the operator and serves the `MCPServer` API (`mcp.x-k8s.io/v1alpha1`). Setting the
+  component back to `Removed` can delete MCPServer resources; check user namespaces first [1].
+- `stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-tools` refuses unpublished source, checks that
+  the DSC declares `mcplifecycleoperator` `Managed` and that `mcpCatalog` is `true`, waits up to five minutes for
+  `validate.sh --component mcp-lifecycle`, runs the read-only `scripts/stage-apps.sh preflight` (never adopts an
   existing Service without an MCPServer), then applies the Application at the selected ref, syncs it and waits. Then run
   the validator.
 - Registry: the RHOAI 3.5 catalog has no Register action next to Deploy, so `stages/060-agent-runtime-and-agentops/deploy.sh`
@@ -166,7 +171,7 @@ qualified by this check`. Both MCPServers should show `READY True`.
 | Topic | Official guidance (link) | This repository | Status |
 |---|---|---|---|
 | Deployment method | Catalog deploy creates an `MCPServer`; operator provisions Deployment and Service [2] | MCPServers in Git, operator-owned workloads | Aligned |
-| Prerequisite | Lifecycle operator enabled first [1] | `060-mcp-platform`; validator checks DSC and CRD | Aligned |
+| Prerequisite | Lifecycle operator enabled first [1] | `mcplifecycleoperator` `Managed` in the Stage 010 DSC; `deploy.sh` waits for it and the validator checks DSC, component, Deployment and CRD | Aligned |
 | Service account | Add `runtime.security.serviceAccountName` when the server needs one; it must exist first [2] | Both set; ServiceAccounts in wave 1, MCPServers wave 2 | Aligned |
 | Statefulness | Operator defaults to `ClientIP` affinity; `stateless: true` only for stateless servers [2] | Server `stateless = true`, MCPServer `mcp.stateless: true`, one replica | Aligned |
 | Health | `Ready` condition `True` [2] | Validator requires current `Ready` | Aligned |

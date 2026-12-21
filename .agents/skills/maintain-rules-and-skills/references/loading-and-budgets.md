@@ -111,7 +111,7 @@ The dest-init generator lives outside the stage directory, in the Stage 070 Dev 
 
 A product version may appear in:
 
-1. A Git pin: Subscription channel, `startingCSV`, `OPERATOR_POLICY`, an image tag, a lock file.
+1. A Git pin: Subscription channel, `OPERATOR_POLICY`, an image tag, a lock file.
 2. The doc map's `docs_version`, which `check-doc-links.py` compares with the pin.
 3. A documentation link, which the checker compares with the map.
 4. A version-specific statement in a skill body or a scoped `AGENTS.md`: a sentence that is true only for a named version and names it, so that `check-doc-links.py --upgrade <family>` lists it.
@@ -129,7 +129,7 @@ From the review of 2026-12-02.
 |---|---|---|
 | Product practice | "Default catalog sources cannot be deleted, only disabled" | The official section says it. A link is enough |
 | Product practice | "PVC expansion needs `allowVolumeExpansion` on the class and is one-way" | Same |
-| Repo choice | "Removing a pointer from `ignoreDifferences` restores the Git value (`Removed`) on the next sync and uninstalls that component." | No documentation says it. It follows from this repo's delegation design |
+| Repo choice | "No hook Job patches the shared DataScienceCluster; a stage that needs a component changes the Stage 010 manifest." | No documentation says it. It is this repo's ownership rule for the shared singletons |
 | Repo choice | "Never ignore all of `/metadata/annotations` or `/metadata/labels`: it also hides `argocd.argoproj.io/tracking-id`" | A constraint on every Application here. The dated incident behind it is history |
 | Use-case knowledge | A numbered ruling that opens with a run name, an operator timestamp and two amendment IDs | Nothing survives the test except what the code already enforces |
 | Use-case knowledge | "Live z-streams (Automatic, no review): 1.24.1 on 2026-10-15, 1.24.2 on 2026-10-26" | A log. The Subscription and the operator policy hold the fact |

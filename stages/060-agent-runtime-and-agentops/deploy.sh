@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Stage 060: the five component Applications, each deployed by this script tracking GIT_REPO_BRANCH (default main) after
+# Stage 060: the four component Applications, each deployed by this script tracking GIT_REPO_BRANCH (default main) after
 # its own read-only preflight (060 components sync manually by design, gitops/AGENTS.md):
 #   060-openshell-identity  Keycloak realm import, then the OpenShift broker, clients and the two curated personas
 #   060-openshell-runtime   the agent sandbox operator and OpenShell gateway, its retained key and issuer, the
 #                           startup barrier, and the ai-agents workspace with ai-admin as its administrator
 #   060-agent-console       dashboard AgentOps visibility and read-only discovery roles
-#   060-mcp-platform        the native MCP lifecycle operator
 #   060-agent-tools         the two native OpenShift MCP servers, registered in the MLflow MCP registry before they
 #                           deploy and activated once they run (Gen AI Studio publishing is Stage 040's)
 # Credentials stay in memory: they reach curl and oc through stdin or a --config pipe, never arguments or output.
@@ -495,32 +494,14 @@ deploy_console() {
     fail "The OpenShell runtime must be deployed and healthy first"
   get crd sandboxes.agents.x-k8s.io | jq -e 'any(.status.conditions[]?; .type == "Established" and .status == "True")' >/dev/null ||
     fail "Native Sandbox CRD is not established"
-  "$STAGE_APPS" delegated 010 OdhDashboardConfig odh-dashboard-config redhat-ods-applications --group opendatahub.io | grep -qx /spec/dashboardConfig/agentOps ||
-    fail "Stage 010 has not delegated agentOps"
+  get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications | jq -e '.spec.dashboardConfig.agentOps == true' >/dev/null ||
+    fail "The dashboard AgentOps view must be on (Stage 010 declares it)"
   for ns in openshell-admin openshell-developer; do
     [[ -n "$(get namespace "$ns")" ]] || fail "Workspace namespace $ns is missing"
   done
   "$STAGE_APPS" preflight 060 --repo-url "$GIT_REPO_URL" --app 060-agent-console
   reconcile 060-agent-console 300
   "$SCRIPT_DIR/validate.sh" --component 060-agent-console
-}
-
-# ── 060-mcp-platform ──────────────────────────────────────────────────────────
-deploy_mcp_platform() {
-  "$STAGE_APPS" delegated 010 DataScienceCluster default-dsc --group datasciencecluster.opendatahub.io | grep -qx /spec/components/mcplifecycleoperator ||
-    fail "Stage 010 has not delegated the native MCP component"
-  get datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc | jq -e '.metadata.deletionTimestamp == null' >/dev/null || fail "DataScienceCluster missing or terminating"
-  get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications | jq -e '.spec.dashboardConfig.mcpCatalog == true' >/dev/null ||
-    fail "The MCP Catalog must already be enabled (Stage 040)"
-  idle 060-mcp-platform
-  "$STAGE_APPS" preflight 060 --repo-url "$GIT_REPO_URL" --app 060-mcp-platform
-  reconcile 060-mcp-platform 300
-  # The operator, its API and its workload follow the DataScienceCluster by minutes.
-  local deadline=$((SECONDS + 180))
-  until "$SCRIPT_DIR/validate.sh" --component 060-mcp-platform >/dev/null 2>&1; do
-    (( SECONDS < deadline )) || { "$SCRIPT_DIR/validate.sh" --component 060-mcp-platform || true; fail "Native MCP operator not ready"; }
-    sleep 5
-  done
 }
 
 # ── MCP registry (MLflow) ─────────────────────────────────────────────────────
@@ -622,10 +603,16 @@ activate_mcp_registry() {
 
 # ── 060-agent-tools ───────────────────────────────────────────────────────────
 deploy_agent_tools() {
-  get datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc | jq -e '.spec.components.mcplifecycleoperator.managementState == "Managed"' >/dev/null ||
-    fail "Native MCP lifecycle must be enabled first (060-mcp-platform)"
-  get crd mcpservers.mcp.x-k8s.io | jq -e 'any(.spec.versions[]; .name == "v1alpha1" and .served)
-    and any(.status.conditions[]?; .type == "Established" and .status == "True")' >/dev/null || fail "Native MCPServer API is not served"
+  get datasciencecluster.v3.datasciencecluster.opendatahub.io default-dsc | jq -e '.spec.components.mcplifecycleoperator.managementState == "Managed"' >/dev/null ||
+    fail "The MCP Lifecycle Operator must be Managed in the DataScienceCluster (Stage 010 declares it)"
+  get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications | jq -e '.spec.dashboardConfig.mcpCatalog == true' >/dev/null ||
+    fail "The MCP Catalog must be on (Stage 010 declares it)"
+  # The operator, its API and its workload follow the DataScienceCluster by minutes.
+  local deadline=$((SECONDS + 300))
+  until "$SCRIPT_DIR/validate.sh" --component mcp-lifecycle >/dev/null 2>&1; do
+    (( SECONDS < deadline )) || { "$SCRIPT_DIR/validate.sh" --component mcp-lifecycle || true; fail "Native MCP Lifecycle Operator not ready"; }
+    sleep 5
+  done
   idle 060-agent-tools
   "$STAGE_APPS" preflight 060 --repo-url "$GIT_REPO_URL" --app 060-agent-tools
   # Never adopt an existing native Service implicitly: a Service without its MCPServer is foreign.
@@ -640,11 +627,10 @@ deploy_agent_tools() {
 }
 
 case "$COMPONENT" in
-  "") deploy_identity; deploy_runtime; deploy_console; deploy_mcp_platform; deploy_agent_tools ;;
+  "") deploy_identity; deploy_runtime; deploy_console; deploy_agent_tools ;;
   060-openshell-identity) deploy_identity ;;
   060-openshell-runtime) deploy_runtime ;;
   060-agent-console) deploy_console ;;
-  060-mcp-platform) deploy_mcp_platform ;;
   060-agent-tools) deploy_agent_tools ;;
   *) fail "Unknown component $COMPONENT" ;;
 esac

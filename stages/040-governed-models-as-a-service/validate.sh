@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stage 040 validation. Default (--readiness), read-only: component Applications, the six operators, GPU LocalQueues,
+# Stage 040 validation. Default (--readiness), read-only: component Applications, the operators, GPU LocalQueues,
 # AIGateway/OGX/KServe and dashboard flags, the MaaS database, Authorino TLS, the Gateway and its listener isolation,
 # the local model and its routes, serving templates, external providers and models, MaaS governance objects, the
 # Studio catalog entries, and the gateway's network boundary. No HTTP to models, provider calls or writes; no Secret
@@ -191,11 +191,11 @@ components_reconciled() {
     [[ -z "$(oc --request-timeout="$TIMEOUT" get applications.argoproj.io 040-governed-models-as-a-service \
         -n openshift-gitops --ignore-not-found -o name)" ]] && echo yes || echo "retired single Application still exists"
 }
-# The six Subscriptions match Git; each installed CSV succeeded and its Deployments are CSV-owned and available.
+# Every Subscription Git renders matches the cluster; each installed CSV succeeded and its Deployments are CSV-owned and available.
 operators() {
     local subs sub live csv name ns dep
     subs=$(desired_of Subscription)
-    [[ $(jq length <<<"$subs") == 6 ]] || { echo "operator selection incomplete"; return; }
+    [[ $(jq length <<<"$subs") -gt 0 ]] || { echo "no operator Subscription rendered"; return; }
     for sub in $(jq -r '.[] | "\(.metadata.namespace)/\(.metadata.name)"' <<<"$subs"); do
         ns=${sub%%/*}; name=${sub#*/}
         live=$(read_json subscription "$name" -n "$ns")
@@ -226,7 +226,7 @@ local_queues() {
 }
 components_and_flags() {
     local dsc key
-    dsc=$(read_json datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc)
+    dsc=$(read_json datasciencecluster.v3.datasciencecluster.opendatahub.io default-dsc)
     jqd -e 'current and ready_cond("Ready") and .spec.components as $c
         | all("aigateway", "ogx", "kserve"; $c[.].managementState == "Managed")
         and $c.aigateway.modelsAsAService.managementState == "Managed"' <<<"$dsc" >/dev/null ||
@@ -249,7 +249,7 @@ secret_keys() {
 database() {
     read_json statefulset maas-postgres -n models-as-a-service-db | jqd -e 'workload' >/dev/null || { echo "StatefulSet not available"; return; }
     read_json pvc data-maas-postgres-0 -n models-as-a-service-db | jq -e '.status.phase == "Bound"
-        and .metadata.deletionTimestamp == null and .spec.storageClassName == "gp3-csi"' >/dev/null || { echo "PVC"; return; }
+        and .metadata.deletionTimestamp == null and (.spec.storageClassName // "") != ""' >/dev/null || { echo "PVC"; return; }
     secret_keys maas-postgres-credentials models-as-a-service-db POSTGRESQL_USER POSTGRESQL_PASSWORD POSTGRESQL_DATABASE &&
         secret_keys maas-db-config redhat-ai-gateway-infra DB_CONNECTION_URL && echo yes || echo "credential keys"
 }
@@ -507,10 +507,10 @@ kuadrant_ready() {
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 check "Stage 040 components Synced and Healthy at ${GIT_REPO_BRANCH:-main}; retired single Application absent" components_reconciled yes
-check "Six selected operators match Git; CSVs Succeeded with available workloads" operators yes
+check "Stage 040 operators match Git; CSVs Succeeded with available workloads" operators yes
 check "GPU LocalQueues Active in internal-models and promoted-models" local_queues yes
 check "AIGateway, OGX and KServe Managed and Ready; MaaS enabled; dashboard feature flags on" components_and_flags yes
-check "MaaS PostgreSQL available on Bound gp3-csi storage; runtime credential keys present" database yes
+check "MaaS PostgreSQL available on Bound storage; runtime credential keys present" database yes
 check "Authorino TLS, CA bundle and owned workload projecting the service CA (live TLS requests pending)" authorino yes
 check "Gateway Accepted/Programmed; listeners api, qwen3-8, mistral-small4 and promoted-models isolated, TLS-terminated and current" gateway yes
 check "Kuadrant Ready: auth and rate-limit controllers registered (not MissingDependency)" kuadrant_ready yes

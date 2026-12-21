@@ -28,7 +28,6 @@ jdbcOverwrite:
   jdbcSecretPasswordKey: database-password
 persistence:
   enabled: true
-  storageClass: gp3-csi
   size: 10Gi
   annotations:
     argocd.argoproj.io/sync-options: Prune=false

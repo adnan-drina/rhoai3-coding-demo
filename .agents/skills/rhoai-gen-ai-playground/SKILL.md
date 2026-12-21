@@ -2,7 +2,7 @@
 name: rhoai-gen-ai-playground
 metadata:
   author: rhoai3-coding-demo
-  version: 4.0.0
+  version: 5.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
@@ -29,9 +29,9 @@ The playground and the OGX component behind it (OGX replaces Llama Stack). Every
 | Decision | Where in Git | Official section |
 |---|---|---|
 | Users create the playground in the dashboard. Git holds only the platform-owned parts. The `OGXServer` and its pgvector database are dashboard-owned: never pre-author or patch them | `gitops/stages/040-governed-models-as-a-service/040-genai-studio/README.md` ("Objects not in Git") | [Configure a playground][configure], [Resources created][resources] |
-| The `ogx` component and the playground dashboard flags are set by the `job-enable-dsc-maas` Sync hook, on fields that `010-rhoai-platform` delegates, not in the Stage 010 manifests | `gitops/stages/040-governed-models-as-a-service/040-maas-platform/jobs/enable-maas-job.yaml` (annotation `demo.rhoai.io/writes-delegated`) | [Prerequisites][prereq], [Activate the OGX Operator][activate] |
-| `llamastackoperator` stays `Removed` and is not delegated, so Argo CD enforces it | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml`, `gitops/applications/010-rhoai-platform.yaml` (`ignoreDifferences`) | [Llama Stack to OGX migration][migration] |
-| Custom endpoints are on with `externalProviders: false` and the cluster ingress domain in `clusterDomains`: an endpoint may target the MaaS hostname, not a third-party provider | `gitops/stages/040-governed-models-as-a-service/040-maas-platform/jobs/enable-maas-job.yaml` (`genAiStudioConfig`) | [Enable custom endpoints][customon] |
+| The `ogx` component and the playground dashboard flags are declared by `010-rhoai-platform` in the Stage 010 manifests; the `job-enable-dsc-maas` Sync hook only waits for `default-ogx` | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml` | [Prerequisites][prereq], [Activate the OGX Operator][activate] |
+| `ogx` is the playground component; the DSC declares no Llama Stack component | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml` | [Llama Stack to OGX migration][migration] |
+| Custom endpoints are on with `externalProviders: false` and the cluster ingress domain in `clusterDomains`: an endpoint may target the MaaS hostname, not a third-party provider. Git holds a placeholder domain that the Stage 010 `deploy.sh` replaces through a Kustomize patch | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml` (`genAiStudioConfig`), `stages/010-openshift-ai-platform-foundation/deploy.sh` | [Enable custom endpoints][customon] |
 | GPT-6 Luna is reached through a custom endpoint that a hook Job provisions: ConfigMap `gen-ai-aa-custom-model-endpoints` and a MaaS key Secret on subscription `playground-sandbox`. It works around RHOAIENG-90257: the playground's MaaS provider path sends a `max_tokens` the model rejects | `gitops/stages/040-governed-models-as-a-service/040-genai-studio/playground-endpoint-provisioner-job.yaml` | [Create custom endpoints][customuse] |
 | MCP servers for every playground: Git owns ConfigMap `gen-ai-aa-mcp-servers` with empty `data`. `studio-mcp/publish.sh` writes one key per Stage 060 server, and `ignoreDifferences` on those keys keeps Argo CD from removing them | `gitops/stages/040-governed-models-as-a-service/040-genai-studio/mcp/`, `gitops/applications/040-genai-studio.yaml`, `stages/040-governed-models-as-a-service/studio-mcp/README.md` | [Configuring MCP servers][mcp] |
 | Saved agent "OpenShift Ops Assistant": an `AgentProfile` in a labelled ConfigMap. Its model, prompt reference and `allowedTools` are in the file | `gitops/stages/040-governed-models-as-a-service/040-genai-studio/agent-profile-openshift-ops-assistant.yaml` | [Saved agents][agents] |
@@ -42,8 +42,8 @@ The playground and the OGX component behind it (OGX replaces Llama Stack). Every
 
 ## Procedure
 
-1. Change the files of the component. Change DSC components and dashboard flags only in the enable-maas Job, never on
-   the live objects.
+1. Change the files of the component. Change DSC components and dashboard flags only in the Stage 010 manifests of
+   `010-rhoai-platform` (`rhoai-dsci-dsc-configuration`), never on the live objects.
 2. Deploy and validate, after the cluster guard in root `AGENTS.md`:
 
    ```bash
@@ -59,7 +59,7 @@ The playground and the OGX component behind it (OGX replaces Llama Stack). Every
 4. Inspect, read-only (never print the endpoint Secret):
 
    ```bash
-   oc get datasciencecluster default-dsc -o jsonpath='{.spec.components.ogx.managementState} {.spec.components.llamastackoperator.managementState}{"\n"}'
+   oc get datasciencecluster default-dsc -o jsonpath='{.spec.components.ogx.managementState}{"\n"}'
    oc get ogxs.components.platform.opendatahub.io default-ogx -o jsonpath='{range .status.conditions[*]}{.type}={.status} {end}{"\n"}'
    oc get ogxservers.ogx.io,pvc -n demo-sandbox
    oc get configmap gen-ai-aa-mcp-servers -n redhat-ods-applications -o jsonpath='{.data}'

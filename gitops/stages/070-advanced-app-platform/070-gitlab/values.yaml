@@ -116,7 +116,6 @@ gitlab:
         schedule: 0 2 * * *
   gitaly:
     persistence:
-      storageClass: gp3-csi
       size: 20Gi
   webservice:
     minReplicas: 1

@@ -26,21 +26,21 @@ platform configuration, so it has its own Application. Changing the channel then
 |---|---|---|---|
 | Namespace | `redhat-ods-operator` | (cluster) | Operator namespace. Label `openshift.io/cluster-monitoring: "true"` |
 | OperatorGroup | `rhods-operator-group` | `redhat-ods-operator` | No `targetNamespaces` (AllNamespaces mode), as in the documented example [1] |
-| Subscription | `rhods-operator` | `redhat-ods-operator` | Channel `stable-3.5`, `installPlanApproval: Automatic`, source `redhat-operators`; env `DISABLE_DSC_CONFIG=true` |
+| Subscription | `rhods-operator` | `redhat-ods-operator` | Channel `stable-3.6`, `installPlanApproval: Automatic`, source `redhat-operators`; env `DISABLE_DSC_CONFIG=true` |
 
 No sync waves or hooks. The kustomization adds `argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true` to
 every object.
 
-Not in Git (owned by OLM and the operator): the InstallPlan, the CSV (live `rhods-operator.3.5.1`), the CRDs, the
+Not in Git (owned by OLM and the operator): the InstallPlan, the CSV, the CRDs, the
 operator Deployment, and the `redhat-ods-applications` namespace the operator creates later.
 
 ## How
 
-- **Channel and approval.** `stable-3.5` is a version-pinned stable channel. The documentation lists `stable-x.y` as a
+- **Channel and approval.** `stable-3.6` is a version-pinned stable channel. The documentation lists `stable-x.y` as a
   valid channel value [1] and gives it seven months of full support with a release every three months [2].
-  Approval is `Automatic`, so z-stream updates within 3.5 install without review. The repository accepts this on
-  purpose: `check_operator_policy` in `scripts/lib.sh` refuses any channel other than `stable-3.5` and any installed
-  version below the qualified minimum `3.5.1` or outside the 3.5 minor. No `startingCSV` is set.
+  Approval is `Automatic`, so z-stream updates within 3.6 install without review. The repository accepts this on
+  purpose: `check_operator_policy` in `scripts/lib.sh` refuses any channel other than `stable-3.6` and any installed
+  version below the qualified minimum `3.6.0` or outside the 3.6 minor. No `startingCSV` is set.
 - **`DISABLE_DSC_CONFIG=true`.** This stops the operator from creating the default DSCInitialization, so
   `010-rhoai-platform` can create `default-dsci` from Git with the monitoring stack configured [3]. This environment
   variable is documented in the upstream Open Data Hub operator [3], not in the RHOAI 3.5 installation guide [1]. Do not
@@ -70,7 +70,7 @@ oc get csv -n redhat-ods-operator -l operators.coreos.com/rhods-operator.redhat-
 |---|---|---|---|
 | Installation method | CLI: Namespace `redhat-ods-operator`, OperatorGroup, Subscription `rhods-operator` from `redhat-operators` [1] | Same three objects, same names except the OperatorGroup name | Aligned |
 | OperatorGroup scope | The example has no `spec` (AllNamespaces) [1] | No `targetNamespaces` | Aligned |
-| Update channel | One of `fast`, `fast-x.y`, `stable`, `stable-x.y`, `eus-x.y`, `alpha` [1]; `stable-x.y` gets 7 months of full support [2] | `stable-3.5` | Aligned |
+| Update channel | One of `fast`, `fast-x.y`, `stable`, `stable-x.y`, `eus-x.y`, `alpha` [1]; `stable-x.y` gets 7 months of full support [2] | `stable-3.6` | Aligned |
 | Update approval | The CLI example sets no approval mode [1] | `Automatic`, bounded by the repository version policy | Deviation (justified: demo follows z-streams; the policy script enforces minor and minimum version) |
 | Default DSCI creation | Not covered by the RHOAI 3.5 guide; upstream operator documents `DISABLE_DSC_CONFIG` [3] | Set to `true`; GitOps creates the DSCI | Deviation (justified: GitOps owns the DSCI; upstream-only setting, see findings) |
 | Cluster monitoring label | Not stated in [1] | `openshift.io/cluster-monitoring: "true"` on the namespace | Aligned (additive) |

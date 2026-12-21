@@ -2,7 +2,7 @@
 name: rhoai-maas-governance
 metadata:
   author: rhoai3-coding-demo
-  version: 4.0.0
+  version: 5.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
@@ -31,7 +31,7 @@ or an operator minimum.
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| MaaS is enabled by a Sync-hook Job that patches the delegated `default-dsc` fields and the dashboard flags; the field list is the Job's patch. The deprecated `kserve.modelsAsService` is not used | `040-maas-platform/jobs/enable-maas-job.yaml` | [MaaS configuration][config], [Dashboard configuration][dash] |
+| MaaS is enabled in the DSC and dashboard configuration that Stage 010 declares (`aigateway` and `modelsAsAService` `Managed`, `ogx` `Managed`, the MaaS and Gen AI Studio flags `true`); the Stage 040 `deploy.sh` stops unless the live values match. The Sync-hook Job `job-enable-dsc-maas` only waits for the AIGateway and OGX components and configures the tenant. The deprecated `kserve.modelsAsService` is not used | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml`, `040-maas-platform/jobs/enable-maas-job.yaml` | [MaaS configuration][config], [Dashboard configuration][dash] |
 | Telemetry is patched on the controller-owned `MaaSTenantConfig` `default-tenant` with `captureUser: true` (product default `false`) for per-user showback | same Job; `040-maas-platform/README.md` ("Telemetry choices") | [Enable telemetry][telemetry], [Observability dashboard][maas-dashboard] |
 | PostgreSQL runs in the cluster in a namespace of its own. The Secret `maas-db-config` is created by script, not in Git | `040-maas-database/`, `stages/040-governed-models-as-a-service/deploy.sh` | [Database secret][db] |
 | One Gateway `maas-default-gateway` with a shared API listener, one listener per local model and one for promoted models. Git holds placeholder hostnames; `deploy.sh` patches the real ones by listener index | `040-gateway-governance/gateway/gateway.yaml`, `stages/040-governed-models-as-a-service/deploy.sh` | [Gateway requirements][gw], [Configure TLS][tls] |

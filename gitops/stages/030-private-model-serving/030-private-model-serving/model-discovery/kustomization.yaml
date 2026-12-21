@@ -3,9 +3,3 @@ kind: Kustomization
 resources:
   - agent-catalog-sources.yaml
   - registry
-  - serviceaccount.yaml
-  - clusterrole.yaml
-  - clusterrolebinding.yaml
-  - role.yaml
-  - rolebinding.yaml
-  - enable-job.yaml

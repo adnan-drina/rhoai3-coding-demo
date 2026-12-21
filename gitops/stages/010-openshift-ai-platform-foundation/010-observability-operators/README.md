@@ -55,8 +55,7 @@ tenant `redhat-ods-monitoring`. Tempo's gateway authorizes each request against 
 
 There are no hooks.
 
-Not in Git (OLM and operator-owned): the CSVs (live `cluster-observability-operator.v1.5.3`,
-`opentelemetry-operator.v0.158.0-3`, `tempo-operator.v0.22.0-3`) and CRDs. The operands the RHOAI operator generates
+Not in Git (OLM and operator-owned): the CSVs and CRDs. The operands the RHOAI operator generates
 from the DSCI are also not here: `MonitoringStack`, `ThanosQuerier`, `TempoMonolithic`, `OpenTelemetryCollector` and
 `PersesDatasource` objects in `redhat-ods-monitoring`. The collector ServiceAccount is created by the OpenTelemetry
 Operator for the RHOAI-generated collector.
@@ -65,8 +64,8 @@ Operator for the RHOAI-generated collector.
 
 | Kind | Name | Namespace | Purpose |
 |---|---|---|---|
-| ConfigMap | `cluster-monitoring-config` | `openshift-monitoring` | `enableUserWorkload: true`; platform Prometheus 7 d / 8 GB retention on a 40 Gi `gp3-csi` PVC. |
-| ConfigMap | `user-workload-monitoring-config` | `openshift-user-workload-monitoring` | User-workload Prometheus 7 d / 5 GB retention on a 20 Gi `gp3-csi` PVC. |
+| ConfigMap | `cluster-monitoring-config` | `openshift-monitoring` | `enableUserWorkload: true`; platform Prometheus 7 d / 8 GB retention on a 40 Gi PVC on the cluster default StorageClass. |
+| ConfigMap | `user-workload-monitoring-config` | `openshift-user-workload-monitoring` | User-workload Prometheus 7 d / 5 GB retention on a 20 Gi PVC on the cluster default StorageClass. |
 
 ## How
 

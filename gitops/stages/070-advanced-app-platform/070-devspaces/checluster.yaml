@@ -33,7 +33,6 @@ spec:
       pvcStrategy: per-workspace
       perWorkspaceStrategyPvcConfig:
         claimSize: 20Gi
-        storageClass: gp3-csi
     defaultNamespace:
       autoProvision: true
     persistUserHome:

@@ -2,7 +2,7 @@
 name: rhoai-troubleshoot
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 4.0.0
   product: rhoai
   skill-group: "Demo Environment"
 description: >
@@ -66,17 +66,18 @@ description: >
 
 | Symptom | What it points to | Read |
 |---|---|---|
-| A CRD, a dashboard feature or a `DataScienceCluster` component is missing, or a setting reverts | The stage that owns the feature is not deployed, or its field is not delegated. `scripts/stage-apps.sh delegated 010 DataScienceCluster default-dsc --group datasciencecluster.opendatahub.io` prints the delegated fields; `scripts/stage-apps.sh check-delegations` compares them with the hook Jobs offline. | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/README.md`, `gitops/AGENTS.md` |
+| A CRD, a dashboard feature or a `DataScienceCluster` component is missing, or a setting reverts | Stage 010 declares every component and flag; a live value that differs from Git is reverted by self-heal. A missing CRD or workload means the component's prerequisite stage is not deployed yet. `scripts/stage-apps.sh check-delegations` fails offline when a hook Job patches the DSC or dashboard configuration. | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/README.md`, `gitops/AGENTS.md` |
+| The `DataScienceCluster` is not `Ready` after Stage 010 alone | Expected: Kueue waits for the Stage 020 operator and the AI gateway for Connectivity Link, Service Mesh and Leader Worker Set from Stage 040. Read the per-component conditions; the overall condition is a Stage 040 check. | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/README.md` ("DataScienceCluster") |
 | Stage 020 node checks fail, or Stage 040 reports "model not Ready" | GPU pools at zero replicas, or a model left at one replica without a GPU. Parked capacity, not a fault. | `manage-resources` |
 | `050-model-qualification` is Suspended | By design: Git keeps its models stopped. | `gitops/stages/050-model-evaluation/050-model-qualification/README.md` |
 | A Stage 060 Application is OutOfSync after a change | By design, until the stage script syncs it. | `gitops/AGENTS.md` ("Applications") |
 | Synced at the new commit, but the change is not on the cluster | A stale render in Argo CD. | `docs/TROUBLESHOOTING.md#argo-cd-reports-synced-but-new-manifests-are-missing`, `docs/TROUBLESHOOTING.md#argo-cd-reports-synced-but-the-cluster-has-stale-manifests` |
 | A manifest never reaches the cluster and no gate fails | No `kustomization.yaml` lists the file: compare the directory with `resources:` (`gitops/AGENTS.md`, "Layout"). | the component directory |
-| A sync finished in seconds and an enablement Job never ran | A hand-started sync skipped the hooks. | `docs/TROUBLESHOOTING.md#manually-triggered-sync-finishes-in-seconds-and-skips-hooks` |
+| A sync finished in seconds and a hook Job never ran | A hand-started sync skipped the hooks. | `docs/TROUBLESHOOTING.md#manually-triggered-sync-finishes-in-seconds-and-skips-hooks` |
 | A sync waits on a hook Job | The Job waits on state that never arrives. | `docs/TROUBLESHOOTING.md#argo-cd-operation-stuck-on-a-hook-job` |
 | A delegated field lost its live value after a hand-started sync | The sync did not carry the Application's sync options. | `docs/TROUBLESHOOTING.md#application-outofsync-on-delegated-configmaps-or-playground-mcp-entries-vanish` |
-| An operator CSV is not Succeeded, or a script stops in the operator policy check | The installed operator release does not match `OPERATOR_POLICY` in `scripts/lib.sh` or the Subscription in Git. Only the Stage 070 MTA and Developer Hub operators use Manual approval; a Sync hook approves each from an allowlist in Git. | `docs/TROUBLESHOOTING.md#operator-csv-not-succeeded`, `docs/TROUBLESHOOTING.md#installplan-approval-carries-hidden-passenger-csvs` |
-| A stage script exits with a code from 42 to 46 | A refusal in `scripts/lib.sh` before any change: cluster guard, required environment or node sizing. | the message, then `scripts/lib.sh` |
+| An operator CSV is not Succeeded, or a script stops in the operator policy check | The installed operator release does not match `OPERATOR_POLICY` in `scripts/lib.sh` or the Subscription in Git. Every Subscription is Automatic on its reviewed channel. | `docs/TROUBLESHOOTING.md#operator-csv-not-succeeded` |
+| A stage script exits with a code from 42 to 47 | A refusal in `scripts/lib.sh` before any change: cluster guard, required environment, node sizing or no single default StorageClass. | the message, then `scripts/lib.sh` |
 
 - Start a sync again with `scripts/stage-apps.sh sync NNN --app NAME --resync`. It carries the Application's own sync options. A bare `operation.sync` patch, which older entries in `docs/TROUBLESHOOTING.md` still show, drops them.
 - Entries in `docs/TROUBLESHOOTING.md` are dated incidents. Check the object names and namespaces of an old entry against Git before running its recovery.

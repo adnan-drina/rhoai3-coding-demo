@@ -97,26 +97,20 @@ security_boundaries() {
 
 log_step 'Stage 070 GitOps and selected operators'
 check_stage_applications 070
+# Every Subscription is Automatic on its reviewed channel: OLM keeps the operator on that channel's head. The check is
+# the reviewed minor family and a Succeeded CSV, never one exact z-stream.
 for row in \
-  'openshift-operators devspaces devspacesoperator.v3.31.' \
-  'rhdh-operator rhdh rhdh-operator.v1.10.8' \
-  'openshift-mta mta-operator mta-operator.v8.3.4' \
-  'openshift-operators openshift-pipelines-operator-rh openshift-pipelines-operator-rh.v1.24.' \
+  'openshift-operators devspaces devspacesoperator.v3.32.' \
+  'rhdh-operator rhdh rhdh-operator.v2.1.' \
+  'openshift-mta mta-operator mta-operator.v8.3.' \
+  'openshift-operators openshift-pipelines-operator-rh openshift-pipelines-operator-rh.v1.25.' \
   'openshift-operators rhtas-operator rhtas-operator.v1.5.'; do
   read -r ns subscription csv <<< "$row"
-  if [[ "$ns" == openshift-operators ]]; then
-    # Automatic versioned channels admit patch updates. startingCSV is an
-    # installation floor, not an installed-version lock; Pipelines sets none (1.24.2 observed live).
-    installed=$(oc get subscription "$subscription" -n "$ns" -o jsonpath='{.status.installedCSV}' 2>/dev/null || true)
-    pattern="^${csv//./\\.}[0-9]+$"
-    check "$subscription stays on selected minor" "printf '%s' '$installed' | contains -E '$pattern' && echo SELECTED" 'SELECTED'
-    if [[ -n "$installed" ]]; then
-      check "$installed succeeded" "oc get csv '$installed' -n '$ns' -o jsonpath='{.status.phase}'" 'Succeeded'
-    fi
-  else
-    check "$subscription installed revision" \
-      "oc get subscription '$subscription' -n '$ns' -o jsonpath='{.status.installedCSV}'" "$csv"
-    check "$csv succeeded" "oc get csv '$csv' -n '$ns' -o jsonpath='{.status.phase}'" 'Succeeded'
+  installed=$(oc get subscription "$subscription" -n "$ns" -o jsonpath='{.status.installedCSV}' 2>/dev/null || true)
+  pattern="^${csv//./\\.}[0-9]+$"
+  check "$subscription stays on selected minor" "printf '%s' '$installed' | contains -E '$pattern' && echo SELECTED" 'SELECTED'
+  if [[ -n "$installed" ]]; then
+    check "$installed succeeded" "oc get csv '$installed' -n '$ns' -o jsonpath='{.status.phase}'" 'Succeeded'
   fi
 done
 

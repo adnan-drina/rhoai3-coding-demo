@@ -29,7 +29,7 @@ The deployment mode is decided in `gitops/AGENTS.md`, "Bootstrap and storage": s
 | Decision | Where in Git | Official section |
 |---|---|---|
 | The StorageCluster is the standalone-MCG form: `spec.multiCloudGateway.reconcileStrategy: standalone` and no `storageDeviceSets`. It is the top-level object: Git declares no StorageSystem | `storagecluster.yaml` (comment) | [Deploy standalone MCG][aws-mcg], [Creating a standalone MCG][aws-mcg-create] |
-| The MCG database uses the cluster's AWS EBS CSI class (`dbStorageClassName`), a cluster-specific value written in Git. The class must support `ReadWriteOncePod` | `storagecluster.yaml` | [Creating a standalone MCG][aws-mcg-create] (prerequisites) |
+| The StorageCluster sets no `dbStorageClassName`: the MCG database uses the cluster default class, which must support `ReadWriteOncePod`. The Stage 010 `deploy.sh` checks that exactly one default class exists | `storagecluster.yaml` | [Creating a standalone MCG][aws-mcg-create] (prerequisites) |
 | The channel follows the OpenShift minor and approval is Automatic. The repo policy holds the channel and the minimum version | `subscription.yaml`; `scripts/lib.sh` (`OPERATOR_POLICY`, key `odf-operator`) | [Updating ODF][update] |
 | The OperatorGroup targets only `openshift-storage` | `operator-group.yaml` | [Installing the ODF Operator][aws-install] |
 | The Namespace and the StorageCluster carry `Prune=false,Delete=false`: the object store behind every claim survives a prune or a cascade delete of the Application. Decommissioning is a manual step | `namespace.yaml`, `storagecluster.yaml` (comments) | None (Argo CD behaviour) |
@@ -62,7 +62,7 @@ The deployment mode is decided in `gitops/AGENTS.md`, "Bootstrap and storage": s
 
 - The default backing store is a `pv-pool` on the block class: finite, one zone, no replication. Large model artifacts fill it. Check its usage before adding buckets.
 - No backup of the MCG database or of bucket data: `gitops/stages/010-openshift-ai-platform-foundation/010-odf/README.md` ("How", "No backup").
-- `dbStorageClassName` must change on a cluster that is not on AWS.
+- Git names no class for the MCG database: on a cluster whose default class lacks `ReadWriteOncePod`, the NooBaa database claims stay Pending.
 - `noobaa-admin` is for break-glass use only: `gitops/stages/010-openshift-ai-platform-foundation/010-odf/README.md` ("How", "Credentials").
 - ODF provides one StorageClass here, `openshift-storage.noobaa.io`, and it serves buckets only. A manifest that needs a block or file volume follows `gitops/AGENTS.md`.
 - The verification table in [Creating a standalone MCG][aws-mcg-create] lists a `rook-ceph-operator` pod. The validator reads the `NooBaa` phase, not that pod list: do not turn the table into a check.

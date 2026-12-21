@@ -22,7 +22,6 @@ data:
       retentionSize: 8GB
       volumeClaimTemplate:
         spec:
-          storageClassName: gp3-csi
           resources:
             requests:
               storage: 40Gi

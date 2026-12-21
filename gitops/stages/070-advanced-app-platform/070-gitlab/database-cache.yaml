@@ -12,7 +12,6 @@ metadata:
 spec:
   accessModes:
   - ReadWriteOnce
-  storageClassName: gp3-csi
   resources:
     requests:
       storage: 10Gi
@@ -123,7 +122,6 @@ metadata:
 spec:
   accessModes:
   - ReadWriteOnce
-  storageClassName: gp3-csi
   resources:
     requests:
       storage: 10Gi

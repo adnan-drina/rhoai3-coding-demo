@@ -239,24 +239,6 @@ oc debug node/<gpu-node> -- chroot /host df -h /var  # watch used% growth
 - If the volume is undersized, recreate the GPU machines: scale the GPU MachineSet to 0, regenerate with `stages/020-gpu-infrastructure-private-ai/machinesets/generate.sh <worker-machineset> --write` (200GB gp3 for every pool), sync Stage 020, scale back up with `stages/020-gpu-infrastructure-private-ai/deploy.sh --gpus N`.
 - If pressure already cleared, the pull resumes on its own; disk usage growth in /var confirms progress.
 
-## InstallPlan Approval Carries Hidden Passenger CSVs
-
-**Affected stage:** any operator in `openshift-operators` (shared namespace)
-
-**Likely cause:** OLM bundles all co-pending CSVs of a namespace into one InstallPlan. Approving a plan to unblock one operator can silently upgrade others past their pins (observed live: approving the Stage 070 pipelines/rhtas plan carried rhcl-operator v1.3.4→v1.3.5), and dependency-generated subscriptions (authorino, created by OLM for RHCL) then sit in `UpgradePending` toward versions we never approve — which wedged every Stage 040 sync until the Argo Subscription health check learned that an installed CSV with a pending channel upgrade is Healthy by policy.
-
-**Diagnose:**
-
-```bash
-oc get installplan -n openshift-operators -o json |   jq -r '.items[] | select(.spec.approved==false) | "\(.metadata.name) \(.spec.clusterServiceVersionNames)"'
-```
-
-**Recover:**
-
-- Read every CSV in a plan BEFORE approving; pick the minimal plan that contains only versions compatible with your pins (there is usually one per generation).
-- If a pin was jumped: verify the affected stage live, then move the pin to the installed version and document the event inline.
-- The bootstrap Subscription health check (gitops/bootstrap overlays) treats installed-with-pending-upgrade as Healthy; keep that rule when regenerating Argo configuration.
-
 ## Argo CD Operation Stuck On A Hook Job
 
 **Affected stage:** any stage with Sync-hook Jobs (waits, seeds, patches)
@@ -339,7 +321,7 @@ oc describe installplan <name> -n <namespace>
 
 **Recover:**
 
-- If install approval is manual, approve the InstallPlan.
+- Every repo Subscription uses Automatic approval. An unapproved InstallPlan belongs to a foreign Manual Subscription; do not approve it by hand.
 - If the package or channel is unavailable, confirm the package manifest in `openshift-marketplace`.
 - Re-run the stage validation after the CSV reaches `Succeeded`.
 
@@ -406,7 +388,7 @@ oc get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications \
 **Recover:**
 
 - Wait for the Kueue CSV to reach `Succeeded`.
-- Confirm the `stable-v1.4` channel and an installed CSV of at least `kueue-operator.v1.4.2` (the minimum `check_operator_policy` in `scripts/lib.sh` enforces) for the OpenShift 4.22 baseline. Stage 020 uses native `v1beta2` queue APIs and delegates DSC Kueue integration as `Unmanaged` with `autoCreateQueues=false`.
+- Confirm the `stable-v1.5` channel and an installed CSV of at least `kueue-operator.v1.5.0` (the minimum `check_operator_policy` in `scripts/lib.sh` enforces). Stage 020 uses native `v1beta2` queue APIs; the Stage 010 DataScienceCluster declares the Kueue integration `Unmanaged` with `autoCreateQueues=false`.
 - If `demo-sandbox` or its reviewed LocalQueues are missing, reconcile the existing Stage 020 Application and confirm `lq-cpu-default` and `lq-gpu-reserved-demo` before running workloads.
 - Re-run `./stages/020-gpu-infrastructure-private-ai/validate.sh`.
 
@@ -442,7 +424,7 @@ The recovery script syncs the existing Stage 020 revision, restores its verified
 
 (b) **The grower — Prometheus emptyDir TSDBs:** four Prometheus replicas (2 platform + 2 UWM) with emptyDir TSDBs on the three workers grow in lockstep. After a cluster resume, eviction → churn → new-series creates a feedback loop that amplifies disk pressure.
 
-**FIXED** by `gitops/stages/030-private-model-serving/030-private-model-serving/monitoring/` volumeClaimTemplates (gp3-csi; platform 2×40Gi 7d/8GB, UWM 2×20Gi 7d/5GB), which moves the TSDB growth off ephemeral storage. The modelcar cost remains fixed.
+**FIXED** by `gitops/stages/030-private-model-serving/030-private-model-serving/monitoring/` volumeClaimTemplates (default StorageClass; platform 2×40Gi 7d/8GB, UWM 2×20Gi 7d/5GB), which moves the TSDB growth off ephemeral storage. The modelcar cost remains fixed.
 
 **Diagnostic gold:** `oc get --raw /api/v1/nodes/<node>/proxy/stats/summary` returns per-pod ephemeral storage usage — use this to identify which pods dominate `/var` on a suspect worker.
 
@@ -701,7 +683,7 @@ oc exec -n kuadrant-system deploy/limitador-limitador -- curl -s localhost:8080/
 **Recover:**
 
 - Claude: keep the `openai-chat` registration against Anthropic's OpenAI-compatible endpoint (`path: /v1/chat/completions`); the native `messages` registration hung on the Connectivity Link 1.4.3 gateway build and has not been re-tested since.
-- Other models: upstream fixed the hang on error responses (and on streams with that usage placement) in wasm-shim 0.14.3. Git now installs Connectivity Link 1.4.4 or later from the `stable-1.4` channel (`040-maas-operators`), whose release notes list a fix for a WASM filter that stalled and held the connection open. The cases of this runbook have not been re-tested on 1.4.4; see `BACKLOG.md`.
+- Other models: upstream fixed the hang on error responses (and on streams with that usage placement) in wasm-shim 0.14.3. Git now installs Connectivity Link from the `stable-1.5` channel (`040-maas-operators`, minimum 1.5.1); the 1.4.4 release notes listed a fix for a WASM filter that stalled and held the connection open. The cases of this runbook have not been re-tested on 1.4.4 or 1.5; see `BACKLOG.md`.
 - Do not enable response-phase `api-translation` on `payload-processing-plugins` as a workaround: it buffers every model's stream to completion.
 
 ## External Model Returns A Fast 503 `upstream_reset_before_response_started`
@@ -2051,7 +2033,7 @@ oc wait kuadrant/kuadrant -n kuadrant-system --for=condition=Ready --timeout=120
 
 ## Kuadrant operator controller restarts until probes time out
 
-> **Historical (RHCL 1.3 era).** The demo now runs RHCL 1.4.x from the `stable-1.4` channel (qualified minimum 1.4.4), and the resource override is in Git: the `rhcl-operator` Subscription in `040-maas-operators` sets `spec.config.resources` (requests 500m CPU and 512Mi, limits 2 CPU and 1Gi) and `AUTH_SERVICE_TIMEOUT=10s`. No job writes a CSV override. Do not run the `rhcl-operator.v1.3.5` CSV patch below on the current platform, and disregard its last sentence about RHCL 1.4. The symptom has not been re-checked on a 1.4 cluster.
+> **Historical (RHCL 1.3 era).** The demo now runs RHCL 1.5 from the `stable-1.5` channel (qualified minimum 1.5.1), and the resource override is in Git: the `rhcl-operator` Subscription in `040-maas-operators` sets `spec.config.resources` (requests 500m CPU and 512Mi, limits 2 CPU and 1Gi) and `AUTH_SERVICE_TIMEOUT=10s`. No job writes a CSV override. Do not run the `rhcl-operator.v1.3.5` CSV patch below on the current platform, and disregard its last sentence about RHCL 1.4. The symptom has not been re-checked on a 1.4 or 1.5 cluster.
 
 **Affected stage:** Stage 040. New `AuthPolicy` and `TokenRateLimitPolicy` objects are not enforced while `kuadrant-operator-controller-manager` is down. Existing gateway policy that was programmed before the crash stays in place.
 
@@ -2124,7 +2106,7 @@ Verify: `maas-api/health` returns 200 and `maas-api/v1/models` returns 401 witho
 
 ## DataScienceCluster Stays Degraded On OGX After A Cluster Resume
 
-**Affected stage:** Stage 010 and everything that requires a Ready `DataScienceCluster` (validators in Stages 010, 020, 030 and 040 fail)
+**Affected stage:** Stage 010 and everything that requires a Ready `DataScienceCluster` (validators in Stages 020, 030 and 040 fail)
 
 **Symptoms (observed live 2026-11-03, and on every lab start 2026-11-17 to 11-19 on 3.5.3):** `default-dsc` reports `Some modules are degraded: ogx`, and `default-ogx` has `Degraded=True` with `UnhealthyOGXServers`, naming `demo-sandbox/lsd-genai-playground`. The OGXServer itself reports `HealthCheck=True` and `DeploymentReady=True`. The condition's `lastTransitionTime` is older than the playground's health check.
 
@@ -2145,45 +2127,6 @@ oc annotate ogx default-ogx rhoai3-demo/reconcile-nudge-
 
 Verify: `oc get datasciencecluster default-dsc` reports Ready.
 
-## MaaS Gateway Times Out On Every Path (RHCL 1.4.x Drift)
-
-> **Historical (RHCL 1.3 era, 2026-07).** The demo now runs RHCL 1.4.x on purpose, with Automatic approval on the `stable-1.4` channel (qualified minimum 1.4.4). Do not use the 1.3.z rollback below on the current platform. For a gateway that holds responses open on 1.4.3, see [MaaS Gateway Holds A Response Open Until The Client Times Out](#maas-gateway-holds-a-response-open-until-the-client-times-out).
-
-**Affected stage:** Stage 040 (breaks every AI consumer: Kilo Code, key provisioning, app LLM calls)
-
-**Symptoms (observed live 2026-07-10):** `curl https://maas.<apps-domain>/maas-api/v1/models` returns 000 from outside AND from in-cluster pods (even via the gateway Service ClusterIP); the `maas-default-gateway-*` envoy pod shows repeated OOMKills and logs `Unknown field ... 'allow_on_headers_stop_iteration'` wasm config rejections.
-
-**Likely cause:** the cluster drifted past the RHCL 1.3.z pin — a shared `openshift-operators` Manual InstallPlan bundled the kuadrant family (rhcl/authorino/limitador/dns) to 1.4.x when some other operator's plan was approved. RHCL 1.4.0-line is deprecated with documented gateway instability/memory pressure (see the release notes linked from the `rhcl-install` skill).
-
-**Diagnose:**
-
-```bash
-oc get csv -n openshift-operators | grep -E "rhcl|authorino|limitador|dns-oper"
-oc logs deploy/maas-default-gateway-data-science-gateway-class -n openshift-ingress --tail=10
-```
-
-**Recover (documented 1.3.z rollback; OLM cannot downgrade in place):**
-
-1. `oc delete csv rhcl-operator.v1.4.x authorino-operator.v1.4.x limitador-operator.v1.4.x dns-operator.v1.4.x -n openshift-operators`
-2. Delete the four kuadrant Subscriptions (gitops names are OLM-style: `<pkg>-stable-redhat-operators-openshift-marketplace`, plus `rhcl-operator`).
-3. Re-sync Stage 040 so Argo recreates the pinned Manual Subscriptions.
-4. Delete any leftover unapproved 1.4.x InstallPlan, then approve the plan whose `clusterServiceVersionNames` lists ONLY the pinned 1.3.x set.
-5. Verify: all four CSVs Succeeded; `curl .../maas-api/v1/models` returns 401 (serving, auth required) instead of 000.
-6. **The operator rollback is not sufficient by itself** (observed live): 1.4-rendered Istio artifacts persist and requests carrying a valid-format API key hang forever in the filter chain (dummy keys 403 instantly — they never reach the rate-limit callout). Delete the rendered artifacts and let the 1.3 operator re-render, then restart the gateway:
-
-   ```bash
-   oc delete wasmplugin kuadrant-maas-default-gateway -n openshift-ingress
-   oc delete envoyfilter kuadrant-auth-maas-default-gateway \
-     kuadrant-ratelimiting-maas-default-gateway \
-     kuadrant-maas-default-gateway -n openshift-ingress
-   oc rollout restart deployment kuadrant-operator-controller-manager -n openshift-operators
-   # wait for the WasmPlugin + EnvoyFilters to be recreated, then:
-   oc rollout restart deployment maas-default-gateway-data-science-gateway-class -n openshift-ingress
-   ```
-
-   Verify with a real key: `curl -H "Authorization: Bearer <key>"
-   .../models-as-a-service/<model>/v1/models` answers in milliseconds.
-
 ## Operator Subscription Claims A CSV That No Longer Exists
 
 **Affected stage:** any OLM operator (observed live 2026-07-10 on devworkspace-operator: webhook server CrashLoopBackOff for 26h with `serviceaccounts "devworkspace-controller-serviceaccount" not found`)
@@ -2197,7 +2140,7 @@ oc get subscription <sub> -n <ns> -o jsonpath='{.status.installedCSV}{" / state:
 oc get csv <that-csv> -n <ns>   # NotFound = orphaned subscription
 ```
 
-**Recover:** back up the Subscription spec, delete it, and recreate it clean (same channel/source; drop or update `startingCSV`). OLM resolves fresh and reinstalls. Argo-managed subscriptions are recreated by a stage re-sync.
+**Recover:** back up the Subscription spec, delete it, and recreate it clean (same channel and source). OLM resolves fresh and reinstalls. Argo-managed subscriptions are recreated by a stage re-sync.
 
 ## A Namespace Label Added In Git Never Reaches The Cluster
 
@@ -2458,9 +2401,9 @@ Stuck pre-fix Jobs (pull policy Always baked into their pods) must be deleted fo
 
 ## Stage 070 correction sync and credential maintenance
 
-A Bound `sonardb-data` claim can retain its defaulted storage class in an old client-side apply annotation. The source now explicitly declares the existing `gp3-csi` class. For a migration failure, compare the UID and entire live spec first; the standard `oc apply set-last-applied` operation may repair only the stale apply metadata. Never delete the claim, clear its binding, or edit its storage class to force a sync.
+A Bound `sonardb-data` claim can retain its defaulted storage class in an old client-side apply annotation. The source names no class, so the claim keeps the default class it was bound with. For a migration failure, compare the UID and entire live spec first; the standard `oc apply set-last-applied` operation may repair only the stale apply metadata. Never delete the claim, clear its binding, or edit its storage class to force a sync.
 
-A successful native operation with overall Progressing health can mean OLM is waiting on an unapproved newer patch. Inspect the Subscription and exact pending InstallPlan; do not weaken the Healthy requirement or approve an arbitrary CSV. The selected MTA operator is 8.3.4 with Manual approval and an exact allowlist.
+A successful native operation with overall Progressing health can mean OLM is still installing a newer patch. Inspect the Subscription and its InstallPlan; do not weaken the Healthy requirement or approve an arbitrary CSV. Every Stage 070 operator, MTA included, uses Automatic approval on its versioned channel.
 
 The operator rotation tool uses GitLab’s `application_name`/`callback_url` response fields and Argo’s `rhdh:apiKey` token subject. It validates replacement identity, authority and expiry before storing the new credential. Keep its failed report and investigate a refusal; do not repeat the rotation blindly or remove its exact-source/Healthy guard.
 
@@ -3180,16 +3123,6 @@ The Stage 050 candidate `InferenceService` uses `deploymentStrategy: Recreate` a
 
 **Recover:** Scale the zero-replica MachineSet of another zone to one, one zone at a time, returning each to zero if it fails, or wait and retry. For Spot, ask the account owner; nothing in the cluster can lift the policy. Scale the stuck MachineSet back to zero so it stops retrying.
 
-## Stage 020 Sync Hangs On job-enable-dsc-kueue After An Operator Update
-
-**Affected stage:** Stage 020
-
-**Symptom:** The Stage 020 Application stays in `Running` with `waiting for completion of hook batch/Job/job-enable-dsc-kueue`; the hook pod logs `Native Kueue prerequisites not ready` and fails after ten minutes.
-
-**Likely cause:** Before `c3f3e959` the hook waited for the fixed CSV `kueue-operator.v1.4.2`. With Automatic approval the operator rolled to a newer CSV in the same channel, so the pinned name never reported `Succeeded`.
-
-**Recover:** The hook now reads `status.installedCSV` from the `kueue-operator` Subscription through a namespaced Role. On an older revision, re-run the Stage 020 `deploy.sh` at the branch that has the fix; terminate a stuck operation by setting `status.operationState.phase` to `Terminating` on the Application.
-
 ## Application OutOfSync On Delegated ConfigMaps, Or Playground MCP Entries Vanish
 
 **Affected stage:** Stage 040 (also any stage Application edited by hand)
@@ -3336,7 +3269,7 @@ OLM installs the head; operands and CRDs are kept. Then redeploy Stage 070.
 
 ## Stage 070 shared-namespace upgrades or MaaS discovery refuse
 
-Pipelines and TAS keep Automatic approval on versioned channels in the shared `openshift-operators` namespace. Dedicated Dev Spaces/RHDH/MTA installs use the exact reviewed allowlist, including DWO 0.43.0; their approval hook does not approve unrelated shared-namespace plans. MaaS consumers select the unique listener with a `maas.` hostname, independent of the listener name; zero or multiple matches refuse. Historical analyzer nonzero exceptions remain limited to the measured 8.2.1 defect and do not waive MTA 8.3 failures.
+Every Stage 070 operator uses Automatic approval on its versioned channel. Dev Spaces, Pipelines and TAS share `openshift-operators`; the Stage 070 deploy's `check_operator_policy` run refuses a foreign Manual Subscription there, because it would hold the namespace's updates. MaaS consumers select the unique listener with a `maas.` hostname, independent of the listener name; zero or multiple matches refuse. Historical analyzer nonzero exceptions remain limited to the measured 8.2.1 defect and do not waive MTA 8.3 failures.
 
 ## MTA 8.3 Solution Server crashes or its agentic controller OOMKills
 

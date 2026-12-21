@@ -28,7 +28,7 @@ spec:
       tokenLifetime: 2160h
       autoRenewToken: true
   extraConfig:
-    # gp3-csi (default) uses WaitForFirstConsumer: PVCs stay Pending until a
+    # A WaitForFirstConsumer default class (gp3-csi on AWS): PVCs stay Pending until a
     # pod mounts them, but consumers are scheduled in later sync waves. Treat
     # Pending as healthy so waves do not deadlock on unbound PVCs.
     resource.customizations.health.PersistentVolumeClaim: |

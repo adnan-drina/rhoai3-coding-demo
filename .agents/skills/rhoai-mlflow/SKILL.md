@@ -2,14 +2,14 @@
 name: rhoai-mlflow
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 4.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
   Use when changing or debugging the shared MLflow tracking server of Stage 010:
   the 010-mlflow Application, the cluster-scoped MLflow CR, its PostgreSQL and
-  ODF artifact bucket, the mlflowoperator enable hook, the ai-curated-prompts
-  workspace, or a client's MLflow SDK authentication and roles.
+  ODF artifact bucket, the ai-curated-prompts workspace, or a client's MLflow
+  SDK authentication and roles.
 ---
 
 # RHOAI MLflow
@@ -27,11 +27,11 @@ Every object is explained in `gitops/stages/010-openshift-ai-platform-foundation
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| `mlflowoperator` is set `Managed` by the `enable-mlflow` Sync hook, on a field that `010-rhoai-platform` delegates. The same Job writes the dashboard fields for global prompts | `gitops/stages/010-openshift-ai-platform-foundation/010-mlflow/enablement/enable-job.yaml` (annotation `demo.rhoai.io/writes-delegated`) | [Enable the MLflow Operator component][enable] |
+| `mlflowoperator` is `Managed` in the DSC and the dashboard fields for global prompts are set, both declared by `010-rhoai-platform`; `010-mlflow` has no hook that writes them | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml` | [Enable the MLflow Operator component][enable] |
 | One cluster-scoped `MLflow` named `mlflow`. Its Secret and ConfigMap references resolve in `redhat-ods-applications` | `gitops/stages/010-openshift-ai-platform-foundation/010-mlflow/mlflow.yaml` | [MLflow configuration parameters][params] |
 | Metadata in PostgreSQL through `backendStoreUriFrom`, not SQLite. `stages/010-openshift-ai-platform-foundation/deploy.sh` creates the Secret `mlflow-db-credentials`, so no credential is in Git | `gitops/stages/010-openshift-ai-platform-foundation/010-mlflow/postgresql-statefulset.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-mlflow/mlflow.yaml` | [Install and configure MLflow][install], [Storage and database compatibility][storage] |
 | Artifacts in an ODF bucket, served by MLflow (`serveArtifacts`), so clients never hold S3 keys | `gitops/stages/010-openshift-ai-platform-foundation/010-mlflow/objectbucketclaim.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-mlflow/mlflow.yaml` (`artifactsDestination`) | [MLflow configuration parameters][params] |
-| `ai-curated-prompts` is a global prompt workspace: a namespace label plus the dashboard list `globalMLflowNamespaces` | `gitops/stages/010-openshift-ai-platform-foundation/010-mlflow/prompts/namespace.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-mlflow/enablement/enable-job.yaml` | [Cluster roles for global prompt registry namespaces][globalroles] |
+| `ai-curated-prompts` is a global prompt workspace: a namespace label plus the dashboard list `globalMLflowNamespaces` | `gitops/stages/010-openshift-ai-platform-foundation/010-mlflow/prompts/namespace.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml` | [Cluster roles for global prompt registry namespaces][globalroles] |
 | Demo sizing: replicas, workers and schema migration are set in the CR, with the reason for the worker count in a comment | `gitops/stages/010-openshift-ai-platform-foundation/010-mlflow/mlflow.yaml` (`spec.replicas`, `spec.workers`, `spec.migration`) | [MLflow configuration parameters][params] |
 | MLflow is its own Argo CD Application because every data object (PVC, StatefulSet, bucket, CR) carries `Prune=false,Delete=false` | `gitops/applications/010-mlflow.yaml` | not product guidance |
 | The database URI uses `sslmode=disable`, and the NetworkPolicy admits every pod of the namespace on the database port. Accepted for the demo | `gitops/stages/010-openshift-ai-platform-foundation/010-mlflow/postgresql-networkpolicy.yaml`, `stages/010-openshift-ai-platform-foundation/deploy.sh` | not product guidance |
@@ -67,8 +67,8 @@ Every object is explained in `gitops/stages/010-openshift-ai-platform-foundation
   `rhoai-ai-pipelines`.
 - A deleted MLflow experiment keeps its name reserved. Delete runs, not the experiment, when the name is used again
   (`docs/OPERATIONS.md`, "Stage 050 model qualification pipeline").
-- The enable hook refuses to merge with a `globalMLflowNamespaces` value it did not write. Add a workspace in the
-  Job, not on the live dashboard configuration.
+- Add a global prompt workspace to `globalMLflowNamespaces` in `odhdashboardconfig.yaml` of `010-rhoai-platform`,
+  not on the live dashboard configuration: self-heal reverts a live edit.
 
 ## Official documentation
 

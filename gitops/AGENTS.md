@@ -2,7 +2,7 @@
 
 Constraints on every change under this directory. Procedures are skills: `review-gitops-change` (review a change or audit a stage) and `gitops-move-applications` (split, rename or re-point Applications). Each component README explains its component for people. Root `AGENTS.md` holds the cluster guard and the security posture.
 
-Run `scripts/validate-stage-flow.sh` after every change here. It checks what a script can decide: file and folder names, the Application's name, stage label, project, source path and destination, the README headings, that components are disjoint and equal the stage kustomization, and the delegated fields.
+Run `scripts/validate-stage-flow.sh` after every change here. It checks what a script can decide: file and folder names, the Application's name, stage label, project, source path and destination, the README headings, that components are disjoint and equal the stage kustomization, and that no hook Job patches the shared `DataScienceCluster` or `OdhDashboardConfig`.
 
 ## Layout
 
@@ -35,12 +35,12 @@ Run `scripts/validate-stage-flow.sh` after every change here. It checks what a s
 - Moving objects between Applications, renaming an Application, or changing its `source.path` or destination follows `gitops-move-applications`, on a branch of its own. On the tracked branch the old Application would prune what it loses at once.
 - Never ignore all of `/metadata/annotations` or `/metadata/labels` in `ignoreDifferences`. It hides `argocd.argoproj.io/tracking-id`, so no other Application can take the object over.
 - Before removing an `ignoreDifferences` rule, compare each object's last-applied labels and annotations with the manifest. With `RespectIgnoreDifferences=true` the ignored live values are recorded as applied; without the rule, the next apply deletes every recorded key the manifest does not declare, including keys another controller owns (for example the `openshift.io/sa.scc.*` annotations on a Namespace).
-- `010-rhoai-platform` owns the `DataScienceCluster` and `OdhDashboardConfig`. A later stage switches on its feature from a hook Job that patches only its own fields and declares them in the annotation `demo.rhoai.io/writes-delegated`; each field is listed in the `ignoreDifferences` of `010-rhoai-platform`. Removing a field from that list restores the Git value at the next sync and switches the feature off.
+- Stage 010 (`010-rhoai-platform`) declares the shared `DataScienceCluster` and `OdhDashboardConfig` in their final state; no other component patches them, and `010-rhoai-platform` ignores none of their fields. A later stage that needs a component or a dashboard flag changes it in those two manifests and checks it in its `deploy.sh`. A cluster-specific value in them reaches the Application as a Kustomize patch at deploy time.
 
 ## Operator-owned state
 
 - CSVs, `relatedImages`, operator Deployments and the operands a controller generates (monitoring, KServe, gateway and dashboard resources) belong to the operator. Do not copy them into Git and do not patch their image fields as a fix. Change the owning custom resource or the Subscription.
-- An operator version is the Subscription channel and approval mode in Git, together with the operator's entry in `OPERATOR_POLICY` in `scripts/lib.sh` when it has one. Change both in one commit. The Stage 070 operators other than Dev Spaces have no entry: their pin is the Subscription alone, with `startingCSV` and an `approve-installplan` hook where approval is `Manual`.
+- An operator version is the Subscription channel in Git, together with the operator's entry in `OPERATOR_POLICY` in `scripts/lib.sh` when it has one. Change both in one commit. Every Subscription is `Automatic` on a reviewed channel, with no `startingCSV`: OLM keeps the operator at the channel head. The Stage 070 operators other than Dev Spaces have no policy entry: their pin is the Subscription channel alone.
 - Do not invent a CR field, API version, annotation or operator setting. Confirm it in the official documentation at the doc map's version (`.agents/references/red-hat-doc-map.yaml`), or with `oc explain` against the installed CRD.
 - A manifest that introduces an image or a model names where it comes from: a Red Hat registry, the validated model catalogue, or a demo exception that the README states.
 - Do not add the label `opendatahub.io/managed: "true"` to a Secret in Git. The model controller deletes a labelled Secret it did not create, and Argo CD re-creates it in a loop.
@@ -60,7 +60,7 @@ Run `scripts/validate-stage-flow.sh` after every change here. It checks what a s
 ## Bootstrap and storage
 
 - `gitops/bootstrap/` is applied by the Stage 010 deploy. It sets Argo CD resource tracking to `annotation` (never a label method), creates the `rhoai-demo` AppProject, makes the application controller cluster-admin, and defines the custom health checks in `gitops/bootstrap/overlays/demo/argocd-instance.yaml`. One of them reads every Pending PersistentVolumeClaim as Healthy: a storage failure shows on the workload that consumes the claim.
-- Object storage is the standalone Multicloud Object Gateway with ObjectBucketClaims. Add a full StorageCluster only when a stage needs block or file volumes from ODF. The repo creates no StorageClass: a block volume names `gp3-csi`, which must also be the cluster default (the Stage 070 `deploy.sh` checks it).
+- Object storage is the standalone Multicloud Object Gateway with ObjectBucketClaims. Add a full StorageCluster only when a stage needs block or file volumes from ODF. The repo creates no StorageClass, and a PersistentVolumeClaim or operator storage field names none: block volumes use the cluster default class. The Stage 010, 030, 040 and 070 deploys check that exactly one default StorageClass exists (`require_default_storage_class` in `scripts/lib.sh`).
 
 ## Stage 130 generator
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Stage 060 validation (read-only): the five component Applications, the agent console's dashboard flag and
+# Stage 060 validation (read-only): the four component Applications, the agent console's dashboard flag and
 # read-only discovery permissions, the native MCP lifecycle operator, the two native OpenShift MCP servers, and that
 # the three agent sandboxes exist (ai-agents opencode and hermes, openshell-developer opencode).
 # Full-stage acceptance (persona handshake, agent lifecycle) is pending by design, so a complete run exits 2 at best;
 # --component checks one component and exits 0 when it passes. --static checks only the repository render.
-# Usage: stages/060-agent-runtime-and-agentops/validate.sh [--static | --component 060-agent-console|060-mcp-platform|060-agent-tools]
+# Usage: stages/060-agent-runtime-and-agentops/validate.sh [--static | --component 060-agent-console|mcp-lifecycle|060-agent-tools]
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -50,14 +50,12 @@ validate_console() {
   check "ai-developer discovers openshell-developer read-only, not openshell-admin" "discovery ai-developer openshell-developer openshell-admin" yes
 }
 
-# ── 060-mcp-platform: the native MCP lifecycle operator, its API and its current workload ──────────────────────
-validate_mcp_platform() {
-  local dsc component deployments image
-  record "060-mcp-platform reconciled from this repository" "$(reconciled 060-mcp-platform)"
-  dsc=$(read_json datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc)
+# ── mcp-lifecycle: the native MCP Lifecycle Operator (DataScienceCluster), its API and its current workload ──────────────────────
+validate_mcp_lifecycle() {
+  local dsc component deployments
+  dsc=$(read_json datasciencecluster.v3.datasciencecluster.opendatahub.io default-dsc)
   component=$(read_json mcplifecycleoperators.components.platform.opendatahub.io default)
   deployments=$(oc --request-timeout=10s get deployments -n redhat-ods-applications -l app.kubernetes.io/name=mcp-lifecycle-operator -o json 2>/dev/null || echo '{}')
-  image=$(jq -r '.image' "$REPO_ROOT/$GITOPS/060-mcp-platform/operator-source.json")
   record "MCP lifecycle component Managed and MCPLifecycleOperatorReady" "$(yes_no '.spec.components.mcplifecycleoperator.managementState == "Managed"
     and any(.status.conditions[]?; .type == "MCPLifecycleOperatorReady" and .status == "True")' <<<"$dsc")"
   record "MCPLifecycleOperator owned by the current DataScienceCluster and Ready at its generation" "$(jq -n -e \
@@ -65,10 +63,9 @@ validate_mcp_platform() {
     and any($c.metadata.ownerReferences[]?; .uid == $d.metadata.uid and .kind == "DataScienceCluster" and .controller == true)
     and $c.status.observedGeneration == $c.metadata.generation
     and any($c.status.conditions[]?; .type == "Ready" and .status == "True" and .observedGeneration == $c.metadata.generation)' >/dev/null && echo yes || echo no)"
-  record "One operator Deployment, owned by the component, at the reviewed image, rolled out" "$(jq -n -e --argjson ds "$deployments" \
-    --argjson c "${component:-null}" --arg image "$image" '($ds.items // []) | length == 1 and (.[0] | (.spec.replicas // 1) as $n | .status as $s
+  record "One operator Deployment, owned by the component, rolled out" "$(jq -n -e --argjson ds "$deployments" \
+    --argjson c "${component:-null}" '($ds.items // []) | length == 1 and (.[0] | (.spec.replicas // 1) as $n | .status as $s
     | .metadata.deletionTimestamp == null and any(.metadata.ownerReferences[]?; .uid == $c.metadata.uid and .kind == "MCPLifecycleOperator" and .controller == true)
-    and ([.spec.template.spec.containers[].image] | index($image)) != null
     and $n > 0 and $s.observedGeneration == .metadata.generation
     and all("replicas", "updatedReplicas", "readyReplicas", "availableReplicas"; ($s[.] // 0) == $n))' >/dev/null && echo yes || echo no)"
   record "MCPServer API established and served (mcp.x-k8s.io v1alpha1)" "$(read_json crd mcpservers.mcp.x-k8s.io | yes_no '.spec.group == "mcp.x-k8s.io"
@@ -178,7 +175,7 @@ case "$COMPONENT" in
   "")
     log_step "Stage 060 component Applications"
     check_stage_applications 060
-    validate_console; validate_mcp_platform; validate_agent_tools
+    validate_console; validate_mcp_lifecycle; validate_agent_tools
     # The agent sandboxes are created by the opt-in sandboxes/create.sh (persona sessions), never by deploy.sh; a
     # missing one is a pending provisioning step, so name the command that creates it.
     log_step "Agent sandboxes (sandboxes/create.sh)"
@@ -193,8 +190,8 @@ case "$COMPONENT" in
     done
     record_warn "Full-stage acceptance" "persona handshake and agent lifecycle remain pending by design" ;;
   060-agent-console) validate_console ;;
-  060-mcp-platform) validate_mcp_platform ;;
-  060-agent-tools) validate_agent_tools ;;
+  mcp-lifecycle) validate_mcp_lifecycle ;;
+  060-agent-tools) validate_mcp_lifecycle; validate_agent_tools ;;
   *) echo "Unknown component $COMPONENT" >&2; exit 1 ;;
 esac
 echo "Scope: configuration, ownership and readiness; MCP protocol, caller isolation and browser workflows are not qualified here."

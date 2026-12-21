@@ -2,7 +2,7 @@
 name: project-demo-stage-authoring
 metadata:
   author: rhoai3-coding-demo
-  version: 2.0.0
+  version: 3.0.0
   skill-group: "Project Structure"
 description: >
   Use when adding a stage under stages/, renumbering or renaming one,
@@ -31,7 +31,7 @@ The order of work for a new stage, and what changes when a stage moves. The cons
 
 1. Agree the scope with the user before creating files: number and slug, the concept, the audience, the stages it depends on, the components it adds, what is out of scope, and what a viewer sees when it works.
 2. For each product component, read the official section at the product's version in the doc map (`python3 .agents/tools/check-doc-links.py --versions`) through the documentation MCP server. Note its support status (Technology Preview, Developer Preview, community, demo-only): it goes into the component README. A product the map does not know is added with `project-red-hat-doc-skill-authoring`.
-3. Decide the owner of every object. One object has one owning component. A field of an object another stage owns (the `DataScienceCluster`, the dashboard configuration) is set from a hook Job on a delegated field (`gitops/AGENTS.md`, "Changes that delete or re-key objects"), and the stage's `deploy.sh` checks the delegation before its first write, as `stages/030-private-model-serving/deploy.sh` does with `scripts/stage-apps.sh delegated`.
+3. Decide the owner of every object. One object has one owning component. A component or flag of the shared `DataScienceCluster` or dashboard configuration is declared in the Stage 010 manifests of `010-rhoai-platform`, never patched from a hook Job (`gitops/AGENTS.md`, "Changes that delete or re-key objects"), and the stage's `deploy.sh` checks the live value before its first write, as `stages/030-private-model-serving/deploy.sh` does.
 4. Write the components: start from an Application and a component folder of a neighbouring stage. A new operator needs its Subscription and its `OPERATOR_POLICY` entry in `scripts/lib.sh` in one commit.
 5. Write `deploy.sh` and `validate.sh` from a neighbouring stage. `validate.sh` proves what the viewer sees (an authenticated request answered, a page served, a workload admitted), not only that objects exist.
 6. Write the stage README with `project-documentation-authoring`.

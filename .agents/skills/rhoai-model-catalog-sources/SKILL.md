@@ -2,12 +2,12 @@
 name: rhoai-model-catalog-sources
 metadata:
   author: rhoai3-coding-demo
-  version: 4.0.0
+  version: 5.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
   Use when changing or reviewing the Model Catalog or the Agent Catalog of
-  this repo: the Stage 030 enablement Job flags, the agent-catalog-sources
+  this repo: the catalog dashboard flags Stage 010 declares, the agent-catalog-sources
   ConfigMap and its two cards, a proposed model catalog source, an empty
   catalog, a source load error, or the safety insights tab.
 ---
@@ -31,7 +31,7 @@ Repo decisions and pitfalls for the two catalogs. Detailed record:
 | Decision | Where in Git | Official section |
 |---|---|---|
 | The Model Catalog uses the default Red Hat sources only. Git holds no `model-catalog-sources` ConfigMap and no Hugging Face source | not in Git (the absence is the decision) | [View sources][view], [Configure sources in OpenShift][cm] |
-| Stage 010 ships the catalog hidden, so the base platform validates alone. The Stage 030 Sync-hook Job turns the catalog, the registry and the Agent Catalog on in fields Stage 010 delegates; the flags are the Job's patch | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml`, `model-discovery/enable-job.yaml` | [Manage sources in the dashboard][dashboard] |
+| Stage 010 declares the catalog, the registry and the Agent Catalog shown (`disableModelCatalog: false`, `disableModelRegistry: false`, `agentsCatalog: true`) and the `aiHub` component `Managed`; the Stage 030 `deploy.sh` stops unless the live values match | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml`, `stages/030-private-model-serving/deploy.sh` | [Manage sources in the dashboard][dashboard] |
 | The Agent Catalog has one source with two metadata-only cards that point at Stage 060. Its schema is pinned to the upstream model-registry commit named in the file comment, because the guide documents custom sources only for the Model Catalog | `model-discovery/agent-catalog-sources.yaml` | [Configure sources in OpenShift][cm] (Model Catalog only) |
 | The Stage 030 scripts name the source and its two cards: `gitops/stages/030-private-model-serving/030-private-model-serving/README.md` ("How", "Agent catalog source") | `stages/030-private-model-serving/deploy.sh` (`agent_catalog_preflight`), `stages/030-private-model-serving/validate.sh` | no product section |
 | Models served by this repo are deployed from Git, not from the catalog. A catalog deployment is a demonstration; a published one goes to the project `promoted-models` | `gitops/stages/040-governed-models-as-a-service/040-local-models/promoted-models.yaml`; `docs/OPERATIONS.md` ("Model lifecycle demo: catalog to self-service") | [Deploy a model from the catalog][deploy]; see `rhoai-distributed-inference-llmd` |

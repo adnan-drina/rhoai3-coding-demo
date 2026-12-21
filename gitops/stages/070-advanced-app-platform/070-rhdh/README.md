@@ -1,13 +1,13 @@
 # Red Hat Developer Hub (`070-rhdh`)
 
-This Application installs Red Hat Developer Hub 1.10 as the developer portal of the platform. It publishes a software catalog and two software templates (new Quarkus application for Stage 120, migration with MTA for Stage 140; the Stage 130 application-migration template is parked) that are pinned to one reviewed platform commit in the private GitLab mirror. It signs users in through the existing Keycloak `platform` realm and shows each project's Kubernetes, Topology, Tekton and Argo CD state. Developers and the Stage 110–130 workflows start new and migration projects here.
+This Application installs Red Hat Developer Hub 2.1 (operator channel `fast-2.1`) as the developer portal of the platform. It publishes a software catalog and two software templates (new Quarkus application for Stage 120, migration with MTA for Stage 140; the Stage 130 application-migration template is parked) that are pinned to one reviewed platform commit in the private GitLab mirror. It signs users in through the existing Keycloak `platform` realm and shows each project's Kubernetes, Topology, Tekton and Argo CD state. Developers and the Stage 110–130 workflows start new and migration projects here.
 
 | | |
 |---|---|
 | Argo CD Application | `070-rhdh` ([manifest](../../../applications/070-rhdh.yaml)) |
 | Deployed by | `stages/070-advanced-app-platform/deploy.sh` → `stage-apps.sh deploy 070` (deploy-order 8, last) |
 | Validated by | `stages/070-advanced-app-platform/validate.sh` (operator, portal, catalog and security checks); `validate.sh --static` (catalog renderer and template tests) |
-| Sync | Automated, `prune: true`, `selfHeal: true`; `CreateNamespace`, `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences`, `ClientSideApplyMigration=false`; compare-option `ServerSideDiff=true`; `ignoreDifferences` on OperatorGroup annotation `olm.providedAPIs` (OLM-owned), Subscription `startingCSV`, Secret `rhdh-secrets` `/data`, ConsoleLink `rhdh` `href`/`imageURL` |
+| Sync | Automated, `prune: true`, `selfHeal: true`; `CreateNamespace`, `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences`, `ClientSideApplyMigration=false`; compare-option `ServerSideDiff=true`; `ignoreDifferences` on OperatorGroup annotation `olm.providedAPIs` (OLM-owned), Secret `rhdh-secrets` `/data`, ConsoleLink `rhdh` `href`/`imageURL` |
 | Depends on | `070-namespaces` (`rhdh-operator`, `rhdh`); `070-identity` (Secret `stage070-rhdh-provisioner`, a `platform`-realm client that may manage clients); `070-gitlab` (GitLab mirror of the platform repository at the synced commit, Secrets `rhdh-gitlab` and `gitlab-catalog-reader`, ConfigMap `gitlab-platform-config`, Argo CD reader token `rhdh-local-user`, from Stage 010); `070-devspaces`, `070-sonarqube` and the Coolstore enrollment in `coolstore-dev` (Routes used for links); Stage 040 (`maas-default-gateway` and `maas-gateway-internal` for migration workspaces); Stage 010 (Keycloak) |
 | Used by | Developers (portal, templates, TechDocs); Stage 110–130 workflows; `070-pipelines/gitlab` enrollment (handles the GitLab issues the templates open) |
 
@@ -26,9 +26,7 @@ Developer Hub is the last component in the deploy order. Its catalog hook needs 
 | Kind | Name | Namespace | Purpose |
 |---|---|---|---|
 | OperatorGroup | `rhdh-operator` | `rhdh-operator` | No target namespaces: all-namespaces mode (wave 1) |
-| Subscription | `rhdh` | `rhdh-operator` | Channel `fast-1.10`, `installPlanApproval: Manual`, `startingCSV: rhdh-operator.v1.10.8`, `redhat-operators` (wave 2) |
-| ServiceAccount, Role, RoleBinding | `approve-installplan` | `rhdh-operator` | `get`/`list`/`patch` InstallPlans; `get` on Subscription `rhdh` only (wave 1) |
-| Job (Sync hook) | `approve-installplan` | `rhdh-operator` | Approves this operator's InstallPlan only if every CSV is on its allowlist (`rhdh-operator.v1.10.8`), then waits for that CSV (wave 2; `BeforeHookCreation,HookSucceeded`) |
+| Subscription | `rhdh` | `rhdh-operator` | Channel `fast-2.1`, `installPlanApproval: Automatic`, `redhat-operators` (wave 2) |
 
 The `rhdh-operator` and `rhdh` namespaces come from `070-namespaces`.
 
@@ -64,7 +62,7 @@ Not in Git: the Deployment `backstage-developer-hub`, StatefulSet `backstage-psq
 
 ## How
 
-- **Installation.** The Subscription uses the documented `fast-1.10` channel in the recommended `rhdh-operator` namespace with all-namespaces mode [1]. Approval is `Manual`. This component's own `approve-installplan` hook approves the plan only if every CSV in it is on its allowlist (`rhdh-operator.v1.10.8`) and waits until that CSV is installed; its Role reaches only `rhdh-operator` InstallPlans and the `rhdh` Subscription. The validator expects exactly `rhdh-operator.v1.10.8`, so a z-stream update is a reviewed change.
+- **Installation.** The Subscription uses the versioned `fast-2.1` channel in the recommended `rhdh-operator` namespace with all-namespaces mode [1]. Approval is `Automatic`, so OLM installs the channel head and applies 2.1 patch updates; a move to another minor is a channel change in Git. The validator accepts any installed `rhdh-operator.v2.1.*` CSV that has Succeeded.
 - **Ordering inside the Application.** Wave 5 creates config; wave 7 the bundle and generator RBAC; wave 17 the catalog Job; wave 18 the `Backstage` CR and the configure Job; wave 19 the refresh CronJob, so a failed refresh cannot gate setup.
 - **Catalog generation.** `generate.sh` reads the synced revision from `070-rhdh` `status.operationState.syncResult.revision`. `render_catalog.py verify` reads every bundled file from the GitLab API with the read-only `gitlab-catalog-reader` token and refuses `FACTORY_BUNDLE_MISMATCH` when any byte differs. `render` substitutes the Dev Spaces, SonarQube, Coolstore, MaaS and GitLab values and refuses any unresolved placeholder. The result is stamped with `rhoai3.redhat.com/catalog-revision` and `catalog-bundle`. Template Locations of a previous revision are no longer emitted, so the catalog deletes them as orphans (`orphanStrategy: delete`); the generator has no database access.
 - **Catalog sources.** Only the file location may introduce `Template` entities. The GitLab discovery provider reads `catalog-info.yaml` on `main` in the `rhoai-workloads` group every minute and may not ingest templates. Templates publish private repositories and open an enrollment issue; they do not call `catalog:register`. `orphanStrategy: delete` removes retired entities.
@@ -81,7 +79,7 @@ Not in Git: the Deployment `backstage-developer-hub`, StatefulSet `backstage-psq
 
 `validate.sh` checks for this component:
 
-- `rhdh installed revision` and `rhdh-operator.v1.10.8 succeeded`.
+- `rhdh stays on selected minor` (an installed `rhdh-operator.v2.1.*` CSV) and `<installed CSV> succeeded`.
 - `Portal instance exists`, `Portal catalog bundle stamped`, `Portal catalog has no unresolved placeholders`, `Portal templates use private GitLab mirror`, `Developer Hub reachable`.
 - `Scoped integration Secret rhdh/gitlab-publisher exists` and `rhdh/gitlab-catalog-reader exists`.
 - `Stage 070 corrected security boundaries` (`stages/070-advanced-app-platform/validate.sh`): no apply annotation on `rhdh-gitlab`, `rhdh-local-user` or any Secret in `rhdh`; Developer Hub's Argo CD token equals the operator's `rhdh-local-user` token; `job-configure-rhdh` cannot read the master admin Secret; `stage070-rhdh-provisioner` can read only its `platform` client and cannot administer `sso` or `master`; `platform-ingress` is installed in `rhdh`.
@@ -100,7 +98,7 @@ oc get configmap catalog-runtime-rhdh -n rhdh -o jsonpath='{.metadata.annotation
 
 | Topic | Official guidance | This repository | Status |
 |---|---|---|---|
-| Operator install | Namespace `rhdh-operator`, channel `fast` or `fast-1.10`, all-namespaces mode [1] | Same; Manual approval with exact `startingCSV` | Aligned |
+| Operator install | Namespace `rhdh-operator`, channel `fast` or `fast-1.10`, all-namespaces mode [1] | Namespace and mode as documented; channel `fast-2.1`, Automatic approval. The `Backstage` CR, app config and dynamic plugins in `rhdh-instance/` are still the 1.10 configuration and move to 2.1 in a later change | Gap: the operator is 2.1 (the OpenShift 5.0 catalog has no `fast-1.10`), the configuration and these references are 1.10 |
 | OpenShift version | The 1.10 install prerequisite names OpenShift Container Platform 4.18 to 4.21; the Developer Hub Life Cycle page is the authority for supported platforms [1] | The demo cluster runs a later OpenShift (the doc map's `ocp` version is 4.22) | Unverified (the Life Cycle page is not recorded in this repository: make no support claim for the combination without reading it) |
 | Configuration | Custom app config, dynamic plugins, extra files and env through the `Backstage` CR [6] | `appConfig`, `dynamicPluginsConfigMapName`, `extraFiles`, `extraEnvs` | Aligned |
 | Guest access | `auth.environment: production` disables guest login [3] | Set | Aligned |

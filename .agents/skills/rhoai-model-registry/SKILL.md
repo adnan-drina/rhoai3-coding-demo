@@ -2,13 +2,13 @@
 name: rhoai-model-registry
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 4.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
-  Use when changing or debugging the model registry demo-registry: its
-  enablement Job, ModelRegistry CR, database, route and RoleBindings in Stage
-  030, or the records the Stage 040 and 050 scripts write for models,
+  Use when changing or debugging the model registry demo-registry: the aiHub
+  component that serves it, its ModelRegistry CR, database, route and
+  RoleBindings in Stage 030, or the records the Stage 040 and 050 scripts write for models,
   versions, deployments and evaluation results.
 ---
 
@@ -36,7 +36,7 @@ and `stages/050-model-evaluation/README.md`.
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| The component is turned on by the Sync-hook Job `enable-model-discovery`, which sets `modelregistry` and its `registriesNamespace` in fields Stage 010 delegates | `model-discovery/enable-job.yaml` | [Enable the component][enable] |
+| The registry and catalogs come from the DSC component `aiHub` (the v3 name of the v2 `modelregistry`), declared `Managed` by Stage 010 with `instancesNamespace: rhoai-model-registries`. The Stage 030 `deploy.sh` checks it; `validate.sh` checks `AIHubReady` and the component `default-aihub` | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml`, `stages/030-private-model-serving/validate.sh` | [Enable the component][enable] |
 | The registry is a `ModelRegistry` CR in Git (`modelregistry.opendatahub.io/v1beta1`), not a dashboard creation, with `Prune=false,Delete=false` | `model-discovery/registry/modelregistry-demo.yaml` | [Create a model registry][create] |
 | Default operator-generated PostgreSQL without TLS: demo only, with no high availability and no backup | same file | [Create a model registry][create] |
 | The plain REST route is off; the only route is the kube-rbac-proxy one, which checks the caller's token | same file | [Create a model registry][create] |

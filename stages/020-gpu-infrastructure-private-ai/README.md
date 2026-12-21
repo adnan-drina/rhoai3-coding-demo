@@ -58,9 +58,9 @@ The GPU-as-a-Service layer on top of the Stage 010 base platform.
 
 - **GPU pools** — the default pool is AWS `g7e.2xlarge` (one NVIDIA RTX PRO 6000 Blackwell Server Edition, 96 GB, FP8 and NVFP4 tensor cores), one MachineSet per `us-east-2` zone, chosen by the 2026-10-13 serving study; the former `g6e.2xlarge` (one NVIDIA L40S, 48 GB) pool stays declared at zero. A dormant H100 (`p5.4xlarge`) pool was removed on 2026-10-14. All use 200 GB gp3 encrypted EBS root volumes and the `nvidia-gpu-only:NoSchedule` taint; the Argo CD Application ignores `MachineSet.spec.replicas` drift so operators scale to zero between sessions for cost control
 - **Node Feature Discovery** — NFD Operator (`stable` channel, Automatic approval) publishes hardware feature labels; GPU Feature Discovery within the GPU Operator adds NVIDIA-specific labels used for Kueue placement
-- **NVIDIA GPU Operator** — certified operator (`v26.7` channel, Automatic updates within the channel (installed `gpu-operator-certified.v26.7.2` on 2026-10-14), driver 595.91.07 supports Blackwell) installs driver stack, container toolkit, GFD, DCGM exporter, and device plugin; each GPU is one schedulable `nvidia.com/gpu` unit with no time-slicing
+- **NVIDIA GPU Operator** — certified operator (`v26.7` channel, Automatic updates within the channel, driver 595.91.07 supports Blackwell) installs driver stack, container toolkit, GFD, DCGM exporter, and device plugin; each GPU is one schedulable `nvidia.com/gpu` unit with no time-slicing
 - **GPU in the OpenShift console** — the NVIDIA GPU console plugin (chart 0.3.0, rendered into Git) adds GPU rows to **Home → Overview** and a **Compute → GPUs** page; the DCGM exporter collects its default metrics plus the pre-4.9 names the plugin and dashboard query (upstream `rh-ecosystem-edge/console-plugin-nvidia-gpu`)
-- **Red Hat build of Kueue** — standalone operator (`stable-v1.4` channel, Automatic approval); integration enabled by patching the shared DSC to `kueue.managementState: Unmanaged` via an Argo CD Sync hook Job; the existing Red Hat cert-manager installation is reused as a prerequisite
+- **Red Hat build of Kueue** — standalone operator (`stable-v1.5` channel, Automatic approval); the Stage 010 DataScienceCluster declares the integration `kueue.managementState: Unmanaged` with `autoCreateQueues: false`, and Kueue reports Ready once this operator runs; the existing Red Hat cert-manager installation is reused as a prerequisite
 - **Queue topology** — one CPU ResourceFlavor and one ResourceFlavor per GPU type, each selecting only its own pool by the MachineSet label `cluster-api/accelerator` (`gpu-l40s`, `gpu-rtxpro6000`) and tolerating the GPU taint; one ClusterQueue per GPU type (`cq-gpu-reserved-demo` for L40S, `cq-gpu-rtxpro6000`) because a hardware profile names one LocalQueue and Kueue picks the first fitting flavor inside a ClusterQueue
 - **RHOAI Hardware Profiles** — CPU Default, NVIDIA L40S and NVIDIA RTX PRO 6000 Queue-type profiles turn queue and resource choices into dashboard-friendly dropdown selections; the flavor, not the profile, places the workload (RHOAI 3.5, Manage workloads with Kueue)
 
@@ -69,7 +69,7 @@ The GPU-as-a-Service layer on top of the Stage 010 base platform.
 - **One model per card** — this project uses exclusive cards to leave memory available for its selected model weights and inference runtime; it does not demonstrate GPU time-slicing
 - **CPU queue sizing** — `cq-cpu-default` provides cpu: 40, memory: 128Gi, sized for the CPU model plane (reranker, embedding InferenceServices, workbenches)
 - **MachineSet is cluster-specific** — carries AMI, subnet, and cluster labels; must be regenerated from the cluster's own worker pool on each new environment via `stages/020-gpu-infrastructure-private-ai/machinesets/generate.sh`
-- **DSC patch mechanism** — Stage 020 does not own a second DataScienceCluster; it patches the Stage 010 shared owner through a dedicated ServiceAccount and ClusterRole
+- **One DataScienceCluster** — Stage 020 changes no DataScienceCluster field; it installs the operator that the Stage 010 declaration waits for, and `deploy.sh` checks that Kueue is declared `Unmanaged`
 
 ## How Red Hat And Open Source Make It Work
 
@@ -83,17 +83,16 @@ OpenShift Machine API creates GPU worker capacity from a declarative MachineSet.
 | Quota enforcement | Kueue ClusterQueues bound by nominal quota — workloads exceeding quota are queued, not rejected silently |
 | Isolation | `cq-gpu-reserved-demo` has no cohort; its GPU allocation cannot be borrowed by other queues |
 | Cost control | `deploy.sh --gpus 0` parks every GPU pool; GitOps ignores the live replica count |
-| DSC patch authority | Hook Job uses a scoped ServiceAccount and ClusterRole in `redhat-ods-applications` |
 
 ## Red Hat Products Used
 
 | Product | Version/Channel |
 |---------|-----------------|
-| Red Hat OpenShift Container Platform | 4.22 (Machine API) |
-| Red Hat OpenShift AI Self-Managed | stable-3.5 (hardware profiles, Kueue integration) |
-| Node Feature Discovery Operator | stable, Automatic (installed nfd.4.22.0-202610140833 on 2026-10-14, updated to nfd.4.22.0-202610231407 on 2026-10-27 and nfd.4.22.0-202611040403 on 2026-11-06) |
-| NVIDIA GPU Operator (certified) | v26.7, Automatic (installed v26.7.2 on 2026-10-14) |
-| Red Hat build of Kueue | stable-v1.4, Automatic (installed kueue-operator.v1.4.3 on 2026-10-14) |
+| Red Hat OpenShift Container Platform | 5.0 (Machine API) |
+| Red Hat OpenShift AI Self-Managed | stable-3.6 (hardware profiles, Kueue integration) |
+| Node Feature Discovery Operator | stable, Automatic |
+| NVIDIA GPU Operator (certified) | v26.7, Automatic |
+| Red Hat build of Kueue | stable-v1.5, Automatic |
 
 ## Open Source Projects To Know
 
@@ -146,4 +145,4 @@ Administrators see GPU status and utilization on **Home → Overview** and per-G
 
 [Stage 030: Private Model Serving](../030-private-model-serving/) proves that a real LLM can be served on this governed GPU capacity — turning accelerator infrastructure into a working model endpoint before MaaS governance is introduced.
 
-Operator installation uses native Automatic approval on the selected channels. Historical CSVs shown here are qualified baselines, not immutable future installation pins. See [Fresh operator deployment](../../docs/OPERATIONS.md#fresh-operator-deployment) for compatible-version checks, rolling-channel limits and the standard cluster-credential prerequisite.
+Operator installation uses native Automatic approval on the selected channels; no Subscription pins a CSV. See [Fresh operator deployment](../../docs/OPERATIONS.md#fresh-operator-deployment) for compatible-version checks, rolling-channel limits and the standard cluster-credential prerequisite.

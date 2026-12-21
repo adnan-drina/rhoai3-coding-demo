@@ -11,4 +11,3 @@ spec:
   source: redhat-operators
   sourceNamespace: openshift-marketplace
   installPlanApproval: Automatic
-  startingCSV: vertical-pod-autoscaler.v4.22.0-202609291750

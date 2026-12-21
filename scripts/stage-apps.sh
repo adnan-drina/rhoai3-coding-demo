@@ -26,7 +26,7 @@
 #   delegated STAGE KIND NAME [NAMESPACE] [--group G]           JSON pointers its live owner leaves to later stages
 #   preflight STAGE --repo-url URL [--skip-kind K]... [--all] [--app NAME]...   read-only adoption guard before the first write
 #   check-static STAGE                                          components disjoint and equal to the stage base
-#   check-delegations                                           Stage 010 delegations match hook Job declarations
+#   check-delegations                                           no hook Job patches the Stage 010 shared singletons
 set -euo pipefail
 REPO_ROOT="${REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 NS=openshift-gitops
@@ -358,33 +358,27 @@ check_static() {
         >/dev/null || exit 1
     echo "PASS Stage $stage: $(jq length <<<"$apps") components render $(jq length "$CACHE/union.json") objects, disjoint and equal to gitops/stages/$(basename "$dir")"
 }
-# Hook Jobs declare the shared-singleton fields they patch (demo.rhoai.io/writes-delegated, "Kind:/json/pointer"),
-# in later stages and in the other Stage 010 components (010-mlflow); 010-rhoai-platform must delegate exactly those
-# fields, each to one writer.
+# Stage 010 (010-rhoai-platform) declares the shared DataScienceCluster and OdhDashboardConfig in their final state.
+# No hook Job patches them and 010-rhoai-platform ignores none of their fields.
 check_delegations() {
-    local delegated_fields writers stage path app
-    delegated_fields=$(yaml_json <"$REPO_ROOT/gitops/applications/010-rhoai-platform.yaml" | jq -c '[.[0].spec.ignoreDifferences[]?
+    local ignored writers stage path app
+    ignored=$(yaml_json <"$REPO_ROOT/gitops/applications/010-rhoai-platform.yaml" | jq -c '[.[0].spec.ignoreDifferences[]?
         | select(.kind == "DataScienceCluster" or .kind == "OdhDashboardConfig") | .kind as $k | .jsonPointers[] | "\($k):\(.)"] | unique')
     writers=$(for path in "$REPO_ROOT"/gitops/stages/0[1-9]0-*/; do
         stage=$(basename "$path" | cut -c1-3)
         compgen -G "$REPO_ROOT/gitops/applications/$stage-*.yaml" >/dev/null || continue
         for app in $(components "$stage" true | jq -r '.[] | "\(.metadata.name)=\(.spec.source.path)"'); do
-            render "${app#*=}" | jq -c --arg app "${app%%=*}" '.[] | select(.kind == "Job") | ("\($app)/Job/\(.metadata.name)") as $n
-                | (.metadata.annotations["demo.rhoai.io/writes-delegated"] // "" | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(. != ""))) as $d
-                | if ($d | length) == 0 and (.spec.template.spec | tojson | ascii_downcase | test("patch\\s+(datasciencecluster|odhdashboardconfig)"))
-                  then {problem: "\($n) patches a shared singleton but does not declare demo.rhoai.io/writes-delegated"}
-                  else $d[] | {field: ., writer: $n} end'
+            render "${app#*=}" | jq -c --arg app "${app%%=*}" '.[] | select(.kind == "Job" or .kind == "CronJob")
+                | select((.metadata.annotations["demo.rhoai.io/writes-delegated"] // "") != ""
+                    or (tojson | ascii_downcase | test("patch\\s+(datasciencecluster|odhdashboardconfig)")))
+                | "\($app)/\(.kind)/\(.metadata.name)"'
         done
     done | jq -s -c .)
-    jq -n -r --argjson d "$delegated_fields" --argjson w "$writers" '
-        ([$w[] | select(.problem) | .problem]
-         + ([$w[] | select(.field)] | group_by(.field) | map(.[0].field as $f | map(.writer) as $names
-            | (if ($d | index($f)) == null then "\($f) is written by \($names | join(", ")) but 010-rhoai-platform does not delegate it" else empty end),
-              (if ($names | length) > 1 then "\($f) has several writers: \($names | join(", "))" else empty end)) | flatten)
-         + [$d[] | select(. as $f | [$w[] | select(.field) | .field] | index($f) == null)
-            | "\(.) is delegated by 010-rhoai-platform but no hook Job declares that it writes it"]) as $p
-        | if ($p | length) > 0 then error("delegation mismatch: \($p | join("; "))")
-          else "PASS \($d | length) Stage 010 delegated fields, each written by exactly one declared hook Job" end' || exit 1
+    jq -n -r --argjson i "$ignored" --argjson w "$writers" '
+        ([$w[] | "\(.) patches the shared DataScienceCluster or OdhDashboardConfig"]
+         + [$i[] | "010-rhoai-platform ignores \(.)"]) as $p
+        | if ($p | length) > 0 then error("shared singleton drift: \($p | join("; "))")
+          else "PASS Stage 010 declares the DataScienceCluster and OdhDashboardConfig; no hook Job patches them" end' || exit 1
 }
 
 # ---- command line ----------------------------------------------------------------------------------------------

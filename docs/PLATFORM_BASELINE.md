@@ -4,8 +4,8 @@ This file states where the demo's product targets live and how they change. It d
 
 ## Product versions
 
-Each product has one documentation version, tied to the Git pin that selects it (Subscription channel,
-`startingCSV`, or the operator policy minimum). Both live in
+Each product has one documentation version, tied to the Git pin that selects it (Subscription channel
+or the operator policy minimum). Both live in
 [`.agents/references/red-hat-doc-map.yaml`](../.agents/references/red-hat-doc-map.yaml). Print them with:
 
 ```bash
@@ -31,9 +31,9 @@ version. The exception is a product Red Hat publishes only unversioned (the map 
 
 ## Lifecycle policy
 
-- Operators follow the Subscription channel and approval set in Git. The operator policy check
-  (`check_operator_policy` in `scripts/lib.sh`) holds the minimum installed versions.
-- ODF follows the OpenShift minor version (`stable-4.22` on OpenShift 4.22), as the ODF update guidance requires.
+- Operators follow the Subscription channel set in Git, with `Automatic` approval and no `startingCSV`. The
+  operator policy check (`check_operator_policy` in `scripts/lib.sh`) holds the minimum installed versions.
+- ODF follows the OpenShift minor version (`stable-5.0` on OpenShift 5.0), as the ODF update guidance requires.
 - The baseline pins product documentation and operator lifecycle policy only. It does not pin generated operand
   images, copied CSV content or operator-created Deployments. If an operand is incompatible with the installed
   operator or CRD, change the Subscription policy or a documented CR field, not the generated fields.

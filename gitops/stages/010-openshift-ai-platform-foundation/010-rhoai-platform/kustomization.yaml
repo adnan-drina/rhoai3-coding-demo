@@ -1,5 +1,5 @@
 # Shared OpenShift AI singletons: DSCInitialization, DataScienceCluster, Auth and OdhDashboardConfig.
-# Later stages own selected DSC components and dashboard fields (ignoreDifferences on the Application).
+# Git declares their final state; no later stage patches them.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

@@ -2,7 +2,7 @@
 name: rhoai-evaluation
 metadata:
   author: rhoai3-coding-demo
-  version: 4.0.0
+  version: 5.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
@@ -32,7 +32,7 @@ are explained in the component READMEs under `gitops/stages/050-model-evaluation
 |---|---|---|
 | `EvalHub` CR in its own namespace with a PostgreSQL StatefulSet. `stages/050-model-evaluation/deploy.sh` creates the database Secret | `gitops/stages/050-model-evaluation/050-evalhub/evalhub.yaml` | [Deploy EvalHub][deploy], [Database configuration][dbconf] |
 | One admin-only tenant, `evaluated-models`. Role `evalhub-evaluator` holds the documented tenant rules | `gitops/stages/050-model-evaluation/050-model-qualification/access.yaml` | [Set up a tenant][tenant], [Roles][roles] |
-| `trustyai` is set `Managed` by the `enable-model-evaluation` Sync hook (delegated field), because EvalHub and NeMo Guardrails run on the TrustyAI operator. No `TrustyAIService`, and never one in a project that holds these models: `gitops/stages/050-model-evaluation/050-model-qualification/README.md` ("Alignment with official guidance", "TrustyAI monitoring service") | `gitops/stages/050-model-evaluation/050-model-qualification/evaluation-enablement/enable-job.yaml` | [Enable TrustyAI][trustyenable], [Install the TrustyAI service][trustyinstall] |
+| `trustyai` is `Managed` in the DSC that Stage 010 declares (the Stage 050 `deploy.sh` checks it with `aipipelines` and `disableLMEval: false`), because EvalHub and NeMo Guardrails run on the TrustyAI operator. No `TrustyAIService`, and never one in a project that holds these models: `gitops/stages/050-model-evaluation/050-model-qualification/README.md` ("Alignment with official guidance", "TrustyAI monitoring service") | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml`, `stages/050-model-evaluation/deploy.sh` | [Enable TrustyAI][trustyenable], [Install the TrustyAI service][trustyinstall] |
 | Production models are reached through MaaS: a hook mints the key Secret `evalhub-model-auth-maas` on subscription `model-qualification`. A candidate is reached inside the project with Secret `garak-kfp-model-auth` | `gitops/stages/050-model-evaluation/050-model-qualification/maas-key-provisioner.yaml`, `gitops/stages/050-model-evaluation/050-model-qualification/candidate-model-auth.yaml` | [API key authentication][apikey] |
 | Jobs run through the CPU LocalQueue | `gitops/stages/050-model-evaluation/050-model-qualification/local-queues.yaml` | [Route jobs through Kueue][kueue] |
 | Criteria are versioned `agentic-coding-*-vN` collections, one dimension each. A changed criterion is a new `-vN`, never an edit, so each MLflow run stays tied to the criteria that judged it. Every id is listed in the CR | `gitops/stages/050-model-evaluation/050-evaluation-content/edd/`, `gitops/stages/050-model-evaluation/050-evalhub/evalhub.yaml` (`spec.collections`, `spec.providers`) | [Custom collection][custom], [Collection ConfigMap][collcm], [Provider ConfigMap][provcm] |
@@ -93,7 +93,7 @@ are explained in the component READMEs under `gitops/stages/050-model-evaluation
 - On 3.5.1 SWE-bench grading cannot run inside EvalHub
   (`docs/TROUBLESHOOTING.md#swe-bench-grading-job-fails-with-invalid-kube-config-file`), and the MCP server needs
   the three fixes in `docs/TROUBLESHOOTING.md#evalhub-mcp-server-returns-403-401-or-forbidden-from-its-tools`.
-- The guide's `disableEvalHub` against the `disableLMEval` the enable hook sets:
+- The guide's `disableEvalHub` against the `disableLMEval: false` that Stage 010 declares:
   `gitops/stages/050-model-evaluation/050-model-qualification/README.md` ("Alignment with official guidance",
   "Dashboard flag for evaluations"; [dashboard prerequisites][dashprereq]).
 

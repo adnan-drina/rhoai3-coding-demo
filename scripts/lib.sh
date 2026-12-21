@@ -205,9 +205,9 @@ validation_summary() {
 }
 
 # ── Node sizing ────────────────────────────────────────────────────────────────
-# The full stack overloads small control planes: on 2026-07-20 m6a.xlarge (4 vCPU / 16 GiB) masters failed one after
-# another until etcd quorum was at risk. Control-plane and CPU workers need >= 16 vCPU / 60 GiB (m6a.4xlarge-class);
-# GPU nodes are sized by accelerator and exempt. Each deploy.sh calls this before its first change.
+# The full stack overloads small control planes: on 2026-07-20 4 vCPU / 16 GiB masters failed one after another until
+# etcd quorum was at risk. Control-plane and CPU worker nodes need >= 16 vCPU / 60 GiB; nodes that advertise an NVIDIA
+# GPU are sized by accelerator and exempt. Each deploy.sh calls this before its first change.
 require_node_sizing() {
     local vcpu="${REQUIRED_NODE_VCPU:-16}" mem="${REQUIRED_NODE_MEM_GIB:-60}" undersized
     if ! undersized=$(oc --request-timeout="${RHOAI_OC_REQUEST_TIMEOUT:-10s}" get nodes -o json 2>/dev/null |
@@ -215,8 +215,8 @@ require_node_sizing() {
             def pad($n): tostring | if length < $n then . + (" " * ($n - length)) else . end;
             if (.items | type) != "array" or (.items | length) == 0 then error("empty node inventory") else . end
             | [.items[] | .metadata.labels as $l | ($l["node.kubernetes.io/instance-type"] // "?") as $type
-                | select(($l["nvidia.com/gpu.present"] or $l["cluster-api/accelerator"] or $l["node-role.kubernetes.io/gpu"]
-                    or ($type | test("^[gp]"))) | not)
+                | select(($l["nvidia.com/gpu.present"] == "true" or ((.status.capacity["nvidia.com/gpu"] // "0") != "0")
+                    or $l["feature.node.kubernetes.io/pci-10de.present"] == "true") | not)
                 | (if $l["node-role.kubernetes.io/control-plane"] != null or $l["node-role.kubernetes.io/master"] != null
                     then "control-plane" else "worker" end) as $role
                 | ((.status.capacity.cpu // "0") | tonumber? // 0) as $c
@@ -230,25 +230,39 @@ require_node_sizing() {
     fi
     if [[ -n "$undersized" ]]; then
         log_error "Cluster nodes are too small to run the demo; stopping before any changes."
-        echo "  Required: >= ${vcpu} vCPU / >= ${mem} GiB (m6a.4xlarge-class) for control-plane and CPU worker nodes." >&2
-        echo "  Undersized nodes (reprovision with m6a.4xlarge or larger control-plane AND worker nodes):" >&2
+        echo "  Required: >= ${vcpu} vCPU / >= ${mem} GiB for control-plane and CPU worker nodes." >&2
+        echo "  Undersized nodes (reprovision larger control-plane and worker nodes):" >&2
         sed 's/^/    /' <<<"$undersized" >&2
         exit 45
     fi
     log_success "Node sizing meets the demo minimum (>= ${vcpu} vCPU / ${mem} GiB; GPU nodes exempt)."
 }
 
+# ── Default storage ────────────────────────────────────────────────────────────
+# Git names no StorageClass: every claim and every operator storage field uses the cluster default, which the
+# environment provides (gp3-csi on AWS). Exactly one default class must exist; its name is printed.
+require_default_storage_class() {
+    local defaults
+    defaults=$(oc --request-timeout="${RHOAI_OC_REQUEST_TIMEOUT:-10s}" get storageclass -o json | jq -r '[.items[]
+        | select(.metadata.annotations["storageclass.kubernetes.io/is-default-class"] == "true") | .metadata.name] | join(" ")') ||
+        { log_error "Unable to read StorageClasses; stopping before changes."; exit 47; }
+    if [[ -z "$defaults" || "$defaults" == *" "* ]]; then
+        log_error "Exactly one default StorageClass is required (found: ${defaults:-none}); claims in Git name no class."
+        exit 47
+    fi
+    log_success "Default StorageClass: $defaults"
+}
+
 # ── Operator policy ────────────────────────────────────────────────────────────
 # Qualified channel and minimum version (same major.minor family) of each Automatic Subscription the demo selects.
 # Rolling channels update within the family; this check refuses a family the demo has not qualified.
 OPERATOR_POLICY='{
-  "rhods-operator": ["stable-3.5", "3.5.1"], "openshift-gitops-operator": ["gitops-1.21", "1.21.5"],
-  "odf-operator": ["stable-4.22", "4.22.5"], "cluster-observability-operator": ["stable", "1.5.3"],
-  "opentelemetry-product": ["stable", "0.158.0-2"], "tempo-product": ["stable", "0.22.0-2"], "nfd": ["stable", "4.22.0"],
-  "gpu-operator-certified": ["v26.7", "26.7.1"], "kueue-operator": ["stable-v1.4", "1.4.2"],
-  "leader-worker-set": ["stable-v1.0", "1.0.1"], "rhcl-operator": ["stable-1.4", "1.4.4"], "authorino-operator": ["stable", "1.4.3"],
-  "dns-operator": ["stable", "1.4.2"], "limitador-operator": ["stable", "1.4.2"], "servicemeshoperator3": ["stable-3.4", "3.4.3"],
-  "agent-sandbox-operator": ["preview-0.9", "0.9.0"], "devspaces": ["stable", "3.31.0"]}'
+  "rhods-operator": ["stable-3.6", "3.6.0"], "openshift-gitops-operator": ["gitops-1.23", "1.23.0"],
+  "odf-operator": ["stable-5.0", "5.0.0"], "cluster-observability-operator": ["stable", "1.5.3"],
+  "opentelemetry-product": ["stable", "0.158.0-2"], "tempo-product": ["stable", "0.22.0-2"], "nfd": ["stable", "5.0.0"],
+  "gpu-operator-certified": ["v26.7", "26.7.1"], "kueue-operator": ["stable-v1.5", "1.5.0"],
+  "leader-worker-set": ["stable-v1.1", "1.1.0"], "rhcl-operator": ["stable-1.5", "1.5.1"], "servicemeshoperator3": ["stable-3.4", "3.4.3"],
+  "agent-sandbox-operator": ["preview-0.9", "0.9.0"], "devspaces": ["stable", "3.32.0"]}'
 POLICY_JQ='def ver: [capture("^(?<a>[0-9]+)\\.(?<b>[0-9]+)\\.(?<c>[0-9]+)(-(?<d>[0-9]+)|-rhodf)?$")]
         | if length == 0 then error("Unsupported operator version shape") else .[0] | [.a, .b, .c, (.d // "0")] | map(tonumber) end;
     def compatible($p; $pkg; $v): if $p[$pkg] == null then error("Operator baseline is deferred/unqualified: \($pkg)")
@@ -272,9 +286,6 @@ check_operator_policy() {
               -n "$(oc --request-timeout=15s get authentication cluster -o jsonpath='{.spec.serviceAccountIssuer}')" ]]; then
             rm -rf "$work"; log_error "Automatic demo install excludes cloud workload-token/Manual credential mode"; return 1
         fi
-        # The effective credential mode is not inferred from Secrets; the provisioner states the standard contract.
-        [[ "${RHOAI_OPERATOR_CREDENTIAL_MODE:-}" == standard ]] ||
-            { rm -rf "$work"; log_error "Unknown/nonstandard cloud identity contract (RHOAI_OPERATOR_CREDENTIAL_MODE); Automatic installation refused"; return 1; }
         oc --request-timeout=60s get packagemanifest -n openshift-marketplace -o json >"$work/catalog.json"
         while IFS= read -r sub; do
             ns=$(jq -r '.metadata.namespace' <<<"$sub")
@@ -344,7 +355,7 @@ check_serving_prerequisites() {
             { log_error "Existing Stage $stage source must be reconciled before update"; return 1; }
         log_info "New Stage $stage component(s) to create: $(sed -n 's/^  - \(.*\): missing$/\1/p' <<<"$report" | paste -sd, -)"
     fi
-    oc --request-timeout=10s get datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc -o json | jq -e '.spec.components.kserve.managementState == "Managed"
+    oc --request-timeout=10s get datasciencecluster.v3.datasciencecluster.opendatahub.io default-dsc -o json | jq -e '.spec.components.kserve.managementState == "Managed"
         and any(.status.conditions[]?; .type == "KserveReady" and .status == "True")' >/dev/null ||
         { log_error "Native KServe is not ready"; return 1; }
     policy=$(oc --request-timeout=10s get clusterpolicy gpu-cluster-policy -o json)

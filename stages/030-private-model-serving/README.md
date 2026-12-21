@@ -9,7 +9,7 @@ Private models need a dependable serving platform and a shared place to discover
 ```text
 OpenShift AI DataScienceCluster
   ├── Native KServe control plane
-  └── Model Registry component
+  └── AI Hub component (model registry and catalogs)
         ├── demo-registry + native PostgreSQL
         ├── Model Catalog
         └── Agent Catalog (Developer Preview)
@@ -39,7 +39,7 @@ Registry metadata and model-serving workloads have separate lifecycles. Enabling
 
 ## How Red Hat And Open Source Make It Work
 
-OpenShift AI manages KServe and the registry/catalog components through the shared DataScienceCluster. Kubernetes Jobs configure the intended component fields; native operators create and reconcile the workloads. OpenShift monitoring stores platform and user-workload metrics on persistent volumes.
+OpenShift AI manages KServe and the registry/catalog component (AI Hub) through the shared DataScienceCluster, which Stage 010 declares with both `Managed`; native operators create and reconcile the workloads. OpenShift monitoring stores platform and user-workload metrics on persistent volumes.
 
 The workshop does no model customization or training: the DataScienceCluster keeps the training components `Removed`, and models are served as their publishers released them. A model reaches developers after the Stage 050 qualification, not after fine-tuning.
 

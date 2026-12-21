@@ -7,7 +7,7 @@ metadata:
     argocd.argoproj.io/sync-wave: '2'
 spec:
   name: openshift-pipelines-operator-rh
-  channel: pipelines-1.24
+  channel: pipelines-1.25
   installPlanApproval: Automatic
   source: redhat-operators
   sourceNamespace: openshift-marketplace

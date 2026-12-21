@@ -37,7 +37,7 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 | NVIDIA only. NFD is its own Application and deploys before the GPU Operator (`demo.rhoai.io/deploy-order`) | `gitops/applications/020-node-feature-discovery.yaml`, `gitops/applications/020-nvidia-gpu-operator.yaml` | [Enable NVIDIA GPUs][nvidia] |
 | NFD Operator from `redhat-operators` with Automatic approval, in `openshift-nfd`. The Namespace carries `openshift.io/cluster-monitoring: "true"` and the OperatorGroup targets it | `020-node-feature-discovery/subscription.yaml`, `020-node-feature-discovery/namespace.yaml`, `020-node-feature-discovery/operatorgroup.yaml` | [Node Feature Discovery Operator][nfd] |
 | `OPERATOR_POLICY["nfd"]` bounds the NFD release family. It is also the Git pin of the OpenShift documentation version in the doc map | `scripts/lib.sh`, `.agents/references/red-hat-doc-map.yaml` | none |
-| One `NodeFeatureDiscovery` `nfd-instance`. `spec.operand.image` is pinned by digest and must equal the installed CSV's operand image; `validate.sh` fails when they differ | `020-node-feature-discovery/nodefeaturediscovery.yaml` | [Node Feature Discovery Operator][nfd] |
+| One `NodeFeatureDiscovery` `nfd-instance` with no `spec.operand.image`: the operator runs its own operand image, which each Automatic update moves | `020-node-feature-discovery/nodefeaturediscovery.yaml` | [Node Feature Discovery Operator][nfd] |
 | The worker publishes vendor-only PCI labels (`deviceLabelFields: [vendor]`), which gives `pci-10de.present` for NVIDIA. The whitelist keeps class `03`, the display controllers | `020-node-feature-discovery/nodefeaturediscovery.yaml` (`workerConfig`) | [Node Feature Discovery Operator][nfd] |
 | GPU Operator `gpu-operator-certified` from `certified-operators` with Automatic approval. The channel is in the Subscription; the qualified channel and minimum are `OPERATOR_POLICY["gpu-operator-certified"]` | `020-nvidia-gpu-operator/subscription.yaml`, `scripts/lib.sh` | [Enable NVIDIA GPUs][nvidia] |
 | `ClusterPolicy` `gpu-cluster-policy` is the operator's default example plus a toleration for the `nvidia-gpu-only` taint, the DCGM ServiceMonitor, and sandbox workloads off. Field detail is NVIDIA's: see the component README | `020-nvidia-gpu-operator/cluster-policy.yaml` | [Enable NVIDIA GPUs][nvidia] |
@@ -52,8 +52,7 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 ## Procedure
 
 1. Change the manifests in Git. When an NFD minor ships with a new OpenShift minor, move `OPERATOR_POLICY["nfd"]` and the `docs_version` of the products the map pins to it in one change: `python3 .agents/tools/check-doc-links.py --versions` lists them and the checker reports `PIN-MISMATCH` until they agree.
-2. After an Automatic NFD operator update, copy the operand image of the new CSV (`NODE_FEATURE_DISCOVERY_IMAGE`) into `spec.operand.image`. `validate.sh` fails until they match.
-3. Deploy and validate:
+2. Deploy and validate:
 
    ```bash
    ./stages/020-gpu-infrastructure-private-ai/deploy.sh
@@ -61,8 +60,8 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
    ./stages/020-gpu-infrastructure-private-ai/validate.sh --functional
    ```
 
-   The default run checks the three operator CSVs, NFD and its operand image, the `ClusterPolicy`, the validator and DCGM DaemonSets, the metric list and the console plugin, one driver DaemonSet per GPU node, and one GPU plus the taint on every Ready GPU node. `--functional` adds the CUDA vectorAdd result and a DCGM scrape per node. The GPU node checks fail by design while the pools are at zero.
-4. By hand, after the cluster guard in root `AGENTS.md`:
+   The default run checks the three operator CSVs, NFD, the `ClusterPolicy`, the validator and DCGM DaemonSets, the metric list and the console plugin, one driver DaemonSet per GPU node, and one GPU plus the taint on every Ready GPU node. `--functional` adds the CUDA vectorAdd result and a DCGM scrape per node. The GPU node checks fail by design while the pools are at zero.
+3. By hand, after the cluster guard in root `AGENTS.md`:
 
    ```bash
    oc get nodefeaturediscovery nfd-instance -n openshift-nfd -o jsonpath='{.status.conditions[?(@.type=="Available")].status}{"\n"}'

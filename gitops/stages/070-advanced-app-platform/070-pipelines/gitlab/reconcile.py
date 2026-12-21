@@ -249,7 +249,7 @@ def pipeline_run(name, ns, project_id, repo, revision):
             'podTemplate': {'hostUsers': False, 'securityContext': {'runAsUser': 1000, 'runAsNonRoot': True,
                 'fsGroup': 1000, 'supplementalGroups': [1000], 'seccompProfile': {'type': 'Unconfined'}}}}],
         'params': [{'name': 'repo-url', 'value': repo}, {'name': 'repo-name', 'value': name}, {'name': 'revision', 'value': revision}],
-        'workspaces': [{'name': 'source', 'volumeClaimTemplate': {'spec': {'accessModes': ['ReadWriteOnce'], 'storageClassName': 'gp3-csi', 'resources': {'requests': {'storage': '2Gi'}}}}},
+        'workspaces': [{'name': 'source', 'volumeClaimTemplate': {'spec': {'accessModes': ['ReadWriteOnce'], 'resources': {'requests': {'storage': '2Gi'}}}}},
                        {'name': 'basic-auth', 'secret': {'secretName': 'gitlab-read-source'}},
                        {'name': 'maven-cache', 'persistentVolumeClaim': {'claimName': 'maven-cache'}}]},
         'metadata': {'name': f'gitlab-{project_id}-{revision}', 'namespace': ns, 'labels': {'backstage.io/kubernetes-id': name}}}, 'tekton.dev/v1')

@@ -13,7 +13,7 @@ security insights** tab read from it.
 | Deployed by | [`stages/050-model-evaluation/deploy.sh`](../../../../stages/050-model-evaluation/deploy.sh) (deploy-order 3), followed by [`stages/050-model-evaluation/deploy.sh`](../../../../stages/050-model-evaluation/deploy.sh) for the database Secret and MLflow address |
 | Validated by | [`validate.sh`](../../../../stages/050-model-evaluation/validate.sh), [`stages/050-model-evaluation/validate.sh`](../../../../stages/050-model-evaluation/validate.sh) (database, EvalHub `Ready`, multi-tenant PostgreSQL, MLflow wiring, service RBAC) and [`stages/050-model-evaluation/validate.sh`](../../../../stages/050-model-evaluation/validate.sh) (authenticated API discovery) |
 | Sync | Automated, `prune` and `selfHeal`. Server-Side Diff by annotation; `RespectIgnoreDifferences=true`, `SkipDryRunOnMissingResource=true`. |
-| Depends on | `010-mlflow` (MLflow, dashboard `globalMLflowNamespaces`); `050-model-qualification` `evaluation-enablement/` (TrustyAI component, dashboard `disableLMEval: false`); `050-model-qualification` (namespace `evaluated-models`, Role `evalhub-evaluator`); `050-evaluation-content` (ConfigMaps for the custom providers and collections the CR lists); `030-private-model-serving` (namespace `rhoai-model-registries`). |
+| Depends on | `010-mlflow` (MLflow); `010-rhoai-platform` (TrustyAI component `Managed`, dashboard `disableLMEval: false` and `globalMLflowNamespaces`); `050-model-qualification` (namespace `evaluated-models`, Role `evalhub-evaluator`); `050-evaluation-content` (ConfigMaps for the custom providers and collections the CR lists); `030-private-model-serving` (namespace `rhoai-model-registries`). |
 | Used by | `050-model-qualification` (pipeline steps call EvalHub), `050-evaluation-content` (SWE-bench grading runs through EvalHub), `050-oci-export`, the RHOAI dashboard, MCP clients. |
 
 ## Why
@@ -36,7 +36,7 @@ declared by `010-mlflow` (`prompts/`); MLflow watches the `opendatahub.io/global
 | Namespace | `evalhub` | cluster | Wave 0, `Prune=false,Delete=false`. Dedicated service namespace (not a tenant). |
 | ServiceAccount, Role, RoleBinding | `evalhub-credentials-ready` | `evalhub` | Wave 10. `get` on Secret `evalhub-db-credentials` only. |
 | Job | `evalhub-credentials-ready` | `evalhub` | `Sync` hook, wave 11, `BeforeHookCreation,HookSucceeded`, 600 s deadline. Waits until `stages/050-model-evaluation/deploy.sh` has created the database Secret. |
-| PersistentVolumeClaim | `evalhub-postgresql` | `evalhub` | Wave 12, `Prune=false,Delete=false`. 10 Gi `gp3-csi`. |
+| PersistentVolumeClaim | `evalhub-postgresql` | `evalhub` | Wave 12, `Prune=false,Delete=false`. 10 Gi on the default StorageClass. |
 | Service | `evalhub-postgresql` | `evalhub` | Wave 12. Port 5432. |
 | StatefulSet | `evalhub-postgresql` | `evalhub` | Wave 12. One replica, `rhel9/postgresql-16` pinned by digest, no service-account token, `RuntimeDefault` seccomp, all capabilities dropped. |
 | NetworkPolicy | `evalhub-postgresql` | `evalhub` | Wave 12. Ingress to 5432 only from the EvalHub API pods (`app=eval-hub, instance=evalhub, component=api`). |
@@ -104,7 +104,7 @@ Kubernetes.
 
 ## Validation
 
-`stages/050-model-evaluation/validate.sh` checks: the EvalHub PostgreSQL StatefulSet current and ready, its Bound `gp3-csi` PVC and Secret
+`stages/050-model-evaluation/validate.sh` checks: the EvalHub PostgreSQL StatefulSet current and ready, its Bound PVC and Secret
 keys; the `EvalHub` CR `Ready` with `tenancy: multi`, PostgreSQL and default connection pool; one current operator-owned
 `evalhub` Deployment; `MLFLOW_TRACKING_URI` from `evalhub-mlflow-connection` equal to the MLflow address; the database
 Secret mount; the MLflow CA, projected token (at most one hour) and workspace `evalhub`, with TLS verification on; the
@@ -122,14 +122,14 @@ oc get deploy,route -n evalhub
 
 | Topic | Official guidance (link) | This repository | Status |
 |---|---|---|---|
-| Install method | `EvalHub` CR reconciled by the TrustyAI operator [1] | Same; TrustyAI enabled by `050-model-qualification` (`evaluation-enablement/`) | Aligned |
+| Install method | `EvalHub` CR reconciled by the TrustyAI operator [1] | Same; TrustyAI `Managed` in the Stage 010 DSC | Aligned |
 | Namespace | Dedicated namespace, not `redhat-ods-applications` [1] | `evalhub` | Aligned |
 | Database | PostgreSQL Secret with `db-url` [1] | Same; single instance, plaintext in-namespace | Deviation (justified: demo; no HA, backup or TLS) |
 | Multi-tenancy and roles | Tenant label; Role on virtual resources per tenant [1] | One tenant; documented Role bound to admins, automation and MCP identities | Aligned |
 | Custom providers and collections | ConfigMaps with type/name labels, ids listed in the CR [1] | Listed in the CR; ConfigMaps in `050-evaluation-content` | Aligned |
 | MCP server | `spec.mcp` `enabled`, `transport: http`, `port`; manual Route; client token from `oc create token` [1] | No `port` (absent from the 3.5.1 CRD); operator Route; `authSecret` added | Deviation (justified: 3.5.1 CRD differs from the procedure) |
 | MLflow tracking | Running MLflow and tracking URI [1] | URI from a runtime ConfigMap, TLS verified with the service CA | Aligned |
-| Dashboard pages | `disableLMEval` defaults to `true` [3] | Set to `false` by `050-model-qualification` (`evaluation-enablement/`) | Aligned |
+| Dashboard pages | `disableLMEval` defaults to `true` [3] | `false` in the Stage 010 dashboard configuration | Aligned |
 | Global prompt workspace | Namespace label `opendatahub.io/global-mlflow-workspace` [2]; `globalProjectPrompts` Technology Preview [3] | Namespace and dashboard field both in `010-mlflow` | Aligned (Technology Preview) |
 | Argo CD | Server-Side Diff by annotation [6]; `Prune=false,Delete=false` for retained data [4] | PVC, namespaces and CR retained; StatefulSet, Service and NetworkPolicy not | Gap (inconsistent with `010-mlflow`; see findings) |
 

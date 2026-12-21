@@ -162,7 +162,13 @@ validate_core() {
   validate_persona developer "${RHOAI_DEVELOPER_KUBECONFIG:-}" "${RHOAI_DEVELOPER_USER:-}"
 
   # ── 10. DataScienceCluster Ready ──────────────────────────────────────────────
-  record "DataScienceCluster Ready at current generation" "$(native_ready datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc true)"
+  # The DataScienceCluster declares every component the demo uses; components whose prerequisites later stages install
+  # (Kueue in 020, Connectivity Link in 040) are not ready yet, so the overall Ready condition is Stage 040's check.
+  record "DataScienceCluster current; Dashboard, Workbenches and MLflow ready" "$(oc --request-timeout=15s get \
+    datasciencecluster.v3.datasciencecluster.opendatahub.io default-dsc -o json 2>/dev/null | jq -e '
+      (.status.observedGeneration // 0) >= .metadata.generation
+      and all("DashboardReady", "WorkbenchesReady", "MLflowOperatorReady"; . as $t | any(.status.conditions[]?; .type == $t and .status == "True"))' \
+    >/dev/null && echo pass || echo "not current or a Stage 010 component not ready")"
 
   # ── 12. RHOAI Dashboard route responds ───────────────────────────────────────
   DASHBOARD_HOST=$(oc get route rhods-dashboard -n redhat-ods-applications \
@@ -177,17 +183,10 @@ validate_core() {
 
   # Native Auth and foundation component ownership.
   record "Native Auth Ready at current generation" "$(native_ready auth.services.platform.opendatahub.io auth true)"
-  # Later stages enable components 010-rhoai-platform delegates through ignoreDifferences.
-  # Dashboard and workbenches are Managed; the listed components stay Removed unless Stage 010 delegated the field.
-  delegated=$("$ROOT_DIR/scripts/stage-apps.sh" delegated 010 DataScienceCluster default-dsc \
-    --group datasciencecluster.opendatahub.io 2>/dev/null | sed -n 's#^/spec/components/##p' | jq -R . | jq -s -c . || echo '[]')
-  COMPONENT_CHECK=$(oc --request-timeout=15s get datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc -o json 2>/dev/null |
-    jq -r --argjson delegated "$delegated" '.spec.components as $c
-      | ["ogx", "aigateway", "mcplifecycleoperator", "sparkoperator", "trainer"] - $delegated | . as $removed
-      | if all(("dashboard", "workbenches"); $c[.].managementState == "Managed")
-          and all($removed[]; $c[.].managementState == "Removed")
-        then "pass" else "component ownership mismatch" end' || echo "component inspection failed")
-  record "Foundation component ownership" "$COMPONENT_CHECK"
+  # The live DataScienceCluster and dashboard configuration equal Git (Argo CD ignores none of their fields).
+  record "DataScienceCluster and dashboard configuration match Git" "$(oc --request-timeout=15s get applications.argoproj.io 010-rhoai-platform \
+    -n openshift-gitops -o json 2>/dev/null | jq -e '(.spec.ignoreDifferences // [] | map(select(.kind == "DataScienceCluster" or .kind == "OdhDashboardConfig")) | length) == 0
+      and all(.status.resources[]? | select(.kind == "DataScienceCluster" or .kind == "OdhDashboardConfig"); .status == "Synced")' >/dev/null && echo pass || echo "differs from Git or not inspected")"
 
   # Existing provider authentication and explicit group membership.
   IDP=$(oc get oauth cluster -o jsonpath='{.spec.identityProviders[*].name}' 2>/dev/null || true)
@@ -381,7 +380,7 @@ validate_mlflow() {
     yes_no '.status.sync.status == "Synced" and .status.health.status == "Healthy"')"
   record "MLflow and global prompt dashboard configuration" "$(read_json odhdashboardconfig odh-dashboard-config -n "$APPS" |
     yes_no '.spec | .dashboardConfig.globalProjectPrompts == true and .globalMLflowNamespaces == ["ai-curated-prompts"]')"
-  record "MLflow operator Managed" "$(read_json datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc |
+  record "MLflow operator Managed" "$(read_json datasciencecluster.v3.datasciencecluster.opendatahub.io default-dsc |
     yes_no '.spec.components.mlflowoperator.managementState == "Managed"')"
   record "Curated prompt workspace references the shared native MLflow" "$(read_json namespace ai-curated-prompts |
     yes_no '.metadata.labels["opendatahub.io/global-mlflow-workspace"] == "mlflow"')"
@@ -389,8 +388,8 @@ validate_mlflow() {
     IFS=: read -r feature ns uri_key <<<"$pair"
     record "$feature PostgreSQL current and ready" "$(read_json statefulset "$feature-postgresql" -n "$ns" |
       yes_no "$FRESH"' fresh and (.status.currentRevision // "") != "" and .status.currentRevision == .status.updateRevision')"
-    record "$feature durable gp3 PostgreSQL PVC Bound" "$(read_json pvc "$feature-postgresql" -n "$ns" |
-      yes_no '.status.phase == "Bound" and .spec.storageClassName == "gp3-csi"')"
+    record "$feature durable PostgreSQL PVC Bound" "$(read_json pvc "$feature-postgresql" -n "$ns" |
+      yes_no '.status.phase == "Bound" and (.spec.storageClassName // "") != ""')"
     has_keys "$feature-db-credentials" "$ns" database-user database-password database-name "$uri_key" && R=pass || R="keys missing"
     record "$feature database Secret has its required keys" "$R"
   done

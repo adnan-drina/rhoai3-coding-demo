@@ -24,10 +24,10 @@ reconciled() {
         and $s.operationState.phase == "Succeeded" and $s.operationState.syncResult.source.path == $src.path' >/dev/null && echo yes || echo no
 }
 dsc_ready() {
-    read_json datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc | jq -e "$COND"' .status.observedGeneration == .metadata.generation
-        and cond("Ready") and cond("KserveReady")
+    read_json datasciencecluster.v3.datasciencecluster.opendatahub.io default-dsc | jq -e "$COND"' .status.observedGeneration == .metadata.generation
+        and cond("KserveReady")
         and .spec.components.kserve.managementState == "Managed"
-        and .spec.components.modelregistry.managementState == "Managed"' >/dev/null && echo yes || echo no
+        and cond("AIHubReady") and .spec.components.aiHub.managementState == "Managed"' >/dev/null && echo yes || echo no
 }
 # The KServe component is current and Ready, and every Deployment it controls is current and ready.
 kserve_ready() {
@@ -42,11 +42,11 @@ kserve_ready() {
         | length > 0 and all(.[]; (.spec.replicas // 1) as $n | .status.observedGeneration == .metadata.generation
             and (.status.readyReplicas // 0) >= $n and (.status.updatedReplicas // 0) >= $n)' >/dev/null && echo yes || echo no
 }
-# Prometheus keeps its reviewed gp3-csi claim size, its StatefulSet is fully rolled out, and every claim is Bound.
+# Prometheus keeps its reviewed claim size on the default class, its StatefulSet is fully rolled out, and every claim is Bound.
 monitoring_persistent() {
     local ns=$1 name=$2 size=$3 replicas i
     read_json prometheus.monitoring.coreos.com "$name" -n "$ns" | jq -e --arg size "$size" \
-        '.spec.storage.volumeClaimTemplate.spec | .storageClassName == "gp3-csi" and .resources.requests.storage == $size' \
+        '.spec.storage.volumeClaimTemplate.spec | .resources.requests.storage == $size' \
         >/dev/null || { echo "storage intent differs"; return; }
     replicas=$(read_json statefulset "prometheus-$name" -n "$ns" | jq -r '(.spec.replicas // 1) as $n | .status as $s
         | if $s.observedGeneration == .metadata.generation and ($s.readyReplicas // 0) == $n
@@ -62,9 +62,9 @@ monitoring_persistent() {
 check "030-private-model-serving Synced and Healthy at ${GIT_REPO_BRANCH:-main}" reconciled yes
 check "DataScienceCluster current, Ready and KServe Ready; KServe and Model Registry Managed" dsc_ready yes
 check "Native KServe component current and ready with current owned serving workloads" kserve_ready yes
-check "Platform monitoring persistent (gp3-csi 40Gi) and rolled out" \
+check "Platform monitoring persistent (40Gi) and rolled out" \
     "monitoring_persistent openshift-monitoring k8s 40Gi" yes
-check "User-workload monitoring persistent (gp3-csi 20Gi) and rolled out" \
+check "User-workload monitoring persistent (20Gi) and rolled out" \
     "monitoring_persistent openshift-user-workload-monitoring user-workload 20Gi" yes
 
 # ── Model discovery ───────────────────────────────────────────────────────────
@@ -120,7 +120,7 @@ registry_list_api() {
 }
 catalog_component() {
     local component uid
-    component=$(read_json modelregistries.components.platform.opendatahub.io default-modelregistry)
+    component=$(read_json aihubs.components.platform.opendatahub.io default-aihub)
     jq -e '.status.phase == "Ready" and (.metadata.generation | type) == "number"
         and .status.observedGeneration == .metadata.generation' <<<"$component" >/dev/null || { echo "component not Ready/current"; return; }
     uid=$(jq -r '.metadata.uid' <<<"$component")

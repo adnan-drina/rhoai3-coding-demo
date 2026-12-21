@@ -2,20 +2,20 @@
 name: rhoai-kueue-workload-management
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 4.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
   Use when changing or debugging Kueue admission in this demo: the Kueue
-  operator and the job-enable-dsc-kueue hook (020-kueue), the ResourceFlavors,
+  operator (020-kueue) and the DSC kueue component it serves, the ResourceFlavors,
   ClusterQueues, LocalQueues and HardwareProfiles of 020-gpu-quotas, a project
   that needs a queue, or a workload that is not admitted.
 ---
 
 # Kueue queues and hardware profiles
 
-Two Stage 020 Applications: `020-kueue` installs the Red Hat build of Kueue and
-switches the OpenShift AI integration on; `020-gpu-quotas` holds the quota and
+Two Stage 020 Applications: `020-kueue` installs the Red Hat build of Kueue,
+which the OpenShift AI integration that Stage 010 declares waits for; `020-gpu-quotas` holds the quota and
 the hardware profiles. Their READMEs explain the design for people:
 `gitops/stages/020-gpu-infrastructure-private-ai/020-kueue/README.md` and
 `gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-quotas/README.md`.
@@ -25,7 +25,7 @@ the hardware profiles. Their READMEs explain the design for people:
 - A change touches `gitops/stages/020-gpu-infrastructure-private-ai/020-kueue/` or `gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-quotas/`.
 - A project needs a LocalQueue, or a model server or workbench names a profile (`opendatahub.io/hardware-profile-name`).
 - A workload stays pending, `SchedulingGated` or is refused for its queue.
-- The Stage 020 sync waits on `job-enable-dsc-kueue`.
+- The DSC `kueue` component or the `Kueue` CR is not ready.
 
 ## Repo decisions
 
@@ -34,8 +34,8 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 | Decision | Where in Git | Official section |
 |---|---|---|
 | Red Hat build of Kueue Operator from OLM with Automatic approval, in `openshift-kueue-operator` (cluster-monitoring label, all-namespaces OperatorGroup). The channel is in the Subscription; the qualified channel and minimum are `OPERATOR_POLICY["kueue-operator"]` | `020-kueue/subscription.yaml`, `020-kueue/namespace.yaml`, `020-kueue/operatorgroup.yaml`, `scripts/lib.sh` | [Red Hat build of Kueue][ocp-kueue] |
-| cert-manager is a prerequisite that Git does not declare: `deploy.sh` stops unless its CSV is `Succeeded` | `stages/020-gpu-infrastructure-private-ai/deploy.sh` | [Configure workload management][kueue-config] |
-| DSC `kueue` is `Unmanaged` with `autoCreateQueues: false`, written by the Sync hook Job `job-enable-dsc-kueue`. Stage 010 owns `default-dsc` (Git value `Removed`) and delegates `/spec/components/kueue` | `020-kueue/dsc-enablement/job.yaml`, `gitops/applications/010-rhoai-platform.yaml` (`ignoreDifferences`) | [Kueue workload management][kueue] |
+| cert-manager is a prerequisite that Git does not declare: `deploy.sh` stops unless its CSV is `Succeeded` and the `certificates.cert-manager.io` CRD is `Established` | `stages/020-gpu-infrastructure-private-ai/deploy.sh` | [Configure workload management][kueue-config] |
+| DSC `kueue` is `Unmanaged` with `autoCreateQueues: false`, declared by Stage 010 in `default-dsc`; Stage 020 changes no DSC field, and its `deploy.sh` stops unless the live DSC says `Unmanaged` | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml`, `stages/020-gpu-infrastructure-private-ai/deploy.sh` | [Kueue workload management][kueue] |
 | Not in Git: the `Kueue` CR and the `default-profile` HardwareProfile. OpenShift AI creates both | `020-kueue/README.md`, `020-gpu-quotas/README.md` ("Objects not in Git") | [Kueue workload management][kueue] |
 | All queues are Git objects: one ResourceFlavor and one ClusterQueue per GPU type, plus a CPU flavor and queue. One ClusterQueue per GPU type because a profile names one LocalQueue and Kueue takes the first flavor that fits inside a ClusterQueue. Quota is `nominalQuota` in each file | `020-gpu-quotas/queues/cq-*.yaml` | [Manage queues outside the Operator][kueue-outside] |
 | A GPU flavor selects its pool by the MachineSet label `cluster-api/accelerator` and tolerates the `nvidia-gpu-only` taint. No cohorts and no preemption settings: workbenches need a non-preemptive queue | `020-gpu-quotas/queues/gpu-*.yaml` | [Kueue workload management][kueue] |
@@ -59,7 +59,7 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
    ./stages/020-gpu-infrastructure-private-ai/validate.sh
    ```
 
-   The validation checks the DSC delegation, one `Kueue` CR `Available` with `CertManagerAvailable`, that each GPU flavor selects only its pool, the ClusterQueues and the `demo-sandbox` LocalQueues `Active`, and that each profile names `lq-<profile>`. The LocalQueues of the consuming projects are checked by the `validate.sh` of Stages 040 and 050.
+   The validation checks DSC `kueue` `Unmanaged` with `autoCreateQueues=false` (and the DSC current with `KueueReady`), one `Kueue` CR `Available` with `CertManagerAvailable`, that each GPU flavor selects only its pool, the ClusterQueues and the `demo-sandbox` LocalQueues `Active`, and that each profile names `lq-<profile>`. The LocalQueues of the consuming projects are checked by the `validate.sh` of Stages 040 and 050.
 5. By hand, after the cluster guard in root `AGENTS.md`:
 
    ```bash
@@ -75,7 +75,7 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 
 ## Pitfalls
 
-- Automatic approval renames the CSV, so anything that waits for a fixed CSV name hangs. The hook follows the Subscription's `status.installedCSV` (`docs/TROUBLESHOOTING.md#stage-020-sync-hangs-on-job-enable-dsc-kueue-after-an-operator-update`).
+- Automatic approval renames the CSV, so anything that waits for a fixed CSV name hangs. Follow the Subscription's `status.installedCSV`.
 - Do not set DSC `kueue` to `Managed`: the embedded Kueue is deprecated and conflicts with the operator ([Kueue workload management][kueue], [Support removals][relnotes-removed], [Migrate to the Red Hat build of Kueue Operator][kueue-migrate]).
 - With `autoCreateQueues: false` nothing creates a queue for a new project. Selecting a global profile in a project without its LocalQueue fails admission ([local queue does not exist][kueue-lq-missing], `docs/TROUBLESHOOTING.md#kueue-or-gpuaas-queue-resources-are-missing`).
 - In 3.5 the webhook enforces the queue label on `InferenceService`, `Notebook`, `PyTorchJob`, `RayCluster` and `RayJob`, not on `LLMInferenceService` ([Kueue workload management][kueue]). The repo labels its `LLMInferenceService` objects anyway, with the queue their hardware profile names, so every model manifest follows the same queue model. Admission for that kind is not a documented integration: check the `Workload` objects live and treat a missing one as a warning (`docs/TROUBLESHOOTING.md#private-models-do-not-produce-kueue-workloads`).
@@ -99,7 +99,7 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 
 ## Related skills
 
-`rhoai-nvidia-gpu-accelerators` (GPU Operator, node labels), `ocp-machine-management` (GPU pools), `rhoai-dsci-dsc-configuration` (the DSC and its delegated fields), `rhoai-project-workflows` (projects and their queues), `rhoai-model-deployment` (model servers that name a profile).
+`rhoai-nvidia-gpu-accelerators` (GPU Operator, node labels), `ocp-machine-management` (GPU pools), `rhoai-dsci-dsc-configuration` (the DSC and its components), `rhoai-project-workflows` (projects and their queues), `rhoai-model-deployment` (model servers that name a profile).
 
 [ocp-kueue]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/optimize-kueue_overview
 [kueue]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#overview-of-managing-workloads-with-kueue_kueue

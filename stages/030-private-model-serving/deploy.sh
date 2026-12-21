@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Stage 030: native KServe, the model registry and catalogs, and persistent monitoring, tracking
 # REF (default GIT_REPO_BRANCH, then main). Read-only prerequisites first: Stage 010 reconciled and
-# delegating what Stage 030 owns, existing objects already ours, a retained registry database intact, the agent
+# declaring what Stage 030 uses, existing objects already ours, a retained registry database intact, the agent
 # catalog source ours or the installer's empty one, and serving prerequisites. Never re-points Stage 010 or seeds models.
 # Usage: stages/030-private-model-serving/deploy.sh [--revision REF]
 set -euo pipefail
@@ -66,15 +66,12 @@ fail() { echo "ERROR: $*" >&2; exit 1; }
 read_optional() { oc --request-timeout=10s get "$@" --ignore-not-found -o json; }
 REG_NS=rhoai-model-registries
 "$STAGE_APPS" status 010 >/dev/null || fail "Stage 010 must be reconciled first"
-delegated_dsc=$("$STAGE_APPS" delegated 010 DataScienceCluster default-dsc --group datasciencecluster.opendatahub.io)
-for field in kserve modelregistry; do
-  grep -qx "/spec/components/$field" <<<"$delegated_dsc" || fail "Foundation has not delegated /spec/components/$field"
-done
-delegated_dashboard=$("$STAGE_APPS" delegated 010 OdhDashboardConfig odh-dashboard-config redhat-ods-applications \
-  --group opendatahub.io)
-for field in agentsCatalog disableModelCatalog disableModelRegistry toolCalling mcpCatalog mcpRegistry; do
-  grep -qx "/spec/dashboardConfig/$field" <<<"$delegated_dashboard" || fail "Foundation has not delegated dashboardConfig.$field"
-done
+read_optional "datasciencecluster.v3.datasciencecluster.opendatahub.io" default-dsc | jq -e --arg ns "$REG_NS" '.spec.components
+  | .kserve.managementState == "Managed" and .aiHub.managementState == "Managed" and .aiHub.instancesNamespace == $ns' >/dev/null ||
+  fail "The Stage 010 DataScienceCluster must declare KServe and AI Hub Managed (registries in $REG_NS)"
+read_optional odhdashboardconfig odh-dashboard-config -n redhat-ods-applications | jq -e '.spec.dashboardConfig
+  | .agentsCatalog == true and .disableModelCatalog == false and .disableModelRegistry == false and .toolCalling == true
+    and .mcpCatalog == true and .mcpRegistry == true' >/dev/null || fail "The Stage 010 dashboard configuration must enable the catalogs and registry"
 # Existing Application identity and rendered objects (an existing registry namespace must also be tracked).
 "$STAGE_APPS" preflight 030 --repo-url "$GIT_REPO_URL"
 registry_ns=$(read_optional namespace "$REG_NS")
@@ -109,10 +106,9 @@ for config in openshift-monitoring/cluster-monitoring-config openshift-user-work
     | startswith("010-observability-operators:")' <<<"$cm" >/dev/null ||
     fail "Platform monitoring configuration must be owned by 010-observability-operators"
 done
-oc --request-timeout=10s get storageclass gp3-csi -o jsonpath='{.provisioner}' | grep -qx ebs.csi.aws.com ||
-  fail "Reviewed native monitoring storage class unavailable"
+require_default_storage_class >/dev/null
 oc --request-timeout=10s get namespace redhat-ods-applications openshift-gitops >/dev/null
-echo "PASS Read-only foundation ownership/delegation and native storage prerequisites"
+echo "PASS Read-only foundation declarations and native storage prerequisites"
 agent_catalog_preflight
 if [[ -n "$(oc --request-timeout=10s get application 030-private-model-serving -n openshift-gitops --ignore-not-found -o jsonpath='{.metadata.uid}')" ]]; then
   # An existing discovery update must not start deliberately parked GPU capacity.

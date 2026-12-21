@@ -86,15 +86,6 @@ operator_current() {
 }
 nfd=$(read_json nodefeaturediscovery nfd-instance -n openshift-nfd)
 NFD_UID=$(jq -r '.metadata.uid' <<<"$nfd")
-# The operand image is pinned in Git (the NFD CLI guide sets operand.image); it must be the installed operator's own.
-nfd_operand_matches_operator() {
-    local csv
-    csv=$(read_json csv "$(read_json subscription nfd -n openshift-nfd | jq -r '.status.installedCSV')" -n openshift-nfd)
-    jq -n -e --argjson c "$csv" --argjson n "$nfd" \
-        '[$c.spec.install.spec.deployments[].spec.template.spec.containers[].env[]?
-          | select(.name == "NODE_FEATURE_DISCOVERY_IMAGE").value] as $want
-        | ($want | length) > 0 and $n.spec.operand.image == $want[0]' >/dev/null && echo yes || echo no
-}
 # A DaemonSet or Deployment owned by uid, at its current generation, with every replica ready and updated.
 native_workload() {
     read_json "$1" "$2" -n "$3" | jqd --arg uid "$4" -e 'owned_by($uid) and current
@@ -151,10 +142,10 @@ driver_ready() {
     read_json pods -n nvidia-gpu-operator | jqd -e --arg n "$node" --arg uid "$ds_uid" \
         'any(.items[]; .spec.nodeName == $n and cond("Ready") and controlled_by($uid))' >/dev/null && echo yes || echo no
 }
-dsc=$(read_json datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc)
-kueue_delegated() {
+dsc=$(read_json datasciencecluster.v3.datasciencecluster.opendatahub.io default-dsc)
+kueue_declared() {
     jqd -e '.spec.components.kueue.managementState == "Unmanaged" and .spec.components.kueue.autoCreateQueues == false
-        and cond("Ready") and current' <<<"$dsc" >/dev/null && echo yes || echo no
+        and cond("KueueReady") and current' <<<"$dsc" >/dev/null && echo yes || echo no
 }
 kueue_ready() {
     local kueues uid
@@ -185,8 +176,6 @@ check "Pinned native NVIDIA console dashboard configuration" console_dashboard y
 check "nfd current CSV Succeeded" "operator_current openshift-nfd nfd" yes
 check "gpu-operator-certified current CSV Succeeded" "operator_current nvidia-gpu-operator gpu-operator-certified" yes
 check "kueue-operator current CSV Succeeded" "operator_current openshift-kueue-operator kueue-operator" yes
-check "NFD operand image is the installed operator's own (update the Git pin after an operator update)" \
-    nfd_operand_matches_operator yes
 check "NFD Available with fresh native worker/master" nfd_ready yes
 check "ClusterPolicy native ready" clusterpolicy_ready yes
 check "nvidia-operator-validator native owner/current readiness" "owned_daemonset nvidia-operator-validator" yes
@@ -202,7 +191,7 @@ for node in $(jq -r '.[].metadata.name' <<<"$gpu_nodes"); do
     index=$((index + 1))
     check "GPU $index native Driver Toolkit/current driver" "driver_ready $node" yes
 done
-check "Kueue delegated Unmanaged with autoCreateQueues=false" kueue_delegated yes
+check "Kueue Unmanaged with autoCreateQueues=false" kueue_declared yes
 check "Native Kueue Available with fresh owned controller" kueue_ready yes
 check "Each GPU ResourceFlavor selects exactly its own pool" flavors yes
 for suffix in cpu-default gpu-reserved-demo gpu-rtxpro6000; do

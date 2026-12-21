@@ -8,7 +8,7 @@ This Application runs the private source-control service of the developer platfo
 | Deployed by | `stages/070-advanced-app-platform/deploy.sh` → `stage-apps.sh deploy 070` (deploy-order 7) |
 | Validated by | `stages/070-advanced-app-platform/validate.sh` (GitLab release, readiness, bucket, Route, integration-Secret and security-boundary checks); `validate.sh --static` (renders, disjoint components, scripts parse; the former offline tests `tests/*.test.py` are in git history at `82092e01`) |
 | Sync | Automated, `prune: true`, `selfHeal: true`; `CreateNamespace`, `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences`, `ClientSideApplyMigration=false`; compare-option `ServerSideDiff=true`; `ignoreDifferences` on `/spec/volumeName` of PVCs `gitlab-postgresql-data` and `gitlab-valkey-data`, and on ConsoleLink `gitlab` `href`/`imageURL` |
-| Depends on | `070-namespaces` (`gitlab-system`, `app-platform-build`, `rhdh` and the other target namespaces); `070-identity` (Secret `stage070-scm-provisioner` in `gitlab-system`, platform realm and persona links); `070-devspaces` (CheCluster `devspaces`, standing DevWorkspaces `coolstore-inventory-service`); `070-mta` (Route `mta`); existing Keycloak, NooBaa (`openshift-storage.noobaa.io`, Route `s3`), `gp3-csi` and OpenShift GitOps |
+| Depends on | `070-namespaces` (`gitlab-system`, `app-platform-build`, `rhdh` and the other target namespaces); `070-identity` (Secret `stage070-scm-provisioner` in `gitlab-system`, platform realm and persona links); `070-devspaces` (CheCluster `devspaces`, standing DevWorkspaces `coolstore-inventory-service`); `070-mta` (Route `mta`); existing Keycloak, NooBaa (`openshift-storage.noobaa.io`, Route `s3`), the cluster default StorageClass and OpenShift GitOps |
 | Used by | `070-rhdh` (catalog and TechDocs from the platform mirror, `rhdh-gitlab`, `gitlab-publisher`, `gitlab-catalog-reader`, `gitlab-platform-config`, `rhdh-local-user` (operator-managed)); `070-pipelines` enrollment (`gitlab-enroller`, `gitlab-platform-config`, `gitlab-import-seeds`); Dev Spaces (GitLab OAuth); Argo CD (`gitlab-platform-reader` repository Secret, `stage070-project-release`); Stages 110–130 |
 
 ## Why
@@ -32,7 +32,7 @@ The integration hub lives in this Application because it is the only step that c
 | Service | `gitlab-webservice-default`, `gitlab-gitaly`, `gitlab-gitlab-exporter` | In-cluster endpoints (wave 3) |
 | Job (Sync hook) | `gitlab-gitlab-upgrade-check` | Wave 4. Runs `bootstrap.py check-upgrade`: refuses downgrades, foreign incomplete installs and databases without a release receipt; runs the chart's `runcheck` on upgrades |
 | Job (Sync hook) | `gitlab-shared-secrets` | Wave 5. Generates the Rails, Gitaly, Workhorse and shell secrets |
-| StatefulSet, PDB | `gitlab-gitaly` | Git repository storage, 20 Gi `gp3-csi`, `Prune=false` (wave 8) |
+| StatefulSet, PDB | `gitlab-gitaly` | Git repository storage, 20 Gi on the default StorageClass, `Prune=false` (wave 8) |
 | Job (Sync hook) | `gitlab-migrations` | Wave 9. Database migrations |
 | Deployment, HPA, PDB | `gitlab-webservice-default`, `gitlab-sidekiq-all-in-1-v2` | Web/API and background jobs; HPA min = max = 1 (wave 10) |
 | Deployment | `gitlab-toolbox`, `gitlab-gitlab-exporter` | Rails console/backup tooling and metrics exporter (wave 10) |
@@ -45,7 +45,7 @@ Chart pods use ServiceAccount `gitlab-app-nonroot` and UID 1000. Every image is 
 | Kind | Name | Namespace | Purpose |
 |---|---|---|---|
 | ObjectBucketClaim (×6) | `gitlab-lfs`, `-artifacts`, `-uploads`, `-packages`, `-backups`, `-backup-tmp` | `gitlab-system` | One NooBaa bucket each (`noobaa-default-bucket-class`), wave 5, `Prune=false` |
-| PersistentVolumeClaim | `gitlab-postgresql-data`, `gitlab-valkey-data` | `gitlab-system` | 10 Gi `gp3-csi` each, wave 6, `Prune=false` |
+| PersistentVolumeClaim | `gitlab-postgresql-data`, `gitlab-valkey-data` | `gitlab-system` | 10 Gi each on the default StorageClass, wave 6, `Prune=false` |
 | Deployment, Service | `gitlab-postgresql` | `gitlab-system` | PostgreSQL (upstream image by digest), `Recreate`, credentials from Secret `gitlab-database` (wave 7) |
 | Deployment, Service | `gitlab-valkey` | `gitlab-system` | Valkey with append-only persistence and a password from Secret `gitlab-cache` (wave 7) |
 | Route | `gitlab` | `gitlab-system` | Edge TLS, HTTP redirect, 600 s router timeout, to `http-workhorse` (wave 3) |

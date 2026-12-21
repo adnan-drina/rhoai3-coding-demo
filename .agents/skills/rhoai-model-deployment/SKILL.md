@@ -2,13 +2,13 @@
 name: rhoai-model-deployment
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 4.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
   Use when enabling KServe or changing, starting, stopping or debugging a
-  KServe InferenceService or ServingRuntime in this repo: the Stage 030
-  enablement hook Job, the evaluated-models candidate and helper models,
+  KServe InferenceService or ServingRuntime in this repo: the kserve component
+  of the Stage 010 DSC, the evaluated-models candidate and helper models,
   model storage URIs, token auth, queue labels, and model metrics and traces.
 ---
 
@@ -21,7 +21,8 @@ and `gitops/stages/050-model-evaluation/050-model-qualification/README.md`.
 
 ## When to use
 
-- A change touches `gitops/stages/030-private-model-serving/030-private-model-serving/dsc-enablement/`,
+- A change touches the `kserve` component in
+  `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml`,
   or KServe is not Ready after a Stage 030 sync.
 - A change touches an `InferenceService` or the `ServingRuntime` in
   `gitops/stages/050-model-evaluation/050-model-qualification/`, or adds a
@@ -35,7 +36,7 @@ and `gitops/stages/050-model-evaluation/050-model-qualification/README.md`.
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| KServe is turned on by a Stage 030 Sync-hook Job that patches only `spec.components.kserve.managementState`; the KServe sub-fields stay at operator defaults or belong to Stage 040 | `gitops/stages/030-private-model-serving/030-private-model-serving/dsc-enablement/enable-job.yaml`; component README ("Delegated fields") | [Enable the platform][enable]; see `rhoai-dsci-dsc-configuration` |
+| KServe is `Managed` in the DSC that Stage 010 declares, with `nim` and `modelExpress` `Removed`; the Stage 030 `deploy.sh` stops unless the live DSC says so | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml`; `030-private-model-serving` README ("Platform settings") | [Enable the platform][enable]; see `rhoai-dsci-dsc-configuration` |
 | Model deployments in Git are manifests, not wizard output: `LLMInferenceService` behind MaaS in Stage 040, `InferenceService` (`serving.kserve.io/v1beta1`) for the evaluation candidate and its two helper models in Stage 050 | `gitops/stages/040-governed-models-as-a-service/040-local-models/`, `gitops/stages/050-model-evaluation/050-model-qualification/` | [Deploy on the platform][deploy] |
 | Dashboard deployments exist only in the model lifecycle demo and are not in Git: a registry deployment into Evaluated Models with the legacy method, then an llm-d deployment into `promoted-models` | `docs/OPERATIONS.md` ("Model lifecycle demo: catalog to self-service"); `gitops/stages/040-governed-models-as-a-service/040-local-models/promoted-models.yaml` | [Deploy on the platform][deploy] |
 | One `ServingRuntime` `vllm-cuda-runtime` in `evaluated-models` serves every Stage 050 `InferenceService`; it is instantiated from the platform template `vllm-cuda-runtime-template` with the image pinned by digest. No custom and no tested-and-verified runtime | `gitops/stages/050-model-evaluation/050-model-qualification/serving-runtime.yaml` | [Supported runtimes][supported], [Custom runtime][custom] |
@@ -47,7 +48,7 @@ and `gitops/stages/050-model-evaluation/050-model-qualification/README.md`.
 | GPU placement is the hardware-profile annotations plus the `kueue.x-k8s.io/queue-name` label; the project queues are in `local-queues.yaml` | model manifests, `local-queues.yaml` | [Hardware profile matching][hw-match], [Inference service for Kueue][kueue]; see `rhoai-kueue-workload-management` |
 | Models dashboard metrics: the ServiceMonitor `evaluated-models-vllm-dashboard` renames `vllm:*` to `kserve_vllm:*`, because the platform adds that prefix only for llm-d pods (observed on 3.5; recheck after an upgrade) | `model-metrics-servicemonitor.yaml` | [Models dashboard metrics][obsmodels] |
 | Model servers send traces to the platform collector with `--otlp-traces-endpoint`; `--collect-detailed-traces` is left out because it skews the measured latency and throughput | the three Stage 050 model manifests | [View traces][obstraces] |
-| Stage 010 ships `vLLMDeploymentOnMaaS: false`; the Stage 040 enablement Job turns it and `llmdTemplates` on | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml`, `gitops/stages/040-governed-models-as-a-service/040-maas-platform/jobs/enable-maas-job.yaml` | [Limited-support runtime visibility][limited] |
+| Stage 010 declares `vLLMDeploymentOnMaaS` and `llmdTemplates` `true` for Stage 040 | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml` | [Limited-support runtime visibility][limited] |
 | Not used: NVIDIA NIM (no NGC credentials in the repo), model cache (`LocalModelCache`), a cluster default deployment strategy, the KServe timeout annotation, multi-node vLLM, metrics-based autoscaling (no KEDA) | not in Git | [Enable NIM][nim-enable], [Model cache][cache], [Default deployment strategy][strategy], [KServe timeout][timeout], [Multiple GPU nodes][multinode], [Autoscaling][autoscale] |
 
 Paths without a directory are in `gitops/stages/050-model-evaluation/050-model-qualification/`.
@@ -58,8 +59,8 @@ Paths without a directory are in `gitops/stages/050-model-evaluation/050-model-q
    `rhoai-distributed-inference-llmd`. A project-local `InferenceService`
    follows the Stage 050 pattern in the table above.
 2. Platform: `./stages/030-private-model-serving/deploy.sh`, then
-   `./stages/030-private-model-serving/validate.sh` (DSC `Ready` and
-   `KserveReady`, `default-kserve` conditions, current owned Deployments).
+   `./stages/030-private-model-serving/validate.sh` (DSC current with
+   `KserveReady` and `AIHubReady`, `default-kserve` conditions, current owned Deployments).
 3. Models: `./stages/050-model-evaluation/deploy.sh`, then
    `./stages/050-model-evaluation/validate.sh`. It accepts `Suspended` only
    when every non-Healthy resource is a stopped `InferenceService`.

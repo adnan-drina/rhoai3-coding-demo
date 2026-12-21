@@ -26,12 +26,10 @@ revision=$("$STAGE_APPS" select 050 --ref "$ref" --repo-url "$GIT_REPO_URL")
 # ── Read-only preflight ───────────────────────────────────────────────────────
 "$STAGE_APPS" preflight 050 --repo-url "$GIT_REPO_URL"
 "$STAGE_APPS" status 010 --repo-url "$GIT_REPO_URL" >/dev/null || fail "Stage 010 must be reconciled first"
-dashboard_fields=$("$STAGE_APPS" delegated 010 OdhDashboardConfig odh-dashboard-config "$APPS" --group opendatahub.io)
-dsc_fields=$("$STAGE_APPS" delegated 010 DataScienceCluster default-dsc --group datasciencecluster.opendatahub.io)
-grep -qx /spec/dashboardConfig/disableLMEval <<<"$dashboard_fields" || fail "Stage 010 has not delegated /spec/dashboardConfig/disableLMEval"
-for field in /spec/components/trustyai /spec/components/aipipelines; do
-  grep -qx "$field" <<<"$dsc_fields" || fail "Stage 010 has not delegated $field"
-done
+read_json odhdashboardconfig odh-dashboard-config -n "$APPS" | jq -e '.spec.dashboardConfig.disableLMEval == false' >/dev/null ||
+  fail "The Stage 010 dashboard configuration must show Evaluations (disableLMEval false)"
+read_json datasciencecluster.v3.datasciencecluster.opendatahub.io default-dsc | jq -e '.spec.components | .trustyai.managementState == "Managed"
+  and .aipipelines.managementState == "Managed"' >/dev/null || fail "The Stage 010 DataScienceCluster must declare TrustyAI and AI pipelines Managed"
 # The shared MLflow is Stage 010's 010-mlflow; evaluation tracks to it.
 read_json applications.argoproj.io 010-mlflow -n openshift-gitops | jq -e '.status.sync.status == "Synced" and .status.health.status == "Healthy"' >/dev/null ||
   fail "Stage 010 MLflow (010-mlflow) must be Synced and Healthy first: stages/010-openshift-ai-platform-foundation/deploy.sh --component 010-mlflow"
@@ -40,7 +38,7 @@ for app in 030-private-model-serving $("$STAGE_APPS" names 040); do
   [[ $(oc --request-timeout=10s get applications.argoproj.io "$app" -n openshift-gitops -o jsonpath='{.status.sync.status}' 2>/dev/null) == Synced ]] ||
     fail "$app must be Synced before Stage 050"
 done
-read_json datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc | jq -e '.spec.components.kserve.managementState == "Managed"
+read_json datasciencecluster.v3.datasciencecluster.opendatahub.io default-dsc | jq -e '.spec.components.kserve.managementState == "Managed"
   and any(.status.conditions[]?; .type == "KserveReady" and .status == "True")' >/dev/null || fail "Stage 030 KServe must be Managed and KserveReady"
 oc --request-timeout=10s get crd inferenceservices.serving.kserve.io >/dev/null || fail "KServe InferenceServices API is absent"
 read_json configmap inferenceservice-config -n "$APPS" | jq -e '(.data.deploy // "{}" | fromjson | .defaultDeploymentMode) == "RawDeployment"' >/dev/null ||

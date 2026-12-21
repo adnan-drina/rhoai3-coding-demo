@@ -16,5 +16,4 @@ resources:
   - objectbucketclaim.yaml
   - service-ca.yaml
   - mlflow.yaml
-  - enablement
   - prompts

@@ -1,4 +1,8 @@
-apiVersion: datasciencecluster.opendatahub.io/v2
+# The whole OpenShift AI platform in one declaration, at the API version RHOAI 3.6 stores (v3). Each component starts in
+# the state the demo uses; a component whose prerequisite a later stage installs (Kueue in 020; Connectivity Link,
+# Service Mesh and Leader Worker Set in 040) reports Ready once that stage has run.
+# Ref: https://github.com/red-hat-data-services/odh-gitops/tree/rhoai-3.6/charts/rhai-on-openshift-chart (Red Hat GitOps reference)
+apiVersion: datasciencecluster.opendatahub.io/v3
 kind: DataScienceCluster
 metadata:
   annotations:
@@ -10,44 +14,58 @@ metadata:
 spec:
   components:
     dashboard:
-      managementState: Managed
+      standard:
+        managementState: Managed
+      maasPortal:
+        managementState: Removed
     workbenches:
       managementState: Managed
       workbenchNamespace: rhods-notebooks
-    # Stage 030 enables registry and both catalog backends.
-    modelregistry:
-      managementState: Removed
-      registriesNamespace: rhoai-model-registries
-
+      workbenchesV2:
+        managementState: Removed
+    # Stage 020: the standalone Red Hat build of Kueue; the demo manages its own queues in Git.
     kueue:
-      # Stage 020 enables the standalone Red Hat build of Kueue integration.
-      managementState: Removed
-
-    # Deferred to later stages, which enable them via DSC patches.
-    aipipelines:
-      managementState: Removed
-    feastoperator:
-      managementState: Removed
+      managementState: Unmanaged
+      autoCreateQueues: false
+    # Stage 030: KServe serving, the model registry and the Model and Agent Catalogs.
     kserve:
-      managementState: Removed
-    llamastackoperator:
-      managementState: Removed
+      managementState: Managed
+      nim:
+        managementState: Removed
+      modelExpress:
+        managementState: Removed
+    aiHub:
+      managementState: Managed
+      instancesNamespace: rhoai-model-registries
+    # Stage 010 (010-mlflow): the shared MLflow tracking server.
+    mlflowoperator:
+      managementState: Managed
+    # Stage 040: Models-as-a-Service on the AI gateway and the Gen AI Studio playground.
+    aigateway:
+      managementState: Managed
+      modelsAsAService:
+        managementState: Managed
+      batchGateway:
+        managementState: Removed
+    ogx:
+      managementState: Managed
+    # Stage 050: evaluation (TrustyAI EvalHub) and AI pipelines.
+    trustyai:
+      managementState: Managed
+    aipipelines:
+      managementState: Managed
+    # Stage 060: the MCP Lifecycle Operator behind the MCP Catalog.
+    mcplifecycleoperator:
+      managementState: Managed
+    # Not used by the demo.
     ray:
       managementState: Removed
-    trainingoperator:
-      managementState: Removed
-    trustyai:
-      managementState: Removed
-    mlflowoperator:
-      managementState: Removed
-    # New 3.5 components remain outside foundation scope.
-    ogx:
-      managementState: Removed
-    aigateway:
-      managementState: Removed
-    mcplifecycleoperator:
+    trainer:
       managementState: Removed
     sparkoperator:
       managementState: Removed
-    trainer:
+    data:
+      featureStore:
+        managementState: Removed
+    databaseservice:
       managementState: Removed

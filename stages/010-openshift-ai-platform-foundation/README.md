@@ -6,7 +6,7 @@ Enterprise AI has moved past experimentation. Business leaders are asking how to
 
 This stage builds the durable, GitOps-managed demo base that every subsequent demo stage depends on. It proves that a platform team can deliver a private AI platform on OpenShift — with S3-compatible object storage, identity and observability — before a single model is deployed. The infrastructure-first lesson: you cannot bypass the boring work of standardization if you want to reach the exciting work of AI innovation.
 
-Red Hat OpenShift AI 3.5 delivers this as a metal-to-agent platform that runs consistently across bare-metal, private cloud, managed Kubernetes, and edge footprints. Open models such as Llama, Qwen, Granite, and DeepSeek run locally with predictable costs. The same platform integrates governed access to proprietary endpoints when required. Object storage is the connective tissue — model artifacts, pipeline data, and evaluation evidence all flow through S3-compatible storage provided natively by OpenShift Data Foundation.
+Red Hat OpenShift AI 3.6 delivers this as a metal-to-agent platform that runs consistently across bare-metal, private cloud, managed Kubernetes, and edge footprints. Open models such as Llama, Qwen, Granite, and DeepSeek run locally with predictable costs. The same platform integrates governed access to proprietary endpoints when required. Object storage is the connective tissue — model artifacts, pipeline data, and evaluation evidence all flow through S3-compatible storage provided natively by OpenShift Data Foundation.
 
 The AI Coding Sandbox provides two S3 connections: **Models** stores model artifacts, and **Workbench** supports shared object exchange between workbenches. Workbench object storage complements the persistent workspace filesystem; workspace PVCs continue to hold files that need POSIX filesystem access.
 
@@ -16,7 +16,7 @@ The OpenShift console integrates Perses dashboards through the native monitoring
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  OpenShift Container Platform 4.22 (AWS)                        │
+│  OpenShift Container Platform 5.0 (AWS)                         │
 │                                                                 │
 │  ┌───────────────────────────────────────────────────────────┐  │
 │  │  OpenShift GitOps (openshift-gitops)                      │  │
@@ -26,7 +26,7 @@ The OpenShift console integrates Perses dashboards through the native monitoring
 │         ┌────────────┴────────────┐                            │
 │         ▼                         ▼                            │
 │  ┌─────────────────┐   ┌──────────────────────────────────┐   │
-│  │  ODF MCG        │   │  Red Hat OpenShift AI 3.5        │   │
+│  │  ODF MCG        │   │  Red Hat OpenShift AI 3.6        │   │
 │  │  (openshift-    │   │  (redhat-ods-operator)           │   │
 │  │   storage)      │   │                                  │   │
 │  │  NooBaa/S3 ─────┼──▶│  DSCI · DSC (v2)                 │   │
@@ -80,9 +80,9 @@ Demo groups (`rhods-admins`, `rhoai-developers`) establishing the identity base 
 
 A durable demo AI platform foundation that all subsequent stages build on.
 
-- **OpenShift GitOps** — Argo CD (channel `gitops-1.21`) with AppProject `rhoai-demo` and annotation-based resource tracking, reconciling all platform resources from Git; `gitops-plugin` console plugin enabled for Argo CD visibility in the OpenShift web console. The full console plugin list (`consoles.operator.openshift.io/cluster` `spec.plugins`) is declared in `gitops/stages/010-openshift-ai-platform-foundation/010-console-observability/console-plugins.yaml` and kept by Argo CD self-heal; add plugins there
-- **OpenShift Data Foundation MCG** — standalone Multicloud Object Gateway (NooBaa) providing S3-compatible object storage via `ObjectBucketClaim`; StorageCluster uses `dbStorageClassName: gp3-csi`
-- **Red Hat OpenShift AI 3.5** — operator on `stable-3.5`; Dashboard and Workbenches; model serving and MaaS are added by later stages
+- **OpenShift GitOps** — Argo CD (channel `gitops-1.23`) with AppProject `rhoai-demo` and annotation-based resource tracking, reconciling all platform resources from Git; `gitops-plugin` console plugin enabled for Argo CD visibility in the OpenShift web console. The full console plugin list (`consoles.operator.openshift.io/cluster` `spec.plugins`) is declared in `gitops/stages/010-openshift-ai-platform-foundation/010-console-observability/console-plugins.yaml` and kept by Argo CD self-heal; add plugins there
+- **OpenShift Data Foundation MCG** — standalone Multicloud Object Gateway (NooBaa) providing S3-compatible object storage via `ObjectBucketClaim`; its database volume uses the cluster default StorageClass
+- **Red Hat OpenShift AI 3.6** — operator on `stable-3.6`; Dashboard and Workbenches; model serving and MaaS are added by later stages
 - **Observability stack** — Cluster Observability Operator, Red Hat build of OpenTelemetry and Tempo through native RHOAI monitoring; metrics dashboards and PV-backed tracing
 - **Dashboard capabilities** — native metrics dashboards; AutoRAG and AutoML are disabled
 - **Platform access** — existing provider identities mapped to explicit `rhods-admins` and `rhoai-developers` groups; administrators and developers receive separate project permissions
@@ -93,8 +93,8 @@ A durable demo AI platform foundation that all subsequent stages build on.
 ## What To Notice And Why It Matters
 
 - **GitOps from day one** — every resource is in Git and reconciled by Argo CD, so the platform is reproducible and auditable
-- **DSC component isolation** — removed components are explicitly listed; later stages enable their own deltas through hook Jobs, allowing one-stage-at-a-time validation
-- **The `010-rhoai-platform` Application ignores DSC component fields** that later stage patches modify, preventing reconciliation conflicts
+- **The whole platform in one declaration** — the DataScienceCluster and the dashboard configuration list every component and flag the demo uses, in their final state; no later stage patches them, and each later stage checks that what it needs is declared
+- **Ready follows the prerequisites** — a component whose operator a later stage installs (Kueue in 020; Connectivity Link, Service Mesh and Leader Worker Set in 040) reports Ready once that stage has run, so this stage checks its own components (Dashboard, Workbenches, MLflow) and Stage 040 checks the whole DataScienceCluster
 - **MCG-only ODF** — no Ceph OSDs; full block/file storage is deferred until a stage explicitly needs it
 - **Observability-first** — the observability operators and RHOAI are applied together; Argo CD retries the observability settings until the operators are installed, so the dashboard menu is backed by real services
 - **Identity separation** — `rhods-admins` is the operator-owned admin group referenced in the RHOAI auth CR; `rhoai-developers` is a project-level contributor group; both are distinct roles with distinct access
@@ -117,10 +117,10 @@ OpenShift GitOps provides declarative reconciliation through Argo CD. OpenShift 
 
 | Product | Version/Channel |
 |---------|-----------------|
-| Red Hat OpenShift Container Platform | 4.22 |
-| Red Hat OpenShift AI Self-Managed | stable-3.5 |
-| Red Hat OpenShift Data Foundation | 4.22 (MCG-only) |
-| Red Hat OpenShift GitOps | gitops-1.21 |
+| Red Hat OpenShift Container Platform | 5.0 |
+| Red Hat OpenShift AI Self-Managed | stable-3.6 |
+| Red Hat OpenShift Data Foundation | stable-5.0 (MCG-only) |
+| Red Hat OpenShift GitOps | gitops-1.23 |
 | Cluster Observability Operator | stable (reviewed CSV v1.5.3) |
 | Red Hat build of OpenTelemetry | stable |
 | Red Hat OpenShift distributed tracing platform (Tempo) | stable |

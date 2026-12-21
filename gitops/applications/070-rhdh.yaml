@@ -47,10 +47,6 @@ spec:
     kind: OperatorGroup
     jsonPointers:
     - "/metadata/annotations/olm.providedAPIs"
-  - group: operators.coreos.com
-    kind: Subscription
-    jsonPointers:
-    - "/spec/startingCSV"
   - group: ''
     kind: Secret
     name: rhdh-secrets

@@ -2,7 +2,7 @@
 name: rhoai-self-managed-installation
 metadata:
   author: rhoai3-coding-demo
-  version: 4.0.0
+  version: 4.0.1
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
@@ -100,9 +100,7 @@ oc get csv,installplan -n redhat-ods-operator
 - Symptoms this repo met, in `docs/TROUBLESHOOTING.md`:
   `#operator-csv-not-succeeded`,
   `#operator-subscription-claims-a-csv-that-no-longer-exists`,
-  `#argo-cd-reports-synced-but-new-manifests-are-missing`,
-  `#stage-020-sync-hangs-on-job-enable-dsc-kueue-after-an-operator-update`
-  (a hook waited on a fixed CSV name) and
+  `#argo-cd-reports-synced-but-new-manifests-are-missing` and
   `#a-fresh-cluster-is-available-but-the-baseline-has-exceptions`.
 - `Auth` is a Git object (`010-rhoai-platform/auth.yaml`). An `Auth` left over
   from a previous install blocks a reinstall ([Reinstalling fails][reinstall]).

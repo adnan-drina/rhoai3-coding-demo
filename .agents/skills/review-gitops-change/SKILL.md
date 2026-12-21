@@ -2,7 +2,7 @@
 name: review-gitops-change
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 3.0.1
   skill-group: "GitOps & Manifests"
 description: >
   Use when reviewing a change under gitops/, an Argo CD Application or a
@@ -23,7 +23,7 @@ A read-only review of manifests, Argo CD Applications and Kustomize structure. T
 ## 1. Gates first
 
 ```bash
-scripts/validate-stage-flow.sh                      # offline: layout, Application names, labels and placement, component READMEs, disjoint renders, delegations, repeated YAML keys, sync options, shell syntax
+scripts/validate-stage-flow.sh                      # offline: layout, Application names, labels and placement, component READMEs, disjoint renders, no hook Job patching the shared DSC or dashboard configuration, repeated YAML keys, sync options, shell syntax
 scripts/stage-apps.sh check-static NNN              # offline, one stage only: components disjoint, their union equals the stage kustomization
 python3 .agents/tools/check-doc-links.py --report   # documentation link versions in READMEs and skills
 oc kustomize gitops/stages/NNN-slug/NNN-<component> | oc apply --dry-run=server -f -   # live: the API server accepts each object; nothing is written

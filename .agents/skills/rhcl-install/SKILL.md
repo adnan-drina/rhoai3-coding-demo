@@ -6,8 +6,8 @@ metadata:
   product: rhcl
   skill-group: "Connectivity Link"
 description: >
-  Use when installing or updating Connectivity Link for MaaS: the rhcl,
-  authorino, limitador, dns and servicemeshoperator3 Subscriptions in
+  Use when installing or updating Connectivity Link for MaaS: the
+  rhcl-operator and servicemeshoperator3 Subscriptions in
   040-maas-operators, their OPERATOR_POLICY entries, a z-stream or minor
   update, or the Kuadrant CR and its observability switch.
 ---
@@ -26,8 +26,8 @@ Connectivity Link (Kuadrant) is the policy layer under Models-as-a-Service. Its 
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| Five Subscriptions in `openshift-operators` (the global OperatorGroup), with Automatic approval and no `startingCSV`. Each file holds its channel | `040-maas-operators/rhcl/*-subscription.yaml` | [Install from the CLI][install-cli] |
-| The Authorino, Limitador and DNS operators are declared, not left to dependency resolution: their channels are reviewed and drift shows in Argo CD | same files | [Install from the CLI][install-cli] (its verification lists them) |
+| Two Subscriptions in `openshift-operators` (the global OperatorGroup), `rhcl-operator` on `stable-1.5` and `servicemeshoperator3` on `stable-3.4`, with Automatic approval and no `startingCSV`. Each file holds its channel | `040-maas-operators/rhcl/*-subscription.yaml` | [Install from the CLI][install-cli] |
+| The Authorino, Limitador and DNS operators have no Subscriptions of their own: Connectivity Link 1.5 is one operator that deploys them | same files | [Install from the CLI][install-cli] (its verification lists them) |
 | The qualified channel and minimum of each operator is one entry in `OPERATOR_POLICY`. `check_operator_policy` refuses another channel, an older release and another minor | `scripts/lib.sh` | [Release notes][relnotes] |
 | `rhcl-operator` follows a per-minor channel. A z-stream arrives without a Git change; a new minor is a channel change in Git | `040-maas-operators/rhcl/rhcl-operator-subscription.yaml` (`spec.channel`) | [Update procedure][update-proc] |
 | The Subscription `config` raises the Kuadrant operator's resources and sets `AUTH_SERVICE_TIMEOUT`. The comment in the manifest gives the reason | same file (`spec.config`) | not in the install guide; a Gap row in the `040-maas-operators` README |
@@ -45,13 +45,13 @@ Install or change:
 
    ```bash
    ./stages/040-governed-models-as-a-service/deploy.sh      # checks the operator policy before its first write, then waits for the CSVs
-   ./stages/040-governed-models-as-a-service/validate.sh    # the six operators match Git and their CSVs succeeded
+   ./stages/040-governed-models-as-a-service/validate.sh    # the operators match Git and their CSVs succeeded
    ```
 
 3. Read back, read-only. The monitors are checked with the command in [Enable observability monitoring][obs]:
 
    ```bash
-   oc get subscription rhcl-operator authorino-operator limitador-operator dns-operator servicemeshoperator3 \
+   oc get subscription rhcl-operator servicemeshoperator3 \
      -n openshift-operators -o custom-columns=NAME:.metadata.name,CHANNEL:.spec.channel,CSV:.status.installedCSV
    oc get kuadrant kuadrant -n kuadrant-system -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}{"\n"}'
    ```
@@ -65,17 +65,16 @@ After a z-stream arrived:
 New minor:
 
 1. Run `python3 .agents/tools/check-doc-links.py --upgrade rhcl --to <x.y>` for the worklist: the pin, the map version, the links and the version-specific statements. Compare [Supported configurations][configs] with the cluster's OpenShift, Service Mesh and cert-manager versions.
-2. In one commit: the channel in `rhcl-operator-subscription.yaml`, the `OPERATOR_POLICY` entries of the four Kuadrant operators, `docs_version` in `.agents/references/red-hat-doc-map.yaml`, and the links.
+2. In one commit: the channel in `rhcl-operator-subscription.yaml`, its `rhcl-operator` entry in `OPERATOR_POLICY`, `docs_version` in `.agents/references/red-hat-doc-map.yaml`, and the links.
 3. Merge to the tracked branch first. Then start the sync with `scripts/stage-apps.sh sync 040`, wait for the CSVs, and run `deploy.sh` and `validate.sh`.
 
 ## Pitfalls
 
-- `openshift-operators` is shared: one InstallPlan there can carry the whole Kuadrant family together with another operator. Never approve a foreign InstallPlan by hand. `check_operator_policy` stops the deploy while another owner's Manual Subscription sits in that namespace.
+- `openshift-operators` is shared: one InstallPlan there can carry Connectivity Link together with another operator. Never approve a foreign InstallPlan by hand. `check_operator_policy` stops the deploy while another owner's Manual Subscription sits in that namespace.
 - Why a minor update merges before the sync, and why a live patch does not help: `gitops/stages/040-governed-models-as-a-service/040-maas-operators/README.md` ("How", "Updating Connectivity Link").
 - Start that sync with `scripts/stage-apps.sh sync`, never with a hand-written `operation.sync`: the script carries each Application's own sync options.
 - Do not remove `config.resources` from the `rhcl-operator` Subscription. With the operator's shipped limits the manager was throttled below its probe timeout and restarted, and new policies are not enforced while it is down: `docs/TROUBLESHOOTING.md#kuadrant-operator-controller-restarts-until-probes-time-out`. The CSV patch in that runbook dates from 1.3.5; the Subscription `config` replaced it.
 - `spec.observability.enable: false` removes the monitors the operator made; the usage views then go empty. Short gaps with the switch on are the operator re-creating the Limitador PodMonitor: `docs/TROUBLESHOOTING.md#usage-dashboard-shows-zeros-or-gaps-limitador-podmonitor-churn`.
-- `docs/TROUBLESHOOTING.md#maas-gateway-times-out-on-every-path-rhcl-14x-drift` is a rollback to 1.3 from an earlier design with Manual approval. Do not apply it.
 - The [update procedure][update-proc] names the unversioned channel `stable`. Do not follow it here: Git uses the per-minor channel, and the `040-maas-operators` README (Alignment table) records where the unversioned channel stops.
 
 ## Official documentation

@@ -2,7 +2,7 @@
 name: rhoai-guardrails-safety
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 4.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
@@ -31,8 +31,8 @@ candidate's in `gitops/stages/050-model-evaluation/050-model-qualification/READM
 | Decision | Where in Git | Official section |
 |---|---|---|
 | NeMo Guardrails only; no FMS `GuardrailsOrchestrator` | not in Git | [Migrate from FMS to NeMo][migrate] |
-| The dashboard flag `guardrails` is set by the `job-enable-dsc-maas` Sync hook on a delegated field, and the Stage 040 validator requires it | `gitops/stages/040-governed-models-as-a-service/040-maas-platform/jobs/enable-maas-job.yaml` | [NeMo Guardrails][nemo] |
-| The TrustyAI component, which serves the `NemoGuardrails` kind, is set `Managed` by the Stage 050 enable hook | `gitops/stages/050-model-evaluation/050-model-qualification/evaluation-enablement/enable-job.yaml` | [Basic deployment][basic] |
+| The dashboard flag `guardrails` is declared `true` by Stage 010, and the Stage 040 `deploy.sh` and validator require it | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml` | [NeMo Guardrails][nemo] |
+| The TrustyAI component, which serves the `NemoGuardrails` kind, is declared `Managed` by Stage 010 | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml` | [Basic deployment][basic] |
 | Playground: Git owns `nemoguardrails` in `demo-sandbox`. The dashboard would create one only when absent, with a placeholder judge that cannot judge. Ours keeps the dashboard's self-check rails and prompts. A hook Job renders the config with the MaaS gateway URL, because NeMo reads `base_url` only from its config; the key is the `playground-sandbox` subscription key | `gitops/stages/040-governed-models-as-a-service/040-genai-studio/nemoguardrails.yaml`, `gitops/stages/040-governed-models-as-a-service/040-genai-studio/playground-guardrails-config.yaml`, `gitops/stages/040-governed-models-as-a-service/040-genai-studio/playground-endpoint-provisioner-job.yaml` | [CR configuration reference][crref], [Guardrails in the playground][pg] |
 | Playground adapter: the playground backend sends an inline `guardrails.config`. The server shipped with 3.5.2 and 3.5.3 refuses it (RHOAIENG-83465), and the backend counts an error as not flagged. Git owns Service `nemoguardrails` and points it at an adapter that swaps in the server-side `config_id` and the judge model | `gitops/stages/040-governed-models-as-a-service/040-genai-studio/playground-guardrails-adapter.yaml` | [Check content without generation][checkonly] |
 | Playground judge: Qwen 3.8 through MaaS. The key covers only the models of its subscription. Mistral Small 4 has its own gateway listener, GPT-6 Luna rejects the rails' `max_tokens` and Claude rejects a temperature below 1, so none of them can judge | `gitops/stages/040-governed-models-as-a-service/040-genai-studio/playground-guardrails-config.yaml`, `gitops/stages/040-governed-models-as-a-service/040-model-access/playground-sandbox-access.yaml` (`modelRefs`) | [Separate self-check model][selfcheck] |

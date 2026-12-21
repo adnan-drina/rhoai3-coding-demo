@@ -27,7 +27,6 @@ spec:
       pvc:
         size: 10Gi
         accessModes: [ReadWriteOnce]
-        storageClass: gp3-csi
         retain: true
   rekor:
     ingress:
@@ -37,7 +36,6 @@ spec:
       pvc:
         size: 5Gi
         accessModes: [ReadWriteOnce]
-        storageClass: gp3-csi
         retain: true
   tuf:
     ingress:
@@ -45,7 +43,6 @@ spec:
     pvc:
       size: 1Gi
       accessModes: [ReadWriteOnce]
-      storageClass: gp3-csi
       retain: true
   tsa:
     ingress:

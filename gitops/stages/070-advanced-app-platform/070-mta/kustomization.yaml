@@ -3,7 +3,6 @@ kind: Kustomization
 resources:
 - mta-operator/operatorgroup.yaml
 - mta-operator/subscription.yaml
-- mta-operator/approve-installplan.yaml
 - controller-sizing
 - mta-instance/tackle.yaml
 - mta-instance/consolelink.yaml

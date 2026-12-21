@@ -2,12 +2,12 @@
 name: mta-install
 metadata:
   author: rhoai3-coding-demo
-  version: 4.0.0
+  version: 5.0.0
   product: mta
   skill-group: "Application Modernization"
 description: >
   Use when changing or debugging the MTA install in component 070-mta: the
-  mta-operator Subscription and its InstallPlan approver, a z-stream update,
+  mta-operator Subscription and its channel, a z-stream or minor update,
   the Tackle CR auth and storage fields, the platform-sso hook, or the
   agentic-controller memory VPA.
 ---
@@ -20,17 +20,16 @@ The component is `gitops/stages/070-advanced-app-platform/070-mta/` (Application
 
 - A change to `mta-operator/`, `mta-instance/`, `jobs/configure-mta-platform-sso.yaml` or `controller-sizing/`.
 - `070-mta` does not sync, the `Tackle` instance is not ready, or the MTA login does not redirect to the platform realm.
-- An MTA z-stream update.
+- An MTA z-stream that installed, or a move to another minor.
 
 ## Repo decisions
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| The operator has its own namespace, Manual approval and a pinned CSV. The Subscription holds the channel and the CSV | `mta-operator/subscription.yaml` (`spec.channel`, `spec.startingCSV`) | [Install the MTA Operator][op]; the guide gives no channel or approval guidance |
-| A Sync-hook Job approves the InstallPlan only when every CSV in it is on the allowlist, then waits for the expected CSV. Nobody approves by hand | `mta-operator/approve-installplan.yaml` (`EXPECTED_CSV`, `ALLOWED_CSVS`) | — |
-| Three files name the same CSV and must agree: the Subscription, the approver, and the `mta-operator` row of the validator | the two files above, `stages/070-advanced-app-platform/validate.sh` | — |
+| The operator has its own namespace and Automatic approval on `stable-v8.3`, with no `startingCSV`. The channel alone holds the version: OLM installs its head and applies its z-streams | `mta-operator/subscription.yaml` (`spec.channel`, `spec.installPlanApproval`) | [Install the MTA Operator][op]; the guide gives no channel or approval guidance |
+| The validator accepts any installed `mta-operator.v8.3.*` CSV that has `Succeeded`; a minor changes the channel and that row together | `stages/070-advanced-app-platform/validate.sh` (row `openshift-mta mta-operator`) | — |
 | Hub authentication is on and the platform identity provider is primary | `mta-instance/tackle.yaml` (`feature_auth_required`, `idp_primary`) | [Create an instance][inst], [Authentication fields][authfields] |
-| All Hub volumes are RWO on the default StorageClass. The repo leaves `rwo_storage_class` unset, and `deploy.sh` stops unless `gp3-csi` is the default class | `mta-instance/tackle.yaml` (`rwx_supported`), `stages/070-advanced-app-platform/deploy.sh` | [Persistent volume requirements][pv], [Custom resource settings][crs] |
+| All Hub volumes are RWO on the default StorageClass. The repo leaves `rwo_storage_class` unset, and `deploy.sh` stops unless exactly one default class exists | `mta-instance/tackle.yaml` (`rwx_supported`), `stages/070-advanced-app-platform/deploy.sh` | [Persistent volume requirements][pv], [Custom resource settings][crs] |
 | A Sync hook wires platform SSO: the realm roles, client `mta-hub`, the `+role.<name>` client scopes, the client Secret and the `IdentityProvider`. It restarts the Hub when something changed and patches the `ConsoleLink` | `jobs/configure-mta-platform-sso.yaml` | [IdP client secret][idpsecret], [IdentityProvider CR][idpcr], [URI templating][uri], [Roles and personas][roles] |
 | The memory of `agentic-controller` is set by a VerticalPodAutoscaler on that one Deployment, not by a Tackle field or a Deployment patch | `controller-sizing/agentic-memory.yaml` | `docs/OPERATIONS.md#mta-native-agents-and-controller-memory-sizing` |
 | The operator, the Stage 070 workspace image and the Stage 140 workspace image pin MTA separately. Each pin is qualified on its own | `mta-operator/subscription.yaml`, `stages/070-advanced-app-platform/workspace-image/artifacts.lock.json`, `stages/140-mta-assisted-migration/workspace-image/artifacts.lock.json` | [Release notes][rn] |
@@ -38,7 +37,7 @@ The component is `gitops/stages/070-advanced-app-platform/070-mta/` (Application
 
 ## Procedure
 
-1. For a z-stream update, read the [release notes][rn] and the errata of the target CSV. Then change the CSV in the three files in one commit. The component `README.md` names the CSV too.
+1. A z-stream installs by itself: read the [release notes][rn] and the errata of the installed CSV. For a minor, change the channel in `mta-operator/subscription.yaml` and the CSV prefix of the validator row in one commit, and the version text in the component `README.md`.
 2. Deploy and validate:
 
    ```bash
@@ -58,8 +57,6 @@ The component is `gitops/stages/070-advanced-app-platform/070-mta/` (Application
 ## Pitfalls
 
 - The Tackle schema preserves unknown fields: a dry run accepts a misspelled or guessed parameter, and so does a sync. Confirm a new field in [Custom resource settings][crs] and read the operand back after the sync.
-- The Application ignores `/spec/startingCSV` on the Subscription (`gitops/applications/070-mta.yaml`). After the first install a new value in Git does not change the live Subscription. The approver's allowlist is what admits an update, so a commit that changes only `startingCSV` updates nothing.
-- The approver refuses an InstallPlan that holds a CSV outside its allowlist. Do not approve that plan by hand: review the CSV and change the allowlist in Git.
 - The operator fixes the memory of `agentic-controller` in its Deployment. Removing the VPA brings the OOMKill back when the pod is next created. The Deployment still shows the operator's value because the VPA acts on pods: `docs/TROUBLESHOOTING.md#mta-83-solution-server-crashes-or-its-agentic-controller-oomkills`.
 - No OpenShift login on the Hub: the hook is `job-configure-mta-platform-sso` in this component and the object to check is the `IdentityProvider` (`docs/TROUBLESHOOTING.md#mta-openshift-login-does-not-appear`; that runbook's names and commands were corrected from Git and not re-verified on a cluster).
 - The release notes at the linked version describe 8.3.0 only. For a fix in a later z-stream, read the errata of that CSV.
