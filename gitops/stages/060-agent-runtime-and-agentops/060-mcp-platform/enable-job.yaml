@@ -30,8 +30,8 @@ spec:
           command: [/bin/bash, -ceu]
           args:
             - |
-              oc patch datasciencecluster default-dsc --request-timeout=10s --type=merge -p '{"spec":{"components":{"mcplifecycleoperator":{"managementState":"Managed"}}}}'
-              test "$(oc get datasciencecluster default-dsc --request-timeout=10s -o jsonpath='{.spec.components.mcplifecycleoperator.managementState}')" = Managed
+              oc patch datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc --request-timeout=10s --type=merge -p '{"spec":{"components":{"mcplifecycleoperator":{"managementState":"Managed"}}}}'
+              test "$(oc get datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc --request-timeout=10s -o jsonpath='{.spec.components.mcplifecycleoperator.managementState}')" = Managed
           resources:
             requests: {cpu: 10m, memory: 32Mi}
             limits: {cpu: 100m, memory: 128Mi}

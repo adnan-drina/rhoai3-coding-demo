@@ -39,13 +39,13 @@ spec:
           done
           # The deployment preflight verifies Stage 010 delegates this exact DSC field.
           for attempt in $(seq 1 60); do
-            if oc --request-timeout=10s get datasciencecluster default-dsc >/dev/null 2>&1; then break; fi
+            if oc --request-timeout=10s get datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc >/dev/null 2>&1; then break; fi
             if [[ "$attempt" == 60 ]]; then echo "DSC prerequisite unavailable" >&2; exit 1; fi
             sleep 3
           done
-          oc --request-timeout=10s patch datasciencecluster default-dsc --type=merge -p '{"spec":{"components":{"kueue":{"managementState":"Unmanaged","autoCreateQueues":false}}}}'
-          [[ $(oc --request-timeout=10s get datasciencecluster default-dsc -o jsonpath='{.spec.components.kueue.managementState}') == Unmanaged ]]
-          [[ $(oc --request-timeout=10s get datasciencecluster default-dsc -o jsonpath='{.spec.components.kueue.autoCreateQueues}') == false ]]
+          oc --request-timeout=10s patch datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc --type=merge -p '{"spec":{"components":{"kueue":{"managementState":"Unmanaged","autoCreateQueues":false}}}}'
+          [[ $(oc --request-timeout=10s get datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc -o jsonpath='{.spec.components.kueue.managementState}') == Unmanaged ]]
+          [[ $(oc --request-timeout=10s get datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc -o jsonpath='{.spec.components.kueue.autoCreateQueues}') == false ]]
     metadata:
       labels:
         app.kubernetes.io/name: enable-dsc-kueue

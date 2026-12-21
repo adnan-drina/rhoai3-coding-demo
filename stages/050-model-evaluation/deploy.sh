@@ -40,7 +40,7 @@ for app in 030-private-model-serving $("$STAGE_APPS" names 040); do
   [[ $(oc --request-timeout=10s get applications.argoproj.io "$app" -n openshift-gitops -o jsonpath='{.status.sync.status}' 2>/dev/null) == Synced ]] ||
     fail "$app must be Synced before Stage 050"
 done
-read_json datasciencecluster default-dsc | jq -e '.spec.components.kserve.managementState == "Managed"
+read_json datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc | jq -e '.spec.components.kserve.managementState == "Managed"
   and any(.status.conditions[]?; .type == "KserveReady" and .status == "True")' >/dev/null || fail "Stage 030 KServe must be Managed and KserveReady"
 oc --request-timeout=10s get crd inferenceservices.serving.kserve.io >/dev/null || fail "KServe InferenceServices API is absent"
 read_json configmap inferenceservice-config -n "$APPS" | jq -e '(.data.deploy // "{}" | fromjson | .defaultDeploymentMode) == "RawDeployment"' >/dev/null ||

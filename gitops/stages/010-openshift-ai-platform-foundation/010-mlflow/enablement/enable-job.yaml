@@ -33,8 +33,8 @@ spec:
           command: [/bin/bash, -ceu]
           args:
             - |
-              dsc_rv=$(oc get datasciencecluster default-dsc --request-timeout=10s -o jsonpath='{.metadata.resourceVersion}')
-              oc patch datasciencecluster default-dsc --request-timeout=10s --type=json -p "[{\"op\":\"test\",\"path\":\"/metadata/resourceVersion\",\"value\":\"$dsc_rv\"},{\"op\":\"replace\",\"path\":\"/spec/components/mlflowoperator/managementState\",\"value\":\"Managed\"}]"
+              dsc_rv=$(oc get datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc --request-timeout=10s -o jsonpath='{.metadata.resourceVersion}')
+              oc patch datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc --request-timeout=10s --type=json -p "[{\"op\":\"test\",\"path\":\"/metadata/resourceVersion\",\"value\":\"$dsc_rv\"},{\"op\":\"replace\",\"path\":\"/spec/components/mlflowoperator/managementState\",\"value\":\"Managed\"}]"
               # The shared MLflow instance serves every project workspace and the curated (global) prompt workspace.
               dashboard=$(oc get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications --request-timeout=10s -o go-template='{{.metadata.resourceVersion}}|{{range .spec.globalMLflowNamespaces}}{{.}} {{end}}')
               dashboard_rv=${dashboard%%|*};globals=${dashboard#*|}

@@ -226,7 +226,7 @@ local_queues() {
 }
 components_and_flags() {
     local dsc key
-    dsc=$(read_json datasciencecluster default-dsc)
+    dsc=$(read_json datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc)
     jqd -e 'current and ready_cond("Ready") and .spec.components as $c
         | all("aigateway", "ogx", "kserve"; $c[.].managementState == "Managed")
         and $c.aigateway.modelsAsAService.managementState == "Managed"' <<<"$dsc" >/dev/null ||

@@ -509,7 +509,7 @@ deploy_console() {
 deploy_mcp_platform() {
   "$STAGE_APPS" delegated 010 DataScienceCluster default-dsc --group datasciencecluster.opendatahub.io | grep -qx /spec/components/mcplifecycleoperator ||
     fail "Stage 010 has not delegated the native MCP component"
-  get datasciencecluster default-dsc | jq -e '.metadata.deletionTimestamp == null' >/dev/null || fail "DataScienceCluster missing or terminating"
+  get datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc | jq -e '.metadata.deletionTimestamp == null' >/dev/null || fail "DataScienceCluster missing or terminating"
   get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications | jq -e '.spec.dashboardConfig.mcpCatalog == true' >/dev/null ||
     fail "The MCP Catalog must already be enabled (Stage 040)"
   idle 060-mcp-platform
@@ -622,7 +622,7 @@ activate_mcp_registry() {
 
 # ── 060-agent-tools ───────────────────────────────────────────────────────────
 deploy_agent_tools() {
-  get datasciencecluster default-dsc | jq -e '.spec.components.mcplifecycleoperator.managementState == "Managed"' >/dev/null ||
+  get datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc | jq -e '.spec.components.mcplifecycleoperator.managementState == "Managed"' >/dev/null ||
     fail "Native MCP lifecycle must be enabled first (060-mcp-platform)"
   get crd mcpservers.mcp.x-k8s.io | jq -e 'any(.spec.versions[]; .name == "v1alpha1" and .served)
     and any(.status.conditions[]?; .type == "Established" and .status == "True")' >/dev/null || fail "Native MCPServer API is not served"

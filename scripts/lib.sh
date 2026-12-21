@@ -344,7 +344,7 @@ check_serving_prerequisites() {
             { log_error "Existing Stage $stage source must be reconciled before update"; return 1; }
         log_info "New Stage $stage component(s) to create: $(sed -n 's/^  - \(.*\): missing$/\1/p' <<<"$report" | paste -sd, -)"
     fi
-    oc --request-timeout=10s get datasciencecluster default-dsc -o json | jq -e '.spec.components.kserve.managementState == "Managed"
+    oc --request-timeout=10s get datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc -o json | jq -e '.spec.components.kserve.managementState == "Managed"
         and any(.status.conditions[]?; .type == "KserveReady" and .status == "True")' >/dev/null ||
         { log_error "Native KServe is not ready"; return 1; }
     policy=$(oc --request-timeout=10s get clusterpolicy gpu-cluster-policy -o json)

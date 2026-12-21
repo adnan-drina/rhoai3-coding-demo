@@ -37,9 +37,9 @@ spec:
         - |
           set -euo pipefail
           deadline=$((SECONDS + 300))
-          until oc --request-timeout=10s get datasciencecluster default-dsc >/dev/null 2>&1; do
+          until oc --request-timeout=10s get datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc >/dev/null 2>&1; do
             (( SECONDS < deadline )) || { echo "DSC prerequisite timed out" >&2; exit 1; }
             sleep 3
           done
-          oc --request-timeout=10s patch datasciencecluster default-dsc --type=merge -p '{"spec":{"components":{"kserve":{"managementState":"Managed"}}}}'
-          [[ $(oc --request-timeout=10s get datasciencecluster default-dsc -o jsonpath='{.spec.components.kserve.managementState}') == Managed ]]
+          oc --request-timeout=10s patch datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc --type=merge -p '{"spec":{"components":{"kserve":{"managementState":"Managed"}}}}'
+          [[ $(oc --request-timeout=10s get datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc -o jsonpath='{.spec.components.kserve.managementState}') == Managed ]]

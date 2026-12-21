@@ -162,7 +162,7 @@ validate_core() {
   validate_persona developer "${RHOAI_DEVELOPER_KUBECONFIG:-}" "${RHOAI_DEVELOPER_USER:-}"
 
   # ── 10. DataScienceCluster Ready ──────────────────────────────────────────────
-  record "DataScienceCluster Ready at current generation" "$(native_ready datasciencecluster default-dsc true)"
+  record "DataScienceCluster Ready at current generation" "$(native_ready datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc true)"
 
   # ── 12. RHOAI Dashboard route responds ───────────────────────────────────────
   DASHBOARD_HOST=$(oc get route rhods-dashboard -n redhat-ods-applications \
@@ -181,7 +181,7 @@ validate_core() {
   # Dashboard and workbenches are Managed; the listed components stay Removed unless Stage 010 delegated the field.
   delegated=$("$ROOT_DIR/scripts/stage-apps.sh" delegated 010 DataScienceCluster default-dsc \
     --group datasciencecluster.opendatahub.io 2>/dev/null | sed -n 's#^/spec/components/##p' | jq -R . | jq -s -c . || echo '[]')
-  COMPONENT_CHECK=$(oc --request-timeout=15s get datasciencecluster default-dsc -o json 2>/dev/null |
+  COMPONENT_CHECK=$(oc --request-timeout=15s get datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc -o json 2>/dev/null |
     jq -r --argjson delegated "$delegated" '.spec.components as $c
       | ["ogx", "aigateway", "mcplifecycleoperator", "sparkoperator", "trainer"] - $delegated | . as $removed
       | if all(("dashboard", "workbenches"); $c[.].managementState == "Managed")
@@ -381,7 +381,7 @@ validate_mlflow() {
     yes_no '.status.sync.status == "Synced" and .status.health.status == "Healthy"')"
   record "MLflow and global prompt dashboard configuration" "$(read_json odhdashboardconfig odh-dashboard-config -n "$APPS" |
     yes_no '.spec | .dashboardConfig.globalProjectPrompts == true and .globalMLflowNamespaces == ["ai-curated-prompts"]')"
-  record "MLflow operator Managed" "$(read_json datasciencecluster default-dsc |
+  record "MLflow operator Managed" "$(read_json datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc |
     yes_no '.spec.components.mlflowoperator.managementState == "Managed"')"
   record "Curated prompt workspace references the shared native MLflow" "$(read_json namespace ai-curated-prompts |
     yes_no '.metadata.labels["opendatahub.io/global-mlflow-workspace"] == "mlflow"')"

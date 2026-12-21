@@ -148,7 +148,7 @@ By hand:
 ```bash
 oc get application 030-private-model-serving -n openshift-gitops \
   -o jsonpath='{.status.sync.status} {.status.health.status} {.status.sync.revision}{"\n"}'
-oc get datasciencecluster default-dsc \
+oc get datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc \
   -o jsonpath='{.spec.components.kserve.managementState} {.spec.components.modelregistry.managementState}{"\n"}'
 ```
 

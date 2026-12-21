@@ -24,7 +24,7 @@ reconciled() {
         and $s.operationState.phase == "Succeeded" and $s.operationState.syncResult.source.path == $src.path' >/dev/null && echo yes || echo no
 }
 dsc_ready() {
-    read_json datasciencecluster default-dsc | jq -e "$COND"' .status.observedGeneration == .metadata.generation
+    read_json datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc | jq -e "$COND"' .status.observedGeneration == .metadata.generation
         and cond("Ready") and cond("KserveReady")
         and .spec.components.kserve.managementState == "Managed"
         and .spec.components.modelregistry.managementState == "Managed"' >/dev/null && echo yes || echo no

@@ -54,7 +54,7 @@ validate_console() {
 validate_mcp_platform() {
   local dsc component deployments image
   record "060-mcp-platform reconciled from this repository" "$(reconciled 060-mcp-platform)"
-  dsc=$(read_json datasciencecluster default-dsc)
+  dsc=$(read_json datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc)
   component=$(read_json mcplifecycleoperators.components.platform.opendatahub.io default)
   deployments=$(oc --request-timeout=10s get deployments -n redhat-ods-applications -l app.kubernetes.io/name=mcp-lifecycle-operator -o json 2>/dev/null || echo '{}')
   image=$(jq -r '.image' "$REPO_ROOT/$GITOPS/060-mcp-platform/operator-source.json")

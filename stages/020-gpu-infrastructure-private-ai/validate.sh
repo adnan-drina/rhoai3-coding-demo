@@ -151,7 +151,7 @@ driver_ready() {
     read_json pods -n nvidia-gpu-operator | jqd -e --arg n "$node" --arg uid "$ds_uid" \
         'any(.items[]; .spec.nodeName == $n and cond("Ready") and controlled_by($uid))' >/dev/null && echo yes || echo no
 }
-dsc=$(read_json datasciencecluster default-dsc)
+dsc=$(read_json datasciencecluster.v2.datasciencecluster.opendatahub.io default-dsc)
 kueue_delegated() {
     jqd -e '.spec.components.kueue.managementState == "Unmanaged" and .spec.components.kueue.autoCreateQueues == false
         and cond("Ready") and current' <<<"$dsc" >/dev/null && echo yes || echo no
