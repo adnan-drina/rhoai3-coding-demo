@@ -22,16 +22,6 @@
 
 **Cause:** the model rejects the `temperature` parameter. Send no temperature to it (the private judges keep `temperature: 0`).
 
-## Stage 040 continuous external showback has missing usage or cost
-
-Start with the [showback demo guide](../stages/040-governed-models-as-a-service/showback-demo/README.md#external-metering) and guarded component validation. Check backend/database readiness and the `showback-external-metering` scrape before treating absent dashboard values as no usage. The scoped IPP egress NetworkPolicy is required because the existing processing policy does not permit backend port 8080. An unchanged source profile does not restart IPP; an unknown live profile is deliberately rejected rather than overwritten.
-
-If activation failed after updating the ConfigMap but before submitting the processor restart, run `oc rollout restart deployment/payload-processing -n openshift-ingress` after the cluster guard. A matching ConfigMap plus an older Ready pod is not proof that the plugin is loaded; qualify delivery with a genuine MaaS request.
-
-Compare a bounded genuine-user response with the retained native event and its frozen price row. The producer identifies NVIDIA by OpenAI protocol and its full upstream model ID; the catalog supplies the canonical provider/model mapping. An absent event cannot be reconstructed from a dashboard refresh. Native delivery is best effort, missing upstream usage may produce no event, and zero-filled cache categories do not prove zero. Keep incomplete estimates and provider invoice differences visible. PostgreSQL failure returns an unhealthy readiness check and failed scrape instead of a manufactured zero.
-
-The native IPP plugin is Developer Preview; the community backend is a demo derivative. If collection must be disabled, publish `enabled: 'false'` in the component profile and run targeted deployment before stopping the backend. Keep the ledger PVC. Restoring an older dashboard revision alone does not unload the native plugin.
-
 > **Foundation migration (2026-07-06):** stages 010-040 now import the
 > validated rhoai3-demo foundation (former 050/060 folded into 040). Sections
 > below that describe the pre-migration 010-060 implementation are historical
@@ -564,13 +554,15 @@ oc get kuadrant kuadrant -n kuadrant-system \
 oc get maastenantconfig default-tenant -n models-as-a-service \
   -o jsonpath='{.spec.telemetry.enabled}{" "}{.spec.telemetry.metrics.captureUser}{" "}{.spec.telemetry.metrics.captureModelUsage}{"\n"}'
 
+oc get configs.maas.opendatahub.io default -o jsonpath='{.spec.usageMetricsDashboard}{"\n"}'
+
 oc exec -n openshift-user-workload-monitoring prometheus-user-workload-0 -c prometheus -- \
   sh -c 'curl -sG http://localhost:9090/api/v1/query --data-urlencode query="authorized_hits{user!=\"\"}"' \
   | jq -r '.data.result | length'
 
 oc get persesdashboard,persesdatasource -A
 
-oc get persesdashboard dashboard-3-maas-usage-admin -n redhat-ods-applications \
+oc get persesdashboard dashboard-3-maas-usage-admin -n redhat-ods-monitoring \
   -o jsonpath='{.status.conditions[?(@.type=="Available")].status}{" "}{.status.conditions[?(@.type=="Available")].reason}{"\n"}'
 
 oc get persesdashboard -A -l app.opendatahub.io/modelsasservice=true \
@@ -598,7 +590,7 @@ oc auth can-i create prometheuses/k8s --subresource=api \
 **Recover:**
 
 ```bash
-# Re-sync the component that owns the MaaS PersesDashboards and their enablement Jobs.
+# Re-sync the component that declares the tenant telemetry and the MaaS usage dashboard (usageMetricsDashboard).
 scripts/stage-apps.sh sync 040 --app 040-maas-platform --resync
 
 ts="$(date -u +%Y%m%d%H%M%S)"
@@ -687,9 +679,9 @@ oc exec -n kuadrant-system deploy/limitador-limitador -- curl -s localhost:8080/
 
 **Recover:**
 
-- Claude: keep the `openai-chat` registration against Anthropic's OpenAI-compatible endpoint (`path: /v1/chat/completions`); the native `messages` registration hung on the Connectivity Link 1.4.3 gateway build and has not been re-tested since.
+- Claude: the native `messages` registration hung on the Connectivity Link 1.4.3 gateway build, so until RHOAI 3.6 Claude was registered as `openai-chat` against Anthropic's OpenAI-compatible endpoint. On the RHOAI 3.6 baseline Claude is `messages` again and Praxis translates it from Chat Completions (tenant `apiTranslation`), so clients receive an OpenAI response with usage; this is not yet checked live (`BACKLOG.md`). If a Claude response is held open there, collect the diagnosis above and record it in `BACKLOG.md`.
 - Other models: upstream fixed the hang on error responses (and on streams with that usage placement) in wasm-shim 0.14.3. Git now installs Connectivity Link from the `stable-1.5` channel (`040-maas-operators`, minimum 1.5.1); the 1.4.4 release notes listed a fix for a WASM filter that stalled and held the connection open. The cases of this runbook have not been re-tested on 1.4.4 or 1.5; see `BACKLOG.md`.
-- Do not enable response-phase `api-translation` on `payload-processing-plugins` as a workaround: it buffers every model's stream to completion.
+- On the RHOAI 3.5 IPP dataplane: do not enable response-phase `api-translation` on `payload-processing-plugins` as a workaround: it buffers every model's stream to completion.
 
 ## External Model Returns A Fast 503 `upstream_reset_before_response_started`
 
@@ -1806,7 +1798,7 @@ oc exec -n <ws-ns> <workspace-pod> -c development-tooling -- bash -c \
 
 ## MaaS route HTTP 500 / Envoy `ext_proc_error_gRPC_error_14` (`harness-v2`)
 
-**Affected stage:** Stage 040 gateway, Stage 130 dest workers on the MaaS route.
+**Affected stage:** Stage 040 gateway on RHOAI 3.4 and 3.5, Stage 130 dest workers on the MaaS route. RHOAI 3.6 ships its own payload-processing policy, so Git no longer carries the fix below; if the symptom appears on 3.6, run the diagnosis and record it in `BACKLOG.md`.
 
 **Likely cause:** Operator `networkpolicy/payload-processing` in `openshift-ingress` admits TCP 9004 only from `gateway.networking.k8s.io/gateway-name: data-science-gateway`. Dest Qwen is served by `maas-default-gateway` (the RHOAI 3.4 documented MaaS Gateway). Packets drop; Envoy ext_proc connect times out; the client sees HTTP 500. IPP/BBR sits in front of the endpoint picker, so a healthy EPP `:9002` is a false all-clear. Do **not** `oc edit` / `oc delete` the operator NetworkPolicy (it reverts). Do **not** repoint `router.gateway.refs` to `data-science-gateway`. Do **not** dest-unblock a gave_up M2 until the route returns 200 with a MaaS key.
 
@@ -1820,9 +1812,9 @@ oc get pods -n openshift-ingress \
   --no-headers | awk '{print $1}'
 ```
 
-**Recover:** Additive GitOps NetworkPolicy `payload-processing-maas-gateway` (ingress-only, Istio-managed from-selector). Operator syncs stage 040 and confirms `operationState.syncResult.revision`, then checks the common `GET /v1/models` discovery endpoint; parked Qwen3.6 need not be listed. Do not dest-read dest `.env` values.
+**Recover (RHOAI 3.4 and 3.5):** Additive GitOps NetworkPolicy `payload-processing-maas-gateway` (ingress-only, Istio-managed from-selector), removed from Git on the RHOAI 3.6 baseline. Operator syncs stage 040 and confirms `operationState.syncResult.revision`, then checks the common `GET /v1/models` discovery endpoint; parked Qwen3.6 need not be listed. Do not dest-read dest `.env` values.
 
-**Related docs:** `gitops/stages/040-governed-models-as-a-service/040-gateway-governance/gateway/networkpolicy-payload-processing-maas-gateway.yaml`; Architect `073314ZA`
+**Related docs:** `gitops/stages/040-governed-models-as-a-service/040-gateway-governance/README.md` ("Network boundary"); the removed manifest `gateway/networkpolicy-payload-processing-maas-gateway.yaml` is in Git history; Architect `073314ZA`
 
 ## Dest gateway persist WARN / dest `.hermes/home/scripts` (`harness-v2`)
 
@@ -2712,7 +2704,7 @@ budget, waive the assessment, or repeat the product edits.
 
 ## Stage 070 shared SSO refuses a user or SonarQube login
 
-The application `platform` realm retains existing subjects and delegates sign-in to the base `sso` realm. `Missing, disabled or ambiguous base identity`, `Conflicting base SSO identity` or `no verified OpenShift link` is a refusal to relink an account by name alone. Compare the base subject, OpenShift Identity's user UID and the stored federated identity before correcting the supported Keycloak link. Do not delete and recreate the application user, reset its password or broadly enable email-based account linking.
+The application `platform` realm retains existing subjects and delegates sign-in to the base `sso` realm. `Missing, disabled or ambiguous base identity` or `Existing application account is not linked to its base SSO identity` is a refusal to relink an account by name alone. Compare the base `sso` subject with the `base-sso` federated identity stored on the `platform` user before correcting the supported Keycloak link. Do not delete and recreate the application user, reset its password or broadly enable email-based account linking.
 
 For SonarQube, verify its public server URL and `/oauth2/callback/saml`, `sso` metadata issuer, active signing certificate and `login`, `name`, `email` mapper names. After a base SSO signing-key rollover, re-sync Stage 070 so SonarQube receives current signing metadata. Retain the local recovery administrator; do not revoke scanner tokens or turn off authentication to diagnose SAML. Group synchronization remains disabled to preserve existing memberships. See [shared SSO operations and rollback](OPERATIONS.md#shared-base-platform-sso).
 
@@ -2908,23 +2900,6 @@ The EvalHub REST API accepts the same job body; from a terminal, `stages/050-mod
 
 **Recover:** Pass the parameters above in **Benchmark parameters** (dashboard) or `benchmarks[].parameters` (REST). The sidecar timeout is a Red Hat item in BACKLOG.
 
-## SWE-bench Grading Job Fails With "Invalid kube-config file"
-
-**Affected stage:** Stage 050, community `swebench` provider on RHOAI 3.5.1
-
-**Symptom:** The EvalHub job for `swebench_verified` downloads the predictions from S3 and fails within seconds with `Invalid kube-config file. No configuration found.` and `Instances evaluated: 0`.
-
-**Likely cause:** The community adapter grades by creating one Kubernetes Job per instance and loads in-cluster credentials to do so. EvalHub 3.5.1 runs every adapter container with `automountServiceAccountToken: false` and keeps credentials in the sidecar, so the adapter has no service account token. This is a design boundary of the 3.5.1 job model, not a missing grant: RBAC and the `anyuid` SCC are in place.
-
-**Diagnose:**
-
-```bash
-oc get job -n evaluated-models <job> -o jsonpath='{.spec.template.spec.automountServiceAccountToken}'
-oc logs -n evaluated-models <pod> -c adapter | grep -E 'kube-config|Instances evaluated'
-```
-
-**Recover:** None inside EvalHub on 3.5.1; the predictions remain in the tenant bucket under `swebench/<run>/`. Raise with Red Hat (BACKLOG).
-
 ## EvalHub MCP Server Returns 403, 401 Or "Forbidden" From Its Tools
 
 **Affected stage:** Stage 050, EvalHub MCP server (`spec.mcp`) on RHOAI 3.5.1
@@ -3089,6 +3064,23 @@ oc exec -n evaluated-models "$P" -- bash -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PAS
 
 Each step's `task_name` must equal the label in the graph, and its `pod_name` must be an existing pod.
 
+## Qualification `validate` Or `verdict` Step Times Out Calling The Model Registry
+
+**Affected stage:** Stage 050, agentic coding qualification pipeline, RHOAI 3.6 (not yet seen; the live retest is open in BACKLOG)
+
+**Likely cause:** The steps call the registry API in-cluster (`demo-registry.rhoai-model-registries.svc:8443`). On RHOAI 3.5 the operator's NetworkPolicy `demo-registry-https-route` admitted only the router and RHOAI-generated namespaces, so the repository added `demo-registry-qualification-pipeline` for the step pods of `evaluated-models`. That policy was removed with the RHOAI 3.6 baseline on the expectation that 3.6 admits the pipeline pods itself.
+
+**Diagnose:**
+```bash
+oc get networkpolicy -n rhoai-model-registries
+oc get networkpolicy demo-registry-https-route -n rhoai-model-registries -o yaml
+```
+
+**Recover:** If the operator's policy still admits only the router and generated namespaces, restore the NetworkPolicy document in `gitops/stages/050-model-evaluation/050-model-qualification/pipeline-server.yaml` from commit `73bff9de`, publish it and sync Stage 050:
+```bash
+git show 73bff9de:gitops/stages/050-model-evaluation/050-model-qualification/pipeline-server.yaml
+```
+
 ## Qwen Serving Change Never Finishes Rolling Out
 
 **Affected stage:** Stage 040 `qwen3-8-27b` (and the retired `qwen3-6-27b`) (`LLMInferenceService`), one GPU per worker node
@@ -3228,13 +3220,14 @@ The reused RHBK 26.4 operator serves `KeycloakRealmImport` at `k8s.keycloak.org/
 
 ## Stage 070 identity hook stops after an existing demo user
 
-**Symptom:** the base-SSO identity hook (`070-identity/jobs/configure-base-sso.py`) fails with `Existing application identity has no verified OpenShift link: <user>` or `Conflicting base SSO identity: <user>`.
+**Symptom:** the base-SSO identity hook (`070-identity/jobs/configure-base-sso.py`) fails with `Existing application account is not linked to its base SSO identity: <user>`.
 
-The hook validates the whole linking plan before it changes any user or client, and it never deletes a federated-identity link. An existing `platform` realm user is linked to `base-sso` only when its OpenShift identity and user UID agree and its single `openshift` link carries that UID, or when it already has a `base-sso` link to the same base user. A missing, stale or foreign link refuses the run instead of being repaired. Inspect the user's federated identities in the `platform` realm and the OpenShift `User`/`Identity` objects, correct the conflicting record, then resync.
+The hook validates the whole linking plan before it changes any user or client, and it never deletes a federated-identity link. It creates a missing `platform` user together with its `base-sso` link. An existing `platform` user is accepted only when it already carries exactly one `base-sso` link whose user ID is the same user's subject in the base `sso` realm. A missing, stale or foreign link refuses the run instead of being repaired. Since 2026-12-21 the hook no longer accepts the former `openshift` provider link as proof, so a `platform` realm from an earlier install whose user has only that link refuses too. Inspect the user's federated identities in the `platform` realm and the user's ID in `sso`; correct the link through the supported Keycloak administration (do not delete and recreate the user), then resync.
 
 ## Stage 070 TektonConfig hook fails: tekton-operator-webhook service not found
 
-**Symptom:** `070-pipelines` retries `job-configure-tektonconfig`, which fails with `failed calling webhook
+**Symptom:** `070-pipelines` retries `job-configure-tektonconfig` (or the server-side apply of the `TektonConfig`
+fields in `operators/tektonconfig.yaml`), which fails with `failed calling webhook
 "webhook.operator.tekton.dev" ... service "tekton-operator-webhook" not found`; the Pipelines CSV is Succeeded and the
 webhook pod runs, but `openshift-operators/tekton-operator-webhook` (a bundle Service) is missing.
 
@@ -3342,14 +3335,31 @@ project's permissions to the unrelated API to make an ambiguous query succeed.
 ### Stage 070 stays OutOfSync after a successful workspace sync
 
 If Argo reports only the two platform `coolstore-inventory-service` workspaces as
-OutOfSync, inspect the normalized comparison before changing ignore rules. A
-legacy repair hook removed the whole `argocd.argoproj.io/sync-options`
-annotation after GitOps applied it. The corrected hook retains the declared
-`SkipDryRunOnMissingResource=true`, replaces legacy Force/Replace values and
-makes no write when current. It never starts a workspace or changes its ID.
-A missing workspace is distinct from an API read failure. Deploy the corrected
-hook through a full native sync; do not hide this metadata conflict with a broad
-ignore or repeated manual patches.
+OutOfSync, inspect the normalized comparison before changing ignore rules. Git
+declares only `argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true`
+on these DevWorkspaces (`070-devspaces/agentic-workspace.yaml`). Historical: an
+earlier hook removed that annotation, and the Sync hook
+`job-repair-devworkspace-sync-options` that later reset it and replaced legacy
+`Force`/`Replace` values was removed from `070-devspaces` on 2026-12-21, because
+the OpenShift 5.0 baseline is a fresh install with no legacy workspaces. On a
+cluster whose workspaces still carry another value, read it first:
+
+```bash
+for ns in wksp-ai-developer wksp-ai-admin; do
+  oc get devworkspace coolstore-inventory-service -n "$ns" \
+    -o jsonpath='{.metadata.annotations.argocd\.argoproj\.io/sync-options}{"\n"}'
+done
+```
+
+Set the declared value once on the workspace that differs, as the removed hook
+did; it does not start a workspace or change its ID:
+
+```bash
+oc annotate devworkspace coolstore-inventory-service -n wksp-ai-developer \
+  argocd.argoproj.io/sync-options=SkipDryRunOnMissingResource=true --overwrite
+```
+
+Do not hide this metadata conflict with a broad ignore.
 
 ## Stage 070 account switching leaves an old session or rejects popup state
 

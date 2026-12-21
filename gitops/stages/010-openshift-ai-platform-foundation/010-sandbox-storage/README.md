@@ -51,7 +51,7 @@ The hook Job stays after a successful run as evidence. Argo CD deletes it before
 
 ## How
 
-- **Credential mapping without exposure.** The Job uses the digest-pinned `registry.redhat.io/openshift4/ose-cli` image.
+- **Credential mapping without exposure.** The Job uses the digest-pinned `registry.redhat.io/openshift5/ose-cli-rhel9` image.
   It disables tracing (`set +x`) and uses `umask 077`. It reads the generated values and sends the patch on stdin
   (`--patch-file /dev/stdin`), so values never appear in arguments or logs.
 - **Job checks before it writes.** For each claim, the Job requires the following before it writes:
