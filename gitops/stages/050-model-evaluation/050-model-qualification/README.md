@@ -63,7 +63,7 @@ ready.
 
 | Kind | Name | Namespace | Purpose |
 |---|---|---|---|
-| ServingRuntime | `vllm-cuda-runtime` | `evaluated-models` | Wave 20. Instance of the platform template `vllm-cuda-runtime-template`: the 3.5.2 vLLM image, the same digest as the platform's 3.5.2 LLMInferenceService templates that production MaaS uses (updated 2026-10-23 from the 3.5.1 image). Serves the candidate, the risk assessment model and the guard model. |
+| ServingRuntime | `vllm-cuda-runtime` | `evaluated-models` | Wave 20. Instance of the platform template `vllm-cuda-runtime-template` in `redhat-ods-applications`, with its 2 GiB in-memory `/dev/shm` volume. `stages/050-model-evaluation/deploy.sh` patches in the installed template's vLLM image and `opendatahub.io/runtime-version` at deploy time; the digest in Git is only the default for a render without that patch. Serves the candidate, the risk assessment model and the guard model. |
 | InferenceService | `qwen3-8-27b-nvfp4` | `evaluated-models` | Wave 40. `RedHatAI/Qwen3.8-27B-NVFP4` at the production revision (registered as Qwen3.8-27B-NVFP4; the version id differs per environment) with production's serving arguments, RawDeployment, token authentication on, hardware profile `gpu-rtxpro6000`, queue `lq-gpu-rtxpro6000`, one RTX PRO 6000, `serving.kserve.io/stop: "true"` between runs. It replaced an INT4 candidate on L40S, which missed the first-token gate and was removed on 2026-10-26. |
 | InferenceService | `gemma-2-9b-abliterated` | `evaluated-models` | Wave 40, stopped (`serving.kserve.io/stop`). Risk assessment helper for the Garak intents scan (attack prompt generation and TAP attacker; an aligned model refuses to write attacks) on one L40S; `IlyaGusev/gemma-2-9b-it-abliterated` at a pinned revision, token authentication. `stages/050-model-evaluation/deploy.sh` registers it as `gemma-2-9b-it-abliterated` with the labels and properties of `model-registry-metadata.json` (`evaluation-helper`, `no-safety-alignment`, `risk-assessment`, `text-generation`) and links the InferenceService; Argo CD ignores drift on its three `modelregistry.opendatahub.io/*` labels. Never a qualification candidate. |
 | InferenceService | `gpt-oss-safeguard-20b` | `evaluated-models` | Wave 40, stopped between runs. Guard model of `candidate-guardrails` (self-check input and output, "Enabling AI safety with Guardrails" 1.2.5): `openai/gpt-oss-safeguard-20b` from the model catalog (source Other), the catalog ModelCar pinned by digest, MXFP4 on one L40S (`gpu-reserved-demo`), `--reasoning-parser=openai_gptoss`, token authentication. Separate from the candidate, so every candidate stands behind the same guard and is not checked by itself, and from the judge. `deploy.sh` registers it as `gpt-oss-safeguard-20b` (`evaluation-helper`, `guardrail`, `safety-classifier`, `text-generation`) and links the InferenceService; Argo CD ignores drift on its registry labels. |
@@ -175,7 +175,6 @@ generator does for its own calls:
 | ConfigMap | `pipeline-tasks-service-ca` | `evaluated-models` | Wave 12. Injected service CA for pipeline task containers that call EvalHub. |
 | RoleBinding | `pipeline-runner-evalhub-access` | `evaluated-models` | Wave 15. `evalhub-evaluator` for `pipeline-runner-dspa`. |
 | RoleBinding | `pipeline-runner-demo-registry` | `rhoai-model-registries` | Wave 15. The operator-created `registry-user-demo-registry` Role (the one the dashboard's registry permissions bind) for `pipeline-runner-dspa`: the record step writes the verdict on the candidate's model version. |
-| NetworkPolicy | `demo-registry-qualification-pipeline` | `rhoai-model-registries` | Wave 15. Admits the qualification pipeline's step pods (`pipelines.kubeflow.org/v2_component: "true"` in `evaluated-models`) to the registry API on 8443. The operator's own `demo-registry-https-route` admits only the router and RHOAI-generated namespaces, so an in-cluster call from this project timed out. |
 
 ### `pipeline/`
 
@@ -234,9 +233,19 @@ or GPU must be evaluated again before promotion. Shared arguments:
 speculative decoding with three draft tokens, the model card's non-thinking sampling, Qwen3 reasoning and XML tool-call
 parsers. The runtime comes from the platform vLLM NVIDIA GPU template and token authentication is on [4].
 
-**Runtime image.** `serving-runtime.yaml` is an instance of the template `vllm-cuda-runtime-template` with the image
-pinned by digest (`registry.redhat.io/rhaii/vllm-cuda-rhel9@sha256:...`). A pinned digest does not follow a platform
-upgrade: after each OpenShift AI update, compare `vllm-cuda-runtime` with the template and move the digest in Git.
+**Runtime image.** `serving-runtime.yaml` is an instance of the template `vllm-cuda-runtime-template`, as the dashboard
+creates one when a model is deployed. `stages/050-model-evaluation/deploy.sh` reads the installed template in
+`redhat-ods-applications` and passes its digest-pinned `kserve-container` image and its `opendatahub.io/runtime-version`
+annotation to `scripts/stage-apps.sh` as a Kustomize patch on this Application (`--kustomize-patches`), so the runtime
+follows the operator's release without a Git change. The digest in Git is only the default for a render without that
+patch; the deploy fails when the template is missing or its image is not pinned by digest. The rest of the runtime
+(command, arguments, the 2 GiB in-memory `/dev/shm`) is copied from the template in Git, so compare it with the template
+after an OpenShift AI update.
+
+**Registry access from the pipeline.** The `validate` and `verdict` steps call the model registry API in-cluster through the
+`pipeline-runner-demo-registry` binding. On RHOAI 3.5 an extra NetworkPolicy, `demo-registry-qualification-pipeline`,
+admitted the step pods to port 8443; it was removed for RHOAI 3.6, which is expected to admit them itself. A live retest
+is open in `BACKLOG.md`.
 
 **Candidate authentication.** Jobs reach the candidate in two ways: the job ServiceAccount's own token with `get` on the
 InferenceService, and, for adapters that send their own `Authorization` header, Secret `garak-kfp-model-auth` with the
@@ -315,7 +324,7 @@ oc get isvc,dspa,pipelineversion -n evaluated-models
 | Pipeline server | Configure from an S3 connection; default database for development and testing only [2] | Same values as the dashboard; default MariaDB | Deviation (justified: demo; not a production database) |
 | Pipeline server as code | Pipeline definitions stored as Kubernetes resources [2] | Pipeline and PipelineVersion in Git; DSPA created by a hook Job | Gap (DSPA not declared in Git; see findings) |
 | MLflow for pipeline runs | MLflow integration per DSPA (`spec.mlflow`) [2] | Default detection plus plugin `insecureSkipVerify: true` | Deviation (justified: 3.5.1 passes no CA to step MLflow calls; operator decision 2026-10-12) |
-| Model runtime | vLLM NVIDIA GPU ServingRuntime for KServe; token authentication option [4] | Template instance, auth on | Aligned |
+| Model runtime | vLLM NVIDIA GPU ServingRuntime for KServe; token authentication option [4] | Template instance, auth on; image and runtime version from the installed template at deploy time | Aligned |
 | Model call traces | Instrumented workloads send OTLP to the platform collector `data-science-collector` on 4317 or 4318, which stores traces in Tempo [12] | vLLM `--otlp-traces-endpoint` to Service `data-science-collector-collector:4317`, request spans only (no `--collect-detailed-traces`) | Deviation (justified: 3.5 documents no tracing setting for vLLM on an InferenceService, the flag is upstream vLLM; the guide's host `data-science-collector` has no Service on 3.5.2, the collector's Service is `data-science-collector-collector`) |
 | Guardrail traces | NeMo Guardrails `tracing` block (`span_format: opentelemetry`, adapter `OpenTelemetry`) plus `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_SERVICE_NAME`, `OTEL_METRICS_EXPORTER=none` on the CR, to an OTLP backend; content capture off in production; sampling in the collector [13] | Same block and variables, to `guardrail-trace-collector`, which forwards every span unchanged to the platform collector and Tempo; content capture on; no sampling | Deviation (justified: content capture on because the scans send synthetic attacks and the project is admin-only; every call kept because a qualification run is bounded; `OTEL_LOGS_EXPORTER=none` and `OTEL_PYTHON_EXCLUDED_URLS` added, marked in the CR) |
 | Evaluation call traces in MLflow | No 3.5 procedure: vLLM spans carry no messages [12], EvalHub logs aggregate metrics [1], the MLflow AI Gateway is not in this distribution | `model-trace-proxy` passes the calls of three steps on and posts each to MLflow's OTLP endpoint, like the Stage 040 load generator | Deviation (justified: the only way to see what the candidate was asked and answered per benchmark item on 3.5; custom passthrough, latency and throughput kept direct) |

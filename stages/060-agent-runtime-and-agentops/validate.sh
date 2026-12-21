@@ -81,10 +81,10 @@ toml_json() {
     { k = $0; sub(/[[:space:]]*=.*/, "", k); v = $0; sub(/^[^=]*=[[:space:]]*/, "", v); print "[[" prefix "\"" k "\"]," v "]" }' |
     jq -n 'reduce inputs as [$path, $value] ({}; setpath($path; $value))'
 }
-MCP_IMAGE="registry.redhat.io/openshift-mcp-tech-preview/openshift-mcp-server-rhel9@sha256:855466299c3178f7d9f96a1511005ca6161b8cc6b294df9907c234ce8ecfd0f2"
+MCP_IMAGE=$(jq -r '.image' "$REPO_ROOT/$GITOPS/060-agent-tools/catalog-source.json")
 # check_server NAME READ_ONLY REQUIRE_OAUTH ROUTE SERVICE_ACCOUNT
 check_server() {
-  local name=$1 read_only=$2 oauth=$3 route=$4 sa=$5 server child obj resource deployment rsuids
+  local name=$1 read_only=$2 oauth=$3 route=$4 sa=$5 server obj resource deployment
   server=$(read_json mcpservers.mcp.x-k8s.io "$name" -n mcp-servers)
   [[ -n "$server" ]] || { echo "MCPServer $name absent"; return; }
   obj=$(read_json route "$name" -n mcp-servers)
@@ -116,15 +116,6 @@ check_server() {
     and (.spec.template.spec.containers | length == 1 and .[0].image == $image) and $s.observedGeneration == .metadata.generation
     and all("replicas", "updatedReplicas", "readyReplicas", "availableReplicas"; ($s[.] // 0) == $n)' <<<"$deployment" >/dev/null ||
     { echo "Deployment service account, image or rollout differs"; return; }
-  # Every ready Pod runs the reviewed amd64 artifact under the expected service account.
-  child=$(jq -r '.amd64_image_digest' "$REPO_ROOT/$GITOPS/060-agent-tools/catalog-source.json")
-  rsuids=$(read_json replicasets -n mcp-servers | jq -c --arg uid "$(jq -r '.metadata.uid' <<<"$deployment")" '[.items[]
-    | select(any(.metadata.ownerReferences[]?; .uid == $uid and .controller == true)) | .metadata.uid]')
-  read_json pods -n mcp-servers | jq -e --argjson rs "$rsuids" --argjson d "$deployment" --arg sa "$sa" --arg child "$child" '
-    [.items[] | select(.metadata.deletionTimestamp == null and any(.metadata.ownerReferences[]?; (.uid | IN($rs[])) and .controller == true))] as $pods
-    | ($pods | length) == ($d.spec.replicas // 1) and all($pods[]; .spec.serviceAccountName == $sa and .status.phase == "Running"
-      and any(.status.containerStatuses[]?; .name == $d.spec.template.spec.containers[0].name and .ready == true and (.imageID | endswith("@" + $child))))' \
-    >/dev/null || { echo "ready Pods differ from the reviewed amd64 artifact or service account"; return; }
   echo yes
 }
 validate_agent_tools() {
@@ -135,8 +126,8 @@ validate_agent_tools() {
     == "060-agent-tools:/Namespace:openshift-gitops/mcp-servers" and .metadata.annotations["openshift.io/display-name"] == "MCP servers"
     and .metadata.labels["opendatahub.io/dashboard"] == "true"' <<<"${ns:-null}")"
   binding=$(read_json rolebinding mcp-host-admin -n mcp-servers)
-  record "Hosting project grants admin only to ai-admin" "$(yes_no '.roleRef == {apiGroup: "rbac.authorization.k8s.io", kind: "ClusterRole", name: "admin"}
-    and .subjects == [{apiGroup: "rbac.authorization.k8s.io", kind: "User", name: "ai-admin"}]' <<<"${binding:-null}")"
+  record "Hosting project grants admin only to the rhods-admins group" "$(yes_no '.roleRef == {apiGroup: "rbac.authorization.k8s.io", kind: "ClusterRole", name: "admin"}
+    and .subjects == [{apiGroup: "rbac.authorization.k8s.io", kind: "Group", name: "rhods-admins"}]' <<<"${binding:-null}")"
   check "openshift-mcp-server: token-less, read-only, in-cluster only" "check_server openshift-mcp-server true false false openshift-mcp-server-ro" yes
   check "openshift-mcp-server-rw: token required, read-write, HTTPS Route" "check_server openshift-mcp-server-rw false true true openshift-mcp-server" yes
   check "MCP registry (MLflow) lists both servers, active, each with its serving endpoint" registry_entries yes

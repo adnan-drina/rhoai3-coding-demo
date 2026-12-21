@@ -11,6 +11,8 @@ metadata:
     argocd.argoproj.io/sync-wave: "-10"
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
 spec:
+  activeDeadlineSeconds: 600
+  backoffLimit: 2
   template:
     spec:
       securityContext:

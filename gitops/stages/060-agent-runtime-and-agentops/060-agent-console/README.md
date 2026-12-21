@@ -11,7 +11,7 @@ deleted through the authenticated OpenShell CLI (`060-openshell-runtime`), never
 | Validated by | [`stages/060-agent-runtime-and-agentops/validate.sh --component 060-agent-console`](../../../../stages/060-agent-runtime-and-agentops/validate.sh --component 060-agent-console) (Application Synced and Healthy at the tracked ref; `agentOps` is `true`; `ai-admin` and `ai-developer` can get/list Sandboxes and Services in their own workspace, cannot create or delete Sandboxes there, and cannot list Sandboxes in the other workspace) |
 | Sync | Manual (documented exception in `gitops/AGENTS.md`). The script sets `targetRevision` to the selected ref (the branch `GIT_REPO_BRANCH`, or the `--revision` ref) and starts a hook-strategy sync through `scripts/stage-apps.sh`. Sync option `RespectIgnoreDifferences=true`. |
 | Depends on | `060-openshell-runtime` Synced and Healthy, with the `sandboxes.agents.x-k8s.io` CRD established and namespaces `openshell-admin` and `openshell-developer` present. `010-rhoai-platform` declaring `agentOps: true` in `odh-dashboard-config`. |
-| Used by | Dashboard users `ai-admin` and `ai-developer` (AgentOps / agent deployments view). |
+| Used by | Dashboard users in the groups `rhods-admins` and `rhoai-developers`, the personas `ai-admin` and `ai-developer` (AgentOps / agent deployments view). |
 
 ## Why
 
@@ -34,8 +34,10 @@ access, so the shared object keeps one owner.
 | Kind | Name | Namespace | Purpose |
 |---|---|---|---|
 | Role | `agent-discovery-readers` | `openshell-admin`, `openshell-developer` | get/list on `agents.x-k8s.io` `sandboxes` and core `services`. Wave 5. |
-| RoleBinding | `agent-discovery-readers` | `openshell-admin` | Binds the Role to user `ai-admin`. Wave 5. |
-| RoleBinding | `agent-discovery-readers` | `openshell-developer` | Binds the Role to user `ai-developer`. Wave 5. |
+| RoleBinding | `agent-discovery-readers` | `openshell-admin` | Binds the Role to group `rhods-admins`. Wave 5. |
+| RoleBinding | `agent-discovery-readers` | `openshell-developer` | Binds the Role to group `rhoai-developers`. Wave 5. |
+
+Stage 010 `deploy.sh` adds `RHOAI_ADMIN_USER` to `rhods-admins` and `RHOAI_DEVELOPER_USER` to `rhoai-developers`.
 
 Not covered here: the `ai-agents` project, where the OpenCode and Hermes sandboxes run. Visibility there comes from
 the `admin` binding for group `rhods-admins` in `060-openshell-runtime`; `ai-developer` has no access to it.
@@ -47,8 +49,8 @@ the `admin` binding for group `rhods-admins` in `060-openshell-runtime`; `ai-dev
 - **Guards.** The script selects the ref (`stage-apps.sh select`: the stage source in the checkout equals what the
   repository serves for the ref), requires the runtime Application to be
   Healthy and Synced and the Sandbox CRD to be established, and refuses foreign-owned objects with the same names.
-- **Least privilege.** Read verbs only, two resources, one user per namespace, bound by exact user name. Sandbox
-  lifecycle stays in the OpenShell API, where the gateway checks workspace membership.
+- **Least privilege.** Read verbs only, two resources, one persona group per namespace. Sandbox lifecycle stays in
+  the OpenShell API, where the gateway checks workspace membership.
 - **Pruning** this Application removes the Roles and RoleBindings; the `agentOps` flag stays with Stage 010.
 - **No secrets, no cluster-specific values.**
 

@@ -1,6 +1,8 @@
 ---
-# vLLM NVIDIA GPU ServingRuntime instantiated from the platform template vllm-cuda-runtime-template
-# (RHOAI 3.5 "Deploying models"); same image digest as the MaaS deployments. Serves the candidate
+# vLLM NVIDIA GPU ServingRuntime instantiated from the platform template vllm-cuda-runtime-template in
+# redhat-ods-applications, as the dashboard does when a model is deployed. stages/050-model-evaluation/deploy.sh reads
+# the installed template and passes its image as a Kustomize patch on 050-model-qualification, so the runtime follows
+# the operator's release; the digest below is only the default for a render without that patch. Serves the candidate
 # (candidate-qwen3-8-27b-nvfp4.yaml) and the risk assessment model (risk-assessment-gemma-2-9b-abliterated.yaml).
 apiVersion: serving.kserve.io/v1alpha1
 kind: ServingRuntime
@@ -33,6 +35,14 @@ spec:
       ports:
         - containerPort: 8080
           protocol: TCP
+      volumeMounts:
+        - name: shm
+          mountPath: /dev/shm
+  volumes:
+    - name: shm
+      emptyDir:
+        medium: Memory
+        sizeLimit: 2Gi
   multiModel: false
   supportedModelFormats:
     - autoSelect: true

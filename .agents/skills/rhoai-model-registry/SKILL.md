@@ -2,7 +2,7 @@
 name: rhoai-model-registry
 metadata:
   author: rhoai3-coding-demo
-  version: 4.0.0
+  version: 5.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
@@ -41,7 +41,7 @@ and `stages/050-model-evaluation/README.md`.
 | Default operator-generated PostgreSQL without TLS: demo only, with no high availability and no backup | same file | [Create a model registry][create] |
 | The plain REST route is off; the only route is the kube-rbac-proxy one, which checks the caller's token | same file | [Create a model registry][create] |
 | Access by group: `rhods-admins` and `rhoai-developers` are bound to the Role `registry-user-demo-registry`, which the operator creates. The qualification pipeline's ServiceAccount has a third binding | `model-discovery/registry/rolebinding-demo-registry-admins.yaml`, `model-discovery/registry/rolebinding-demo-registry-developers.yaml`, `gitops/stages/050-model-evaluation/050-model-qualification/pipeline-server.yaml` | [Manage permissions][perms] |
-| Registry access from pods of another namespace: `gitops/stages/030-private-model-serving/030-private-model-serving/README.md` ("How", "Network access from another namespace") | `gitops/stages/050-model-evaluation/050-model-qualification/pipeline-server.yaml` (`demo-registry-qualification-pipeline`) | no product section |
+| Registry access from pods of another namespace: no NetworkPolicy of the repo's own. On 3.5 the operator's `demo-registry-https-route` admitted only the router and generated namespaces, so `demo-registry-qualification-pipeline` admitted the qualification pipeline; it was removed for RHOAI 3.6, which is expected to admit the pipeline pods itself (live retest open) | `BACKLOG.md`; `docs/TROUBLESHOOTING.md#qualification-validate-or-verdict-step-times-out-calling-the-model-registry` | no product section |
 | The namespace `rhoai-model-registries` is owned by Stage 030 and also holds the catalogs | `model-discovery/registry/namespace-rhoai-model-registries.yaml` | [Catalog and registries][overview]; see `rhoai-model-catalog-sources` |
 | Records are written by scripts through the registry API with the caller's token, not in the dashboard | `stages/040-governed-models-as-a-service/deploy.sh`, `stages/050-model-evaluation/deploy.sh` | [Register a model][register] |
 | One registered model per checkpoint (named after its repository), one version per immutable revision, one artifact with the pinned source URI. The scripts are idempotent and never overwrite a differing artifact | same scripts | [Register a model version][version] |

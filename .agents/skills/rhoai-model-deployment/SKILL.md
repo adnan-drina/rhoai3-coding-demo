@@ -2,7 +2,7 @@
 name: rhoai-model-deployment
 metadata:
   author: rhoai3-coding-demo
-  version: 4.0.0
+  version: 5.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
@@ -39,7 +39,7 @@ and `gitops/stages/050-model-evaluation/050-model-qualification/README.md`.
 | KServe is `Managed` in the DSC that Stage 010 declares, with `nim` and `modelExpress` `Removed`; the Stage 030 `deploy.sh` stops unless the live DSC says so | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml`; `030-private-model-serving` README ("Platform settings") | [Enable the platform][enable]; see `rhoai-dsci-dsc-configuration` |
 | Model deployments in Git are manifests, not wizard output: `LLMInferenceService` behind MaaS in Stage 040, `InferenceService` (`serving.kserve.io/v1beta1`) for the evaluation candidate and its two helper models in Stage 050 | `gitops/stages/040-governed-models-as-a-service/040-local-models/`, `gitops/stages/050-model-evaluation/050-model-qualification/` | [Deploy on the platform][deploy] |
 | Dashboard deployments exist only in the model lifecycle demo and are not in Git: a registry deployment into Evaluated Models with the legacy method, then an llm-d deployment into `promoted-models` | `docs/OPERATIONS.md` ("Model lifecycle demo: catalog to self-service"); `gitops/stages/040-governed-models-as-a-service/040-local-models/promoted-models.yaml` | [Deploy on the platform][deploy] |
-| One `ServingRuntime` `vllm-cuda-runtime` in `evaluated-models` serves every Stage 050 `InferenceService`; it is instantiated from the platform template `vllm-cuda-runtime-template` with the image pinned by digest. No custom and no tested-and-verified runtime | `gitops/stages/050-model-evaluation/050-model-qualification/serving-runtime.yaml` | [Supported runtimes][supported], [Custom runtime][custom] |
+| One `ServingRuntime` `vllm-cuda-runtime` in `evaluated-models` serves every Stage 050 `InferenceService`; it is instantiated from the platform template `vllm-cuda-runtime-template`, and the Stage 050 `deploy.sh` patches in the installed template's digest-pinned image and runtime version at deploy time (the Git digest is only the default). No custom and no tested-and-verified runtime | `gitops/stages/050-model-evaluation/050-model-qualification/serving-runtime.yaml`, `stages/050-model-evaluation/deploy.sh` | [Supported runtimes][supported], [Custom runtime][custom] |
 | vLLM parameters are set in the manifest `args`, not in the dashboard runtime-parameter form | the Stage 050 model manifests | [Customize the vLLM runtime][vllm-custom] |
 | Model sources are pinned: an `hf://` URI with a 40-character revision for Hugging Face checkpoints, an `oci://` ModelCar pinned by digest where the catalog offers one (the guard model) | `candidate-qwen3-8-27b-nvfp4.yaml`, `risk-assessment-gemma-2-9b-abliterated.yaml`, `guardrail-gpt-oss-safeguard-20b.yaml` | [Storing models][storing], [OCI model storage][oci] |
 | `RawDeployment` mode, `deploymentStrategy.type: Recreate`, one replica: a rolling update would need a second GPU | `candidate-qwen3-8-27b-nvfp4.yaml` | [KServe deployment modes][modes], [Deployment strategies][strategies] |
@@ -68,8 +68,9 @@ Paths without a directory are in `gitops/stages/050-model-evaluation/050-model-q
    GPU first when the served model holds it
    (`docs/OPERATIONS.md#resuming-gpu-backed-stages-after-shutdown`).
 5. A new runtime needs a README decision that records its support level before
-   it goes into Git. Instantiate it from the platform template and pin the
-   digest, as `serving-runtime.yaml` does.
+   it goes into Git. Instantiate it from the platform template, as
+   `serving-runtime.yaml` does, and take the image from the installed
+   template at deploy time, as the Stage 050 `deploy.sh` does.
 6. Inspect, after the OpenShift safety guard in `AGENTS.md`:
 
    ```bash
@@ -82,7 +83,9 @@ Paths without a directory are in `gitops/stages/050-model-evaluation/050-model-q
 
 ## Pitfalls
 
-- The pinned runtime image digest after a platform upgrade:
+- After a platform upgrade the runtime keeps the old image until the Stage 050
+  `deploy.sh` runs again; the rest of the runtime (arguments, `/dev/shm`) is a
+  copy of the template in Git:
   `gitops/stages/050-model-evaluation/050-model-qualification/README.md` ("How", "Runtime image").
 - Recreate is a choice of the `InferenceService` manifests only. The
   Git-managed `LLMInferenceService` rolls out with `maxSurge` and can deadlock

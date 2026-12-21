@@ -37,8 +37,10 @@ that rule first.
 - No credential is a parameter. A task uses the pod's runner ServiceAccount token and the service CA ConfigMap
   mounted with `kubernetes.use_config_map_as_volume` (`SERVICE_CA_CONFIGMAP`). A Secret is passed by name only
   (`TENANT_SECRET`), for the evaluation job to read.
-- What the tasks call is granted to the runner ServiceAccount in Git, next to the server: the RoleBindings and the
-  NetworkPolicy in `gitops/stages/050-model-evaluation/050-model-qualification/pipeline-server.yaml`.
+- What the tasks call is granted to the runner ServiceAccount in Git, next to the server: the RoleBindings in
+  `gitops/stages/050-model-evaluation/050-model-qualification/pipeline-server.yaml`. The registry NetworkPolicy that
+  RHOAI 3.5 needed was removed for 3.6 (`docs/TROUBLESHOOTING.md`, "Qualification `validate` Or `verdict` Step Times
+  Out Calling The Model Registry").
 
 ## Task wiring
 

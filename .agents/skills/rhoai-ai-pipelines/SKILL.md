@@ -2,7 +2,7 @@
 name: rhoai-ai-pipelines
 metadata:
   author: rhoai3-coding-demo
-  version: 4.0.0
+  version: 4.0.1
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >

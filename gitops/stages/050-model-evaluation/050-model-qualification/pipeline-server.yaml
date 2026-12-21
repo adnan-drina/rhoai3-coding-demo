@@ -93,10 +93,18 @@ spec:
     spec:
       serviceAccountName: pipeline-server-configurator
       restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: configure
           # Same reviewed OpenShift CLI image as the other Stage 050 jobs.
-          image: registry.redhat.io/openshift4/ose-cli@sha256:69762925e16053d77685ff3a08b3b45dd2bfa5d68277851bc6969b368bbd0cb9
+          image: registry.redhat.io/openshift5/ose-cli-rhel9@sha256:ae01771ab97b9103ee9e553292a748231e91333fdbd96cb2e7f9c0a0bb10de36
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
           command: [/bin/bash, -c]
           args:
             - |
@@ -241,35 +249,3 @@ subjects:
   - kind: ServiceAccount
     name: pipeline-runner-dspa
     namespace: evaluated-models
----
-# The verdict step calls the registry API in-cluster. The operator's NetworkPolicy demo-registry-https-route admits
-# port 8443 only from the router and from RHOAI-generated namespaces; this one adds the qualification pipeline's step
-# pods in evaluated-models, nothing else (NetworkPolicies are additive, the operator's policy stays unchanged).
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: demo-registry-qualification-pipeline
-  namespace: rhoai-model-registries
-  labels:
-    app.kubernetes.io/name: pipeline-server
-    app.kubernetes.io/component: pipelines
-  annotations:
-    argocd.argoproj.io/sync-wave: "15"
-spec:
-  podSelector:
-    matchLabels:
-      app: demo-registry
-      app.kubernetes.io/name: demo-registry
-      component: model-registry
-  policyTypes: [Ingress]
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: evaluated-models
-          podSelector:
-            matchLabels:
-              pipelines.kubeflow.org/v2_component: "true"
-      ports:
-        - port: 8443
-          protocol: TCP

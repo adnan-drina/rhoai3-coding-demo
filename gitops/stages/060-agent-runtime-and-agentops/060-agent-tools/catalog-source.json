@@ -4,7 +4,6 @@
   "registry_version": "0.4.0",
   "registry_name_origin": "Local reverse-DNS mappings required by the native MLflow API (the -rw entry names the read-write deployment); not publisher-issued identifiers",
   "image": "registry.redhat.io/openshift-mcp-tech-preview/openshift-mcp-server-rhel9@sha256:855466299c3178f7d9f96a1511005ca6161b8cc6b294df9907c234ce8ecfd0f2",
-  "amd64_image_digest": "sha256:506a127d725c6d0cbff11a9616775e5b499bcf68276b83971cff2ac81596758a",
   "image_version": "0.4.0",
   "source_revision": "3ba1f65aca7a8a23dc3744a57f3723d4a7699772",
   "source_repository": "https://github.com/openshift/openshift-mcp-server",

@@ -15,5 +15,5 @@ roleRef:
   name: agent-discovery-readers
 subjects:
   - apiGroup: rbac.authorization.k8s.io
-    kind: User
-    name: ai-developer
+    kind: Group
+    name: rhoai-developers

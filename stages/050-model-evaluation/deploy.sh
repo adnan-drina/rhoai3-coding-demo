@@ -59,9 +59,24 @@ for pair in evalhub:evalhub; do
   [[ -n "$storage" ]] || fresh+=" $feature"
 done
 
+# The evaluation ServingRuntime is instantiated from the installed vllm-cuda-runtime-template, as the dashboard does:
+# its image and runtime version become a Kustomize patch on 050-model-qualification.
+template=$(read_json template vllm-cuda-runtime-template -n "$APPS")
+[[ -n "$template" ]] || fail "The platform template vllm-cuda-runtime-template is missing from $APPS"
+runtime_patches=$(mktemp); trap 'rm -f "$runtime_patches"' EXIT
+jq -c 'first(.objects[]? | select(.kind == "ServingRuntime")) as $rt
+  | ($rt.spec.containers[]? | select(.name == "kserve-container") | .image) as $image
+  | if ($image // "" | test("@sha256:")) | not then error("vllm-cuda-runtime-template has no digest-pinned image") else . end
+  | {"050-model-qualification": [{target: {group: "serving.kserve.io", version: "v1alpha1", kind: "ServingRuntime", name: "vllm-cuda-runtime"},
+      patch: ([{op: "replace", path: "/spec/containers/0/image", value: $image},
+               {op: "replace", path: "/metadata/annotations/opendatahub.io~1runtime-version",
+                value: ($rt.metadata.annotations["opendatahub.io/runtime-version"] // "")}] | tojson)}]}' \
+  <<<"$template" >"$runtime_patches" || fail "vllm-cuda-runtime-template has no digest-pinned vLLM image"
+log_info "Evaluation vLLM runtime: $(jq -r '."050-model-qualification"[0].patch | fromjson | .[0].value' "$runtime_patches")"
+
 # ── First change: the component Applications at the reviewed commit ─────────
 # The services need their database credentials before they become healthy, so the setup runs before the wait.
-"$STAGE_APPS" deploy 050 --revision "$revision" --repo-url "$GIT_REPO_URL" --no-wait
+"$STAGE_APPS" deploy 050 --revision "$revision" --repo-url "$GIT_REPO_URL" --no-wait --kustomize-patches "$runtime_patches"
 
 # wait_until SECONDS LABEL COMMAND...: poll every 5 s.
 wait_until() {

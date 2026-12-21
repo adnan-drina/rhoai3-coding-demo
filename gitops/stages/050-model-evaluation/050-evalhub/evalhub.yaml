@@ -28,9 +28,6 @@ spec:
     - lighteval
     - lm-evaluation-harness
     - ragas
-    # Community SWE-bench adapter (eval-hub-contrib, pinned by digest in swebench/provider-configmap.yaml),
-    # approved by the operator on 2026-10-09; not a Red Hat built-in provider.
-    - swebench
     # Bounded Inspect coding benchmarks for the agentic coding Python tasks collection
     # (edd/inspect-coding-provider.yaml).
     - inspect-coding
@@ -61,8 +58,6 @@ spec:
     - toxicity-and-ethical-principles
     # Evaluation-driven development criteria for the agentic coding demo (edd/ ConfigMaps). The risk assessment
     # runs as a built-in garak intents job, not a collection.
-    - agentic-coding-livecodebench-v3
-    - agentic-coding-livecodebench-v4
     - agentic-coding-livecodebench-v5
     - agentic-coding-python-tasks-v1
     - agentic-coding-latency-v1

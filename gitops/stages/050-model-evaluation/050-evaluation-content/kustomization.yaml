@@ -10,4 +10,4 @@ labels:
 
 resources:
   - edd
-  - swebench
+  - s3-test-data

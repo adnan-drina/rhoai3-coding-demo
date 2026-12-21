@@ -10,7 +10,7 @@ agent tools.
 |---|---|
 | Argo CD Application | `060-agent-tools` ([manifest](../../../applications/060-agent-tools.yaml)) |
 | Deployed by | [`stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-tools [--revision REF]`](../../../../stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-tools) (own deploy script). It runs the preflight, applies the Application at the selected ref, syncs it and waits; protocol qualification is a separate step. `--publish-studio` runs Stage 040 `stages/040-governed-models-as-a-service/deploy.sh`. |
-| Validated by | [`stages/060-agent-runtime-and-agentops/validate.sh`](../../../../stages/060-agent-runtime-and-agentops/validate.sh) `--component 060-agent-tools` (first the `mcp-lifecycle` checks: DSC component `Managed` and `MCPLifecycleOperatorReady`, component CR owned by the DSC and Ready, one rolled-out operator Deployment, CRD `mcpservers.mcp.x-k8s.io` serving `v1alpha1`; then Application Synced at the expected revision; ownership of every customer object; hosting project metadata and `ai-admin` binding; per server: Route presence or absence, effective `config.toml` policy, image pin, `Ready` condition, operator-owned Deployment/Service/NetworkPolicy, ServiceAccount, running pod image digest). Protocol and caller isolation are not checked (the former Stage 040 qualifier `qualify-catalog-mcp.sh` is in git history at `82092e01`). |
+| Validated by | [`stages/060-agent-runtime-and-agentops/validate.sh`](../../../../stages/060-agent-runtime-and-agentops/validate.sh) `--component 060-agent-tools` (first the `mcp-lifecycle` checks: DSC component `Managed` and `MCPLifecycleOperatorReady`, component CR owned by the DSC and Ready, one rolled-out operator Deployment, CRD `mcpservers.mcp.x-k8s.io` serving `v1alpha1`; then Application Synced at the expected revision; ownership of every customer object; hosting project metadata and the `rhods-admins` group binding; per server: Route presence or absence, effective `config.toml` policy, MCPServer and Deployment image equal to the image in `catalog-source.json`, `Ready` condition, Deployment, Service and NetworkPolicy controlled by the MCPServer, ServiceAccount and rollout). Protocol and caller isolation are not checked (the former Stage 040 qualifier `qualify-catalog-mcp.sh` is in git history at `82092e01`). |
 | Sync | Manual. Annotation `compare-options: ServerSideDiff=true`; sync option `RespectIgnoreDifferences=true` (no `ignoreDifferences` defined). The Application carries `sync-wave: "60"`, which has no effect because no parent Application manages it. |
 | Depends on | `010-rhoai-platform` (`mcplifecycleoperator` `Managed` in the DSC, which brings the MCPServer API and the lifecycle operator; `mcpCatalog: true` in the dashboard configuration). Namespaces `demo-sandbox`, `internal-models`, `external-models`, `models-as-a-service` for the read-only RoleBindings (Stages 030/040). |
 | Used by | Stage 040 `040-genai-studio`: discovery entries `OpenShift-MCP` and `OpenShift-MCP-ReadWrite` in ConfigMap `gen-ai-aa-mcp-servers`, written by `stages/040-governed-models-as-a-service/deploy.sh`, and the OpenShift Ops Assistant agent profile. Stage 070 Dev Spaces workspaces (in-cluster read-only URL). MLflow MCP Registry entry (written by the former helper `publish-mcp-registry.py`, in git history at `82092e01`). |
@@ -45,7 +45,7 @@ All objects are in `hosting/`.
 | Kind | Name | Namespace | Purpose |
 |---|---|---|---|
 | Namespace | `mcp-servers` | — | Display name "MCP servers", label `opendatahub.io/dashboard: "true"`. Wave 0. |
-| RoleBinding | `mcp-host-admin` | `mcp-servers` | `admin` for the exact user `ai-admin`. `ai-developer` has no access to the hosting project. Wave 1. |
+| RoleBinding | `mcp-host-admin` | `mcp-servers` | `admin` for the group `rhods-admins` only (Stage 010 `deploy.sh` adds `RHOAI_ADMIN_USER` to it). Members of `rhoai-developers` have no access to the hosting project. Wave 1. |
 | ServiceAccount | `openshift-mcp-server` | `mcp-servers` | Read-write server identity. No RoleBindings. Token mounted only because in-cluster discovery needs the CA and token files. Wave 1. |
 | ServiceAccount | `openshift-mcp-server-ro` | `mcp-servers` | Read-only server identity for requests without a bearer. Wave 1. |
 | ClusterRole, ClusterRoleBinding | `openshift-mcp-server-ro` | — | get/list on namespaces, nodes, projects, and `metrics.k8s.io` pods/nodes. Wave 1. |
@@ -58,10 +58,9 @@ All objects are in `hosting/`.
 | Route | `openshift-mcp-server-rw` | `mcp-servers` | Edge TLS, `insecureEdgeTerminationPolicy: Redirect`, to Service port 8080. Wave 3. |
 
 `catalog-source.json` is not rendered. It records the catalog identity (source `rh_mcp_servers`, id 15, version
-`0.4`), the strict version `0.4.0` required by the MLflow registry API, the image and amd64 digest, the source
-revision, and `registry_servers`: one MLflow MCP registry entry per deployment, `io.github.openshift/openshift-mcp-server`
+`0.4`), the strict version `0.4.0` required by the MLflow registry API, the image pinned by digest, the source revision, and `registry_servers`: one MLflow MCP registry entry per deployment, `io.github.openshift/openshift-mcp-server`
 (read-only, in-cluster endpoint) and `io.github.openshift/openshift-mcp-server-rw` (read-write, HTTPS Route endpoint). `stages/060-agent-runtime-and-agentops/validate.sh --component 060-agent-tools` reads the
-amd64 digest from it.
+image from it and compares it with each MCPServer and its Deployment.
 
 Objects created by the lifecycle operator (owner reference to the MCPServer, not in Git): Deployments, Services and
 NetworkPolicies `openshift-mcp-server` and `openshift-mcp-server-rw`. Objects written by scripts: the Studio discovery

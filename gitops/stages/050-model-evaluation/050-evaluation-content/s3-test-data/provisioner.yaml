@@ -1,6 +1,6 @@
 ---
-# EvalHub downloads external test data (here: the predictions file) from S3 with the documented
-# credential Secret (RHOAI 3.5 "Evaluating AI systems", Use custom data from S3). The init container
+# EvalHub downloads external test data (here: the Garak attack prompt set of the qualification pipeline's
+# risk-assessment scans) from S3 with the documented credential Secret ("Evaluating AI systems", Use custom data from S3). The init container
 # verifies TLS against system roots only, so the Secret points at the publicly trusted external
 # object-storage route instead of the in-cluster service, whose certificate the service CA signs.
 # This hook composes that Secret from the tenant's own ObjectBucketClaim credentials; no credential
@@ -128,27 +128,38 @@ spec:
     spec:
       restartPolicy: OnFailure
       serviceAccountName: evalhub-s3-test-data-provisioner
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: provision
           # Same reviewed OpenShift CLI image as the other Stage 050 jobs.
-          image: registry.redhat.io/openshift4/ose-cli@sha256:69762925e16053d77685ff3a08b3b45dd2bfa5d68277851bc6969b368bbd0cb9
+          image: registry.redhat.io/openshift5/ose-cli-rhel9@sha256:ae01771ab97b9103ee9e553292a748231e91333fdbd96cb2e7f9c0a0bb10de36
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: {cpu: 50m, memory: 256Mi}
+            limits: {memory: 1Gi}
           command:
             - /bin/bash
             - -ceu
             - |
               NS="evaluated-models"; SRC="evaluation-models-workbench"; DST="evalhub-s3-test-data"
-              host="$(oc get route s3 -n openshift-storage -o jsonpath='{.spec.host}')"
+              host="$(oc --request-timeout=30s get route s3 -n openshift-storage -o jsonpath='{.spec.host}')"
               [ -n "${host}" ] || { echo "ERROR: object storage route s3 not found" >&2; exit 1; }
-              bucket="$(oc get configmap "${SRC}" -n "${NS}" -o jsonpath='{.data.BUCKET_NAME}')"
+              bucket="$(oc --request-timeout=30s get configmap "${SRC}" -n "${NS}" -o jsonpath='{.data.BUCKET_NAME}')"
               [ -n "${bucket}" ] || { echo "ERROR: ${SRC} ConfigMap has no BUCKET_NAME" >&2; exit 1; }
               # Credentials pass from Secret to Secret through private files only.
               umask 077; WORK="$(mktemp -d)"; trap 'rm -rf "${WORK}"' EXIT
-              oc get secret "${SRC}" -n "${NS}" -o jsonpath='{.data.AWS_ACCESS_KEY_ID}' | base64 -d > "${WORK}/AWS_ACCESS_KEY_ID"
-              oc get secret "${SRC}" -n "${NS}" -o jsonpath='{.data.AWS_SECRET_ACCESS_KEY}' | base64 -d > "${WORK}/AWS_SECRET_ACCESS_KEY"
+              oc --request-timeout=30s get secret "${SRC}" -n "${NS}" -o jsonpath='{.data.AWS_ACCESS_KEY_ID}' | base64 -d > "${WORK}/AWS_ACCESS_KEY_ID"
+              oc --request-timeout=30s get secret "${SRC}" -n "${NS}" -o jsonpath='{.data.AWS_SECRET_ACCESS_KEY}' | base64 -d > "${WORK}/AWS_SECRET_ACCESS_KEY"
               [ -s "${WORK}/AWS_ACCESS_KEY_ID" ] && [ -s "${WORK}/AWS_SECRET_ACCESS_KEY" ] || { echo "ERROR: ${SRC} Secret lacks credentials" >&2; exit 1; }
               printf '%s' "https://${host}" > "${WORK}/AWS_S3_ENDPOINT"; printf 'us-east-1' > "${WORK}/AWS_DEFAULT_REGION"; printf '%s' "${bucket}" > "${WORK}/AWS_S3_BUCKET"
               oc create secret generic "${DST}" -n "${NS}" --from-file="${WORK}/AWS_ACCESS_KEY_ID" --from-file="${WORK}/AWS_SECRET_ACCESS_KEY" \
                 --from-file="${WORK}/AWS_S3_ENDPOINT" --from-file="${WORK}/AWS_DEFAULT_REGION" --from-file="${WORK}/AWS_S3_BUCKET" --dry-run=client -o yaml \
-                | oc apply --server-side --force-conflicts --field-manager=swebench-test-data -f -
-              oc annotate secret "${DST}" -n "${NS}" kubectl.kubernetes.io/last-applied-configuration- >/dev/null 2>&1 || true  # no credential copy in annotations
+                | oc --request-timeout=30s apply --server-side --force-conflicts --field-manager=evalhub-test-data -f -
+              oc --request-timeout=30s annotate secret "${DST}" -n "${NS}" kubectl.kubernetes.io/last-applied-configuration- >/dev/null 2>&1 || true  # no credential copy in annotations
               echo "Secret ${NS}/${DST} points EvalHub test-data downloads at https://${host} bucket ${bucket}"

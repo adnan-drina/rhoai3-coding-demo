@@ -112,7 +112,7 @@ a cluster that has it: `oc delete imagestream opencode-runtime -n openshell`.
 
 | Kind | Name | Namespace | Purpose |
 |---|---|---|---|
-| Role, RoleBinding | `agent-trace-experiments`, `ai-admin-agent-trace-experiments` | `ai-agents` | `mlflow.kubeflow.org` `experiments` get/list/create/update for `ai-admin`. |
+| Role, RoleBinding | `agent-trace-experiments`, `ai-admin-agent-trace-experiments` | `ai-agents` | `mlflow.kubeflow.org` `experiments` get/list/create/update for group `rhods-admins` (the binding keeps its `ai-admin-` name). |
 
 ### Not in Git
 
@@ -200,7 +200,7 @@ oc get statefulset openshell -n openshell; oc get csv -n agent-sandbox-system | 
 | Install approval | OLM Automatic or Manual approval strategy [12] | Automatic, repository policy for fresh installs | Aligned |
 | Dashboard listing | Dashboard lists OpenShell-managed `Sandbox` CRs [1] | Sandboxes in `ai-agents`, visible to `rhods-admins` | Aligned |
 | OpenCode | OpenCode deployment is Technology Preview with MLflow tracing [2] | Built image 1.18.16, Qwen 3.8 via MaaS, selected-call MLflow traces | Aligned (own build, not the Red Hat-provided image) |
-| MLflow authorization | `experiments` pseudo-resource in `mlflow.kubeflow.org` covers runs and traces [3] | Project-wide Role for `ai-admin` in `ai-agents` | Aligned |
+| MLflow authorization | `experiments` pseudo-resource in `mlflow.kubeflow.org` covers runs and traces [3] | Project-wide Role for group `rhods-admins` in `ai-agents` | Aligned |
 | MaaS access | Subscriptions grant per-model token limits; explicit subscription bypasses priority [11] | One subscription per agent, Qwen 3.8 only | Aligned |
 | Delegated fields | `RespectIgnoreDifferences` applies ignores during sync [8] | Used for the three runtime-owned data maps | Aligned |
 | Diff strategy | Server-side diff is opt-in per Application or global [10] | `ServerSideDiff=true` | Aligned (re-tested 2026-10-14) |

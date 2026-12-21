@@ -2,7 +2,7 @@
 name: rhoai-evaluation
 metadata:
   author: rhoai3-coding-demo
-  version: 5.0.1
+  version: 5.0.2
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
@@ -90,9 +90,7 @@ are explained in the component READMEs under `gitops/stages/050-model-evaluation
   **Other (External endpoint)**: `docs/TROUBLESHOOTING.md#start-evaluation-run-offers-no-model-to-choose`.
 - A manual `garak-kfp` job must name `garak-kfp-model-auth`, must not set `kfp_config.endpoint`, and for `intents`
   must not set `sdg_max_tokens` (`docs/TROUBLESHOOTING.md`, the three "Garak KFP ..." sections).
-- On 3.5.1 SWE-bench grading cannot run inside EvalHub
-  (`docs/TROUBLESHOOTING.md#swe-bench-grading-job-fails-with-invalid-kube-config-file`), and the MCP server needs
-  the three fixes in `docs/TROUBLESHOOTING.md#evalhub-mcp-server-returns-403-401-or-forbidden-from-its-tools`.
+- The MCP server needs the three fixes in `docs/TROUBLESHOOTING.md#evalhub-mcp-server-returns-403-401-or-forbidden-from-its-tools`.
 - The guide's `disableEvalHub` against the `disableLMEval: false` that Stage 010 declares:
   `gitops/stages/050-model-evaluation/050-model-qualification/README.md` ("Alignment with official guidance",
   "Dashboard flag for evaluations"; [dashboard prerequisites][dashprereq]).
