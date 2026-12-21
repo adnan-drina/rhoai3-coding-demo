@@ -490,7 +490,18 @@ gateway_policy_plugin() {
     local host code
     host=$(jq -r '.spec.listeners[] | select(.name == "api") | .hostname' <<<"$GATEWAY")
     code=$(curl -sk --max-time 20 -o /dev/null -w '%{http_code}' "https://$host/v1/models" || true)
-    [[ "$code" == 401 ]] && echo yes || echo "HTTP $code; restart the gateway pods if their log shows wasm_fail_stream"
+    case "$code" in
+        401) echo yes ;;
+        200) echo "HTTP 200: policies not enforced; if Kuadrant reports MissingDependency, restart the Connectivity Link operator" ;;
+        *) echo "HTTP $code; restart the gateway pods if their log shows wasm_fail_stream" ;;
+    esac
+}
+
+# Kuadrant Ready=False with MissingDependency means the operator skipped its auth and rate-limit controllers (fails open).
+kuadrant_ready() {
+    read_json kuadrant kuadrant -n kuadrant-system | jq -r '
+        (.status.conditions // [] | map(select(.type == "Ready")) | first) as $c
+        | if $c.status == "True" then "yes" else "Ready=\($c.status // "missing") \($c.reason // "")" end'
 }
 
 WORK=$(mktemp -d)
@@ -502,7 +513,8 @@ check "AIGateway, OGX and KServe Managed and Ready; MaaS enabled; dashboard feat
 check "MaaS PostgreSQL available on Bound gp3-csi storage; runtime credential keys present" database yes
 check "Authorino TLS, CA bundle and owned workload projecting the service CA (live TLS requests pending)" authorino yes
 check "Gateway Accepted/Programmed; listeners api, qwen3-8, mistral-small4 and promoted-models isolated, TLS-terminated and current" gateway yes
-check "MaaS gateway policy plugin loaded: an unauthenticated request gets 401, not 503" gateway_policy_plugin yes
+check "Kuadrant Ready: auth and rate-limit controllers registered (not MissingDependency)" kuadrant_ready yes
+check "MaaS gateway policy plugin loaded: an unauthenticated request gets 401, not 200 or 503" gateway_policy_plugin yes
 check "MaaS namespaces admitted to the Gateway; hosting-project administrator bindings" namespace_access yes
 check "MaaS API and external routes attached to the api listener only" api_routes yes
 check "Local models: reviewed spec, workloads, single owned route on their listeners (parked compute is not inference)" local_models yes

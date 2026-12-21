@@ -85,6 +85,24 @@ showback_metering_profile() {
     log_success "Reviewed external-metering profile loaded; existing MaaS identity and access controls preserved"
 }
 
+# ── Connectivity Link dependency check ───────────────────────────────────────────────────────────────────────
+# An RHCL operator that started before Authorino, Limitador or the Gateway API provider records MissingDependency
+# once and never re-checks: generated AuthPolicy and TokenRateLimitPolicy objects stay unenforced and requests
+# without a key get HTTP 200 (RHOAI 3.6 known issue, seen with RHCL 1.4.3 and 1.5.0). Restart it once, after the Gateway
+# is Programmed. The app=kuadrant selector spares the Limitador operator, which shares control-plane=controller-manager.
+kuadrant_dependencies() {
+    local reason
+    reason=$(oc --request-timeout=10s get kuadrant kuadrant -n kuadrant-system \
+        -o jsonpath='{.status.conditions[?(@.type=="Ready")].reason}' 2>/dev/null || true)
+    [[ "$reason" == MissingDependency ]] || return 0
+    log_warn "Kuadrant reports MissingDependency; restarting the Connectivity Link operator once"
+    oc --request-timeout=30s delete pod -n openshift-operators -l app=kuadrant,control-plane=controller-manager >/dev/null
+    oc wait kuadrant/kuadrant -n kuadrant-system --for=condition=Ready --timeout=180s >/dev/null || {
+        log_error "Kuadrant is not Ready after the operator restart; MaaS policies are not enforced"; return 1;
+    }
+    log_success "Kuadrant Ready after the operator restart"
+}
+
 # ── Read-only preflight; prints "fresh" (no MaaS database yet) or "retained" ───────────────────────────────────
 stage_preflight() {
 
@@ -651,6 +669,7 @@ done
 check_operator_policy "$REPO_ROOT/gitops/stages/040-governed-models-as-a-service" --wait 900
 if [[ "$state" == fresh ]]; then setup_database --fresh-database; else setup_database; fi
 "$STAGE_APPS" wait 040 --revision "$revision" --repo-url "$GIT_REPO_URL" --timeout 2400
+kuadrant_dependencies
 # An installed optional showback component follows the same revision (it never auto-syncs on its own).
 if [[ -n "$(oc --request-timeout=10s get applications.argoproj.io 040-showback-demo -n openshift-gitops --ignore-not-found -o name)" ]]; then
   deploy_showback "$revision"
