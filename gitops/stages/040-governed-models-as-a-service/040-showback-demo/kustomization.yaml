@@ -1,6 +1,6 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-# Showback demo: Engineering, Support and Marketing team access, live offer dashboards and external metering.
+# Showback demo: Engineering, Support and Marketing team access, live offer dashboards priced from the MaaS token counts.
 # Marketing's dedicated model, Mistral Small 4, is served by 040-local-models. This Application is optional.
 resources:
   - team-engineering-subscription.yaml
@@ -11,9 +11,7 @@ resources:
   - team-support-auth-policy.yaml
   - offer-catalog.yaml
   - dashboard-offer-by-team.yaml
-  - dashboard-offer-external.yaml
   - dashboard-offer-dedicated.yaml
   - dashboard-offer-shared.yaml
-  - metering
   - dedicated
   - quality

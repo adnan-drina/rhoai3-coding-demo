@@ -6,3 +6,4 @@ resources:
   - kuadrant.yaml
   - authorino.yaml
   - authorino-service-ca.yaml
+  - authorino-service-tls.yaml

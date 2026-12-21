@@ -102,6 +102,17 @@ spec:
         - record: showback_offer_capacity_tokens_per_second
           expr: vector(1050)
           labels: {offer: dedicated, model: mistral-small4-119b}
+        # External: list price per million tokens, blended at three input tokens to one output token, because MaaS
+        # counts total tokens per subscription and model (authorized_hits). Prices as published on 2026-10-19.
+        - record: showback_offer_tariff_usd_per_million
+          expr: vector(0.2)
+          labels: {offer: external, model: gpt-6-luna}
+        - record: showback_offer_tariff_usd_per_million
+          expr: vector(4)
+          labels: {offer: external, model: claude-sonnet-5-5}
+        - record: showback_offer_tariff_usd_per_million
+          expr: vector(0)
+          labels: {offer: external, model: nemotron-3-ultra-550b-a55b}
     - name: showback-teams
       interval: 1m
       rules:

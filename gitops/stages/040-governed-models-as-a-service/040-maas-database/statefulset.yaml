@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: postgresql
-          image: registry.redhat.io/rhel9/postgresql-16@sha256:510ac645787b2ba27f6ab8bb8488656d025d8c2ddcbf8cc5b15447dac941687b
+          image: registry.redhat.io/rhel9/postgresql-16@sha256:5cb9dcd079a347807f598012c582ad32659fffbe84c14ce27ebe37b8a854321b
           imagePullPolicy: IfNotPresent
           envFrom:
             - secretRef:

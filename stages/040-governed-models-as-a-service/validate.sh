@@ -14,8 +14,8 @@
 # Model registry records are checked unless RHOAI_STAGE040_SKIP_REGISTRY=true (deploy.sh, before it registers them).
 # Exit codes: 0 pass, 1 fail, 2 pending (functional only). API contract: shipped MaaS 563117f1/openapi3.yaml.
 # --component 040-showback-demo checks the installed optional component: three team subscriptions and policies,
-# the Mistral model (replicas are a demo-time choice), three offer dashboards, metering workloads, retained storage
-# and the loaded IPP profile. Inference and event delivery are exercised by showback-demo/generate-load.sh.
+# the Mistral model (replicas are a demo-time choice), three offer dashboards priced from the MaaS token counts and
+# quality scoring. Inference and event delivery are exercised by showback-demo/generate-load.sh.
 # --quota additionally proves token quota enforcement: as the Git-declared ServiceAccount maas-quota-probe (subscription
 #   quota-probe, 100 Qwen tokens per minute) it mints an ephemeral key, sends small Qwen requests until the gateway
 #   answers 429 (at most 20), and revokes the key. No persona login is needed.
@@ -74,10 +74,10 @@ SHOWBACK_DESIRED=$(oc kustomize "$REPO_ROOT/gitops/stages/040-governed-models-as
     ruby -ryaml -rjson -e 'puts JSON.generate(YAML.load_stream(STDIN.read).compact)')
 # Source reconciliation is separate from model inference, MaaS access enforcement and actual report scraping.
 showback_source_state() {
-    local d kind ns name group live args tracking profile expected current
+    local d kind ns name group live args tracking
     "$STAGE_APPS" status 040 --app 040-showback-demo >/dev/null 2>&1 ||
         { echo "showback Application not Synced and Healthy at ${GIT_REPO_BRANCH:-main}"; return; }
-    jq -e '. as $all | [.[] | select(.metadata.labels["app.kubernetes.io/component"] == "external-metering")] as $metering |
+    jq -e '. as $all |
         # Team access only: both local models, the dedicated Mistral included, belong to 040-local-models.
         # Quality scoring of the team traces adds the judge subscription, its key hook and the hourly scorer.
         (["team-engineering","team-engineering-ci","marketing-content","marketing-rag","marketing-campaigns","team-support"]
@@ -86,27 +86,15 @@ showback_source_state() {
         | all(.[]; .kind != "LLMInferenceService" and .kind != "MaaSModelRef")
         and ([.[] | select(.kind == "MaaSSubscription") | .metadata.name] | sort) == $teams
         and ([.[] | select(.kind == "MaaSAuthPolicy") | .metadata.name] | sort) == $teams
-        and ([.[] | select(.kind == "PersesDashboard")] | length) == 4
-        and all(.[]; (.kind != "Job" or ((.metadata.name | IN("start-showback-metering-build", "provision-maas-quality-judge"))
+        and ([.[] | select(.kind == "PersesDashboard")] | length) == 3
+        and all(.[]; (.kind != "Job" or (.metadata.name == "provision-maas-quality-judge"
                 and .metadata.annotations["argocd.argoproj.io/hook"] == "Sync"))
             and (.kind != "CronJob" or (.metadata.name == "maas-quality-scorer" and .metadata.namespace == "models-as-a-service"))
             and .kind != "HorizontalPodAutoscaler"
             and .kind != "Config" and .kind != "LokiStack")
         and ([.[] | select(.kind == "Deployment") | .metadata.name] | sort)
-            == (["showback-external-metering","showback-external-metering-db"]
-                + (if any($all[]; .kind == "CronJob" and .metadata.name == "maas-quality-scorer")
-                   then ["showback-quality-exporter"] else [] end) | sort)
-        and all($metering[]; ((.metadata.name | startswith("showback-external-metering"))
-                and (.kind | IN("ConfigMap","Secret","Deployment","Service","PersistentVolumeClaim",
-                    "ServiceMonitor","NetworkPolicy","ImageStream","BuildConfig")))
-            # In-cluster image build: patch ConfigMap and the Sync hook that starts the build, with its RBAC.
-            or (.kind == "ConfigMap" and (.metadata.name | startswith("showback-metering-patches-")))
-            or (.metadata.name == "showback-metering-build-starter" and (.kind | IN("ServiceAccount","Role","RoleBinding")))
-            or (.kind == "Job" and .metadata.name == "start-showback-metering-build"))
-        and any($metering[]; .kind == "ConfigMap" and .metadata.name == "showback-external-metering-profile"
-            and (.data.enabled | IN("true","false")))
-        and any($metering[]; .kind == "PersistentVolumeClaim"
-            and .metadata.annotations["argocd.argoproj.io/sync-options"] == "Prune=false,Delete=false")' \
+            == (if any($all[]; .kind == "CronJob" and .metadata.name == "maas-quality-scorer")
+                then ["showback-quality-exporter"] else [] end)' \
         <<<"$SHOWBACK_DESIRED" >/dev/null || { echo "showback source has an invalid bundle"; return; }
     while IFS= read -r d; do
         kind=$(jq -r '.kind' <<<"$d"); ns=$(jq -r '.metadata.namespace // ""' <<<"$d")
@@ -120,9 +108,6 @@ showback_source_state() {
             and (.metadata.ownerReferences // [] | length) == 0
             and .metadata.annotations["argocd.argoproj.io/tracking-id"] == $t
             and covers($d | if .kind == "ConfigMap" and .data == {} then del(.data)
-                # The image trigger resolves the metering tag to the digest of the latest in-cluster build.
-                elif .kind == "Deployment" and .metadata.name == "showback-external-metering"
-                    then del(.spec.template.spec.containers[].image)
                 elif .kind == "Secret" and .stringData != null
                     then .data = ((.data // {}) + (.stringData | map_values(@base64))) | del(.stringData)
                 else . end)
@@ -130,33 +115,10 @@ showback_source_state() {
                 if $d.spec.replicas == 0 then .spec.replicas == 0 and (.status.replicas // 0) == 0
                     and (.status.readyReplicas // 0) == 0 and (.status.availableReplicas // 0) == 0
                 else workload and ready_cond("Available") end else true end)
-            and (if .kind == "Deployment" and .metadata.name == "showback-external-metering" then
-                all(.spec.template.spec.containers[]; .image | test("^image-registry\\.openshift-image-registry\\.svc:5000/redhat-ods-monitoring/showback-external-metering@sha256:[a-f0-9]{64}$"))
-                else true end)
             and (if .kind == "PersistentVolumeClaim" then .status.phase == "Bound" else true end)' <<<"$live" >/dev/null || {
                     echo "$kind $name source, ownership or readiness differs"; return;
                 }
     done < <(jq -c '.[] | select(.metadata.annotations["argocd.argoproj.io/hook"] == null)' <<<"$SHOWBACK_DESIRED")  # hooks are deleted on success
-    profile=$(jq -c '.[] | select(.kind == "ConfigMap" and .metadata.name == "showback-external-metering-profile")' \
-        <<<"$SHOWBACK_DESIRED")
-    if [[ -n "$profile" ]]; then
-        expected=$(jq -c '.data | if .enabled == "true" then .["profile.json"] else .["baseline.json"] end | fromjson' \
-            <<<"$profile")
-        live=$(read_json configmap payload-processing-plugins -n openshift-ingress) || {
-            echo "MaaS processing profile unavailable"; return;
-        }
-        jq -e '.metadata.annotations["opendatahub.io/managed"] == "false"
-            and any(.metadata.ownerReferences[]?; .kind == "Config" and .name == "default")' <<<"$live" >/dev/null || {
-            echo "MaaS processing profile ownership or delegation differs"; return;
-        }
-        current=$(jq -r '.data["custom-ipp-config.yaml"]' <<<"$live" |
-            ruby -ryaml -rjson -e 'puts JSON.generate(YAML.load(STDIN.read))')
-        jq -e --argjson expected "$expected" '. == $expected' <<<"$current" >/dev/null || {
-            echo "MaaS processing profile differs from source activation state"; return;
-        }
-        read_json deployment payload-processing -n openshift-ingress | jqd -e 'workload and ready_cond("Available")' \
-            >/dev/null || { echo "MaaS processing workload is not Ready"; return; }
-    fi
     echo yes
 }
 # The showback catalog copies each subscription's hourly token limit (MaaS does not publish limits as metrics).
@@ -172,9 +134,9 @@ showback_limits_state() {
     [[ "$catalog" == "$live" ]] && echo yes || echo "offer catalog hourly limits differ from the live MaaSSubscriptions"
 }
 if [[ "$COMPONENT" == 040-showback-demo ]]; then
-    check "Optional showback Application owns the reviewed team, dashboard, model and metering bundle" showback_source_state yes
+    check "Optional showback Application owns the reviewed team access, dashboards and quality scoring" showback_source_state yes
     check "Showback catalog hourly limits match the MaaS subscriptions" showback_limits_state yes
-    echo "Scope: source reconciliation, workload/storage readiness and configured metering profile; demo load exercises inference and metering."
+    echo "Scope: source reconciliation and workload readiness; demo load exercises inference and the dashboards."
     validation_summary
     exit $?
 fi
@@ -253,6 +215,18 @@ database() {
     secret_keys maas-postgres-credentials models-as-a-service-db POSTGRESQL_USER POSTGRESQL_PASSWORD POSTGRESQL_DATABASE &&
         secret_keys maas-db-config redhat-ai-gateway-infra DB_CONNECTION_URL && echo yes || echo "credential keys"
 }
+# The tenant settings Git declares (040-maas-platform/tenant-config.yaml): Praxis (no IPP pin), API translation for the
+# Anthropic model, tenant telemetry with the user dimension, and the product usage dashboard.
+maas_tenant() {
+    read_json maastenantconfigs.maas.opendatahub.io default-tenant -n models-as-a-service | jq -e '
+        (.metadata.annotations["maas.opendatahub.io/payload-processing-type"] // "") != "ipp"
+        and .spec.apiTranslation.enabled == true and .spec.telemetry.enabled == true
+        and .spec.telemetry.metrics.captureUser == true' >/dev/null || { echo "default-tenant settings or IPP pin"; return; }
+    read_json configs.maas.opendatahub.io default | jq -e '.spec.usageMetricsDashboard == true' >/dev/null ||
+        { echo "usageMetricsDashboard"; return; }
+    read_json persesdashboards.perses.dev dashboard-3-maas-usage-admin -n redhat-ods-monitoring >/dev/null 2>&1 &&
+        echo yes || echo "usage dashboard dashboard-3-maas-usage-admin"
+}
 authorino() {
     local cr uid
     cr=$(read_json authorino authorino -n kuadrant-system)
@@ -308,10 +282,6 @@ gateway() {
 }
 namespace_access() {
     local n
-    for n in models-as-a-service internal-models promoted-models external-models redhat-ai-gateway-infra redhat-ods-applications; do
-        [[ $(oc --request-timeout="$TIMEOUT" get namespace "$n" -o jsonpath='{.metadata.labels.maas-gateway-access}') == true ]] ||
-            { echo "$n lacks maas-gateway-access"; return; }
-    done
     for n in internal-models promoted-models external-models; do
         read_json rolebinding "rhods-admins-$n-admin" -n "$n" | jq -e '.roleRef == {apiGroup: "rbac.authorization.k8s.io", kind: "ClusterRole", name: "admin"}
             and .subjects == [{apiGroup: "rbac.authorization.k8s.io", kind: "Group", name: "rhods-admins"}]' >/dev/null ||
@@ -511,11 +481,12 @@ check "Stage 040 operators match Git; CSVs Succeeded with available workloads" o
 check "GPU LocalQueues Active in internal-models and promoted-models" local_queues yes
 check "AIGateway, OGX and KServe Managed and Ready; MaaS enabled; dashboard feature flags on" components_and_flags yes
 check "MaaS PostgreSQL available on Bound storage; runtime credential keys present" database yes
+check "MaaS tenant on Praxis with API translation, telemetry and the product usage dashboard" maas_tenant yes
 check "Authorino TLS, CA bundle and owned workload projecting the service CA (live TLS requests pending)" authorino yes
 check "Gateway Accepted/Programmed; listeners api, qwen3-8, mistral-small4 and promoted-models isolated, TLS-terminated and current" gateway yes
 check "Kuadrant Ready: auth and rate-limit controllers registered (not MissingDependency)" kuadrant_ready yes
 check "MaaS gateway policy plugin loaded: an unauthenticated request gets 401, not 200 or 503" gateway_policy_plugin yes
-check "MaaS namespaces admitted to the Gateway; hosting-project administrator bindings" namespace_access yes
+check "Hosting-project administrator bindings (the Gateway listeners admit their namespaces by name)" namespace_access yes
 check "MaaS API and external routes attached to the api listener only" api_routes yes
 check "Local models: reviewed spec, workloads, single owned route on their listeners (parked compute is not inference)" local_models yes
 check "Stage-owned serving templates and the pinned NVIDIA accelerator template" serving_templates yes
@@ -541,6 +512,7 @@ open|limitador|limitador-limitador.kuadrant-system.svc.cluster.local|8081
 open|kuadrant wasm module|kuadrant-operator-wasm.openshift-operators.svc.cluster.local|8082
 open|payload-processing|payload-processing.openshift-ingress.svc.cluster.local|9004
 open|payload-pre-processing|payload-pre-processing.openshift-ingress.svc.cluster.local|9004
+open|external-model ExtProc|payload-processing-external-model.models-as-a-service.svc.cluster.local|9004
 open|maas-api|maas-api.redhat-ai-gateway-infra.svc.cluster.local|8443
 open|public https (api.openai.com)|api.openai.com|443
 open|public https (api.anthropic.com)|api.anthropic.com|443

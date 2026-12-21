@@ -39,7 +39,7 @@ own models.
 
 | Kind | Name | Namespace | Purpose |
 |---|---|---|---|
-| Namespace | `internal-models` | cluster | Project for private models. Labels: `opendatahub.io/dashboard`, `kueue.openshift.io/managed`, `maas-gateway-access=true` (admitted by the Gateway `api`, `qwen3-8` and `mistral-small4` listeners), Pod Security `restricted` audit/warn. Wave 1, `Prune=false,Delete=false` |
+| Namespace | `internal-models` | cluster | Project for private models. Labels: `opendatahub.io/dashboard`, `kueue.openshift.io/managed`, Pod Security `restricted` audit/warn. The Gateway `api`, `qwen3-8` and `mistral-small4` listeners admit it by name. Wave 1, `Prune=false,Delete=false` |
 | RoleBinding | `rhods-admins-internal-models-admin` | `internal-models` | ClusterRole `admin` for group `rhods-admins` (hosting administrators). Wave 3 |
 | LocalQueue | `lq-gpu-rtxpro6000` | `internal-models` | Queue for the RTX PRO 6000 flavor (ClusterQueue `cq-gpu-rtxpro6000`). Used by both models. Wave 8 |
 | LocalQueue | `lq-gpu-reserved-demo` | `internal-models` | Queue for the L40S flavor (ClusterQueue `cq-gpu-reserved-demo`), used by the `gpu-reserved-demo` hardware profile. No model in Git uses it. Wave 8 |
@@ -52,7 +52,7 @@ own models.
 | Kind | Name | Namespace | Purpose |
 |---|---|---|---|
 | LLMInferenceServiceConfig | `single-node-exclusive-gpu` | `redhat-ods-applications` | `opendatahub.io/config-type: workload-single-node`: one replica, 2-4 CPU, 16-24 GiB, one `nvidia.com/gpu`. Wave 15 |
-| LLMInferenceServiceConfig | `single-node-queue-router` | `redhat-ods-applications` | `opendatahub.io/config-type: router`, `opendatahub.io/supported-topologies: ["workload-single-node"]`: endpoint picker with `queue-scorer` and `max-score-picker`. Wave 15 |
+| LLMInferenceServiceConfig | `single-node-queue-router` | `redhat-ods-applications` | `opendatahub.io/config-type: router`, `opendatahub.io/supported-topologies: ["workload-single-node"]`: endpoint picker with `queue-scorer` and `max-score-picker`, an inline `inference.networking.x-k8s.io/v1alpha1` `EndpointPickerConfig` (whether it still starts on RHOAI 3.6 is an open check in `BACKLOG.md`). Wave 15 |
 
 ### Model serving and MaaS publication
 
@@ -81,7 +81,7 @@ arguments stay the same, so clients and subscriptions do not change.
 
 | Object | Owner |
 |---|---|
-| Per model: Deployments `<model>-kserve` (vLLM, owner of the GPU) and `<model>-kserve-router-scheduler` (endpoint picker), Services, `InferencePool`, HTTPRoute `<model>-kserve-route` | OpenShift AI KServe controller, from the `LLMInferenceService` |
+| Per model: Deployments `<model>-kserve` (vLLM, owner of the GPU) and `<model>-kserve-router-scheduler` (endpoint picker), Services, `InferencePool`, HTTPRoute `<model>-kserve-route`; the endpoint picker's configuration (the controller's default) | OpenShift AI KServe controller, from the `LLMInferenceService` |
 | Auth and rate-limit policies on the model route | MaaS and Connectivity Link controllers, from `MaaSModelRef`, subscriptions and auth policies |
 | Labels `modelregistry.opendatahub.io/registered-model-id`, `model-version-id` and `inference-service-id` on each `LLMInferenceService` | `stages/040-governed-models-as-a-service/deploy.sh` (links the deployment to its Model Registry entry) |
 | `spec.replicas` at runtime | Operators (`oc scale`/patch); Argo CD ignores it |
@@ -123,7 +123,7 @@ the Kueue resource flavor places the pod on the RTX PRO 6000 node. The `kueue.x-
 toleration `nvidia.com/gpu`, the taint NVIDIA documents for dedicated GPU nodes.
 
 **Mistral Small 4.** `mistral-small4-119b` follows the same pattern: platform runtime, full `args` list with the TLS
-arguments, hardware profile `gpu-rtxpro6000`, the same inline router, `security.opendatahub.io/enable-auth`, and Git
+arguments, hardware profile `gpu-rtxpro6000`, the controller's default scheduler, `security.opendatahub.io/enable-auth`, and Git
 `replicas: 1` delegated to operators. Its differences and why:
 
 | Setting | Reason |
@@ -136,9 +136,11 @@ arguments, hardware profile `gpu-rtxpro6000`, the same inline router, `security.
 Not a Red Hat validated model; qualification is open in `BACKLOG.md`. On a cluster with one RTX PRO 6000 node, park it with
 `oc scale llminferenceservice mistral-small4-119b -n internal-models --replicas 0`.
 
-**Router.** The endpoint picker uses an inline `EndpointPickerConfig` with `queue-scorer` (weight 2) and
-`max-score-picker`, with `failureMode: FailOpen`. The documented default profile also scores prefix-cache hits and KV
-cache utilization [1, chapter 10]; those scorers only help with more than one replica, and this model runs one.
+**Router.** Both models set `router.scheduler: {}`: the KServe controller of RHOAI 3.6 creates the `InferencePool` and
+the endpoint picker from its default scheduler configuration (`kserve-config-llm-scheduler` and its default
+`EndpointPickerConfig` preset). Git holds no pool or picker configuration, so a product upgrade brings its new
+defaults. The documented default profile scores queue depth, KV cache utilization and prefix-cache hits
+[1, chapter 10].
 
 **Gateway and authentication.** `router.gateway.refs` attaches the Qwen route to listener `qwen3-8` (the dedicated
 compatibility hostname) and `api` (the shared `/v1` hostname with body-based model routing), and the Mistral route to
@@ -195,7 +197,7 @@ oc get maasmodelref -n internal-models
 | Support status | The topology selector and Gateway discovery are Technology Preview; core MaaS governance is generally available, while external models and vLLM deployment on MaaS are Technology Preview [1][4] | Demo platform, not production | Aligned |
 | Runtime image | Platform-supplied vLLM runtime [1] | No image override | Aligned |
 | vLLM arguments | Tool-calling flags through `VLLM_ADDITIONAL_ARGS`; a custom `args` list overrides the platform default [1, chapters 8-9] | Full `command` and `args` list in the manifest | Deviation (justified: every argument is a measured serving choice; the cost is that new platform default arguments in an upgrade are not picked up) |
-| Request routing | Default profile with queue, KV-cache, prefix-cache and no-hit-LRU scorers; inline config allowed [1, chapter 10] | Inline `queue-scorer` + `max-score-picker` | Deviation (justified: single replica, prefix scoring has no effect) |
+| Request routing | Default profile with queue, KV-cache, prefix-cache and no-hit-LRU scorers; inline config allowed [1, chapter 10] | `scheduler: {}`: the controller's default pool and picker configuration | Aligned |
 | Authentication | Enabled by default with Connectivity Link; annotation `security.opendatahub.io/enable-auth` [1, chapter 5] | Annotation set to `"true"` | Aligned |
 | MaaS publication | Publish with a `MaaSModelRef` in the model's namespace [2] | `MaaSModelRef` `qwen3-8-27b` in `internal-models` | Aligned |
 | Kueue | Managed namespace label, `kueue.x-k8s.io/queue-name` label, dashboard model servers use a hardware profile with a local queue [3] | All three present | Aligned |

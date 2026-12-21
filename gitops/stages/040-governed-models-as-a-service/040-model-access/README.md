@@ -80,8 +80,9 @@ metered as personal use. Service subscriptions have unique owners, so their prio
 - `playground-sandbox` exists only for the GPT-6 Luna playground custom endpoint (see `040-genai-studio`), a workaround
   for RHOAIENG-90257 in the 3.5.1 playground.
 
-**Metering limits.** Subscription token limits apply to OpenAI Chat Completions requests [1]. All governed models are
-registered with that format, so all are metered. Provider-side limits still apply to the shared provider key across all
+**Metering limits.** Subscription token limits apply to OpenAI Chat Completions requests [1]. Every client calls the
+governed models with that API: Claude is registered on the Anthropic Messages API and the tenant translates (see
+`040-external-models`); that its translated responses are metered is a live check in `BACKLOG.md`. Provider-side limits still apply to the shared provider key across all
 users.
 
 **Secrets.** None in this component. Keys are minted at runtime by their owners and never stored in Git.
@@ -109,7 +110,7 @@ oc get maassubscription personal-ai-developer -n models-as-a-service -o jsonpath
 | Authorization | `MaaSAuthPolicy` with `subjects` and `modelRefs` [1] | One policy per subscription, same subjects and models | Aligned |
 | Subject type | Examples use `owner.groups` / `subjects.groups` [1] | Individual users and ServiceAccounts | Deviation (justified: per-person budgets and single-identity key provisioners in a demo) |
 | Priority | Selects the subscription when an API key is created without naming one; the highest priority among the owner's subscriptions is used [1] | Personal 150-170 above service subscriptions | Aligned |
-| Token metering | Subscription token limits apply only to OpenAI Chat Completions [1] | All referenced models use Chat Completions | Aligned |
+| Token metering | Subscription token limits apply only to OpenAI Chat Completions [1] | Clients call every referenced model with Chat Completions; Claude is translated to the Messages API | Aligned (Claude's metering not yet checked live) |
 | API key lifetime | Default and maximum 90 days, configurable per tenant [1] | Product default | Aligned |
 | Support status | Core MaaS governance (subscriptions, authorization policies, API keys, rate limits) is generally available; external model egress and provider passthrough, the MaaS observability dashboard and Loki showback are Technology Preview (3.4 and 3.5 release notes) [2] | Subscriptions, policies and keys are core MaaS; the external-model subscriptions use Technology Preview egress | Aligned |
 | Readiness validation | Not prescribed | Argo CD health, and each declared subscription and auth policy `Active` and Ready in `stages/040-governed-models-as-a-service/validate.sh` | Aligned |

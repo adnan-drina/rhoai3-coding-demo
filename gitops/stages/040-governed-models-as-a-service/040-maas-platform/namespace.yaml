@@ -1,14 +1,15 @@
+# The MaaS tenant namespace. maas-controller creates it on start (its subscription namespace); Git adds the dashboard
+# and Kueue labels and never prunes or deletes it.
 apiVersion: v1
 kind: Namespace
 metadata:
   name: models-as-a-service
   labels:
-    maas-gateway-access: "true"
     opendatahub.io/dashboard: "true"
     app.kubernetes.io/name: models-as-a-service
     app.kubernetes.io/component: maas
+    app.kubernetes.io/part-of: modelsasservice
     kueue.openshift.io/managed: "true"
-    demo.rhoai.io/maas-route-access: "true"
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted
   annotations:

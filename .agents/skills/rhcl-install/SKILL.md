@@ -2,7 +2,7 @@
 name: rhcl-install
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 3.0.1
   product: rhcl
   skill-group: "Connectivity Link"
 description: >
@@ -33,7 +33,7 @@ Connectivity Link (Kuadrant) is the policy layer under Models-as-a-Service. Its 
 | The Subscription `config` raises the Kuadrant operator's resources and sets `AUTH_SERVICE_TIMEOUT`. The comment in the manifest gives the reason | same file (`spec.config`) | not in the install guide; a Gap row in the `040-maas-operators` README |
 | `servicemeshoperator3` stays installed for the Istio API CRDs the platform uses. Git declares no `Istio` CR: the Gateway runs on the OpenShift Gateway controller | `040-maas-operators/rhcl/servicemeshoperator3-subscription.yaml`, `040-maas-operators/README.md` (How, Service Mesh) | [Supported configurations][configs] |
 | Git declares `Kuadrant` and `Authorino` (with the TLS listener MaaS requires: skill `rhoai-maas-governance`), but no `Limitador` and no counter storage: the operator creates `limitador` from the `Kuadrant` CR. The known issue about Redis storage does not apply | `040-gateway-governance/governance/` | [Known issues][known] |
-| `Kuadrant` sets `spec.observability.enable: true`. The operator then creates the ServiceMonitors and PodMonitors that user workload monitoring scrapes. The MaaS usage views and the repo's dashboards read the Limitador series. Git configures nothing else from the observability guide | `040-gateway-governance/governance/kuadrant.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-observability-operators/cluster-monitoring/`, `gitops/stages/040-governed-models-as-a-service/040-maas-platform/observability/` | [Enable observability monitoring][obs] |
+| `Kuadrant` sets `spec.observability.enable: true`. The operator then creates the ServiceMonitors and PodMonitors that user workload monitoring scrapes. The MaaS usage views and the showback dashboards read the Limitador series. Git configures nothing else from the observability guide | `040-gateway-governance/governance/kuadrant.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-observability-operators/cluster-monitoring/`, `gitops/stages/040-governed-models-as-a-service/040-showback-demo/` | [Enable observability monitoring][obs] |
 | The operator's console plugin is enabled through the one plugin list in Git, never by a patch | `gitops/stages/010-openshift-ai-platform-foundation/010-console-observability/console-plugins.yaml` | — |
 
 ## Procedure

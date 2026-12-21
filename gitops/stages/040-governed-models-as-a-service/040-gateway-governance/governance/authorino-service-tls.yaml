@@ -1,0 +1,13 @@
+# Authorino serves its authorization endpoint over TLS (RHOAI "Configuring Authorino TLS for Models-as-a-Service"):
+# the service CA issues authorino-server-cert for the operator-created Service once it carries this annotation.
+# A server-side-applied fragment: Argo CD owns only the annotation, the Authorino operator keeps the rest of the
+# Service. The first sync retries until the operator has created the Service (wave 10 Authorino CR).
+apiVersion: v1
+kind: Service
+metadata:
+  name: authorino-authorino-authorization
+  namespace: kuadrant-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "11"
+    argocd.argoproj.io/sync-options: ServerSideApply=true,Validate=false,Prune=false,Delete=false
+    service.beta.openshift.io/serving-cert-secret-name: authorino-server-cert

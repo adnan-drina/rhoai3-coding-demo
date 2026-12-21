@@ -119,7 +119,7 @@ price() {
     else
         jq -c --arg m "$name" '[.rates[] | select(.gateway_model == $m)] | first // empty
             | {model: $m, provider: .provider, input: (.prices_usd_per_million.input_uncached | tonumber / 1e6),
-               output: (.prices_usd_per_million.output | tonumber / 1e6)}' "$COMPONENT/metering/provider-pricing.json"
+               output: (.prices_usd_per_million.output | tonumber / 1e6)}' "$SCRIPT_DIR/provider-pricing.json"
     fi
 }
 # mlflow_api PATH [BODY]: authenticated MLflow REST call in the trace workspace through the local port-forward.

@@ -74,6 +74,7 @@ spec:
           matchLabels: {app: istiod, istio.io/rev: openshift-gateway}
     ports:
     - portNumber: {protocol: TCP, port: 15012}
+  # The shared Praxis ExtProc (pre- and post-auth) in the gateway namespace.
   - name: allow-payload-processing
     action: Allow
     to:
@@ -85,6 +86,17 @@ spec:
           - key: app
             operator: In
             values: [payload-processing, payload-pre-processing]
+    ports:
+    - portNumber: {protocol: TCP, port: 9004}
+  # RHOAI 3.6 Praxis runs the ExternalModel ExtProc (credential injection, Anthropic translation) in the tenant namespace.
+  - name: allow-external-model-extproc
+    action: Allow
+    to:
+    - pods:
+        namespaceSelector:
+          matchLabels: {kubernetes.io/metadata.name: models-as-a-service}
+        podSelector:
+          matchLabels: {app: payload-processing-external-model}
     ports:
     - portNumber: {protocol: TCP, port: 9004}
   - name: allow-authorino

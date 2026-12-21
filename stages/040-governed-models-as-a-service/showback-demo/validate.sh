@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Offline checks for the showback demo: script syntax, the rendered component (team access matrix, dedicated Mistral
-# served by 040-local-models, live dashboards, metering) and the metering-profile activation helper. Contacts no cluster.
+# served by 040-local-models, live dashboards and external list prices). Contacts no cluster.
 # Usage: stages/040-governed-models-as-a-service/showback-demo/validate.sh
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,7 +11,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 syntax=pass
-for script in "$SCRIPT_DIR"/*.sh "$SCRIPT_DIR"/tests/*.sh; do
+for script in "$SCRIPT_DIR"/*.sh; do
     bash -n "$script" || syntax="syntax error in ${script#"$REPO_ROOT"/}"
 done
 record 'Shell scripts parse' "$syntax"
@@ -41,13 +41,15 @@ if jq -e '
 else record 'Team access matrix: shared Qwen, dedicated Mistral, external for Engineering' 'Subscriptions or policies differ'; fi
 
 # Mistral is dedicated to Marketing: no subscription or auth policy outside its use cases reaches it, except the
-# platform admin's personal one, which shows the model in the playground during the demo.
+# platform admin's personal one, which shows the model in the playground during the demo, and the Stage 050
+# model-qualification subscription, whose judge runs on Mistral (test traffic, left out of the bills).
 if jq -s -e 'add | all(.[] | select(.kind == "MaaSSubscription" or .kind == "MaaSAuthPolicy")
         | select(any(.spec.modelRefs[]; .name == "mistral-small4-119b"));
-        (.metadata.name | startswith("marketing-")) or .metadata.name == "personal-ai-admin")' \
+        (.metadata.name | startswith("marketing-")) or .metadata.name == "personal-ai-admin"
+        or .metadata.name == "model-qualification")' \
     "$work/bundle.json" "$work/model-access.json" >/dev/null; then
-    record 'Only the Marketing use cases and the platform admin reach the dedicated Mistral' pass
-else record 'Only the Marketing use cases and the platform admin reach the dedicated Mistral' 'Another subscription or policy grants Mistral'; fi
+    record 'Only the Marketing use cases, the platform admin and the qualification judge reach the dedicated Mistral' pass
+else record 'Only the Marketing use cases, the platform admin and the qualification judge reach the dedicated Mistral' 'Another subscription or policy grants Mistral'; fi
 
 # The bundle holds team access only; 040-local-models serves and publishes Mistral, on its own Gateway listener only,
 # because a second local model on the shared api listener breaks Qwen routing on RHOAI 3.5.2 (RHOAIENG-93709).
@@ -61,15 +63,14 @@ else record 'Dedicated Mistral is served by 040-local-models on its own listener
 # Every dashboard panel is laid out, reads the RHOAI datasource and no financial number comes from a static report.
 if jq -e '[.[] | select(.kind == "PersesDashboard")] as $d
     | ($d | map(.metadata.name) | sort) == ["dashboard-offer-1-by-team-admin",
-        "dashboard-offer-2-shared-private-admin", "dashboard-offer-3-dedicated-private-admin",
-        "dashboard-offer-4-external-model-admin"]
+        "dashboard-offer-2-shared-private-admin", "dashboard-offer-3-dedicated-private-admin"]
     and all($d[]; .spec.config as $c
         | ([$c.layouts[].spec.items[].content["$ref"] | ltrimstr("#/spec/panels/")] | sort) == ($c.panels | keys | sort)
         and all($c.panels[].spec.queries[]; .spec.plugin.spec.datasource.name == "data-science-prometheus-datasource"
-            and (.spec.plugin.spec.query | test("showback_selected_report|service_[a-z_]+_cents") | not)))' \
+            and (.spec.plugin.spec.query | test("showback_selected_report|service_[a-z_]+_cents|showback_external_metering") | not)))' \
     "$work/bundle.json" >/dev/null; then
-    record 'Four live showback dashboards: every panel laid out and queried from the RHOAI datasource' pass
-else record 'Four live showback dashboards: every panel laid out and queried from the RHOAI datasource' 'Dashboard differs'; fi
+    record 'Three live showback dashboards: every panel laid out and queried from the RHOAI datasource' pass
+else record 'Three live showback dashboards: every panel laid out and queried from the RHOAI datasource' 'Dashboard differs'; fi
 
 # Every MaaS subscription in Git belongs to exactly one known team, so the by-team tab shows no "unassigned" row.
 for file in $(grep -rl --include='*.yaml' '^kind: MaaSSubscription' "$REPO_ROOT/gitops"); do yaml_json < "$file"; done \
@@ -118,29 +119,12 @@ if jq -e --slurpfile access "$work/model-access.json" '(. + $access[0]) as $b | 
     record 'Shared commitments fit their subscriptions and hourly token limits' pass
 else record 'Shared commitments fit their subscriptions and hourly token limits' 'Commitment exceeds or misses its subscription'; fi
 
-if jq -e '[.[] | select(.metadata.labels["app.kubernetes.io/component"] == "external-metering")] as $m
-    | ([$m[] | select(.kind == "Deployment") | .metadata.name] | sort) == ["showback-external-metering", "showback-external-metering-db"]
-    # The database image is digest-pinned; the backend is the in-cluster build of a pinned commit on pinned bases.
-    and all($m[] | select(.kind == "Deployment" and .metadata.name == "showback-external-metering-db");
-        all(.spec.template.spec.containers[]; .image | test("@sha256:[a-f0-9]{64}$")))
-    and all($m[] | select(.kind == "Deployment" and .metadata.name == "showback-external-metering");
-        all(.spec.template.spec.containers[]; .image
-            == "image-registry.openshift-image-registry.svc:5000/redhat-ods-monitoring/showback-external-metering:continuous")
-        and (.metadata.annotations["image.openshift.io/triggers"] | fromjson
-            | any(.[]; .from == {kind: "ImageStreamTag", name: "showback-external-metering:continuous"})))
-    and any($m[]; .kind == "BuildConfig" and (.spec.source.git.ref | test("^[a-f0-9]{40}$"))
-        and .spec.output.to == {kind: "ImageStreamTag", name: "showback-external-metering:continuous"}
-        and ([.spec.source.dockerfile | splits("\n") | select(startswith("FROM "))] as $from
-            | ($from | length) == 3 and all($from[]; test("@sha256:[a-f0-9]{64}( AS [a-z]+)?$"))))
-    and any($m[]; .kind == "PersistentVolumeClaim" and .metadata.annotations["argocd.argoproj.io/sync-options"] == "Prune=false,Delete=false")
-    and any($m[]; .kind == "ConfigMap" and .metadata.name == "showback-external-metering-profile" and (.data.enabled | IN("true", "false")))' \
-    "$work/bundle.json" >/dev/null; then
-    record 'External metering: pinned backend build, retained database, explicit profile' pass
-else record 'External metering: pinned backend build, retained database, explicit profile' 'Metering bundle differs'; fi
-
-if bash "$SCRIPT_DIR/tests/test-metering-profile.sh" > "$work/profile.log" 2>&1; then
-    record 'Metering profile activation helper (mocked cluster)' pass
-else record 'Metering profile activation helper (mocked cluster)' "$(tail -1 "$work/profile.log")"; fi
+if jq -e '[.[] | select(.kind == "PrometheusRule" and .metadata.name == "showback-offer-catalog")
+        | .spec.groups[].rules[] | select(.record == "showback_offer_tariff_usd_per_million" and .labels.offer == "external")
+        | .labels.model] | sort == (input | [.rates[].gateway_model] | unique | sort)' \
+    "$work/bundle.json" "$SCRIPT_DIR/provider-pricing.json" >/dev/null; then
+    record 'External list prices in the offer catalog cover every priced external model' pass
+else record 'External list prices in the offer catalog cover every priced external model' 'Catalog and price list differ'; fi
 
 echo "Offline only: no cluster, model or provider was contacted."
 validation_summary

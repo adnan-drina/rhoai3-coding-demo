@@ -2,7 +2,7 @@
 name: ocp-observability
 metadata:
   author: rhoai3-coding-demo
-  version: 4.0.0
+  version: 5.0.0
   product: ocp
   skill-group: "OpenShift Platform"
 description: >
@@ -41,7 +41,7 @@ In the table, `obs/` means
 | Three operators, each in its own folder with a namespace, an OperatorGroup and a Subscription on a rolling channel. `OPERATOR_POLICY` holds the lowest accepted version of each | `obs/cluster-observability-operator/`, `obs/tempo/`, `obs/opentelemetry/`, `scripts/lib.sh` | [Installing COO][coo-install], [Installing the Tempo Operator][install], [Installing OpenTelemetry][otel-install] |
 | The tracing operators carry operator versions, not documentation versions. The doc map products `distributed_tracing` and `opentelemetry` record which documentation version they mean | `.agents/references/red-hat-doc-map.yaml` | none: repo mapping |
 | Perses dashboards are switched on by the `UIPlugin` named `monitoring` | `gitops/stages/010-openshift-ai-platform-foundation/010-console-observability/monitoring-uiplugin.yaml` | [Monitoring UI plugin][coo-ui] |
-| A PersesDashboard is YAML in Git, in namespace `redhat-ods-monitoring`. The break-even dashboard is generated: edit the generator. The showback offer dashboards are edited directly | `stages/040-governed-models-as-a-service/showback/generate-dashboards.sh`, `gitops/stages/040-governed-models-as-a-service/040-maas-platform/observability/`, `gitops/stages/040-governed-models-as-a-service/040-showback-demo/` | [Perses dashboards][perses] |
+| A PersesDashboard is YAML in Git, in namespace `redhat-ods-monitoring`, edited directly. The only repo dashboards are the optional showback tabs; the MaaS usage tab is the product's, switched on by `usageMetricsDashboard` | `gitops/stages/040-governed-models-as-a-service/040-showback-demo/`, `gitops/stages/040-governed-models-as-a-service/040-maas-platform/tenant-config.yaml` | [Perses dashboards][perses] |
 | A ServiceMonitor or PrometheusRule belongs to the component it observes, not to Stage 010 | `git grep -l -E -e "^kind: ServiceMonitor$" -e "^kind: PrometheusRule$" -- gitops` | [About OpenShift monitoring][overview] |
 | No TempoStack, TempoMonolithic or Instrumentation in Git. OpenShift AI generates the TempoMonolithic and the platform collector from the DSCI traces block | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/dsc-init.yaml` | [Configuring Tempo][configure] |
 | One collector is in Git: the Stage 050 guardrail trace collector, which forwards to the platform collector and to MLflow | `gitops/stages/050-model-evaluation/050-model-qualification/guardrails/guardrail-trace-collector.yaml` | [Installing OpenTelemetry][otel-install] |
@@ -54,9 +54,8 @@ In the table, `obs/` means
    `stages/030-private-model-serving/validate.sh`, which compares the live claim class
    and size.
 2. A channel change for Tempo or OpenTelemetry also changes its doc map product.
-3. For the generated dashboard, edit the generator, run it with `--write` and commit
-   the file; `--check` fails when the committed file differs. Edit the other
-   dashboards as YAML.
+3. Edit a showback dashboard as YAML and run
+   `stages/040-governed-models-as-a-service/showback-demo/validate.sh`.
 4. Run `scripts/validate-stage-flow.sh`, then deploy and validate (OpenShift Safety
    Guard of root `AGENTS.md` first):
 
@@ -83,7 +82,7 @@ In the table, `obs/` means
   `BACKLOG.md` ("Workarounds still required").
 - A PersesDashboard in `redhat-ods-monitoring` becomes a tab of the OpenShift AI
   Observability page only when its name starts with `dashboard-`
-  (`stages/040-governed-models-as-a-service/showback/README.md`).
+  (`gitops/stages/040-governed-models-as-a-service/040-showback-demo/README.md`).
 - The Stage 040 Studio tracing is a separate, optional capability, not the platform
   collector (`stages/040-governed-models-as-a-service/README.md`).
 - Known symptoms:

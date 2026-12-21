@@ -7,7 +7,6 @@ metadata:
     app.kubernetes.io/component: local-model-serving
     opendatahub.io/dashboard: "true"
     kueue.openshift.io/managed: "true"
-    maas-gateway-access: "true"
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted
   annotations:

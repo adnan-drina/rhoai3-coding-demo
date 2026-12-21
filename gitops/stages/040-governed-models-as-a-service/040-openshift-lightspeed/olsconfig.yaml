@@ -73,7 +73,7 @@ spec:
       otelCollector: {replicas: 1}
       rhokp: {replicas: 1}
     introspectionEnabled: true
-    logLevel: DEBUG
+    logLevel: INFO
     maxIterations: 5
     queryFilters:
       - name: ip-address

@@ -12,7 +12,7 @@ private model; requests leave the cluster for the provider.
 | Deployed by | `stages/040-governed-models-as-a-service/deploy.sh` (deploy-order 5, together with `040-local-models`); provider Secrets by `stages/040-governed-models-as-a-service/deploy.sh`, called from `deploy.sh` |
 | Validated by | `stages/040-governed-models-as-a-service/validate.sh --readiness` (`stages/040-governed-models-as-a-service/validate.sh`: providers and models Ready and equal to Git, provider Secret has a non-placeholder `api-key` and the `inference.llm-d.ai/ipp-managed` label, model route owned by the `ExternalModel` and attached to listener `api`, `MaaSModelRef` Ready with endpoint on the API hostname); `stages/040-governed-models-as-a-service/validate.sh --functional` with `RHOAI_STAGE040_MODEL=<model>` for one bounded completion; `scripts/stage-apps.sh status` |
 | Sync | Automated, `prune` and `selfHeal`. Sync options `CreateNamespace`, `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences` (and a `ServerSideDiff=true` sync option that has no effect). Compare option `ServerSideDiff=true` (annotation). No `ignoreDifferences` |
-| Depends on | `040-maas-platform` (MaaS and the external-model controller enabled; `externalModels` dashboard flag), `040-gateway-governance` (Gateway `maas-default-gateway`, listener `api` admits `external-models`), Stage 010 (`rhods-admins` group); provider API keys in the private `.env` |
+| Depends on | `040-maas-platform` (MaaS and the external-model controller enabled; `externalModels` dashboard flag; the tenant's API translation for Claude), `040-gateway-governance` (Gateway `maas-default-gateway`, listener `api` admits `external-models` by name; the gateway's egress rule to the external-model ExtProc), Stage 010 (`rhods-admins` group); provider API keys in the private `.env` |
 | Used by | `040-model-access` (personal, qualification and playground subscriptions), `040-genai-studio` (GPT-6 Luna playground endpoint), Stage 050 evaluations (models under test and judges), Gen AI playground and OpenAI-compatible IDE clients |
 
 ## Why
@@ -32,7 +32,7 @@ catalog changes more often than the platform; adding or removing a model syncs o
 
 | Kind | Name | Namespace | Purpose |
 |---|---|---|---|
-| Namespace | `external-models` | cluster | Project for external models. Labels: `opendatahub.io/dashboard`, `maas-gateway-access=true` (admitted by the Gateway `api` listener). Wave 1, `Prune=false,Delete=false` |
+| Namespace | `external-models` | cluster | Project for external models. Label `opendatahub.io/dashboard`; the Gateway `api` listener admits it by name. Wave 1, `Prune=false,Delete=false` |
 | RoleBinding | `rhods-admins-external-models-admin` | `external-models` | ClusterRole `admin` for group `rhods-admins`. Wave 3 |
 
 ### Providers (wave 15)
@@ -48,7 +48,7 @@ catalog changes more often than the platform; adding or removing a model syncs o
 | Kind | Name | Namespace | Purpose |
 |---|---|---|---|
 | ExternalModel | `gpt-6-luna` | `external-models` | Provider `openai`, target `gpt-6-luna`, `apiFormat: openai-chat`, path `/v1/chat/completions` |
-| ExternalModel | `claude-sonnet-5-5` | `external-models` | Provider `anthropic`, target `claude-sonnet-5-5`, `apiFormat: openai-chat`, path `/v1/chat/completions` (Anthropic's OpenAI-compatible endpoint) |
+| ExternalModel | `claude-sonnet-5-5` | `external-models` | Provider `anthropic`, target `claude-sonnet-5-5`, `apiFormat: messages`, path `/v1/messages` (Anthropic's native Messages API; clients still call Chat Completions, see How) |
 | ExternalModel | `nemotron-3-ultra-550b-a55b` | `external-models` | Provider `nvidia`, target `nvidia/nemotron-3-ultra-550b-a55b`, `apiFormat: openai-chat`, path `/v1/chat/completions` |
 | MaaSModelRef | `gpt-6-luna`, `claude-sonnet-5-5`, `nemotron-3-ultra-550b-a55b` | `external-models` | Publish each `ExternalModel` to MaaS with its display name |
 
@@ -58,6 +58,7 @@ catalog changes more often than the platform; adding or removing a model syncs o
 |---|---|
 | Secrets `openai-provider-api-key`, `anthropic-provider-api-key`, `nvidia-provider-api-key` (key `api-key`, label `inference.llm-d.ai/ipp-managed=true`) | `stages/040-governed-models-as-a-service/deploy.sh`, from `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` and `NVIDIA_API_KEY` in the private `.env`. Not tracked by Argo CD |
 | HTTPRoutes `gpt-6-luna`, `claude-sonnet-5-5`, `nemotron-3-ultra-550b-a55b` (owner reference to the `ExternalModel`) | External-model controller |
+| The external-model ExtProc (`app=payload-processing-external-model` in `models-as-a-service`), which injects the provider credential and translates the Anthropic API | OpenShift AI MaaS controller (Praxis, RHOAI 3.6) |
 | Auth and token-rate-limit policies for the models | MaaS and Connectivity Link controllers |
 
 ## How
@@ -75,24 +76,19 @@ a command line: it waits until the namespace carries this Application's tracking
 Rotation (`RHOAI_STAGE040_ROTATE_PROVIDER_SECRET=true`) is implemented only for the OpenAI key. The Secrets are outside
 Git on purpose; Argo CD does not prune them.
 
-**API format.** All three models use `apiFormat: openai-chat`. MaaS subscription token limits apply only to OpenAI Chat
-Completions requests, and `openai-chat` always uses translation [1]. Using one format keeps every external model
-subscription-token-metered.
+**API format.** GPT-6 Luna and Nemotron use `apiFormat: openai-chat`: their providers speak OpenAI Chat Completions.
+Claude uses `apiFormat: messages` against Anthropic's native Messages API (`/v1/messages`), the binding that Praxis, the
+RHOAI 3.6 payload-processing dataplane, qualifies for Anthropic. Every client still calls OpenAI Chat Completions on
+`/v1/chat/completions`: because `040-maas-platform` enables `apiTranslation` on the `default-tenant`, Praxis
+translates the request to the Messages API and the response back. The MaaS guide (3.5) applies subscription token
+limits only to OpenAI Chat Completions requests [1]; that translated Claude responses carry the usage the token limits
+read is a live check in `BACKLOG.md`.
 
-**Workaround: Claude through Anthropic's OpenAI-compatible endpoint.** The MaaS guide offers `apiFormat: messages` for
-Anthropic's native Messages API [1]. This demo registers Claude against Anthropic's OpenAI SDK compatibility endpoint
-(`/v1/chat/completions`) instead, for two reasons:
-- Connectivity Link 1.4.3 shipped wasm-shim 0.14.2, which holds a response open when it has no OpenAI
-  `usage.total_tokens`; native Messages responses hung until the client timed out (`docs/TROUBLESHOOTING.md`, "MaaS
-  Gateway Holds A Response Open Until The Client Times Out").
-- Messages requests are not subscription-token-metered [1].
-The cost: Anthropic describes this layer as intended for testing and comparing models, not as a long-term production
-path. It ignores `response_format`, `logprobs`, penalties and `seed`, does not support prompt caching, and hoists system
-messages into one system prompt [3]. On current Claude models any `temperature` below 1 and any `top_p` other than the default
-return HTTP 400 [3]; playground users set Temperature to 1. Git now installs Connectivity Link 1.5.1 or later from
-`stable-1.5` (`040-maas-operators`). The 1.4.4 release notes list a fix for a WASM filter that stalled and held the
-connection open [5]. The native Messages registration has not been re-tested on 1.5, so the workaround stays
-(`BACKLOG.md`).
+**Claude request parameters.** On Praxis an Anthropic model returns HTTP 400 for `response_format`,
+`frequency_penalty`, `presence_penalty` and `logprobs` (RHOAI 3.6 known behaviour), so a client must not send them to
+`claude-sonnet-5-5`; that OpenCode, Hermes and the playground send none of them is an open check in `BACKLOG.md`.
+Current Claude models also reject a `temperature` below 1 and a non-default `top_p` with HTTP 400; playground users
+set Temperature to 1.
 
 **Workaround: GPT-6 Luna in the playground.** GPT-6 Luna rejects `max_tokens` and non-default temperature. The 3.5.1
 playground's MaaS provider path sends `max_tokens` (RHOAIENG-90257, not in 3.5.1), so `040-genai-studio` provisions a
@@ -101,7 +97,7 @@ separate custom endpoint for it. API clients send `max_completion_tokens` and, f
 
 **NVIDIA as an `openai` provider.** The gateway has built-in support for `openai`, `anthropic`, `azure`, `vertex` and
 `bedrock`; `endpoint` is the provider FQDN without scheme or path [1]. NVIDIA's hosted API is OpenAI-compatible at
-`https://integrate.api.nvidia.com/v1` [4], so it is registered as `provider: openai` with that endpoint, and `targetModel`
+`https://integrate.api.nvidia.com/v1` [3], so it is registered as `provider: openai` with that endpoint, and `targetModel`
 maps the client name `nemotron-3-ultra-550b-a55b` to NVIDIA's `nvidia/nemotron-3-ultra-550b-a55b`.
 
 **Names.** An `ExternalModel` name must be DNS-safe: the external-model controller names the HTTPRoute after it. The
@@ -134,8 +130,8 @@ oc get maasmodelref -n external-models
 | Resource model | `ExternalProvider` + `ExternalModel` + `MaaSModelRef` in the same namespace [1] | Three of each in `external-models` | Aligned |
 | Credential Secret | Key `api-key`, label `inference.llm-d.ai/ipp-managed=true`, referenced by `auth.secretRef.name` [1] | Same, created by script outside Git | Aligned |
 | Provider endpoint | FQDN without scheme or path; built-in provider values [1] | `api.openai.com`, `api.anthropic.com`, `integrate.api.nvidia.com` | Aligned |
-| Anthropic format | `messages` for Anthropic's native API; subscription token limits apply only to Chat Completions [1] | Claude as `openai-chat` on Anthropic's OpenAI-compatible endpoint | Deviation (justified: the wasm-shim 0.14.2 hang seen on Connectivity Link 1.4.3, not re-tested on 1.5 [5], and Messages not token-metered; provider calls the endpoint a testing path [3]) |
-| Token metering | Use OpenAI Chat Completions for subscription token limits [1] | All three models `openai-chat` | Aligned |
+| Anthropic format | `messages` for Anthropic's native API [1]; on RHOAI 3.6 an Anthropic `ExternalModel` needs tenant API translation ("External Model Setup") | Claude as `messages`, translated from Chat Completions by Praxis (`apiTranslation` in `040-maas-platform`) | Aligned (not validated against a live cluster; `BACKLOG.md`) |
+| Token metering | Use OpenAI Chat Completions for subscription token limits [1] | Clients call Chat Completions for all three models; GPT-6 Luna and Nemotron are `openai-chat`, Claude is translated | Aligned for GPT-6 Luna and Nemotron; Claude's metered usage is a live check (`BACKLOG.md`) |
 | Tenancy | External models only in the default tenant [1] | Default tenant only | Aligned |
 | Support status | External models are Technology Preview [1][2] | Demo use; not production | Aligned |
 | Credential rotation | Not prescribed | Scripted rotation only for OpenAI | Gap (no scripted rotation for Anthropic and NVIDIA keys) |
@@ -144,6 +140,4 @@ oc get maasmodelref -n external-models
 
 1. Govern LLM access with Models-as-a-Service, "Deploy and manage Models-as-a-Service" (section "Configure external models for Models-as-a-Service"), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/govern_llm_access_with_models-as-a-service/deploy-and-manage-models-as-a-service
 2. Release notes, "Technology Preview features", Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/release_notes/technology-preview-features_relnotes
-3. Anthropic, "OpenAI SDK compatibility" (upstream). https://platform.claude.com/docs/en/api/openai-sdk
-4. NVIDIA, Nemotron 3 Ultra 550B A55B on build.nvidia.com (upstream). https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b
-5. Release notes for Connectivity Link 1.4, "Red Hat Connectivity Link 1.4.4 bug fix and security update". https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/whats_new-con_rhcl_release_notes
+3. NVIDIA, Nemotron 3 Ultra 550B A55B on build.nvidia.com (upstream). https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b

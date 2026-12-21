@@ -2,7 +2,7 @@
 name: ocp-ingress-gateway-routes
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 4.0.0
   product: ocp
   skill-group: "OpenShift Platform"
 description: >
@@ -32,13 +32,13 @@ In the table, `gateway/` means
 | Decision | Path in Git | Official section |
 |---|---|---|
 | One Gateway API `Gateway`, `maas-default-gateway` in `openshift-ingress`, on the GatewayClass that OpenShift AI creates. The MaaS and KServe controllers generate the HTTPRoutes; none is in Git | `gateway/gateway.yaml` | [Configuring Gateway API][gw], [Enabling Gateway API][gw-enable] |
-| One listener for the API and further listeners for model hostnames; the reason for a separate model listener is a comment in the file. Each listener admits routes only from the namespaces it lists, and only when they carry the label `maas-gateway-access` | `gateway/gateway.yaml` (`spec.listeners`) | [Gateway listeners][gw-listeners] |
+| One listener for the API and further listeners for model hostnames; the reason for a separate model listener is a comment in the file. Each listener admits routes only from the namespaces it names (`kubernetes.io/metadata.name`); no namespace label is needed | `gateway/gateway.yaml` (`spec.listeners`) | [Gateway listeners][gw-listeners] |
 | Listener hostnames are placeholders in Git. The stage deploy reads the default ingress domain and passes a Kustomize patch to the Application, so Git stays cluster-neutral | `stages/040-governed-models-as-a-service/deploy.sh` | [Gateway listeners][gw-listeners] |
 | Listeners terminate TLS with the cluster's default ingress certificate Secret, in the Gateway's own namespace (no ReferenceGrant). Git names `router-certs-default`; the deploy patches it to IngressController `default`'s `spec.defaultCertificate` when one is set | `gateway/gateway.yaml`, `stages/040-governed-models-as-a-service/deploy.sh` | [Edge TLS for HTTPRoutes][gw-edge], [Replacing the default ingress certificate][ingress-cert] |
 | The gateway load balancer gets a longer idle timeout through `spec.infrastructure.annotations`. The official section documents the field; the AWS annotation is the repo's choice | `gateway/gateway.yaml` | [Gateway address assignment][gw-address] |
 | Service `maas-gateway-internal` has a fixed ClusterIP, so in-cluster clients map the public hostname to it and keep SNI and host matching. Its consumers copy the address | `gateway/service-maas-gateway-internal.yaml` | none: repo measurement, recorded in the manifest |
 | Gateway proxy resources come from the ConfigMap named by `spec.infrastructure.parametersRef` | `gateway/configmap-maas-gateway-resources.yaml` | none: the ingress book does not describe `parametersRef` |
-| The gateway pod boundary is an AdminNetworkPolicy, because NetworkPolicies cannot narrow the Ingress Operator's allow-all policy. A second NetworkPolicy lets only this gateway reach payload processing | `gateway/adminnetworkpolicy-maas-gateway.yaml`, `gateway/networkpolicy-payload-processing-maas-gateway.yaml` | [Admin network policy][anp] |
+| The gateway pod boundary is an AdminNetworkPolicy, because NetworkPolicies cannot narrow the Ingress Operator's allow-all policy. Its egress allows reach the Praxis ExtProcs: `payload-processing` in `openshift-ingress` and the external-model ExtProc in `models-as-a-service`. Git carries no NetworkPolicy for payload processing: RHOAI 3.6 ships its own | `gateway/adminnetworkpolicy-maas-gateway.yaml` | [Admin network policy][anp] |
 | Routes are edge-terminated with redirect and the default router certificate. One exception: the OpenShell gateway Route is passthrough, so TLS stays end to end | `git grep -l -E "^kind: Route$" -- gitops`; `gitops/stages/060-agent-runtime-and-agentops/060-openshell-runtime/access/route.yaml` | [Edge route][route-edge] |
 | A Route that carries long streams sets the annotation `haproxy.router.openshift.io/timeout`; the reason is a comment in each file | `git grep -n haproxy.router.openshift.io/timeout -- gitops` | [Route timeouts][route-timeout] |
 | The idle timeout of the default router's load balancer is a cluster-local step for people, not GitOps | `docs/OPERATIONS.md` ("Bootstrap") | [Classic Load Balancer timeouts on AWS][elb] |

@@ -2,13 +2,13 @@
 name: ocp-image-registry-and-mirroring
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 4.0.0
   product: ocp
   skill-group: "OpenShift Platform"
 description: >
   Use when changing the internal image registry or an in-cluster build: the
   imageregistry Config default route, the Stage 050 OCI export pusher, a
-  BuildConfig, ImageStream or image pull Role in Stages 040 and 060, the Stage
+  BuildConfig, ImageStream or image pull Role in Stage 060, the Stage
   070 registry precondition, or a build or an image pull that fails.
 ---
 
@@ -16,8 +16,7 @@ description: >
 
 Repo decisions for the internal registry, image streams and BuildConfig builds.
 Component records: `gitops/stages/050-model-evaluation/050-oci-export/README.md`,
-`gitops/stages/060-agent-runtime-and-agentops/060-openshell-runtime/README.md` and
-`gitops/stages/040-governed-models-as-a-service/040-showback-demo/metering/build/README.md`.
+`gitops/stages/060-agent-runtime-and-agentops/060-openshell-runtime/README.md`.
 The build steps for people are in
 `stages/060-agent-runtime-and-agentops/images/README.md`. In the table, `rt/` means
 `gitops/stages/060-agent-runtime-and-agentops/060-openshell-runtime/`.
@@ -39,9 +38,8 @@ The build steps for people are in
 | Stage 050 pushes evaluation results with a dedicated pusher ServiceAccount bound to `system:image-builder`. A hook composes the registry Secret from its token. The ImageStream is not in Git: the first push creates it | `gitops/stages/050-model-evaluation/050-oci-export/oci-export.yaml` | [Accessing the registry][access] |
 | Stage 070 refuses to deploy unless the registry is Managed, Available and on persistent storage | `stages/070-advanced-app-platform/deploy.sh` | [Setting up and configuring the registry][setup] |
 | Stage 060 runtime images are binary Docker builds, started by hand by a task script, never by a trigger. The script builds the commit the runtime Application is Synced at | `rt/images/buildconfig.yaml`, `rt/hermes-images/buildconfig.yaml`, `stages/060-agent-runtime-and-agentops/images/build-opencode.sh`, `stages/060-agent-runtime-and-agentops/images/build-hermes.sh` | [Binary (local) source][binary], [Basic build operations][basic-ops] |
-| The Stage 040 showback metering image is a Docker build from Git at a pinned commit. It starts at creation and from a Sync hook when its inputs change | `gitops/stages/040-governed-models-as-a-service/040-showback-demo/metering/build/buildconfig.yaml`, `gitops/stages/040-governed-models-as-a-service/040-showback-demo/metering/build/start-build-job.yaml` | [Build strategies][strategies] |
-| Each BuildConfig sets its own `completionDeadlineSeconds`, or none; the reason is a comment in the file | the three `buildconfig.yaml` files | [Understanding BuildConfigs][buildconfigs] |
-| A Stage 060 output tag is a handle, not a pin: the sandbox templates pin the digest that the build printed. The Stage 040 Deployment follows its tag through the `image.openshift.io/triggers` annotation | `stages/060-agent-runtime-and-agentops/sandboxes/opencode/template.json`, `stages/060-agent-runtime-and-agentops/sandboxes/hermes/template.json`, `gitops/stages/040-governed-models-as-a-service/040-showback-demo/metering/deployment.yaml` | [Managing build output][output], [Image streams with Kubernetes resources][is-k8s] |
+| Each BuildConfig sets its own `completionDeadlineSeconds`, or none; the reason is a comment in the file | the two `buildconfig.yaml` files | [Understanding BuildConfigs][buildconfigs] |
+| A Stage 060 output tag is a handle, not a pin: the sandbox templates pin the digest that the build printed | `stages/060-agent-runtime-and-agentops/sandboxes/opencode/template.json`, `stages/060-agent-runtime-and-agentops/sandboxes/hermes/template.json` | [Managing build output][output] |
 | The Stage 060 ImageStreams carry `Delete=false,Prune=false`, so a sync never removes a built image | `rt/images/imagestream.yaml`, `rt/hermes-images/imagestream.yaml` | [Managing image streams][imagestreams] |
 | A pull is granted per stream: `get` on `imagestreams/layers` with one `resourceNames` entry, bound to the sandbox ServiceAccount | `rt/images/image-pull-role.yaml`, `rt/hermes-images/image-pull-role.yaml` | [Accessing the registry][access] |
 | Stage 070 application images are built by Tekton into the internal registry of their project, not by a BuildConfig | `gitops/stages/070-advanced-app-platform/070-pipelines/project-pipeline/imagestream.yaml` | [Managing image streams][imagestreams] |
@@ -61,9 +59,7 @@ The build steps for people are in
    ```
 
    Put the printed digest into the sandbox template in a reviewed change.
-3. For the showback metering image, change the pinned commit or the patches in Git.
-   The Sync hook starts the build.
-4. Validate with the stage that owns the object: `./stages/050-model-evaluation/validate.sh`
+3. Validate with the stage that owns the object: `./stages/050-model-evaluation/validate.sh`
    or `./stages/060-agent-runtime-and-agentops/validate.sh`.
 
 ## Pitfalls
@@ -72,8 +68,6 @@ The build steps for people are in
   `--from-dir`, does not reproduce the image.
 - A new Stage 060 build does not change a running sandbox. Only a template change that
   uses the new digest does.
-- A `ConfigChange` trigger fires only when the BuildConfig is created. This is why the
-  showback build has a hook.
 - The pusher token of Stage 050 is long-lived. Rotation is in the OCI export README.
 - Do not grant a privileged SCC to make a Docker build pass
   ([Securing builds by strategy][securing]).

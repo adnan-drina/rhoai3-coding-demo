@@ -2,7 +2,7 @@
 name: rhoai-gen-ai-playground
 metadata:
   author: rhoai3-coding-demo
-  version: 5.0.0
+  version: 5.0.1
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
@@ -29,7 +29,7 @@ The playground and the OGX component behind it (OGX replaces Llama Stack). Every
 | Decision | Where in Git | Official section |
 |---|---|---|
 | Users create the playground in the dashboard. Git holds only the platform-owned parts. The `OGXServer` and its pgvector database are dashboard-owned: never pre-author or patch them | `gitops/stages/040-governed-models-as-a-service/040-genai-studio/README.md` ("Objects not in Git") | [Configure a playground][configure], [Resources created][resources] |
-| The `ogx` component and the playground dashboard flags are declared by `010-rhoai-platform` in the Stage 010 manifests; the `job-enable-dsc-maas` Sync hook only waits for `default-ogx` | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml` | [Prerequisites][prereq], [Activate the OGX Operator][activate] |
+| The `ogx` component and the playground dashboard flags are declared by `010-rhoai-platform` in the Stage 010 manifests; the Stage 040 `deploy.sh` preflight checks the live values | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml` | [Prerequisites][prereq], [Activate the OGX Operator][activate] |
 | `ogx` is the playground component; the DSC declares no Llama Stack component | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml` | [Llama Stack to OGX migration][migration] |
 | Custom endpoints are on with `externalProviders: false` and the cluster ingress domain in `clusterDomains`: an endpoint may target the MaaS hostname, not a third-party provider. Git holds a placeholder domain that the Stage 010 `deploy.sh` replaces through a Kustomize patch | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml` (`genAiStudioConfig`), `stages/010-openshift-ai-platform-foundation/deploy.sh` | [Enable custom endpoints][customon] |
 | GPT-6 Luna is reached through a custom endpoint that a hook Job provisions: ConfigMap `gen-ai-aa-custom-model-endpoints` and a MaaS key Secret on subscription `playground-sandbox`. It works around RHOAIENG-90257: the playground's MaaS provider path sends a `max_tokens` the model rejects | `gitops/stages/040-governed-models-as-a-service/040-genai-studio/playground-endpoint-provisioner-job.yaml` | [Create custom endpoints][customuse] |

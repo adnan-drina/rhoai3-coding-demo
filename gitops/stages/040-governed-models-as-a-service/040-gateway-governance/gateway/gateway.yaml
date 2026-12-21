@@ -30,8 +30,6 @@ spec:
       namespaces:
         from: Selector
         selector:
-          matchLabels:
-            maas-gateway-access: "true"
           matchExpressions:
           - key: kubernetes.io/metadata.name
             operator: In
@@ -57,8 +55,6 @@ spec:
       namespaces:
         from: Selector
         selector:
-          matchLabels:
-            maas-gateway-access: "true"
           matchExpressions:
           - key: kubernetes.io/metadata.name
             operator: In
@@ -81,8 +77,6 @@ spec:
       namespaces:
         from: Selector
         selector:
-          matchLabels:
-            maas-gateway-access: "true"
           matchExpressions:
           - key: kubernetes.io/metadata.name
             operator: In
@@ -106,8 +100,6 @@ spec:
       namespaces:
         from: Selector
         selector:
-          matchLabels:
-            maas-gateway-access: "true"
           matchExpressions:
           - key: kubernetes.io/metadata.name
             operator: In

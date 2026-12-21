@@ -2,12 +2,12 @@
 name: rhoai-distributed-inference-llmd
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 4.0.0
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
   Use when changing or debugging the private models served as LLMInferenceService in
-  internal-models: vLLM args, the inline scheduler, Gateway listener refs, delegated
+  internal-models: vLLM args, the scheduler, Gateway listener refs, delegated
   replicas, the FP8 component, the promoted-models project, the serving alerts, or the
   Leader Worker Set Operator install.
 ---
@@ -35,8 +35,8 @@ argument is in `gitops/stages/040-governed-models-as-a-service/040-local-models/
 | Models that the dashboard deploys from the registry go to the project `promoted-models`; only the Gateway listener of the same name admits it, because the dashboard's Gateway ref names no listener | `promoted-models.yaml` | [Gateway discovery][gw-disc] |
 | Authentication is set explicitly (`security.opendatahub.io/enable-auth: "true"`); the Kuadrant and Authorino TLS setup is in `040-gateway-governance` | model manifests; `gitops/stages/040-governed-models-as-a-service/040-gateway-governance/governance/` | [Enable authentication][auth], [Connectivity Link authentication][auth-rhcl] |
 | Each manifest owns `command` and the full `args` list: the TLS args are repeated and the tool-calling flags are in `args`, not in `VLLM_ADDITIONAL_ARGS` | model manifests; component README | [Configure vLLM args][vllm-args], [Configure tool calling][tools] |
-| Inline `EndpointPickerConfig` with the queue scorer and the max-score picker, `failureMode: FailOpen`; the prefix and KV-cache scorers are left out for one replica | model manifests | [Inline scheduler config][sched-inline], [Scheduler plugins][sched-plugins] |
-| Two dashboard templates in `redhat-ods-applications` for single-node deployments; the Git models do not use them | `single-node-topology.yaml`, `single-node-router.yaml` | [Config labels][topo-labels], [Router configs][router-configs] |
+| Both models set `router.scheduler: {}`: the KServe controller creates the `InferencePool` and the endpoint picker from its default scheduler configuration (RHOAI 3.6 `kserve-config-llm-scheduler` and its default `EndpointPickerConfig` preset). Git holds no pool or picker config | model manifests | [Scheduler plugins][sched-plugins], [Scheduler upgrade][sched-upgrade] |
+| Two dashboard templates in `redhat-ods-applications` for single-node deployments; the Git models do not use them. The router template keeps an inline `EndpointPickerConfig` with the queue scorer and the max-score picker | `single-node-topology.yaml`, `single-node-router.yaml` | [Config labels][topo-labels], [Router configs][router-configs] |
 | Argo CD ignores `/spec/replicas` and the `modelregistry.opendatahub.io/*` labels on both models: people park and resume a model by its replica count, and the Stage 040 `deploy.sh` writes the registry labels | `ignoreDifferences` in `gitops/applications/040-local-models.yaml` | no product section (Argo CD); see `manage-resources`, `rhoai-model-registry` |
 | Kueue placement is the hardware-profile annotations plus the queue label | model manifests, `local-queue.yaml` | see `rhoai-kueue-workload-management` |
 | `opendatahub.io/genai-asset: "true"` lists both models as AI assets | model manifests | see `rhoai-gen-ai-playground` |
@@ -80,7 +80,9 @@ Paths without a directory are in `gitops/stages/040-governed-models-as-a-service
   (RHOAIENG-93709). Never add the `api` ref to another model and never deploy from the dashboard
   into `internal-models` (`docs/TROUBLESHOOTING.md#qwen-calls-through-maas-hang-then-return-503`).
 - Services with a custom scheduler config keep it on upgrade ([scheduler upgrade][sched-upgrade]).
-  The inline config here gets no new defaults; revisit it before adding a replica.
+  The Git models have none, so an upgrade brings the controller's new defaults. The router
+  template `single-node-queue-router` still names `inference.networking.x-k8s.io/v1alpha1`; whether a
+  dashboard deployment with it starts on RHOAI 3.6 is an open check in `BACKLOG.md`.
 - What owning the full `args` list costs at an upgrade, and why the TLS args stay:
   `gitops/stages/040-governed-models-as-a-service/040-local-models/README.md` ("How", "Runtime"). The guide
   itself says only that `VLLM_ADDITIONAL_ARGS` merges with the system defaults ([Configure vLLM args][vllm-args])

@@ -100,8 +100,8 @@
       "gateway_model": "claude-sonnet-5-5",
       "upstream_model": "claude-sonnet-5-5",
       "endpoint": "api.anthropic.com",
-      "api_format": "openai-chat",
-      "path": "/v1/chat/completions",
+      "api_format": "messages",
+      "path": "/v1/messages",
       "processing_tier": "standard",
       "context_band": "all_supported_context",
       "price_version": "anthropic-sonnet55-openai-compat-20261019-v1",
@@ -126,7 +126,6 @@
       },
       "sources": [
         "https://platform.claude.com/docs/en/about-claude/pricing",
-        "https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk",
         "https://platform.claude.com/docs/en/build-with-claude/thinking"
       ],
       "native_messages_reference_only": {

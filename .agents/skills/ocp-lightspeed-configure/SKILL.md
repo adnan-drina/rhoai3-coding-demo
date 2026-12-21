@@ -2,7 +2,7 @@
 name: ocp-lightspeed-configure
 metadata:
   author: rhoai3-coding-demo
-  version: 4.0.0
+  version: 4.0.1
   product: ocp_lightspeed
   skill-group: "OpenShift Platform"
 description: >
@@ -35,7 +35,7 @@ Component `040-openshift-lightspeed`: one OLSConfig and the Job that keeps its M
 | Lightspeed has one default provider and no failover. `select-model.sh nemotron` or `qwen` moves the default with a patch on the Application, because self-heal reverts a direct OLSConfig edit. A `deploy.sh` run returns to Qwen | `stages/040-governed-models-as-a-service/lightspeed/select-model.sh` | [Configuring and deploying][configure] |
 | Each MaaS model entry sets its context window and its response token limit | `olsconfig.yaml` (`contextWindowSize`, `maxTokensForResponse`) | [Prompt is too long][toolong], [Truncated responses][truncated] |
 | Cluster interaction is on (`introspectionEnabled`). Git sets no `toolsApprovalConfig`, so the documented defaults apply: approval for operations that are not read-only, and inspection of tool results. Do not switch them off | `olsconfig.yaml` | [Live cluster state][cluster], [Security defaults][security-defaults], [Tool-result inspection][tool-inspection] |
-| Every other OLSConfig setting is the provisioner's original value, kept: the query filter, the conversation cache, data collection, the deployment replicas | `olsconfig.yaml` | [OLSConfig API][api], [Filtering and redacting][filters] |
+| `spec.ols.logLevel` is `INFO`. Every other OLSConfig setting is the provisioner's original value, kept: the query filter, the conversation cache, data collection, the deployment replicas | `olsconfig.yaml` | [OLSConfig API][api], [Filtering and redacting][filters] |
 | `lightspeed-console-plugin` is in the Console plugin list that Stage 010 owns, so a reinstalled operator needs no console patch. Never patch that list by hand | `gitops/stages/010-openshift-ai-platform-foundation/010-console-observability/console-plugins.yaml` | — |
 
 ## Procedure

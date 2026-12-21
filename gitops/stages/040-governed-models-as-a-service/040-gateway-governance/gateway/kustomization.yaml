@@ -4,6 +4,5 @@ kind: Kustomization
 resources:
 - configmap-maas-gateway-resources.yaml
 - gateway.yaml
-- networkpolicy-payload-processing-maas-gateway.yaml
 - service-maas-gateway-internal.yaml
 - adminnetworkpolicy-maas-gateway.yaml

@@ -39,16 +39,3 @@ spec:
         duration: 5s
         factor: 2
         maxDuration: 3m
-  ignoreDifferences:
-  - group: ''
-    kind: Secret
-    name: maas-postgres-credentials
-    namespace: models-as-a-service-db
-    jsonPointers:
-    - "/data"
-  - group: ''
-    kind: Secret
-    name: maas-db-config
-    namespace: redhat-ai-gateway-infra
-    jsonPointers:
-    - "/data"

@@ -2,7 +2,7 @@
 name: rhcl-configure
 metadata:
   author: rhoai3-coding-demo
-  version: 4.0.0
+  version: 5.0.0
   product: rhcl
   skill-group: "Connectivity Link"
 description: >
@@ -29,9 +29,9 @@ Connectivity Link (Kuadrant) is here only as the policy layer of Models-as-a-Ser
 | Connectivity Link only enforces what MaaS decides: API-key authentication and token limits on `maas-default-gateway` | `gitops/stages/040-governed-models-as-a-service/040-maas-operators/README.md` (Why) | [About Connectivity Link][about] |
 | Git holds no Kuadrant policy kind. The MaaS controller generates the gateway `AuthPolicy` and the `TokenRateLimitPolicy` objects from the MaaS objects | same README (Objects not in Git) | [Token-based rate limiting][trlp]; MaaS objects: skill `rhoai-maas-governance` |
 | A limit is a token limit of a `MaaSSubscription`, never a hand-written rate-limit policy | `gitops/stages/040-governed-models-as-a-service/040-model-access/` | [How token rate limiting works][trlp-how] |
-| Every external model is registered with `apiFormat: openai-chat`, so each response carries the `usage.total_tokens` that the token policy reads | `gitops/stages/040-governed-models-as-a-service/040-external-models/` (`README.md`, API format) | [How token rate limiting works][trlp-how] |
+| Clients call every model with OpenAI Chat Completions, so each response should carry the `usage.total_tokens` that the token policy reads. GPT-6 Luna and Nemotron are `openai-chat`; Claude is `messages`, and Praxis translates it because the MaaS tenant enables `apiTranslation` | `gitops/stages/040-governed-models-as-a-service/040-external-models/` (`README.md`, API format), `gitops/stages/040-governed-models-as-a-service/040-maas-platform/tenant-config.yaml` | [How token rate limiting works][trlp-how] |
 | The Gateway fails closed: a call without a valid key is refused. The deny comes from the generated policies, not from a default policy in Git | `stages/040-governed-models-as-a-service/validate.sh` (functional check) | [Default deny AuthPolicy][authdeny] |
-| The Gateway listeners terminate TLS with the cert-manager ingress certificate. Git has no Kuadrant TLS or DNS policy | `gitops/stages/040-governed-models-as-a-service/040-gateway-governance/gateway/gateway.yaml` | skill `ocp-ingress-gateway-routes` |
+| The Gateway listeners terminate TLS with the cluster's default ingress certificate. Git has no Kuadrant TLS or DNS policy | `gitops/stages/040-governed-models-as-a-service/040-gateway-governance/gateway/gateway.yaml` | skill `ocp-ingress-gateway-routes` |
 
 ## Procedure
 
@@ -71,7 +71,7 @@ Connectivity Link (Kuadrant) is here only as the policy layer of Models-as-a-Ser
 
 ## Pitfalls
 
-- A response without OpenAI `usage.total_tokens` (a native Anthropic Messages body, an error body, some SSE streams) was held open until the client timed out. The repo observed this on Connectivity Link 1.4.3, and `OPERATOR_POLICY` in `scripts/lib.sh` no longer admits that release. The 1.4.4 [release notes][relnotes] list a fix for connections that the WASM filter held open. The repo has not re-tested the three cases on it (open item in `BACKLOG.md`). Until that test passes, keep every external model on `openai-chat`.
+- A response without OpenAI `usage.total_tokens` (a native Anthropic Messages body, an error body, some SSE streams) was held open until the client timed out. The repo observed this on Connectivity Link 1.4.3, and `OPERATOR_POLICY` in `scripts/lib.sh` no longer admits that release. The 1.4.4 [release notes][relnotes] list a fix for connections that the WASM filter held open. The repo has not re-tested the three cases on it (open item in `BACKLOG.md`). On RHOAI 3.6 Claude is registered as `messages` again, behind Praxis translation, so the client receives an OpenAI response; that its responses close and are metered is a live check in `BACKLOG.md`.
 - Green conditions are not proof. After a cluster start the Gateway and its policies looked healthy while the filter refused every request. Check with a request.
 - A disconnect after an exact duration points at a timeout in the path, not at the model. Compare the duration with each configured timeout: the client's, the load balancer idle timeout (an annotation in `gateway/gateway.yaml`), and the filter's Authorino timeout (`AUTH_SERVICE_TIMEOUT` in the `rhcl-operator` Subscription).
 - The official troubleshooting guide of Connectivity Link covers only its MCP gateway, which the repo does not deploy. MaaS Gateway failures are in `docs/TROUBLESHOOTING.md`.

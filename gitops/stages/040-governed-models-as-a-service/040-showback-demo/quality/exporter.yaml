@@ -1,7 +1,7 @@
 # Quality exporter: publishes the judges' verdicts from MLflow as Prometheus gauges for the showback dashboards, which
 # read Prometheus only. Every 6 hours (scores change once a day) it counts the verdicts of the last WINDOW_DAYS days per model experiment,
 # judge, subscription and result, plus a running total of all verdicts so a dashboard can read any time range (how much
-# the total grew); the dashboards turn the counts into pass rates and join the team from the offer catalog. It runs beside the metering backend in redhat-ods-monitoring, the namespace the monitoring stack scrapes,
+# the total grew); the dashboards turn the counts into pass rates and join the team from the offer catalog. It runs in redhat-ods-monitoring, the namespace the monitoring stack scrapes,
 # and reads the MLflow workspace models-as-a-service through the in-cluster Service. It reads small pages with a pause
 # between them: a full scan in large pages kept MLflow too busy to answer its 1-second health checks.
 apiVersion: v1
