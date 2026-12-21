@@ -4,11 +4,11 @@ resources:
 - network-policy.yaml
 - operators/pipelines-subscription.yaml
 - operators/image-builder-scc.yaml
-- operators/configure-tekton-pruner.yaml
+- operators/tektonconfig.yaml
 - operators/rhtas-subscription.yaml
 - signing
 - build/persona-rbac.yaml
-- build/tektonconfig-affinity.yaml
+- build/tektonconfig-rbac-param.yaml
 - build/task-provision-migration-run.yaml
 - build/pipeline-provision-migration-run.yaml
 - gitlab/reconciler.yaml

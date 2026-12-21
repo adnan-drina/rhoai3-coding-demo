@@ -36,8 +36,6 @@ The operator, the instance and the workspace contract form one Application becau
 | ConfigMap | `vscode-editor-configurations` | each persona namespace | Code - OSS settings, recommendations, trusted extension publishers and the Kilo Code model default (wave 17) |
 | ConfigMaps | `che-code-trust-launcher`, `che-code-trust-env` | each persona namespace | `mount-on-start` launcher wrapper that starts the VS Code server with `--disable-workspace-trust` (wave 17) |
 | DevWorkspace | `coolstore-inventory-service` | `wksp-ai-developer`, `wksp-ai-admin` | Standing catalog workspace, `started: false`, UDI image pinned by digest, Kilo Code VSIX via `DEFAULT_EXTENSIONS`, remote patched by `070-gitlab` (wave 10) |
-| ServiceAccount, ClusterRole, ClusterRoleBinding | `job-repair-devworkspace-sync-options` | `openshift-devspaces` / cluster | `get`/`patch` on DevWorkspaces (wave 17) |
-| Job (Sync hook) | `job-repair-devworkspace-sync-options` | `openshift-devspaces` | Resets the Argo sync-option annotation on the two standing workspaces (wave 19) |
 
 ### Model access for workspaces
 

@@ -11,7 +11,6 @@ resources:
   - subscription.yaml
   - wait-for-operator-webhook.yaml
   - checluster.yaml
-  - repair-devworkspace-sync-options.yaml
   - maas-api-key-provisioning.yaml
   # Per-persona MaaS key owners: one provisioner, key Secret and env mount per workspace namespace.
   - maas-keys/developer

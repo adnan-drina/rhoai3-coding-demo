@@ -155,6 +155,7 @@ check 'SonarQube ready' "oc get statefulset sonarqube -n sonarqube -o jsonpath='
 SONAR_HOST=$(oc get route sonarqube -n sonarqube -o jsonpath='{.spec.host}' 2>/dev/null || true)
 if [[ -n "$SONAR_HOST" ]]; then check_http_code 'SonarQube reachable' "https://${SONAR_HOST}/api/system/status" '200'; fi
 check 'TektonConfig ready' "oc get tektonconfig config -o jsonpath='{.status.conditions[?(@.type==\"Ready\")].status}'" 'True'
+check 'TektonConfig pruner, coschedule and createRbacResource as declared' "oc get tektonconfig config -o json | jq -r '[.spec.pruner.keep, .spec.pruner.schedule, .spec.pipeline.coschedule, (.spec.params[]? | select(.name == \"createRbacResource\") | .value)] | map(tostring) | join(\"|\")'" '10|0 * * * *|pipelineruns|false'
 check 'Internal registry available' "oc get clusteroperator image-registry -o jsonpath='{.status.conditions[?(@.type==\"Available\")].status}'" 'True'
 check 'Coolstore pipeline installed' "oc get pipelines.tekton.dev app-push -n coolstore-dev -o jsonpath='{.metadata.name}'" 'app-push'
 check 'Coolstore initial-build receipt bound' "oc get configmap initial-build-receipt -n coolstore-dev -o jsonpath='{.data.source_commit}' | contains -E '^[0-9a-f]{40}$' && echo BOUND" 'BOUND'

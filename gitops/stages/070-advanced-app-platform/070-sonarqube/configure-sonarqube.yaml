@@ -133,9 +133,20 @@ spec:
     spec:
       serviceAccountName: job-configure-sonarqube
       restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
       - name: configure
-        image: registry.redhat.io/openshift4/ose-cli@sha256:69762925e16053d77685ff3a08b3b45dd2bfa5d68277851bc6969b368bbd0cb9
+        image: registry.redhat.io/openshift5/ose-cli-rhel9@sha256:ae01771ab97b9103ee9e553292a748231e91333fdbd96cb2e7f9c0a0bb10de36
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests: {cpu: 50m, memory: 256Mi}
+          limits: {memory: 1Gi}
         command:
         - /bin/bash
         - -c

@@ -1,5 +1,7 @@
 # GitLab CE and integration hub (`070-gitlab`)
 
+> Demo integration, not product configuration: GitLab CE is an upstream community component, and the integration hub, project reconciler, admission policies and Argo CD AppProjects here are this demo's own code.
+
 This Application runs the private source-control service of the developer platform: GitLab Community Edition 19.4.2, its dedicated PostgreSQL and Valkey services, Gitaly storage and six NooBaa object buckets. It also carries the integration hub. That Sync-hook Job runs after GitLab is ready. It creates GitLab groups, service users, tokens and repository imports, and it writes the credentials and configuration that Dev Spaces, Developer Hub, the enrollment pipeline and Argo CD consume. Developers, workspaces, Tekton pipelines, Developer Hub templates and Argo CD delivery all reach GitLab through its HTTPS Route.
 
 | | |
@@ -23,7 +25,7 @@ The integration hub lives in this Application because it is the only step that c
 
 ### Chart render (`generated/`, `values.yaml`)
 
-`generated/` holds 30 rendered objects. Edit `values.yaml` or the renderer and regenerate; never edit `generated/` by hand. `values.yaml` and `LICENSE.gitlab-chart` (upstream MIT licence) are inputs and records only; `kustomization.yaml` does not include them.
+`generated/` holds 30 objects first rendered from the chart; they are the source now and are edited directly (keep `values.yaml` in step as the record of the render inputs). `values.yaml` and `LICENSE.gitlab-chart` (upstream MIT licence) are records only; `kustomization.yaml` does not include them.
 
 | Kind | Name | Purpose |
 |---|---|---|
@@ -46,7 +48,7 @@ Chart pods use ServiceAccount `gitlab-app-nonroot` and UID 1000. Every image is 
 |---|---|---|---|
 | ObjectBucketClaim (×6) | `gitlab-lfs`, `-artifacts`, `-uploads`, `-packages`, `-backups`, `-backup-tmp` | `gitlab-system` | One NooBaa bucket each (`noobaa-default-bucket-class`), wave 5, `Prune=false` |
 | PersistentVolumeClaim | `gitlab-postgresql-data`, `gitlab-valkey-data` | `gitlab-system` | 10 Gi each on the default StorageClass, wave 6, `Prune=false` |
-| Deployment, Service | `gitlab-postgresql` | `gitlab-system` | PostgreSQL (upstream image by digest), `Recreate`, credentials from Secret `gitlab-database` (wave 7) |
+| Deployment, Service | `gitlab-postgresql` | `gitlab-system` | Red Hat PostgreSQL 18 (`registry.redhat.io/rhel9/postgresql-18` by digest), `Recreate`, credentials from Secret `gitlab-database` (wave 7) |
 | Deployment, Service | `gitlab-valkey` | `gitlab-system` | Valkey with append-only persistence and a password from Secret `gitlab-cache` (wave 7) |
 | Route | `gitlab` | `gitlab-system` | Edge TLS, HTTP redirect, 600 s router timeout, to `http-workhorse` (wave 3) |
 | ConsoleLink | `gitlab` | (cluster) | OpenShift console application-menu entry under Developer Tools; a placeholder URL in Git, patched by the integrations hub (wave 3) |
@@ -108,7 +110,7 @@ oc get configmap gitlab-gitlab-chart-info -n gitlab-system -o jsonpath='{.data}'
 | Installation method on OpenShift | Use the GitLab Operator on OpenShift, "otherwise you must update the security context constraints yourself" [1][2] | Offline chart render with namespace-scoped SCC bindings | Deviation (justified: one Argo CD owner and reviewable manifests, no Helm or Operator at runtime; decided 2026-10-13) |
 | SCC | Operator binds `nonroot-v2` to `gitlab-app-nonroot`, a ServiceAccount with no other privileges [7]; `nonroot-v2` drops all capabilities and defaults seccomp to `runtime/default` [8] | `use` on `nonroot-v2` only, by name, in one namespace; no `anyuid` or `privileged` | Aligned |
 | Chart and application version | Chart 10.4.2 maps to GitLab 19.4.2 [4] | Lock and receipt both record 10.4.2 / 19.4.2 | Aligned |
-| External PostgreSQL | `global.psql.*` with a password Secret [10]; GitLab 19.x needs PostgreSQL 17.x–18.x [11] | `global.psql` to `gitlab-postgresql`; PostgreSQL 17.6 per the restore record in Operations | Aligned (version pinned by digest only) |
+| External PostgreSQL | `global.psql.*` with a password Secret [10]; GitLab 19.x needs PostgreSQL 17.x–18.x [11] | `global.psql` to `gitlab-postgresql`; Red Hat PostgreSQL 18 | Aligned |
 | External Redis/Valkey | `global.redis.host` and auth Secret [12]; Valkey minimum and recommended 7.2 [11] | `global.redis` to `gitlab-valkey` with `auth.secret: gitlab-cache` | Aligned (Valkey version not recorded in the repository) |
 | Object storage | Separate bucket per object type; backups through an s3cmd-format `toolbox.backups.objectStorage.config` [3] | Four per-type buckets plus backup and temporary backup buckets, s3cmd config | Aligned |
 | OBC consumption | OBC ConfigMap and Secret carry bucket name and keys [5] | Read by `bootstrap.py` | Aligned |

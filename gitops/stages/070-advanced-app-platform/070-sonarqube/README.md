@@ -1,5 +1,7 @@
 # SonarQube quality gate (`070-sonarqube`)
 
+> Demo integration, not product configuration: SonarQube Community Build is an upstream community component that gives the developer workflow a quality gate.
+
 This Application runs SonarQube Community Build with its own PostgreSQL database in the `sonarqube` namespace. It defines the `AI Platform Gate` quality gate, which fails on any new issue, and gives the build namespace a control token. The Stage 070 pipelines use that token to mint project-scoped scanner tokens. Each project's Tekton `sonar-scan` task waits on the gate, so code from AI-assisted or agentic changes must pass the same static-analysis bar before an image is promoted. Developers sign in through the platform base SSO realm (SAML).
 
 | | |

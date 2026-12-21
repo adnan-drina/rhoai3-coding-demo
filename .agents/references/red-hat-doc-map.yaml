@@ -1564,8 +1564,8 @@ products:
     deployed: true
     pin:
       file: gitops/stages/070-advanced-app-platform/070-mta/mta-operator/subscription.yaml
-      field: spec.startingCSV
-      pattern: 'v(\d+\.\d+)\.'
+      field: spec.channel
+      pattern: 'v(\d+\.\d+)$'
     categories:
       whats_new:
         description: Release notes, new features, bug fixes, known issues, and removed features.
@@ -1690,8 +1690,8 @@ products:
     deployed: true
     pin:
       file: gitops/stages/070-advanced-app-platform/070-rhdh/rhdh-operator/subscription.yaml
-      field: spec.startingCSV
-      pattern: 'v(\d+\.\d+)\.'
+      field: spec.channel
+      pattern: '-(\d+\.\d+)$'
     categories:
       discover:
         description: Product overview, architecture, software catalog, deployment methods, sizing, HA, integrations, and supported platforms.
@@ -2247,7 +2247,7 @@ route_update_rules:
     - Keep the skill path flat under .agents/skills/<skill-name>/.
     - Update AGENTS.md only if it explicitly lists skill names.
   when_upgrading_product:
-    - Change the Git pin (Subscription channel, startingCSV or operator policy) first.
+    - Change the Git pin (Subscription channel or operator policy) first.
     - Set docs_version here to the same minor; the checker fails until both agree.
     - Run .agents/tools/check-doc-links.py --upgrade <family> before the change; it lists
       the pin, every link at the old version, the routes reviewed at it and every

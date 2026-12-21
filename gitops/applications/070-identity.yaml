@@ -43,12 +43,6 @@ spec:
         factor: 2
         maxDuration: 3m
   ignoreDifferences:
-  - group: oauth.openshift.io
-    kind: OAuthClient
-    name: platform-keycloak
-    jsonPointers:
-    - "/secret"
-    - "/redirectURIs"
   - group: ''
     kind: Secret
     namespace: gitlab-system

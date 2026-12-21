@@ -6,7 +6,7 @@ This Application installs Red Hat OpenShift Pipelines 1.25 and Red Hat Trusted A
 |---|---|
 | Argo CD Application | `070-pipelines` ([manifest](../../../applications/070-pipelines.yaml)) |
 | Deployed by | `stages/070-advanced-app-platform/deploy.sh` → `stage-apps.sh deploy 070` (deploy-order 4) |
-| Validated by | `stages/070-advanced-app-platform/validate.sh` (operator, TektonConfig, enrollment, Coolstore delivery, TAS checks), `stages/070-advanced-app-platform/validate.sh`, `validate.sh --static` tests |
+| Validated by | `stages/070-advanced-app-platform/validate.sh` (operator, TektonConfig, enrollment, Coolstore delivery, TAS checks), `validate.sh --static` tests |
 | Sync | Automated, `prune: true`, `selfHeal: true`; `CreateNamespace`, `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences`, `ClientSideApplyMigration=false`; compare-option `ServerSideDiff=true`; `ignoreDifferences` on Securesign `platform` `/spec/fulcio/config/oidcIssuers` |
 | Depends on | `070-namespaces` (`app-platform-build`, `trusted-artifact-signer`); existing Keycloak `keycloak/keycloak` and its Route; `070-identity` (Secret `stage070-signing-provisioner` and the `platform` realm); internal image registry; the cluster default StorageClass |
 | Used by | `070-gitlab` (integration hub writes `gitlab-enroller`, `gitlab-platform-config`, `gitlab-import-seeds` and `stage070-project-release` for this coordinator); `070-sonarqube` (writes the control credential `sonarqube-credentials`); `070-devspaces` (migration-run provisioner identity and workspace Secret writer bindings); `070-rhdh` (templates file enrollment issues) |
@@ -28,7 +28,7 @@ One Application holds these parts because they change together: the per-project 
 | Subscription | `openshift-pipelines-operator-rh` | `openshift-operators` | Channel `pipelines-1.25`, Automatic, no `startingCSV`, so OLM installs the channel head and a fresh install does not upgrade mid-install (wave 2) |
 | Subscription | `rhtas-operator` | `openshift-operators` | Channel `stable-v1.5`, Automatic, no `startingCSV` (wave 2) |
 | ClusterRole | `pipeline-userns-builder` | cluster | `use` on the default `nested-container` SCC (wave 3) |
-| SA, ClusterRole, ClusterRoleBinding, Job (Sync hook) | `configure-tekton-pruner` | `app-platform-build` | Patches `TektonConfig` pruner: PipelineRuns, keep 10, hourly (Job wave 12) |
+| TektonConfig | `config` | cluster | Server-side-apply fragment of the operator-created singleton: Argo CD owns only the pruner (PipelineRuns, keep 10, hourly) and `spec.pipeline.coschedule: pipelineruns`; `Prune=false`, `Delete=false` (wave 11) |
 | NetworkPolicy | `platform-ingress` | `app-platform-build`, `trusted-artifact-signer` | Ingress from same namespace, the router and monitoring (and, for `trusted-artifact-signer`, the RHTAS operator in `openshift-operators`); egress unchanged |
 
 ### `build/`: coordinator settings
@@ -36,7 +36,7 @@ One Application holds these parts because they change together: the per-project 
 | Kind | Name | Namespace | Purpose |
 |---|---|---|---|
 | RoleBinding | `rhoai-developers-view`, `ai-admin-admin` | `app-platform-build` | Persona `view` and `admin` (wave 5) |
-| SA, ClusterRole, ClusterRoleBinding, Job (Sync hooks) | `job-configure-tektonconfig` | `app-platform-build` | Sets `spec.pipeline.coschedule: pipelineruns` and `createRbacResource=false` on `TektonConfig` (wave 11) |
+| SA, ClusterRole, ClusterRoleBinding, Job (Sync hooks) | `job-configure-tektonconfig` | `app-platform-build` | Sets the `TektonConfig` param `createRbacResource=false` and keeps the other `spec.params` entries (wave 11; file `build/tektonconfig-rbac-param.yaml`) |
 | Task, Pipeline | `provision-migration-run` | `app-platform-build` | Creates or retires one Stage 130 migration run's database, Secrets and worker identity (wave 12) |
 
 ### `signing/`: Trusted Artifact Signer
@@ -71,7 +71,7 @@ The coordinator creates `project-<name>` Applications that render `project-enrol
 
 | Object | Owner |
 |---|---|
-| `TektonConfig` `config`, TAS operands and certificates | Operators |
+| `TektonConfig` `config` (every field except the declared pruner and `coschedule` and the hook's `createRbacResource` param), TAS operands and certificates | Operators |
 | `gitlab-enroller`, `gitlab-platform-config`, `gitlab-import-seeds` (`app-platform-build`); `stage070-project-release` (`openshift-gitops`) | `070-gitlab` integration hub |
 | `sonarqube-credentials` (`app-platform-build`) | `070-sonarqube` |
 | `stage070-signing-provisioner` (`trusted-artifact-signer`) | `070-identity` |
@@ -80,9 +80,9 @@ The coordinator creates `project-<name>` Applications that render `project-enrol
 
 ## How
 
-- **Order.** `stage-apps.sh deploy 070` syncs this Application fourth, after `070-namespaces`, `070-identity` and `070-devspaces`. Inside it: Subscriptions (wave 2), signing RBAC (3), Securesign and signing hook (10), TektonConfig and Triggers settings (11), admission policies, AppProjects, provisioning Pipeline and pruner hook (12), coordinator (13).
+- **Order.** `stage-apps.sh deploy 070` syncs this Application fourth, after `070-namespaces`, `070-identity` and `070-devspaces`. Inside it: Subscriptions (wave 2), signing RBAC (3), Securesign and signing hook (10), the `TektonConfig` fragment and its param hook (11), admission policies, AppProjects and provisioning Pipeline (12), coordinator (13).
 - **Operator installation.** Pipelines and TAS share `openshift-operators` and use Automatic approval on versioned channels with no `startingCSV`, so OLM installs each channel head. Every Stage 070 operator (Dev Spaces, Developer Hub, MTA as well) uses Automatic approval on its reviewed channel.
-- **TektonConfig.** The operator owns the singleton, so Sync hooks patch single fields instead of declaring the CR. `coschedule: pipelineruns` replaces the removed `disable-affinity-assistant` flag [3] and lets the source and Maven cache PVCs bind to one run. `createRbacResource=false` disables the operator's per-namespace pipeline ServiceAccount grants and `pipelines-scc-rolebinding` [1]. Only the `image-builder` ServiceAccount receives `nested-container` through `pipeline-userns-builder`.
+- **TektonConfig.** The operator creates and owns the singleton. `operators/tektonconfig.yaml` declares only the fields this demo sets and is applied server-side (`ServerSideApply=true`, `Prune=false`, `Delete=false` on the resource), so Argo CD owns those fields and the operator keeps the rest. The pruner keeps the last 10 PipelineRuns per namespace and runs hourly, because the product default never fires at demo scale. `coschedule: pipelineruns` replaces the removed `disable-affinity-assistant` flag [3] and lets the source and Maven cache PVCs bind to one run. `spec.params` is an atomic list that the operator also writes, so a declared fragment would replace its other entries: the Sync hook `job-configure-tektonconfig` rewrites the list with `createRbacResource=false` and every other entry kept. `createRbacResource=false` disables the operator's per-namespace pipeline ServiceAccount grants and `pipelines-scc-rolebinding` [1]. Only the `image-builder` ServiceAccount receives `nested-container` through `pipeline-userns-builder`.
 - **Image builds.** `build-internal-image` runs Buildah as UID 1000 in a pod user namespace (`hostUsers: false`, SCC `nested-container` [6]), refuses a non-mapped namespace, pushes only to its own project's internal registry path with a full commit tag, and returns the digest. Registry login uses the TaskRun's projected token.
 - **Promotion.** `promote-gitlab-runtime` writes the image digest into the platform-owned `rhoai-delivery/<name>-deployment` repository with the project's `gitlab-delivery-writer` token. Argo CD (`runtime-projects`) deploys it. The delivery repository carries a push webhook to Argo CD's `/api/webhook` endpoint (added by the enrollment coordinator), so `runtime-<name>` refreshes on each promotion instead of waiting for the next Git poll; the endpoint has no webhook secret, which only means anyone who can reach it can request a refresh.
 - **Triggers interceptor map.** The operator ships `config-triggers-core-interceptors` itself, owned by its `TektonInstallerSet` (checked on 1.24), so the Git copy added for the 1.22.6 gap was removed on 2026-10-15 after a signed webhook check; see [Troubleshooting](../../../../docs/TROUBLESHOOTING.md#pipelines-1226-template-publishes-but-provisioning-never-starts).
@@ -97,7 +97,7 @@ Day-2 procedures: [Operations: Stage 070 GitLab release](../../../../docs/OPERAT
 `validate.sh` (live, read-only):
 
 - `openshift-pipelines-operator-rh stays on selected minor` and `rhtas-operator stays on selected minor`, plus `<csv> succeeded`.
-- `TektonConfig ready`, `Internal registry available`, `GitLab enrollment reconciler installed`, `Scoped integration Secret app-platform-build/gitlab-enroller exists`.
+- `TektonConfig ready`, `TektonConfig pruner, coschedule and createRbacResource as declared`, `Internal registry available`, `GitLab enrollment reconciler installed`, `Scoped integration Secret app-platform-build/gitlab-enroller exists`.
 - Coolstore delivery: `Coolstore pipeline installed`, `Coolstore initial-build receipt bound`, `Coolstore uses digest from internal registry`, `Runtime is reconciled from delivery Git`, `Webhook listener ready`, `Pipeline may push its own images`, `Pipeline cannot push another project image`.
 - `TAS service Ready`, `TAS uses existing platform realm`.
 - `stages/070-advanced-app-platform/validate.sh`: `ingress_policy_installed:app-platform-build` and `:trusted-artifact-signer`, `no_master_secret:trusted-artifact-signer/configure-signing`, scoped-client checks for `stage070-signing-provisioner`, no credential annotations in project namespaces, `ServerSideDiff=true` on generated Applications.

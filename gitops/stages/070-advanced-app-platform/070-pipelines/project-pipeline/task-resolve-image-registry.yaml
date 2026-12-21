@@ -15,7 +15,7 @@ spec:
       description: Registry/namespace prefix for the built image
   steps:
     - name: resolve
-      image: registry.redhat.io/openshift4/ose-cli@sha256:69762925e16053d77685ff3a08b3b45dd2bfa5d68277851bc6969b368bbd0cb9
+      image: registry.redhat.io/openshift5/ose-cli-rhel9@sha256:ae01771ab97b9103ee9e553292a748231e91333fdbd96cb2e7f9c0a0bb10de36
       env:
         - name: IMAGE_NAME
           value: $(params.IMAGE_NAME)

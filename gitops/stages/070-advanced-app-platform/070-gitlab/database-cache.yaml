@@ -44,27 +44,27 @@ spec:
           type: RuntimeDefault
       containers:
       - name: gitlab-postgresql
-        image: docker.io/library/postgres@sha256:f3bd19c606e442c3d7bdfa8002e03fe260a1023351e0ea4598032022b68dd6e3
+        # Red Hat PostgreSQL 18 (GitLab 19 needs 17 or 18). The database owner creates GitLab's pg_trgm and
+        # btree_gist extensions itself (trusted extensions since PostgreSQL 13).
+        image: registry.redhat.io/rhel9/postgresql-18@sha256:e60751aa1b0f09bccbd654f0caca5b703cc96c31f099e5d58627c7402032b2a4
         ports:
         - containerPort: 5432
         env:
-        - name: POSTGRES_USER
+        - name: POSTGRESQL_USER
           valueFrom:
             secretKeyRef:
               name: gitlab-database
               key: username
-        - name: POSTGRES_PASSWORD
+        - name: POSTGRESQL_PASSWORD
           valueFrom:
             secretKeyRef:
               name: gitlab-database
               key: password
-        - name: POSTGRES_DB
+        - name: POSTGRESQL_DATABASE
           valueFrom:
             secretKeyRef:
               name: gitlab-database
               key: database
-        - name: PGDATA
-          value: /var/lib/postgresql/data/pgdata
         securityContext:
           allowPrivilegeEscalation: false
           runAsNonRoot: true
@@ -79,12 +79,20 @@ spec:
             memory: 2Gi
         volumeMounts:
         - name: data
-          mountPath: /var/lib/postgresql/data
+          mountPath: /var/lib/pgsql/data
         readinessProbe:
-          tcpSocket:
-            port: 5432
+          exec:
+            command:
+            - /usr/libexec/check-container
           initialDelaySeconds: 10
           periodSeconds: 10
+        livenessProbe:
+          exec:
+            command:
+            - /usr/libexec/check-container
+            - --live
+          initialDelaySeconds: 60
+          periodSeconds: 30
       volumes:
       - name: data
         persistentVolumeClaim:

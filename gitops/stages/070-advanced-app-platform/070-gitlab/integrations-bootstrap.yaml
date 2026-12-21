@@ -226,9 +226,20 @@ spec:
     spec:
       serviceAccountName: gitlab-integrations-bootstrap
       restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
       - name: configure
         image: quay.io/rhoai3-coding-demo/rhoai3-ws-080@sha256:0a69b62aff536713184641d409a7a8c13b3bce9d041cbdf3f63a7f0f4d2b5b30
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests: {cpu: 50m, memory: 256Mi}
+          limits: {memory: 1Gi}
         command:
         - python3
         - /bootstrap/bootstrap-scm.py

@@ -2,7 +2,7 @@
 name: ocp-devspaces-user-guide
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 3.0.1
   product: ocp_devspaces
   skill-group: "OpenShift Platform"
 description: >
@@ -38,7 +38,7 @@ What runs inside a workspace: the standing DevWorkspaces of `070-devspaces` and 
 | Models are reached with governed MaaS keys, not through the product's AI-provider registration | `maas-keys/`; Stage 040 subscription `devspaces-coding-models` | [AI assistants][ai] |
 | Workspace Trust is off: a `mount-on-start` launcher wrapper starts the VS Code server with `--disable-workspace-trust`, and `product.json` trusts the platform's extension publishers | `che-code-workspace-trust.yaml`, `vscode-editor-configurations.yaml` | — |
 | A new DevWorkspace that sets the variable `MIGRATION_RUN_NAME` must be named exactly that value (a ValidatingAdmissionPolicy on CREATE). One migration run cannot get a second, suffixed workspace | `migration-workspace-name-policy.yaml`, `migration-workspace-name-binding.yaml` | — |
-| DevWorkspaces are not synced with `Replace=true`: the workspace ID that the controller assigns is immutable. Argo CD patches the spec and ignores `spec.started` and the fields Dev Spaces injects; a Sync hook resets the seats' sync-option annotation | `repair-devworkspace-sync-options.yaml`; `ignoreDifferences` in `gitops/applications/070-devspaces.yaml` | — |
+| DevWorkspaces are not synced with `Replace=true`: the workspace ID that the controller assigns is immutable. Argo CD patches the spec and ignores `spec.started` and the fields Dev Spaces injects; each workspace declares only `argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true` | `agentic-workspace.yaml`; `ignoreDifferences` in `gitops/applications/070-devspaces.yaml` | — |
 
 ## Procedure
 

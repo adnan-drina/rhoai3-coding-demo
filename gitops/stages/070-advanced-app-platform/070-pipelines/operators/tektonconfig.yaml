@@ -1,0 +1,23 @@
+# Fields of the operator-created TektonConfig singleton (OpenShift Pipelines "Configuring the pruner" and the
+# coschedule setting). Argo CD server-side applies only these fields; the operator owns the rest of the CR.
+# - pruner: the default (keep 100, daily) never fires at demo scale, so failed PipelineRuns leave their TaskRun pods
+#   behind; hourly, keep the last 10 runs per namespace (TaskRun pods are owner-cascaded on prune).
+# - pipeline.coschedule pipelineruns: the shared push pipeline binds the per-run source PVC and the persistent
+#   maven-cache PVC, which the default "workspaces" mode rejects ("more than one PersistentVolumeClaim is bound");
+#   pipelineruns keeps every pod of a run on one node.
+# spec.params is an atomic list, so it is not declared here (build/tektonconfig-rbac-param.yaml sets one entry).
+apiVersion: operator.tekton.dev/v1alpha1
+kind: TektonConfig
+metadata:
+  name: config
+  annotations:
+    argocd.argoproj.io/sync-wave: "11"
+    argocd.argoproj.io/sync-options: ServerSideApply=true,Validate=false,Prune=false,Delete=false,SkipDryRunOnMissingResource=true
+spec:
+  pruner:
+    disabled: false
+    keep: 10
+    resources: [pipelinerun]
+    schedule: "0 * * * *"
+  pipeline:
+    coschedule: pipelineruns

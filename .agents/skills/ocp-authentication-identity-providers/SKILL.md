@@ -2,7 +2,7 @@
 name: ocp-authentication-identity-providers
 metadata:
   author: rhoai3-coding-demo
-  version: 3.0.0
+  version: 3.0.1
   product: ocp
   skill-group: "OpenShift Platform"
 description: >
@@ -38,10 +38,9 @@ base-platform SSO").
 | The cluster identity provider is provisioned, not owned by Git: one OpenID provider `rhbk` on the environment Keycloak, realm `sso`. The repo checks `OAuth/cluster` and never edits it | `stages/010-openshift-ai-platform-foundation/validate.sh` | [Configuring an OpenID Connect identity provider][oidc] |
 | Personas are named in `.env`. The Stage 010 deploy creates a missing persona account in realm `sso` with the `.env` password and never changes an existing account | `stages/010-openshift-ai-platform-foundation/deploy.sh` (`ensure_persona_account`), `env.example` | [Understanding identity provider configuration][idp-about] |
 | Group membership is runtime data: the same deploy adds the personas to `rhods-admins` and `rhoai-developers`, and the Application ignores `/users` of `rhoai-developers` | `gitops/applications/010-access.yaml` | [Using RBAC][rbac] |
-| Project access is by group and on `demo-sandbox` only: `rhoai-developers` get `edit`, `rhods-admins` get `admin`. The dashboard admin role alone gives no project access | `gitops/stages/010-openshift-ai-platform-foundation/010-access/rolebinding-developer-edit.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-access/rolebinding-admins-admin.yaml` | [Using RBAC][rbac] |
+| Project access is by group. In `demo-sandbox` `rhoai-developers` get `edit` and `rhods-admins` get `admin`; the Stage 060 bindings (`mcp-host-admin`, both `agent-discovery-readers`, `ai-admin-agent-trace-experiments`) also name `rhods-admins` or `rhoai-developers`, not a user. The dashboard admin role alone gives no project access | `gitops/stages/010-openshift-ai-platform-foundation/010-access/rolebinding-developer-edit.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-access/rolebinding-admins-admin.yaml`, `gitops/stages/060-agent-runtime-and-agentops/` | [Using RBAC][rbac] |
 | Persona acceptance uses real browser logins in separate kubeconfigs, never impersonation | `stages/010-openshift-ai-platform-foundation/personas/login.sh`, `stages/010-openshift-ai-platform-foundation/personas/README.md` | [Managing OAuth access tokens][tokens] |
 | The Stage 070 application realm `platform` brokers to realm `sso` through the hook-managed provider `base-sso`. OpenShift, OpenShift AI, Dev Spaces and Argo CD keep the native OpenShift login | `gitops/stages/070-advanced-app-platform/070-identity/` | [Keycloak identity brokering][kc-broker] |
-| OAuthClient `platform-keycloak` holds placeholders and is kept for rollback of the disabled `openshift` provider. No code writes its secret; the component README names this gap | `gitops/stages/070-advanced-app-platform/070-identity/rhbk-instance/oauthclient.yaml` | [Configuring OAuth clients][oauth-clients] |
 | The Stage 060 realm `openshell` brokers the OpenShift login and refuses an identity that was not linked in advance. The stage deploy adds the broker, the clients, the personas and OAuthClient `openshell-broker` after the realm import | `gitops/stages/060-agent-runtime-and-agentops/060-openshell-identity/realm-openshell.yaml`, `stages/060-agent-runtime-and-agentops/deploy.sh` | [Keycloak identity brokering][kc-broker] |
 | No custom SCC object. An SCC is granted by name with the `use` verb through a Role or ClusterRole; each grant is explained in its component README | `git grep -n -i -e securitycontextconstraints -e system:openshift:scc -- gitops` | [Role-based access to SCCs][scc-rbac], [Default SCCs][default-sccs] |
 | Pod security labels are `audit` and `warn` only; no namespace in Git sets `enforce` | `git grep -n pod-security.kubernetes.io -- gitops` | [Pod security admission][psa] |
@@ -75,10 +74,12 @@ base-platform SSO").
 - `oc auth can-i` can mis-map a virtual resource. A SubjectAccessReview checks the
   exact attributes; the Stage 010 validation does this for the trace tenants.
 - Impersonation (`--as`) is a review aid, not acceptance evidence.
-- A username or email match never links an application account to an OpenShift
-  identity. The Stage 070 identity hook compares the subject.
+- A username or email match never links an application account. The Stage 070
+  identity hook accepts an existing `platform` account only when it already carries a
+  `base-sso` link to the same `sso` subject.
 - Realm imports are create-only, and reverting a realm or hook change in Git does not
-  undo Keycloak database state. Use the rollback steps in `docs/OPERATIONS.md`.
+  undo Keycloak database state. Read `docs/OPERATIONS.md` ("Shared base-platform SSO")
+  before you back out a change.
 - Passing SCC admission does not prove that a user namespace works: buildah can still
   fail. See `docs/TROUBLESHOOTING.md#buildah-inside-native-openshift-user-namespaces`.
   Do not answer with `SYS_ADMIN` or a privileged SCC.

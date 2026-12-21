@@ -30,7 +30,7 @@ def checked_base_issuer(oauth, host):
     return expected
 
 
-def identity_plan(base_users, application_users, openshift):
+def identity_plan(base_users, application_users, links_of):
     """Username alone never authorizes linking an existing application account."""
     plans = []
     names = {u['username'] for u in application_users if not u.get('serviceAccountClientId')}
@@ -41,15 +41,10 @@ def identity_plan(base_users, application_users, openshift):
         if len(source) != 1 or len(target) > 1 or not source[0].get('enabled'):
             raise ValueError('Missing, disabled or ambiguous base identity: ' + name)
         if target:
-            user, identity, links = openshift(name, source[0]['id'], target[0]['id'])
-            verified = (identity.get('user', {}).get('name') == name
-                        and identity.get('user', {}).get('uid') == user['metadata']['uid'])
-            old_links = [x for x in links if x['identityProvider'] == 'openshift']
-            new_links = [x for x in links if x['identityProvider'] == 'base-sso']
-            if not verified or (new_links and any(x['userId'] != source[0]['id'] for x in new_links)):
-                raise ValueError('Conflicting base SSO identity: ' + name)
-            if not new_links and (len(old_links) != 1 or old_links[0]['userId'] != user['metadata']['uid']):
-                raise ValueError('Existing application identity has no verified OpenShift link: ' + name)
+            # An existing account is this demo's only when it already carries this base SSO subject.
+            links = [x for x in links_of(target[0]['id']) if x['identityProvider'] == 'base-sso']
+            if len(links) != 1 or links[0]['userId'] != source[0]['id']:
+                raise ValueError('Existing application account is not linked to its base SSO identity: ' + name)
         plans.append((source[0], target[0] if target else None))
     return plans
 
@@ -112,10 +107,8 @@ def main():
         api(base, session['token'], 'POST', '/admin/realms/master/clear-realm-cache')
         session['token'] = login()
         print('Native master cache refreshed once after the platform realm import')
-    def existing_link(name, subject, target):
-        return (oc('get', 'users.user.openshift.io', name),
-                oc('get', 'identities.user.openshift.io', 'rhbk:' + subject),
-                realm('platform', 'GET', 'users/' + target + '/federated-identity'))
+    def existing_link(target):
+        return realm('platform', 'GET', 'users/' + target + '/federated-identity')
     base_users = realm('sso', 'GET', 'users?max=1000')
     app_users = realm('platform', 'GET', 'users?max=1000')
     if len(base_users) >= 1000 or len(app_users) >= 1000:
@@ -196,11 +189,6 @@ def main():
     else:
         realm('platform', 'POST', 'authentication/executions/' + execution['id'] + '/config',
               {'alias': 'stage070-base-sso', 'config': {'defaultProvider': 'base-sso'}})
-    # Retain the old links for rollback, but stop offering the indirect login path.
-    for provider in providers:
-        if provider['alias'] == 'openshift':
-            provider['enabled'] = False
-            realm('platform', 'PUT', 'identity-provider/instances/openshift', provider)
     ensure_client(sonar_client(sonar_host))
     os.environ['SCM_IDENTITY_URL'] = base
     os.environ['SCM_ADMIN_TOKEN'] = session['token']
