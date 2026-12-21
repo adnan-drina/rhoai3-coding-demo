@@ -687,7 +687,7 @@ Architects bind design here. Implementers change the kernel and skills against a
 
 ### Primary references
 
-- [MTA 8.3 CLI documentation](https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/using_the_migration_toolkit_for_applications_command-line_interface/index)
+- [MTA 8.3 CLI documentation](https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/administer-assembly_analyzing_applications_mta_cli)
 - [Hermes Kanban documentation](https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban)
 - [Hermes Kanban worker lanes](https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban-worker-lanes)
 - [JDK compiler API (`jdk.compiler` module)](https://docs.oracle.com/en/java/javase/21/docs/api/jdk.compiler/module-summary.html)

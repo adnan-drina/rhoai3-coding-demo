@@ -83,17 +83,17 @@ MTA has three AI paths here, and all of them call a private model through MaaS: 
 
 `mta-install` (operator, Tackle auth and storage, controller memory), `mta-vscode` (workspace images, extensions and settings), `rhoai-maas-governance` (subscriptions, keys and the MaaS Gateway).
 
-[ss]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#solution-server_dl-context
-[agentmode]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#enabling-agent-mode_agent-ai
-[secret]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#tackle-llm-secret_getting-started
-[proxy]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#tackle-enable-llm-proxy_getting-started
-[selfhost]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#ip-protection-mitigation_configuring-llm
-[provider]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#llm-provider-settings_configuring-llm
-[shutcli]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#disable-llm-proxy-cli_assembly-emergency-llm-proxy-shutdown
-[reenable]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#reenable-llm-proxy_assembly-emergency-llm-proxy-shutdown
-[prereq]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_managing_the_migration_toolkit_for_applications_user_interface/index#agent-prerequisites_configuring-and-using-mta-agents
-[enable]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_managing_the_migration_toolkit_for_applications_user_interface/index#enable-agent-in-tackle_cluster-configuration
-[gwsecret]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_managing_the_migration_toolkit_for_applications_user_interface/index#llm-gateway-secret_cluster-configuration
-[gwconf]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_managing_the_migration_toolkit_for_applications_user_interface/index#llm-gateway-configuration_cluster-configuration
-[skills]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_managing_the_migration_toolkit_for_applications_user_interface/index#agents-skills-and-workflow-configuration_configuring-and-using-mta-agents
-[ts]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_managing_the_migration_toolkit_for_applications_user_interface/index#troubleshooting-agents_configuring-and-using-mta-agents
+[ss]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/discover-assembly_understanding_dl
+[agentmode]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/administer-con_lightspeed_for_mta
+[secret]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/configure-proc_tackle_llm_secret
+[proxy]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/configure-proc_tackle_enable_llm_proxy
+[selfhost]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/configure-con_data_privacy_intellectual_property_protection_and_model_hosting_considerations
+[provider]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/configure-assembly_configuring_llm
+[shutcli]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/configure-proc_disable_the_llm_proxy_by_using_the_openshift_cli
+[reenable]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/configure-proc_re_enable_the_llm_proxy_by_using_openshift_cli
+[prereq]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-prequisites
+[enable]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-con_cluster_configuration
+[gwsecret]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-con_cluster_configuration
+[gwconf]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-con_cluster_configuration
+[skills]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-con_agents__skills__and_workflow_configuration
+[ts]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-ref_troubleshoot_agents

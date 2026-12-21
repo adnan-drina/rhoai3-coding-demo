@@ -77,13 +77,13 @@ The component is `gitops/stages/070-advanced-app-platform/070-mta/` (Application
 
 `mta-lightspeed` (model access, native Agents), `mta-vscode` (workspace images and extensions), `ocp-authentication-identity-providers` (the platform Keycloak realm).
 
-[op]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/installing_the_migration_toolkit_for_applications/index#installing-mta-operator_installing-mta-ui
-[inst]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/installing_the_migration_toolkit_for_applications/index#creating-mta-instance_installing-mta-ui
-[crs]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/installing_the_migration_toolkit_for_applications/index#custom-resource-settings_installing-mta-ui
-[pv]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/installing_the_migration_toolkit_for_applications/index#persistent-volume-requirements_installing-mta-ui
-[roles]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/installing_the_migration_toolkit_for_applications/index#roles-personas-users-permissions_red-hat-build-of-keycloak
-[idpsecret]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/installing_the_migration_toolkit_for_applications/index#create-secret-idp-client_identity-provider-authentication
-[idpcr]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/installing_the_migration_toolkit_for_applications/index#configure-identity-provider-cr_identity-provider-authentication
-[authfields]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/installing_the_migration_toolkit_for_applications/index#authentication-fields-tackle-cr_installing-mta-title
-[uri]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/installing_the_migration_toolkit_for_applications/index#uri-templating-wildcard-patterns_installing-mta-title
-[rn]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/release_notes/index#mta-8-3_release-notes
+[op]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/install-assembly_installing_mta_ui
+[inst]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/install-assembly_installing_mta_ui
+[crs]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/install-assembly_installing_mta_ui
+[pv]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/install-assembly_installing_mta_ui
+[roles]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/secure-assembly_red_hat_build_of_keycloak
+[idpsecret]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/secure-assembly_identity_provider_authentication
+[idpcr]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/secure-assembly_identity_provider_authentication
+[authfields]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/secure-ref_authentication_fields_tackle_cr
+[uri]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/secure-assembly_uri_templating_wildcard_patterns
+[rn]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/whats_new-assembly_mta_8_3

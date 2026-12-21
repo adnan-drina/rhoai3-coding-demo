@@ -113,9 +113,9 @@ oc get deployment,vpa -n openshift-mta
 
 ## References
 
-1. Installing the Migration Toolkit for Applications, chapters 3, 8, 9, 11 and 12, MTA 8.3. https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/installing_the_migration_toolkit_for_applications/index
-2. Configuring and managing the MTA user interface, chapter 14 "MTA agents", MTA 8.3. https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_managing_the_migration_toolkit_for_applications_user_interface/index
-3. Configuring and using Red Hat Developer Lightspeed for MTA, 1.1.2, 1.3, 2.4, 2.5, MTA 8.3. https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index
-4. Working with pods, 2.5 "Automatically adjust pod resource levels with the vertical pod autoscaler", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/nodes/working-with-pods
-5. Govern LLM access with Models-as-a-Service, 1.1, 1.11, 1.13, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index
+1. Installing the Migration Toolkit for Applications, chapters 3, 8, 9, 11 and 12, MTA 8.3. https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/install-con_install_mta
+2. Configuring and managing the MTA user interface, chapter 14 "MTA agents", MTA 8.3. https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/configure-assembly_configuring_mta_instance
+3. Configuring and using Red Hat Developer Lightspeed for MTA, 1.1.2, 1.3, 2.4, 2.5, MTA 8.3. https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/discover-assembly_understanding_dl
+4. Working with pods, 2.5 "Automatically adjust pod resource levels with the vertical pod autoscaler", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/discover-nodes_pods_using_about
+5. Govern LLM access with Models-as-a-Service, 1.1, 1.11, 1.13, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/govern_llm_access_with_models-as-a-service/index
 6. Repository: [Stage 070 README](../../../../stages/070-advanced-app-platform/README.md), [Operations: Stage 070 MTA](../../../../docs/OPERATIONS.md#stage-070--mta-mta-component), [Operations: native Agents and controller sizing](../../../../docs/OPERATIONS.md#mta-native-agents-and-controller-memory-sizing).

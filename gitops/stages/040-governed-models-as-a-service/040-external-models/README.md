@@ -142,8 +142,8 @@ oc get maasmodelref -n external-models
 
 ## References
 
-1. Govern LLM access with Models-as-a-Service, "Deploy and manage Models-as-a-Service" (section "Configure external models for Models-as-a-Service"), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/govern_llm_access_with_models-as-a-service/deploy-and-manage-models-as-a-service
-2. Release notes, "Technology Preview features", Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/release_notes/technology-preview-features_relnotes
+1. Govern LLM access with Models-as-a-Service, "Deploy and manage Models-as-a-Service" (section "Configure external models for Models-as-a-Service"), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/govern_llm_access_with_models-as-a-service/deploy-and-manage-models-as-a-service
+2. Release notes, "Technology Preview features", Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/release_notes/technology-preview-features_relnotes
 3. Anthropic, "OpenAI SDK compatibility" (upstream). https://platform.claude.com/docs/en/api/openai-sdk
 4. NVIDIA, Nemotron 3 Ultra 550B A55B on build.nvidia.com (upstream). https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b
-5. Release notes for Connectivity Link 1.4, "Red Hat Connectivity Link 1.4.4 bug fix and security update". https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/release_notes/index
+5. Release notes for Connectivity Link 1.4, "Red Hat Connectivity Link 1.4.4 bug fix and security update". https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/whats_new-con_rhcl_release_notes

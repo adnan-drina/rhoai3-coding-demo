@@ -118,6 +118,6 @@ oc get localqueue -A
 
 ## References
 
-1. Managing workloads with Kueue, Managing OpenShift AI, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/managing_openshift_ai/managing-workloads-with-kueue
-2. Working with hardware profiles, Working with accelerators, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/working_with_accelerators/working-with-hardware-profiles_accelerators
-3. Red Hat build of Kueue (release notes for 1.3; 2.3.5 Labeling namespaces; 2.9.1-2.9.3 Configuring a cluster queue, resource flavor and local queue), AI workloads, OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/ai_workloads/red-hat-build-of-kueue
+1. Managing workloads with Kueue, Managing OpenShift AI, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-workloads-with-kueue
+2. Working with hardware profiles, Working with accelerators, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/working_with_accelerators/working-with-hardware-profiles_accelerators
+3. Red Hat build of Kueue (release notes for 1.3; 2.3.5 Labeling namespaces; 2.9.1-2.9.3 Configuring a cluster queue, resource flavor and local queue), AI workloads, OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/optimize-kueue_overview

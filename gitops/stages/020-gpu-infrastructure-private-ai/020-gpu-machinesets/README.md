@@ -116,6 +116,6 @@ stages/020-gpu-infrastructure-private-ai/validate.sh
 
 ## References
 
-1. Managing compute machines with the Machine API (2.1.3 Label GPU machine sets for the cluster autoscaler; 2.1.11 Add a GPU node to an existing OpenShift Container Platform cluster), Machine management, OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_management/managing-compute-machines-with-the-machine-api
-2. Manually scaling a compute machine set, Machine management, OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_management/manually-scaling-machineset
+1. Managing compute machines with the Machine API (2.1.3 Label GPU machine sets for the cluster autoscaler; 2.1.11 Add a GPU node to an existing OpenShift Container Platform cluster), Machine management, OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-machine_managing_compute_machines
+2. Manually scaling a compute machine set, Machine management, OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/deploy-shared_machineset_manually_scaling
 3. Sync Options (Respect Ignore Difference Configs; Prune and Delete resource annotations), Argo CD (stable) (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/

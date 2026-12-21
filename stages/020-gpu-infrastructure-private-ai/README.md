@@ -134,13 +134,13 @@ Administrators see GPU status and utilization on **Home → Overview** and per-G
 
 | Source | Role |
 |--------|------|
-| [RHOAI 3.5 - Working with accelerators](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_accelerators/index) | NVIDIA GPU enablement and hardware profiles |
-| [RHOAI 3.5 - Managing workloads with Kueue](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/managing_openshift_ai/managing-workloads-with-kueue) | Kueue integration posture |
-| [RHOAI 3.5 - Managing distributed workloads](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/managing_openshift_ai/managing-distributed-workloads_managing-rhoai) | ResourceFlavor, ClusterQueue, LocalQueue concepts |
-| [OCP 4.22 - Machine management](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/machine_management/index) | AWS MachineSet management |
+| [RHOAI 3.5 - Working with accelerators](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_accelerators/index) | NVIDIA GPU enablement and hardware profiles |
+| [RHOAI 3.5 - Managing workloads with Kueue](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-workloads-with-kueue) | Kueue integration posture |
+| [RHOAI 3.5 - Managing distributed workloads](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-distributed-workloads_managing-rhoai) | ResourceFlavor, ClusterQueue, LocalQueue concepts |
+| [OCP 4.22 - Machine management](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-understand_machine_lifecycle_management_options_con) | AWS MachineSet management |
 | [OpenShift Console NVIDIA GPU plugin (upstream)](https://github.com/rh-ecosystem-edge/console-plugin-nvidia-gpu/tree/release-0.3.0) | NVIDIA GPU console plugin on the cluster overview |
-| [OCP 4.22 - Dynamic plugins](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/web_console/dynamic-plugins) | Cluster overview extension types the plugin uses |
-| [OCP 4.22 - Node Feature Discovery](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/specialized_hardware_and_driver_enablement/index) | NFD Operator and hardware feature labels |
+| [OCP 4.22 - Dynamic plugins](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/extend-develop_dynamic_plugins_con) | Cluster overview extension types the plugin uses |
+| [OCP 4.22 - Node Feature Discovery](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/configure-psap_node_feature_discovery_operator__discover_and_label_hardware_features_on_nodes) | NFD Operator and hardware feature labels |
 
 ## Next Stage
 

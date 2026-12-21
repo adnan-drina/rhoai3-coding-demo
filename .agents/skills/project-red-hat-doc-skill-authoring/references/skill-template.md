@@ -55,6 +55,8 @@ description: >
 [<ref>]: <docs_url_template with the product's docs_slug and docs_version>html-single/<book>/index#<anchor>
 ````
 
+For a product with `docs_format: task_pages` in the map, the link is one page per task, with no guide or anchor: `<docs_url_template ...><category>-<page>`, for example `install-proc_install_on_openshift_cli_cio`.
+
 The route in `.agents/references/red-hat-doc-map.yaml`, under the product's category:
 
 ```yaml

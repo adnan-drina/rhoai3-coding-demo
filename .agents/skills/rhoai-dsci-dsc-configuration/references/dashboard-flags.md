@@ -52,9 +52,9 @@ usage data collection.
   the [options table][options]. Do not add them.
 - The documentation disagrees on what `disableTracking: true` does, and how to stop the collection: `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/README.md` (alignment table, "Usage data collection").
 
-[edit]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#editing-the-dashboard-configuration_dashboard
-[options]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#ref-dashboard-configuration-options_dashboard
-[prompts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#configuring-global-prompt-registry-namespaces_dashboard
-[notice]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#usage-data-collection-notice-for-openshift-ai
-[disable-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#disabling-usage-data-collection-cli_data-collection
-[hide]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#hiding-usage-data-collection-ui_data-collection
+[edit]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_resources/index#editing-the-dashboard-configuration_dashboard
+[options]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_resources/index#ref-dashboard-configuration-options_dashboard
+[prompts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_resources/index#configuring-global-prompt-registry-namespaces_dashboard
+[notice]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_resources/index#usage-data-collection-notice-for-openshift-ai
+[disable-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_resources/index#disabling-usage-data-collection-cli_data-collection
+[hide]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_resources/index#hiding-usage-data-collection-ui_data-collection

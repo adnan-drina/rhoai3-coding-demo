@@ -96,14 +96,14 @@ In the table, `gateway/` means
 - `rhoai-distributed-inference-llmd`: the model services whose routes the listeners admit.
 - `rhoai-dsci-dsc-configuration`: platform certificates and trust bundles.
 
-[gw]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/ingress_and_load_balancing/index#configuring-gateway-api
-[gw-enable]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/ingress_and_load_balancing/index#enable-gateway-api_understand-gateway-api
-[gw-listeners]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/ingress_and_load_balancing/index#controlling-incoming-traffic-gateway-listeners
-[gw-address]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/ingress_and_load_balancing/index#assigning-network-addresses-gateways
-[gw-edge]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/ingress_and_load_balancing/index#securing-client-connections-edge-tls_securing-httproutes
-[gw-status]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/ingress_and_load_balancing/index#verifying-gateway-infrastructure-status
-[route-edge]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/ingress_and_load_balancing/index#nw-ingress-creating-an-edge-route-with-a-custom-certificate_securing-routes
-[route-timeout]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/ingress_and_load_balancing/index#nw-configuring-route-timeouts_configuring-routes
-[elb]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/ingress_and_load_balancing/index#nw-configuring-elb-timeouts-aws-classic_configuring-ingress-cluster-traffic-aws
-[ingress-cert]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/security_and_compliance/index#replacing-default-ingress
-[anp]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/network_security/index#ovn-k-anp
+[gw]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-gateway_api_implementation_specifics
+[gw-enable]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-enable_gateway_api_ingress_operator
+[gw-listeners]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-configuring_listener_routing_security
+[gw-address]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-understand_gateway_address_assignment
+[gw-edge]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-securing_client_connections_edge_tls
+[gw-status]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-querying_gateway_status_cli
+[route-edge]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-nw_ingress_creating_an_edge_route_with_a_custom_certificate
+[route-timeout]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-nw_configuring_route_timeouts
+[elb]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/optimize-nw_configuring_elb_timeouts_aws_classic
+[ingress-cert]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-customize_certificates_replace_default_router_2
+[anp]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-nw_ovn_k_adminnetwork_policy

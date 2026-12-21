@@ -136,8 +136,8 @@ oc get configmap -n redhat-ods-applications -l trustyai.opendatahub.io/evalhub-p
 
 ## References
 
-1. Evaluating AI systems (2.8 Route evaluation jobs through Kueue, 2.17 Use custom data from S3 for EvalHub evaluations, 2.22 Add a custom provider by using a ConfigMap, 2.23 Add a collection by using a ConfigMap), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/evaluating_ai_systems/index
-2. Manage workloads with Kueue, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/managing_openshift_ai/managing-workloads-with-kueue
-3. Managing security context constraints (default security context constraints), OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/managing-pod-security-policies
+1. Evaluating AI systems (2.8 Route evaluation jobs through Kueue, 2.17 Use custom data from S3 for EvalHub evaluations, 2.22 Add a custom provider by using a ConfigMap, 2.23 Add a collection by using a ConfigMap), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/evaluating_ai_systems/index
+2. Manage workloads with Kueue, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-workloads-with-kueue
+3. Managing security context constraints (default security context constraints), OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-control_pod_privileges_with_security_context_constraints_con
 4. Sync phases and waves, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
 5. Diff strategies (Server-Side Diff), Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/diff-strategies/

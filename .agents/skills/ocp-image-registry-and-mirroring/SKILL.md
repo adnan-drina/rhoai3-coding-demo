@@ -100,15 +100,15 @@ The build steps for people are in
 - `ocp-authentication-identity-providers`: Role, ServiceAccount and SCC grant rules.
 - `rhoai-model-deployment`: model images and how they are pulled.
 
-[operator]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/registry/index#configuring-registry-operator
-[setup]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/registry/index#setting-up-and-configuring-the-registry
-[access]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/registry/index#accessing-the-registry
-[expose]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/registry/index#securing-exposing-registry
-[imagestreams]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/images/index#managing-image-streams
-[is-k8s]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/images/index#using-imagestreams-with-kube-resources
-[buildconfigs]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/builds_using_buildconfig/index#understanding-buildconfigs
-[binary]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/builds_using_buildconfig/index#builds-binary-source_creating-build-inputs
-[strategies]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/builds_using_buildconfig/index#build-strategies
-[output]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/builds_using_buildconfig/index#managing-build-output
-[basic-ops]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/builds_using_buildconfig/index#basic-build-operations
-[securing]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/builds_using_buildconfig/index#securing-builds-by-strategy
+[operator]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/discover-cluster_image_registry_operator__default
+[setup]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-installation_registry_storage_config_generic
+[access]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/observe-registry_accessing_directly
+[expose]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-expose_the_registry_securely_con
+[imagestreams]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/discover-images_imagestream_use
+[is-k8s]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/deploy-images_managing_images_enabling_imagestreams_kube
+[buildconfigs]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_build_management
+[binary]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/develop-builds_define_build_inputs
+[strategies]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/develop-builds_strategy_s2i_build
+[output]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_build_management
+[basic-ops]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_build_management
+[securing]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_build_designing

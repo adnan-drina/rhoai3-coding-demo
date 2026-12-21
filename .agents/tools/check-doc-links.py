@@ -12,9 +12,15 @@ product and the Git pin that must agree with it. This checker reports:
                     version lives in the map and in each link only)
   LINK-VERSION      docs.redhat.com link uses another version than the map
   LINK-UNKNOWN      docs.redhat.com link to a product the map does not know
+  LINK-FORMAT       html/ or html-single/ guide link to a product whose map
+                    entry has docs_format: task_pages (those guides are gone;
+                    link the task page instead)
   MISSING-SKILL     reference to a skill that does not exist
   UNROUTED          product skill without a route in the map
   LIVE-BROKEN       (--live) URL answered 404/410 or the #anchor is missing
+  LIVE-MOVED        (--live) URL redirected to another page, such as a
+                    retired guide link that now lands on the version's landing
+                    page; the 200 answer hides that the section is gone
 
 Links are read from skills, component READMEs (gitops/stages/*/*/README.md),
 stage READMEs (stages/*/README.md) and top-level docs (docs/*.md, not
@@ -24,7 +30,9 @@ doc link belongs to the family of the product it links to. Default exit status i
 when there is a finding other than UNPINNED, which never fails because pin.none
 records a reviewed reason (for example a provisioner-owned operator). --report
 always exits 0. --live fetches each URL sequentially with a delay; 403, 429 and
-5xx answers are INCONCLUSIVE, never failures. The size of a SKILL.md is checked
+5xx answers are INCONCLUSIVE, never failures. docs.redhat.com answers
+403 to most scripted clients, so a live run from a workstation is often
+entirely INCONCLUSIVE. The size of a SKILL.md is checked
 by skill-inventory.py.
 
 Usage:
@@ -231,6 +239,11 @@ class Checker:
                     expected = str(self.products[product]["docs_version"])
                     if version != expected:
                         self.add("LINK-VERSION", family, where, f"{slug} {version}, map has {expected}")
+                    rest = match.group(3).lstrip("/")
+                    if (self.products[product].get("docs_format") == "task_pages"
+                            and rest.startswith(("html/", "html-single/"))):
+                        self.add("LINK-FORMAT", family, where,
+                                 f"{slug} {version} publishes task pages; guide link {rest.split('#')[0]}")
                     urls.append((family, where, url))
         return urls
 
@@ -251,7 +264,7 @@ class Checker:
 
     def check_live(self, urls, delay: float, limit: int | None) -> None:
         seen: set[str] = set()
-        pages: dict[str, tuple[int | None, str]] = {}  # one request per page, many anchors
+        pages: dict[str, tuple] = {}  # one request per page, many anchors
         for family, where, url in urls:
             base, _, anchor = url.partition("#")
             if url in seen or (base not in pages and limit is not None and len(pages) >= limit):
@@ -261,11 +274,13 @@ class Checker:
                 if pages:
                     time.sleep(delay)
                 pages[base] = fetch(base)
-            status, body = pages[base]
+            status, body, final = (pages[base] + (base,))[:3]
             if status in (404, 410):
                 self.add("LIVE-BROKEN", family, where, f"HTTP {status} {url}")
             elif status is None or status in INCONCLUSIVE:
                 print(f"INCONCLUSIVE {family} {where}: HTTP {status} {url}")
+            elif final.rstrip("/") != base.rstrip("/"):
+                self.add("LIVE-MOVED", family, where, f"{base} redirects to {final}")
             elif anchor and f'id="{anchor}"' not in body:
                 self.add("LIVE-BROKEN", family, where, f"anchor #{anchor} not found in {base}")
         print(f"live: {len(seen)} URLs checked, {len(pages)} pages fetched")
@@ -319,17 +334,18 @@ def upgrade_worklist(checker: Checker, family: str, target: str | None) -> list[
     return out + statements
 
 
-def fetch(url: str) -> tuple[int | None, str]:
+def fetch(url: str) -> tuple[int | None, str, str]:
+    """Status, body and the URL the answer came from after redirects."""
     request = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (rhoai3-coding-demo doc link check)",
         "Accept": "text/html"})
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
-            return response.status, response.read().decode("utf-8", errors="replace")
+            return response.status, response.read().decode("utf-8", errors="replace"), response.geturl()
     except urllib.error.HTTPError as error:
-        return error.code, ""
+        return error.code, "", url
     except (urllib.error.URLError, TimeoutError, OSError):
-        return None, ""
+        return None, "", url
 
 
 def main(argv: list[str] | None = None) -> int:

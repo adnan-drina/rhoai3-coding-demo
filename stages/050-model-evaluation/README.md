@@ -112,11 +112,11 @@ Use the [operations guide](../../docs/OPERATIONS.md) for deployment and validati
 ## References
 
 - [What did AI cost you this quarter?](https://developers.redhat.com/articles/2026/09/18/what-did-ai-cost-you-this-quarter) — business context for attributed usage and service improvement.
-- [Evaluating LLMs with EvalHub](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/evaluating_ai_systems/evaluating-llms-with-evalhub_evaluate)
-- [Working with AI pipelines](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_ai_pipelines/index)
-- [Working with MLflow](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/working_with_mlflow/index)
-- [MaaS observability and internal showback](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/govern_llm_access_with_models-as-a-service/deploy-and-manage-models-as-a-service)
-- [Feature-specific Technology Preview boundaries](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/release_notes/technology-preview-features_relnotes)
+- [Evaluating LLMs with EvalHub](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/evaluating_ai_systems/evaluating-llms-with-evalhub_evaluate)
+- [Working with AI pipelines](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index)
+- [Working with MLflow](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/working_with_mlflow/index)
+- [MaaS observability and internal showback](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/govern_llm_access_with_models-as-a-service/deploy-and-manage-models-as-a-service)
+- [Feature-specific Technology Preview boundaries](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/release_notes/technology-preview-features_relnotes)
 - [ConfigIQ public project](https://github.com/redhat-performance/configiq) — future inference-sizing and GPU/cost comparisons.
 
 ## Next Stage

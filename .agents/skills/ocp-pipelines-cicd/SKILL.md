@@ -98,22 +98,22 @@ Component: `gitops/stages/070-advanced-app-platform/070-pipelines/` (Application
 
 `ocp-pipelines-install-config` (operator, TektonConfig), `ocp-image-registry-and-mirroring`, `ocp-authentication-identity-providers`, `rhdh-dynamic-plugins-configure` (Tekton plugin), `rhoai-ai-pipelines` (Kubeflow Pipelines, not Tekton).
 
-[concepts]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/about_openshift_pipelines/index#op-pipelines-concepts_understanding-openshift-pipelines
-[workspaces]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/about_openshift_pipelines/index#about-workspaces_understanding-openshift-pipelines
-[podtemplate]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/about_openshift_pipelines/index#about-podtemplate_understanding-openshift-pipelines
-[mustgather]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/about_openshift_pipelines/index#op-about-must-gather_op-proc-gathering-diagnostic-information
-[assemble]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/creating_cicd_pipelines/index#assembling-a-pipeline_creating-applications-with-cicd-pipelines
-[run]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/creating_cicd_pipelines/index#running-a-pipeline_creating-applications-with-cicd-pipelines
-[triggers]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/creating_cicd_pipelines/index#adding-triggers_creating-applications-with-cicd-pipelines
-[webhooks]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/creating_cicd_pipelines/index#creating-webhooks_creating-applications-with-cicd-pipelines
-[gh-filter]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/creating_cicd_pipelines/index#op-filtering-pull-requests-using-GitHub-interceptor_creating-applications-with-cicd-pipelines
-[resolvers]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/creating_cicd_pipelines/index#remote-pipelines-tasks-resolvers
-[step]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/managing_performance_and_resource_use/index#op-setting-compute-resources-for-a-task-step_reducing-pipelines-resource-consumption
-[quota-alt]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/managing_performance_and_resource_use/index#alternative-approaches-compute-resource-quota-pipelines_setting-compute-resource-quota-for-openshift-pipelines
-[nonroot]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/securing_openshift_pipelines/index#unprivileged-building-of-container-images-using-buildah
-[custom-scc]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/securing_openshift_pipelines/index#op-running-pipeline-run-and-task-run-with-custom-scc-and-service-account_configuring-security-context-for-pods
-[ws-secrets]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/securing_openshift_pipelines/index#providing-secrets-using-workspaces_authenticating-pipelines-repos-using-secrets
-[el-tls]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/securing_openshift_pipelines/index#op-providing-secure-connection_securing-webhooks-with-event-listeners
-[chains]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/securing_openshift_pipelines/index#using-tekton-chains-for-openshift-pipelines-supply-chain-security
-[chains-sign]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/securing_openshift_pipelines/index#using-tekton-chains-to-sign-and-verify-image-and-provenance_using-tekton-chains-for-openshift-pipelines-supply-chain-security
-[cosign]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/installing_and_configuring/index#op-generating-cosign-key-pairs_customizing-configurations-in-the-tektonconfig-cr
+[concepts]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/discover-op_pipelines_concepts
+[workspaces]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/discover-op_pipelines_concepts
+[podtemplate]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/discover-op_pipelines_concepts
+[mustgather]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/troubleshoot-op_about_must_gather
+[assemble]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/get_started-op_assembling_a_pipeline
+[run]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/get_started-op_running_a_pipeline
+[triggers]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/get_started-op_adding_triggers
+[webhooks]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/get_started-op_creating_webhooks
+[gh-filter]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/get_started-op_configuring_pull_request_capabilities_in_github_interceptor
+[resolvers]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/develop-con_remote_pipelines_tasks_resolvers
+[step]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/optimize-op_override_step_resources_pipelinerun
+[quota-alt]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/optimize-op_alternative_approaches_compute_resource_quota_pipelines
+[nonroot]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/secure-con_build_container_images_with_unprivileged_buildah
+[custom-scc]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/secure-op_running_pipeline_run_and_task_run_with_custom_scc_and_service_account
+[ws-secrets]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/secure-op_providing_secrets_workspaces_about
+[el-tls]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/secure-op_providing_secure_connection
+[chains]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/secure-con_configure_tekton_chains_for_supply_chain_security
+[chains-sign]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/secure-op_using_tekton_chains_to_sign_and_verify_image_and_provenance
+[cosign]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/secure-op_chains_generating_cosign_secret

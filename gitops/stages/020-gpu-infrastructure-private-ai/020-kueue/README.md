@@ -104,6 +104,6 @@ oc get kueue cluster -o jsonpath='{range .status.conditions[*]}{.type}={.status}
 
 ## References
 
-1. Managing workloads with Kueue, Managing OpenShift AI, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/managing_openshift_ai/managing-workloads-with-kueue
-2. Red Hat build of Kueue, AI workloads, OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/ai_workloads/red-hat-build-of-kueue
+1. Managing workloads with Kueue, Managing OpenShift AI, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-workloads-with-kueue
+2. Red Hat build of Kueue, AI workloads, OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/optimize-kueue_overview
 3. Sync phases and waves, Argo CD (stable) (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/

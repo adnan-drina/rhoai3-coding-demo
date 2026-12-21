@@ -151,7 +151,7 @@ oc get devworkspace -n wksp-ai-developer
 8. Configure default extensions, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/extend-proc_configuring_default_extensions
 9. Set up the GitLab authorized application, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/integrate-proc_setting_up_the_gitlab_authorized_application
 10. Role Based Access Control Good Practices, Kubernetes (upstream). https://kubernetes.io/docs/concepts/security/rbac-good-practices/
-11. Admin network policy, 2.4 "Egress nodes and networks peer for AdminNetworkPolicy", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/network_security/admin-network-policy
+11. Admin network policy, 2.4 "Egress nodes and networks peer for AdminNetworkPolicy", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-nw_ovn_k_adminnetwork_policy
 12. Sync Options (`Replace`, `Force`, `RespectIgnoreDifferences`), Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
 13. [Stage 070 README](../../../../stages/070-advanced-app-platform/README.md)
 14. Repair the Dev Workspace Operator after an upgrade (duplicate installation), Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/upgrade-proc_repairing_devworkspace_operator

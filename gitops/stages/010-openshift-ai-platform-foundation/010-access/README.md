@@ -89,8 +89,8 @@ oc get group rhods-admins rhoai-developers
 
 ## References
 
-1. Working on projects, Manage access to projects (Default project roles). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/working_on_projects/managing-access-to-projects_projects
-2. Authentication and authorization, Using RBAC to define and apply permissions (Default cluster roles). OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/using-rbac
-3. Manage users and groups (Add users to OpenShift AI user groups; Select admin and user groups). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/managing_openshift_ai/managing-users-and-groups
+1. Working on projects, Manage access to projects (Default project roles). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/working_on_projects/managing-access-to-projects_projects
+2. Authentication and authorization, Using RBAC to define and apply permissions (Default cluster roles). OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_rbac_overview
+3. Manage users and groups (Add users to OpenShift AI user groups; Select admin and user groups). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-users-and-groups
 4. Sync Options, Respect Ignore Difference Configs (upstream). Argo CD. https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
-5. Working on projects, Use connections (Using the connections API). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/working_on_projects/using-connections_projects
+5. Working on projects, Use connections (Using the connections API). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/working_on_projects/using-connections_projects

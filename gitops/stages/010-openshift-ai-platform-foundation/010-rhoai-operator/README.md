@@ -78,7 +78,7 @@ oc get csv -n redhat-ods-operator -l operators.coreos.com/rhods-operator.redhat-
 
 ## References
 
-1. Installing and deploying OpenShift AI, Install the Red Hat OpenShift AI Operator by using the CLI. Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/installing_and_uninstalling_openshift_ai_self-managed/installing-and-deploying-openshift-ai_install#installing-openshift-ai-operator-using-cli_operator-install
-2. Understanding update channels. Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/installing_and_uninstalling_openshift_ai_self-managed/understanding-update-channels_install
+1. Installing and deploying OpenShift AI, Install the Red Hat OpenShift AI Operator by using the CLI. Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/installing_and_uninstalling_openshift_ai_self-managed/installing-and-deploying-openshift-ai_install#installing-openshift-ai-operator-using-cli_operator-install
+2. Understanding update channels. Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/installing_and_uninstalling_openshift_ai_self-managed/understanding-update-channels_install
 3. opendatahub-operator README, Usage: Configuration and Installation (`DISABLE_DSC_CONFIG`) (upstream). https://github.com/opendatahub-io/opendatahub-operator
 4. Red Hat OpenShift AI API tiers (Customer Portal article, login required; the URL carries no version). https://access.redhat.com/articles/7047935

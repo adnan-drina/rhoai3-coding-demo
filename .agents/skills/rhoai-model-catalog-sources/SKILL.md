@@ -92,10 +92,10 @@ Paths that start with `model-discovery/` are in `gitops/stages/030-private-model
 `rhoai-kueue-workload-management`, `rhoai-evaluation`,
 `rhoai-dsci-dsc-configuration`, `run-guidellm-load-test`.
 
-[dashboard]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/manage_and_govern_model_catalog_sources/index#manage-model-catalog-sources-in-dashboard_manage-govern-model-catalog-sources
-[view]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/manage_and_govern_model_catalog_sources/index#view_model_catalog_sources
-[cm]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/manage_and_govern_model_catalog_sources/index#configuring-model-catalog-sources-in-openshift_manage-govern-model-catalog-sources
-[perfdata]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_the_model_catalog/index#viewing-performance-data-for-validated-models_working-model-catalog
-[safety]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_the_model_catalog/index#about-safety-and-security-insights_working-model-catalog
-[register]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_the_model_catalog/index#registering-a-model-from-the-model-catalog_working-model-catalog
-[deploy]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_the_model_catalog/index#deploying-a-model-from-the-model-catalog_working-model-catalog
+[dashboard]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/manage_and_govern_model_catalog_sources/index#manage-model-catalog-sources-in-dashboard_manage-govern-model-catalog-sources
+[view]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/manage_and_govern_model_catalog_sources/index#view_model_catalog_sources
+[cm]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/manage_and_govern_model_catalog_sources/index#configuring-model-catalog-sources-in-openshift_manage-govern-model-catalog-sources
+[perfdata]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_the_model_catalog/index#viewing-performance-data-for-validated-models_working-model-catalog
+[safety]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_the_model_catalog/index#about-safety-and-security-insights_working-model-catalog
+[register]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_the_model_catalog/index#registering-a-model-from-the-model-catalog_working-model-catalog
+[deploy]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_the_model_catalog/index#deploying-a-model-from-the-model-catalog_working-model-catalog

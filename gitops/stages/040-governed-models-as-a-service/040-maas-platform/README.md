@@ -113,7 +113,7 @@ oc get maastenantconfigs default-tenant -n models-as-a-service -o jsonpath='{.sp
 
 ## References
 
-1. Govern LLM access with Models-as-a-Service, sections 1.2, 1.6 "MaaS configuration" and 1.18.3 "Enable telemetry for Models-as-a-Service", Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index
-2. Managing OpenShift AI, "Managing observability", 12.2.6 "Metrics beyond the built-in dashboards" and 12.3 "Collect metrics from user workloads", Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/managing_openshift_ai/managing-observability_managing-rhoai
+1. Govern LLM access with Models-as-a-Service, sections 1.2, 1.6 "MaaS configuration" and 1.18.3 "Enable telemetry for Models-as-a-Service", Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/govern_llm_access_with_models-as-a-service/index
+2. Managing OpenShift AI, "Managing observability", 12.2.6 "Metrics beyond the built-in dashboards" and 12.3 "Collect metrics from user workloads", Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-observability_managing-rhoai
 3. Sync waves and hooks, "Hook lifecycle and cleanup", Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
-4. Managing and monitoring models, 2.6.1 "Configure monitoring for the model serving platform" and 2.7.3.3 "vLLM metrics", Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_and_monitoring_models/index
+4. Managing and monitoring models, 2.6.1 "Configure monitoring for the model serving platform" and 2.7.3.3 "vLLM metrics", Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_and_monitoring_models/index

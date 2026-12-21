@@ -44,11 +44,18 @@ source_types:
 
 # Product fields:
 #   docs_slug      path segment on docs.redhat.com
+#   docs_format    `task_pages` when docs.redhat.com publishes the version as
+#                  one page per task (/{docs_slug}/{docs_version}/{category}-{page},
+#                  for example install-proc_install_on_ocp_cli_istio) instead of
+#                  guides; html/ and html-single/ guide links then fail the
+#                  checker (LINK-FORMAT). Omitted means guides (html/<book>/...).
 #   docs_version   the documentation version every link and skill must use
 #   deployed       false when no stage installs the product
 #   pin            file + field (+ pattern whose group 1 is the version) that must
 #                  equal docs_version; `none: <reason>` when Git holds no pin
-#   routes         book -> skill; `sections` are anchor ids in that book;
+#   routes         book -> skill; `sections` are anchor ids in that book (for a
+#                  task_pages product, `book` is the guide it came from and
+#                  `sections` are task page names);
 #                  `reviewed` records the version and date a skill was checked against it
 
 products:
@@ -56,7 +63,7 @@ products:
     name: Red Hat OpenShift AI Self-Managed
     baseline_component: Red Hat OpenShift AI Self-Managed
     skill_prefix: rhoai-
-    docs_slug: red_hat_openshift_ai_self-managed
+    docs_slug: red_hat_openshift_ai
     docs_version: "3.5"
     # MCP verification 2026-11-10: 64 rhoai skills, every linked 3.5 book read through the Red Hat Documentation MCP. Embedded Kueue removed in 3.0; centralized observability, OGX, MLflow global prompt workspaces, vLLMDeploymentOnMaaS TP; Kubeflow Spark Operator DP. Open: the 3.5 docs use both kubeflowsparkoperator and sparkoperator for the DSC field; MaaS core has no TP label in 3.5. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
@@ -871,6 +878,7 @@ products:
     baseline_component: Red Hat OpenShift Container Platform
     skill_prefix: ocp-
     docs_slug: openshift_container_platform
+    docs_format: task_pages
     docs_version: "4.22"
     # MCP verification 2026-11-10: 18 ocp skills against 4.22 and the separately versioned books; OTel and tracing 4.22 entries are stub books; Tempo writer ClusterRole is documented in tracing 3.11. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
@@ -887,7 +895,7 @@ products:
         routes:
           - book: etcd
             status: not-deployed
-            sections: [etcd-overview, etcd-practices, etcd-performance, backing-up-and-restoring-etcd-data, backing-up-etcd-data_etcd-backup, replace-unhealthy-etcd-member, etcd-disaster-recovery, etcd-encrypt]
+            sections: [discover-etcd_overview, optimize-etcd_best_practices_con, optimize-understand_etcd_performance, administer-backup_and_restore_etcd_data_con, administer-backup_etcd, administer-replace_unhealthy_etcd_member_intro, administer-disaster_recovery_for_control_planes_intro, secure-about_etcd_encryption]
             reviewed: { version: "4.22", date: 2026-10-15, note: "not deployed: Git configures, backs up and restores nothing for etcd; the control plane comes from the cluster provisioner" }
       update_and_migrate:
         routes:
@@ -899,7 +907,7 @@ products:
           - book: authentication_and_authorization
             status: active
             skill: ocp-authentication-identity-providers
-            sections: [configuring-oauth-clients, managing-oauth-access-tokens, understanding-identity-provider, configuring-oidc-identity-provider, using-rbac, default-sccs_configuring-internal-oauth, role-based-access-to-ssc_configuring-internal-oauth, understanding-and-managing-pod-security-admission]
+            sections: [secure-oauth_register_additional_client, secure-oauth_list_tokens, secure-identity_provider_overview, secure-identity_provider_oidc_about, secure-security_rbac_overview, secure-security_context_constraints_about, secure-security_context_constraints_rbac, secure-security_context_constraints_psa_about]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: server_administration_guide
             cited_product: keycloak
@@ -911,24 +919,24 @@ products:
         routes:
           - book: observability_overview
             status: not-deployed
-            sections: [observability-overview]
+            sections: [observe-observability_monitoring_stack]
             reviewed: { version: "4.22", date: 2026-10-15, note: "overview stub: no logging, Network Observability or power monitoring in Git; monitoring and tracing have their own routes" }
           - book: monitoring
             status: active
             skill: ocp-observability
-            sections: [about-ocp-monitoring]
+            sections: [observe-observability_monitoring_stack]
             reviewed: { version: "4.22", date: 2026-10-15, note: "stub book; content lives in monitoring_stack_for_red_hat_openshift; also linked by ocp-web-console and ocp-observability" }
           - book: configuring_core_platform_monitoring
             cited_product: monitoring_stack
             status: active
             skill: ocp-observability
-            sections: [storing-and-recording-data]
+            sections: [configure-monitoring_store_and_record_data_for_core_platform_monitoring]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: configuring_user_workload_monitoring
             cited_product: monitoring_stack
             status: active
             skill: ocp-observability
-            sections: [preparing-to-configure-the-monitoring-stack-uwm, storing-and-recording-data-uwm]
+            sections: [configure-monitoring_prepare_to_configure_user_workload_monitoring_stack, configure-monitoring_store_and_record_data_for_user_workload_monitoring]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: accessing_metrics
             cited_product: monitoring_stack
@@ -939,13 +947,13 @@ products:
             cited_product: cluster_observability_operator
             status: active
             skill: ocp-observability
-            sections: [installing-cluster-observability-operators]
+            sections: [install-installing_the_cluster_observability_operator]
             reviewed: { version: "1-latest", date: 2026-10-15 }
           - book: ui_plugins_for_red_hat_openshift_cluster_observability_operator
             cited_product: cluster_observability_operator
             status: active
             skill: ocp-observability
-            sections: [monitoring-ui-plugin, perses-dashboard]
+            sections: [extend-monitoring_ui_plugin, extend-perses_dashboard]
             reviewed: { version: "1-latest", date: 2026-10-15, note: "also linked by ocp-web-console and ocp-observability" }
           - book: grafana_operator_gitops
             source_type: repo_specific
@@ -959,7 +967,7 @@ products:
             cited_product: opentelemetry
             status: active
             skill: ocp-observability
-            sections: [install-otel]
+            sections: [install-otel_installing]
             reviewed: { version: "3.11", date: 2026-10-15 }
           - book: distributed_tracing
             status: active
@@ -969,7 +977,7 @@ products:
             cited_product: distributed_tracing
             status: active
             skill: ocp-observability
-            sections: [configuring-permissions-and-tenants_distr-tracing-tempo-installing]
+            sections: [install-distr_tracing_tempo_configuring_permissions_tenants]
             reviewed: { version: "3.11", date: 2026-10-15 }
           - book: configuring_distributed_tracing
             cited_product: distributed_tracing
@@ -982,18 +990,18 @@ products:
             topics: [kueue]
             status: active
             skill: rhoai-kueue-workload-management
-            sections: [red-hat-build-of-kueue]
+            sections: [optimize-kueue_overview]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: ai_workloads
             topics: [leader-worker-set]
             status: active
             skill: rhoai-distributed-inference-llmd
-            sections: [leader-worker-set-operator]
+            sections: [optimize-lws_about]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: ai_workloads
             topics: [jobset]
             status: not-deployed
-            sections: [jobset-operator]
+            sections: [optimize-about_jobset]
             reviewed: { version: "4.22", date: 2026-10-15, note: "not deployed: no JobSet operator or JobSet object in Git" }
       cicd_gitops_and_builds:
         routes:
@@ -1003,12 +1011,11 @@ products:
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: builds_using_shipwright
             status: not-deployed
-            sections: [overview-openshift-builds]
-            reviewed: { version: "4.22", date: 2026-10-15, note: "not deployed: Shipwright is unused; builds are BuildConfigs (Stages 040 and 060) or Tekton (Stage 070)" }
+            reviewed: { version: "4.22", date: 2026-10-15, note: "not deployed: Shipwright is unused; builds are BuildConfigs (Stages 040 and 060) or Tekton (Stage 070). Since the 4.22 task-page format its documentation is the separate product builds_for_red_hat_openshift" }
           - book: builds_using_buildconfig
             status: active
             skill: ocp-image-registry-and-mirroring
-            sections: [understanding-buildconfigs, builds-binary-source_creating-build-inputs, build-strategies, managing-build-output, basic-build-operations, securing-builds-by-strategy]
+            sections: [secure-security_build_management, develop-builds_define_build_inputs, develop-builds_strategy_s2i_build, secure-security_build_designing]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: gitops
             status: active
@@ -1018,41 +1025,41 @@ products:
             cited_product: openshift_gitops
             status: active
             skill: ocp-gitops-operator
-            sections: [installing-openshift-gitops, installing-gitops-operator-using-cli_installing-openshift-gitops]
+            sections: [install-con_installing_openshift_gitops, install-installing_gitops_operator_using_cli]
             reviewed: { version: "1.21", date: 2026-10-15 }
           - book: argo_cd_instance
             cited_product: openshift_gitops
             status: active
             skill: ocp-gitops-operator
-            sections: [setting-up-argocd-instance, argo-cd-properties_argo-cd-cr-component-properties, con-enabling-annotation-based-resource-tracking-in-argo-cd_argo-cd-cr-component-properties]
+            sections: [configure-con_setting_up_argocd_instance, reference-gitops_argo_cd_properties, configure-con_enabling_annotation_based_resource_tracking_in_argo_cd]
             reviewed: { version: "1.21", date: 2026-10-15 }
           - book: access_control_and_user_management
             cited_product: openshift_gitops
             status: active
             skill: ocp-gitops-operator
-            sections: [configuring-argo-cd-rbac, configuring-sso-for-argo-cd-using-dex, managing-local-users-in-argo-cd]
+            sections: [secure-con_configuring_argo_cd_rbac, secure-con_configuring_sso_on_argo_cd_using_dex, secure-con_managing_local_users_in_argo_cd]
             reviewed: { version: "1.21", date: 2026-10-15 }
           - book: declarative_cluster_configuration
             cited_product: openshift_gitops
             status: active
             skill: ocp-gitops-operator
-            sections: [gitops-installing-olm-operators-using-gitops_configuring-an-openshift-cluster-by-deploying-an-application-with-cluster-configurations]
+            sections: [deploy-gitops_installing_olm_operators_using_gitops]
             reviewed: { version: "1.21", date: 2026-10-15 }
       machine_management_configuration_and_nodes:
         routes:
           - book: machine_management
             status: active
             skill: ocp-machine-management
-            sections: [overview-of-machine-management, managing-compute-machines-with-the-machine-api, manually-scaling-machineset, modifying-machineset, deleting-machine]
+            sections: [plan-machine_api_overview, plan-machine_managing_compute_machines, deploy-shared_machineset_manually_scaling, configure-machineset_modifying_mapi, optimize-machine_delete]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: machine_configuration
             status: not-deployed
-            sections: [machine-config-index, machine-configs-configure, machine-config-node-disruption_machine-configs-configure, machine-configs-custom, machine-config-pin-preload-images-about, machine-config-creating-custom-mcp, mco-coreos-layering, machine-config-daemon-metrics]
+            sections: [configure-machine_config_overview_2, get_started-configure_my_nodes_by_using_machine_config_objects_con, configure-machine_config_node_disruption_example, administer-machine_config_pin_preload_images, configure-machine_config_custom_mcp_existing, discover-coreos_layering_configuring_on, observe-machine_config_daemon_metrics_understanding]
             reviewed: { version: "4.22", date: 2026-10-15, note: "not deployed: Git declares no MachineConfig, KubeletConfig or custom pool; GPU nodes are in the provisioner's worker pool" }
           - book: nodes
             status: active
             skill: ocp-machine-management
-            sections: [controlling-pod-placement-onto-nodes-scheduling]
+            sections: [optimize-nodes_scheduler_node_selectors_pod]
             reviewed: { version: "4.22", date: 2026-10-15 }
       specialized_hardware_and_driver_enablement:
         routes:
@@ -1060,12 +1067,12 @@ products:
             topics: [node_feature_discovery]
             status: active
             skill: rhoai-nvidia-gpu-accelerators
-            sections: [psap-node-feature-discovery-operator, driver-toolkit, kernel-module-management-operator]
+            sections: [configure-psap_node_feature_discovery_operator__discover_and_label_hardware_features_on_nodes, configure-psap_driver_toolkit, configure-kmm_about_kmm_2]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: hardware_accelerators
             status: active
             skill: rhoai-nvidia-gpu-accelerators
-            sections: [nvidia-gpu-architecture]
+            sections: [plan-nvidia_gpu_enablement]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: specialized_hardware_and_driver_enablement
             topics:
@@ -1081,7 +1088,7 @@ products:
           - book: web_console
             status: active
             skill: ocp-web-console
-            sections: [dynamic-plugins, customizing-web-console]
+            sections: [extend-develop_dynamic_plugins_con, extend-customize_the_web_console_con]
             reviewed: { version: "4.22", date: 2026-10-15 }
       networking:
         routes:
@@ -1089,25 +1096,25 @@ products:
             topics: [ingress, routes, gateway_api]
             status: active
             skill: ocp-ingress-gateway-routes
-            sections: [configuring-gateway-api, enable-gateway-api_understand-gateway-api, controlling-incoming-traffic-gateway-listeners, assigning-network-addresses-gateways, securing-client-connections-edge-tls_securing-httproutes, verifying-gateway-infrastructure-status, nw-ingress-creating-an-edge-route-with-a-custom-certificate_securing-routes, nw-configuring-route-timeouts_configuring-routes, nw-configuring-elb-timeouts-aws-classic_configuring-ingress-cluster-traffic-aws]
+            sections: [networking-gateway_api_implementation_specifics, networking-enable_gateway_api_ingress_operator, networking-configuring_listener_routing_security, networking-understand_gateway_address_assignment, networking-securing_client_connections_edge_tls, networking-querying_gateway_status_cli, networking-nw_ingress_creating_an_edge_route_with_a_custom_certificate, networking-nw_configuring_route_timeouts, optimize-nw_configuring_elb_timeouts_aws_classic]
             reviewed: { version: "4.22", date: 2026-10-15, note: "replaces the 4.20 networking book, which 4.22 split" }
           - book: security_and_compliance
             topics: [certificates]
             status: active
             skill: ocp-ingress-gateway-routes
-            sections: [replacing-default-ingress]
+            sections: [secure-customize_certificates_replace_default_router_2]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: network_security
             topics: [admin_network_policy]
             status: active
             skill: ocp-ingress-gateway-routes
-            sections: [ovn-k-anp]
+            sections: [plan-nw_ovn_k_adminnetwork_policy]
             reviewed: { version: "4.22", date: 2026-10-15 }
       storage:
         routes:
           - book: storage
             status: not-deployed
-            sections: [storage-overview, understanding-persistent-storage, understanding-ephemeral-storage, persistent-storage-csi, persistent-storage-csi-ebs, persistent-storage-csi-snapshots, dynamic-provisioning, dynamic-provisioning-defining-storage-class_dynamic-provisioning, persistent-storage-csi-sc-manage, persistent-storage-csi-sc-multiple-none_persistent-storage-csi-sc-manage, expanding-persistent-volumes]
+            sections: [storage-storage_persistent_storage_overview_2, storage-storage_persistent_storage_pv, plan-understand_ephemeral_storage_con, storage-persistent_storage_csi_architecture, storage-persistent_storage_csi_aws_ebs_overview, storage-persistent_storage_csi_snapshots_overview, storage-dynamic_provisioning_about, storage-persistent_storage_csi_sc_intro, storage-storage_expanding_csi_volumes]
             reviewed: { version: "4.22", date: 2026-10-15, note: "no StorageClass in Git: block volumes name gp3-csi, which must be the cluster default; see gitops/AGENTS.md 'Bootstrap and storage'" }
           - book: storage
             topics:
@@ -1121,17 +1128,17 @@ products:
           - book: images
             status: active
             skill: ocp-image-registry-and-mirroring
-            sections: [managing-image-streams, using-imagestreams-with-kube-resources]
+            sections: [discover-images_imagestream_use, deploy-images_managing_images_enabling_imagestreams_kube]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: registry
             status: active
             skill: ocp-image-registry-and-mirroring
-            sections: [configuring-registry-operator, setting-up-and-configuring-the-registry, accessing-the-registry, securing-exposing-registry]
+            sections: [discover-cluster_image_registry_operator__default, plan-installation_registry_storage_config_generic, observe-registry_accessing_directly, secure-expose_the_registry_securely_con]
             reviewed: { version: "4.22", date: 2026-10-15 }
           - book: disconnected_environments
             topics: [oc_mirror, mirroring, imagedigestmirrorset, imagetagmirrorset]
             status: not-deployed
-            sections: [about-disconnected-environments, installing-mirroring-disconnected]
+            sections: [disconnected_environments-understand_disconnected_environments_intro, disconnected_environments-installing_mirroring_disconnected_con]
             reviewed: { version: "4.22", date: 2026-10-15, note: "not deployed: connected cluster; no ImageDigestMirrorSet, ImageTagMirrorSet or oc-mirror configuration in Git" }
 
   ocp_devspaces:
@@ -1139,6 +1146,7 @@ products:
     baseline_component: Red Hat OpenShift Dev Spaces
     skill_prefix: ocp-devspaces-
     docs_slug: red_hat_openshift_dev_spaces
+    docs_format: task_pages
     docs_version: "3.31"
     # MCP verification 2026-11-10: 5 skills, all 83 linked 3.31 pages read; no drift. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
@@ -1232,6 +1240,7 @@ products:
     baseline_component: Red Hat OpenShift Lightspeed
     skill_prefix: ocp-lightspeed-
     docs_slug: red_hat_openshift_lightspeed
+    docs_format: task_pages
     docs_version: "2.0"
     # Moved to the 2.0 set 2026-11-12: every cited anchor checked on the rendered 2.0 pages; four About-book data-handling anchors moved to the _ols-model-provider-evaluation-results suffix.
     deployed: true
@@ -1323,6 +1332,7 @@ products:
     baseline_component: Red Hat OpenShift Pipelines
     skill_prefix: ocp-pipelines-
     docs_slug: red_hat_openshift_pipelines
+    docs_format: task_pages
     docs_version: "1.24"
     # MCP verification 2026-11-10: 10 skills; release notes now include 1.24.2. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
@@ -1549,6 +1559,7 @@ products:
     baseline_component: Migration Toolkit for Applications
     skill_prefix: mta-
     docs_slug: migration_toolkit_for_applications
+    docs_format: task_pages
     docs_version: "8.3"
     # MCP verification 2026-11-10: 8 skills; 8.3 settings table lists rwo_storage_class; release notes cover 8.3.0 only (repo pin 8.3.4). Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
@@ -2058,6 +2069,7 @@ products:
     baseline_component: Red Hat Connectivity Link
     skill_prefix: rhcl-
     docs_slug: red_hat_connectivity_link
+    docs_format: task_pages
     docs_version: "1.4"
     # MCP verification 2026-11-10: 10 skills; 1.4.4 needs channel stable-1.4 (release notes, install guide; the update guide says stable). Live catalog: stable=1.4.3, stable-1.4=1.4.4; the repo moved to stable-1.4. Anchor ids are not exposed by the MCP Markdown; ids are proven only where a cross-link carries them, otherwise the heading topic was matched.
     deployed: true
@@ -2172,6 +2184,7 @@ cited_products:
   monitoring_stack:
     name: Monitoring stack for Red Hat OpenShift
     docs_slug: monitoring_stack_for_red_hat_openshift
+    docs_format: task_pages
     docs_version: "4.22"
     pin:
       file: scripts/lib.sh
@@ -2180,24 +2193,28 @@ cited_products:
   cluster_observability_operator:
     name: Red Hat OpenShift Cluster Observability Operator
     docs_slug: red_hat_openshift_cluster_observability_operator
+    docs_format: task_pages
     docs_version: "1-latest"
     pin:
       none: Rolling `stable` channel; Red Hat publishes this documentation only as 1-latest.
   opentelemetry:
     name: Red Hat build of OpenTelemetry
     docs_slug: red_hat_build_of_opentelemetry
+    docs_format: task_pages
     docs_version: "3.11"
     pin:
       none: Rolling `stable` channel; operator 0.158 maps to product 3.11 (bundle CPE metadata).
   distributed_tracing:
     name: Red Hat OpenShift distributed tracing platform
     docs_slug: red_hat_openshift_distributed_tracing_platform
+    docs_format: task_pages
     docs_version: "3.11"
     pin:
       none: Rolling `stable` channel; Tempo operator 0.22 maps to product 3.11 (bundle CPE metadata).
   openshift_gitops:
     name: Red Hat OpenShift GitOps
     docs_slug: red_hat_openshift_gitops
+    docs_format: task_pages
     docs_version: "1.21"
     pin:
       # JSON patch on the bootstrap Subscription; the operator policy repeats the channel.
@@ -2212,6 +2229,7 @@ cited_products:
   trusted_artifact_signer:
     name: Red Hat Trusted Artifact Signer
     docs_slug: red_hat_trusted_artifact_signer
+    docs_format: task_pages
     docs_version: "1.5"
     pin:
       file: gitops/stages/070-advanced-app-platform/070-pipelines/operators/rhtas-subscription.yaml

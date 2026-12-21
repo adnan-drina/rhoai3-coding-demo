@@ -103,14 +103,14 @@ Paths that do not start with `gitops/`, `scripts/` or `docs/` are relative to
 `rhoai-users-groups-access`, `rhoai-model-deployment`, `rhoai-evaluation`,
 `ocp-observability`.
 
-[chapter]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#managing-observability_managing-rhoai
-[enable]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#enabling-the-observability-stack_managing-rhoai
-[dashboards]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#observability-dashboards_managing-rhoai
-[dash-overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#observability-dashboards-overview_observability-dashboards
-[enable-dash]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#enable-observability-dashboards_observability-dashboards
-[beyond]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#accessing-metrics-beyond-built-in-dashboards_observability-dashboards
-[user-workloads]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#collecting-metrics-from-user-workloads_managing-rhoai
-[traces]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#viewing-traces-in-external-tracing-platforms_managing-rhoai
-[tempoperms]: https://docs.redhat.com/en/documentation/red_hat_openshift_distributed_tracing_platform/3.11/html-single/installing_distributed_tracing/index#configuring-permissions-and-tenants_distr-tracing-tempo-installing
-[alerts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_openshift_ai/index#accessing-built-in-alerts_managing-rhoai
-[tp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/release_notes/index#technology-preview-features_relnotes
+[chapter]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#managing-observability_managing-rhoai
+[enable]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#enabling-the-observability-stack_managing-rhoai
+[dashboards]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#observability-dashboards_managing-rhoai
+[dash-overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#observability-dashboards-overview_observability-dashboards
+[enable-dash]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#enable-observability-dashboards_observability-dashboards
+[beyond]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#accessing-metrics-beyond-built-in-dashboards_observability-dashboards
+[user-workloads]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#collecting-metrics-from-user-workloads_managing-rhoai
+[traces]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#viewing-traces-in-external-tracing-platforms_managing-rhoai
+[tempoperms]: https://docs.redhat.com/en/documentation/red_hat_openshift_distributed_tracing_platform/3.11/install-distr_tracing_tempo_configuring_permissions_tenants
+[alerts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#accessing-built-in-alerts_managing-rhoai
+[tp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/release_notes/index#technology-preview-features_relnotes

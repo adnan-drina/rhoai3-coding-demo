@@ -40,6 +40,7 @@ products:
     skill_prefix: rhcl-
     docs_slug: red_hat_connectivity_link
     docs_version: "1.4"
+    docs_format: task_pages
     pin:
       file: scripts/policy.py
       pattern: "'rhcl-operator':'(\\\\d+\\\\.\\\\d+)\\\\.\\\\d+'"
@@ -231,6 +232,34 @@ class CheckDocLinksTest(unittest.TestCase):
         self.assertIn("anchor #missing-anchor", out)
         self.assertIn("INCONCLUSIVE odf", out)
         self.assertNotIn("anchor #object-bucket-claim not found", out)
+
+    def test_live_redirect_is_moved(self):
+        moved = "https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html/old_guide/index"
+        landing = "https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22"
+        self.fx.write(".agents/skills/odf-object-bucket-claims/references/links.md", f"{moved}\n{ODF_URL}\n")
+        answers = {moved: (200, "<html>", landing), ODF_URL: (200, "<html>", ODF_URL)}
+        original = cdl.fetch
+        cdl.fetch = lambda url: answers[url]
+        try:
+            code, out = self.fx.run("--live", "--delay", "0")
+        finally:
+            cdl.fetch = original
+        self.assertEqual(code, 1)
+        self.assertIn("LIVE-MOVED odf", out)
+        self.assertIn(f"redirects to {landing}", out)
+        self.assertEqual(out.count("LIVE-MOVED odf "), 1)
+
+    def test_guide_link_to_task_pages_product(self):
+        base = "https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4"
+        self.fx.write(".agents/skills/rhcl-about/references/links.md",
+                      f"{base}/html-single/install_connectivity_link/index#x\n"
+                      f"{base}/html/install_connectivity_link/rhcl-install-on-ocp\n"
+                      f"{base}/install-con_rhcl_install_on_ocp_overview\n"
+                      f"{ODF_URL}\n")
+        code, out = self.fx.run()
+        self.assertEqual(code, 1)
+        self.assertEqual(out.count("LINK-FORMAT rhcl"), 2)
+        self.assertNotIn("LINK-FORMAT odf", out)
 
 
 if __name__ == "__main__":

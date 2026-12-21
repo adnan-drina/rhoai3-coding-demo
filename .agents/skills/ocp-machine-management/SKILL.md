@@ -112,9 +112,9 @@ means `gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-machinesets/`.
 - `rhoai-distributed-inference-llmd`: the model services that tolerate the taint.
 - `manage-resources`: park and resume GPU capacity around a demo.
 
-[overview]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/machine_management/index#overview-of-machine-management
-[machine-api]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/machine_management/index#managing-compute-machines-with-the-machine-api
-[scale]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/machine_management/index#manually-scaling-machineset
-[modify]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/machine_management/index#modifying-machineset
-[delete]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/machine_management/index#deleting-machine
-[placement]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/nodes/index#controlling-pod-placement-onto-nodes-scheduling
+[overview]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-machine_api_overview
+[machine-api]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-machine_managing_compute_machines
+[scale]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/deploy-shared_machineset_manually_scaling
+[modify]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/configure-machineset_modifying_mapi
+[delete]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/optimize-machine_delete
+[placement]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/optimize-nodes_scheduler_node_selectors_pod

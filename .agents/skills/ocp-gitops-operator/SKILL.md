@@ -97,12 +97,12 @@ the bootstrap for people.
   policy maps.
 - `rhdh-authentication`: the Developer Hub side of the `rhdh` account.
 
-[install]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/html-single/installing_gitops/index#installing-openshift-gitops
-[install-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/html-single/installing_gitops/index#installing-gitops-operator-using-cli_installing-openshift-gitops
-[instance]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/html-single/argo_cd_instance/index#setting-up-argocd-instance
-[cr-props]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/html-single/argo_cd_instance/index#argo-cd-properties_argo-cd-cr-component-properties
-[tracking]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/html-single/argo_cd_instance/index#con-enabling-annotation-based-resource-tracking-in-argo-cd_argo-cd-cr-component-properties
-[rbac]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/html-single/access_control_and_user_management/index#configuring-argo-cd-rbac
-[dex]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/html-single/access_control_and_user_management/index#configuring-sso-for-argo-cd-using-dex
-[local-users]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/html-single/access_control_and_user_management/index#managing-local-users-in-argo-cd
-[olm]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/html-single/declarative_cluster_configuration/index#gitops-installing-olm-operators-using-gitops_configuring-an-openshift-cluster-by-deploying-an-application-with-cluster-configurations
+[install]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/install-con_installing_openshift_gitops
+[install-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/install-installing_gitops_operator_using_cli
+[instance]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/configure-con_setting_up_argocd_instance
+[cr-props]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/reference-gitops_argo_cd_properties
+[tracking]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/configure-con_enabling_annotation_based_resource_tracking_in_argo_cd
+[rbac]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/secure-con_configuring_argo_cd_rbac
+[dex]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/secure-con_configuring_sso_on_argo_cd_using_dex
+[local-users]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/secure-con_managing_local_users_in_argo_cd
+[olm]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/deploy-gitops_installing_olm_operators_using_gitops

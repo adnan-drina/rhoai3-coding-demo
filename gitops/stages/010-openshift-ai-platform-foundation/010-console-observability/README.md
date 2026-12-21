@@ -94,7 +94,7 @@ oc get uiplugin monitoring -o jsonpath='{.spec}{"\n"}'; oc get perses -n openshi
 
 ## References
 
-1. UI plugins for Red Hat OpenShift Cluster Observability Operator, Enable the monitoring plugin to use Perses dashboards. Cluster Observability Operator 1-latest (no 1.5-specific page is published). https://docs.redhat.com/en/documentation/red_hat_openshift_cluster_observability_operator/1-latest/html-single/ui_plugins_for_red_hat_openshift_cluster_observability_operator/index
-2. Web console, Dynamic plugins: Enable a dynamic plugin with the CLI. OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/web_console/dynamic-plugins
+1. UI plugins for Red Hat OpenShift Cluster Observability Operator, Enable the monitoring plugin to use Perses dashboards. Cluster Observability Operator 1-latest (no 1.5-specific page is published). https://docs.redhat.com/en/documentation/red_hat_openshift_cluster_observability_operator/1-latest/extend-observability_ui_plugins_overview
+2. Web console, Dynamic plugins: Enable a dynamic plugin with the CLI. OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/extend-develop_dynamic_plugins_con
 3. Sync Options: No Prune Resources, No Resource Deletion, Server-Side Apply (upstream). Argo CD. https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
-4. Cluster Observability Operator release notes. Cluster Observability Operator 1-latest. https://docs.redhat.com/en/documentation/red_hat_openshift_cluster_observability_operator/1-latest/html/red_hat_openshift_cluster_observability_operator_release_notes
+4. Cluster Observability Operator release notes. Cluster Observability Operator 1-latest. https://docs.redhat.com/en/documentation/red_hat_openshift_cluster_observability_operator/1-latest/whats_new-cluster_observability_operator_release_notes

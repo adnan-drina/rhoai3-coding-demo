@@ -72,12 +72,12 @@ Component: `gitops/stages/070-advanced-app-platform/070-pipelines/` (Application
 
 `ocp-pipelines-cicd` (pipelines, triggers and build security), `ocp-gitops-operator`.
 
-[install-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/installing_and_configuring/index#op-installing-pipelines-operator-using-the-cli_installing-pipelines
-[tektonconfig]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/installing_and_configuring/index#customizing-configurations-in-the-tektonconfig-cr
-[rbac]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/installing_and_configuring/index#op-disabling-automatic-creation-of-rbac-resources_customizing-configurations-in-the-tektonconfig-cr
-[rbac-flags]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/installing_and_configuring/index#op-configuration-rbac-trusted-ca-flags.adoc_customizing-configurations-in-the-tektonconfig-cr
-[pruner]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/installing_and_configuring/index#default-pruner-configuration_customizing-configurations-in-the-tektonconfig-cr
-[relnotes]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/release_notes/index#op-release-notes-1-24
-[matrix]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/release_notes/index#compatibility-support-matrix_op-release-notes-1-24
-[deprecated]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/release_notes/index#deprecated-features-1-24-0_op-release-notes-1-24
-[removed]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/release_notes/index#removed-features-1-24-0_op-release-notes-1-24
+[install-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/install-op_installing_pipelines_operator_using_the_cli
+[tektonconfig]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/configure-customize_tektonconfig_settings
+[rbac]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/configure-disable_automatic_rbac_resource_creation
+[rbac-flags]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/configure-rbac_and_trusted_ca_flags
+[pruner]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/configure-default_pruner_configuration
+[relnotes]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/whats_new-review_the_latest_changes__1_24_
+[matrix]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/whats_new-review_the_latest_changes__1_24_
+[deprecated]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/whats_new-review_the_latest_changes__1_24_
+[removed]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/whats_new-review_the_latest_changes__1_24_

@@ -157,11 +157,11 @@ The deploy script bootstraps OpenShift GitOps, then applies five component Argo 
 
 | Source | Role |
 |--------|------|
-| [RHOAI 3.5 install guide](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/installing_and_uninstalling_openshift_ai_self-managed/installing-and-deploying-openshift-ai_install) | Operator, DSCI, DSC CR fields |
+| [RHOAI 3.5 install guide](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/installing_and_uninstalling_openshift_ai_self-managed/installing-and-deploying-openshift-ai_install) | Operator, DSCI, DSC CR fields |
 | [ODF 4.22 on AWS](https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html-single/deploying_openshift_data_foundation_using_amazon_web_services/index) | MCG standalone deployment |
-| [RHOAI 3.5 Managing observability](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/managing_openshift_ai/managing-observability_managing-rhoai) | Observability stack prerequisites and dashboard flag |
-| [OpenShift GitOps 1.21 installation](https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/html/installing_gitops/index) | OpenShift GitOps operator |
-| [OCP 4.22 Observability](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/observability_overview/index) | OpenShift observability component boundary |
+| [RHOAI 3.5 Managing observability](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-observability_managing-rhoai) | Observability stack prerequisites and dashboard flag |
+| [OpenShift GitOps 1.21 installation](https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/install-con_installing_openshift_gitops) | OpenShift GitOps operator |
+| [OCP 4.22 Observability](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/observe-observability_monitoring_stack) | OpenShift observability component boundary |
 | [Red Hat build of OpenTelemetry 3.11](https://docs.redhat.com/en/documentation/red_hat_build_of_opentelemetry/3.11) | OpenTelemetry Operator |
 | [Red Hat OpenShift distributed tracing platform 3.11](https://docs.redhat.com/en/documentation/red_hat_openshift_distributed_tracing_platform/3.11) | Tempo Operator |
 

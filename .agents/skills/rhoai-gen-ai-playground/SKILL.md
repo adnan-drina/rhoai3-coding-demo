@@ -104,22 +104,22 @@ The playground and the OGX component behind it (OGX replaces Llama Stack). Every
 `rhoai-guardrails-safety`, `rhoai-maas-governance`, `rhoai-mlflow`, `rhoai-dsci-dsc-configuration`,
 `rhoai-troubleshoot`.
 
-[overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#playground-overview_rhoai-user
-[prereq]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#playground-prerequisites_rhoai-user
-[mcp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#configuring-model-context-protocol-servers_rhoai-user
-[configure]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#configuring-a-playground-for-your-project_rhoai-user
-[customon]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#enable-custom-endpoints-for-the-playground_rhoai-user
-[customuse]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#create-and-use-custom-endpoints-in-the-playground_rhoai-user
-[resources]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#resources-created-when-you-create-a-playground_rhoai-user
-[guardrails]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#configure-guardrails-in-the-playground_rhoai-user
-[tracing]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#how-tracing-works-in-the-playground_rhoai-user
-[prompts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#reusable-system-instructions_rhoai-user
-[agents]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#saved-agents-in-the-gen-ai-playground_rhoai-user
-[delete]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#Deleting-a-playground-from-your-project_rhoai-user
-[ts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#troubleshooting-playground-issues_rhoai-user
-[ogx]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_ogx/index#overview-of-ogx_rag
-[migration]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_ogx/index#llama-stack-to-ogx-migration_rag
-[activate]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_ogx/index#activating-the-ogx-operator_rag
-[deploy]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_ogx/index#deploying-ogx-server_rag
-[apis]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_ogx/index#ogx-apis_rag
-[providers]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_ogx/index#ogx-provider-support_rag
+[overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#playground-overview_rhoai-user
+[prereq]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#playground-prerequisites_rhoai-user
+[mcp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#configuring-model-context-protocol-servers_rhoai-user
+[configure]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#configuring-a-playground-for-your-project_rhoai-user
+[customon]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#enable-custom-endpoints-for-the-playground_rhoai-user
+[customuse]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#create-and-use-custom-endpoints-in-the-playground_rhoai-user
+[resources]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#resources-created-when-you-create-a-playground_rhoai-user
+[guardrails]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#configure-guardrails-in-the-playground_rhoai-user
+[tracing]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#how-tracing-works-in-the-playground_rhoai-user
+[prompts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#reusable-system-instructions_rhoai-user
+[agents]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#saved-agents-in-the-gen-ai-playground_rhoai-user
+[delete]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#Deleting-a-playground-from-your-project_rhoai-user
+[ts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#troubleshooting-playground-issues_rhoai-user
+[ogx]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ogx/index#overview-of-ogx_rag
+[migration]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ogx/index#llama-stack-to-ogx-migration_rag
+[activate]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ogx/index#activating-the-ogx-operator_rag
+[deploy]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ogx/index#deploying-ogx-server_rag
+[apis]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ogx/index#ogx-apis_rag
+[providers]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ogx/index#ogx-provider-support_rag

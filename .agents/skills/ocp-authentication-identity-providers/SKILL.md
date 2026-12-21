@@ -103,12 +103,12 @@ base-platform SSO").
 - `ocp-pipelines-cicd`: the `nested-container` grant of the build Task.
 - `ocp-image-registry-and-mirroring`: pull Roles per ImageStream.
 
-[tokens]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/authentication_and_authorization/index#managing-oauth-access-tokens
-[oauth-clients]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/authentication_and_authorization/index#configuring-oauth-clients
-[idp-about]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/authentication_and_authorization/index#understanding-identity-provider
-[oidc]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/authentication_and_authorization/index#configuring-oidc-identity-provider
-[rbac]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/authentication_and_authorization/index#using-rbac
-[default-sccs]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/authentication_and_authorization/index#default-sccs_configuring-internal-oauth
-[scc-rbac]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/authentication_and_authorization/index#role-based-access-to-ssc_configuring-internal-oauth
-[psa]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html-single/authentication_and_authorization/index#understanding-and-managing-pod-security-admission
+[tokens]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-oauth_list_tokens
+[oauth-clients]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-oauth_register_additional_client
+[idp-about]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-identity_provider_overview
+[oidc]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-identity_provider_oidc_about
+[rbac]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_rbac_overview
+[default-sccs]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_context_constraints_about
+[scc-rbac]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_context_constraints_rbac
+[psa]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_context_constraints_psa_about
 [kc-broker]: https://docs.redhat.com/en/documentation/red_hat_build_of_keycloak/26.4/html-single/server_administration_guide/index#identity_broker

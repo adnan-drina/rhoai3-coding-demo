@@ -69,7 +69,7 @@ oc get namespaces app-platform-build coolstore-dev gitlab-system openshift-devsp
 
 1. Sync options (`CreateNamespace`, `Prune=false`, `Delete=false`, `RespectIgnoreDifferences`), Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
 2. Sync phases and waves, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
-3. Understanding and managing pod security admission, OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/understanding-and-managing-pod-security-admission
+3. Understanding and managing pod security admission, OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_context_constraints_psa_about
 
 4. Diff strategies (server-side diff), Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/diff-strategies/
 

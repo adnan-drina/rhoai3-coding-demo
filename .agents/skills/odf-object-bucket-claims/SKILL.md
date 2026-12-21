@@ -79,5 +79,5 @@ Claims to copy from:
 `odf-storagecluster` (the object gateway behind the claims), `rhoai-project-workflows` (connections and workbenches), `rhoai-ai-pipelines` (pipeline artifact store), `rhoai-mlflow` (artifact bucket), `rhoai-dsci-dsc-configuration` (CA bundles).
 
 [obc]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html/managing_hybrid_and_multicloud_resources/object-bucket-claim
-[endpoints]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_data_in_an_s3-compatible_object_store/index#overview-of-object-storage-endpoints_s3
-[selfsigned]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_data_in_an_s3-compatible_object_store/index#accessing-s3-compatible-object-storage-with-self-signed-certificates_s3
+[endpoints]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_data_in_an_s3-compatible_object_store/index#overview-of-object-storage-endpoints_s3
+[selfsigned]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_data_in_an_s3-compatible_object_store/index#accessing-s3-compatible-object-storage-with-self-signed-certificates_s3

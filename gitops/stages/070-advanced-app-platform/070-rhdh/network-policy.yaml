@@ -1,5 +1,5 @@
 # Namespace ingress boundaries; egress is deliberately not changed.
-# Ref: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/network_security/network-policy
+# Ref: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-nw_networkpolicy_about
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

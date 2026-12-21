@@ -85,7 +85,7 @@ oc get secret maas-postgres-credentials -n models-as-a-service-db -o jsonpath='{
 
 ## References
 
-1. Govern LLM access with Models-as-a-Service, sections 1.2 "Platform and Operator prerequisites for Models-as-a-Service" and 1.5 "Configure the database secret for Models-as-a-Service", Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index
+1. Govern LLM access with Models-as-a-Service, sections 1.2 "Platform and Operator prerequisites for Models-as-a-Service" and 1.5 "Configure the database secret for Models-as-a-Service", Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/govern_llm_access_with_models-as-a-service/index
 2. Network Policies, "The two sorts of pod isolation" (policies are additive), Kubernetes (upstream). https://kubernetes.io/docs/concepts/services-networking/network-policies/
 3. Sync waves and hooks, "How sync waves work?" and "Hook lifecycle and cleanup", Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
 4. Diffing customization, "Application Level Configuration", Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/diffing/

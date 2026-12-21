@@ -91,9 +91,9 @@ Connectivity Link (Kuadrant) is here only as the policy layer of Models-as-a-Ser
 
 `rhcl-install` (operators, update, the observability switch), `rhoai-maas-governance` (subscriptions, keys, 401 and 403), `ocp-ingress-gateway-routes` (the Gateway and its listeners), `rhoai-troubleshoot` (model serving behind the gateway).
 
-[about]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/red_hat_connectivity_link/index#about-connectivity-link_rhcl-introduction
-[deploy]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/deploy_red_hat_connectivity_link/index
-[authdeny]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/deploy_red_hat_connectivity_link/index#proc-set-default-auth-policy_rhcl-config-deploy-gateway-policies
-[trlp]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/deploy_red_hat_connectivity_link/index#con-about-token-based-rate-limiting_rhcl-config-deploy-gateway-policies
-[trlp-how]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/deploy_red_hat_connectivity_link/index#rhcl-token-rate-limiting_rhcl-config-deploy-gateway-policies
-[relnotes]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/html-single/release_notes/index#rhcl-relnotes-about_rhcl-release-notes
+[about]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/discover-con_about_connectivity_link
+[deploy]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/configure-config_deploy_rhcl_policies_con
+[authdeny]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/configure-proc_set_default_auth_policy
+[trlp]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/administer-con_about_token_based_rate_limiting
+[trlp-how]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/administer-con_about_token_based_rate_limiting
+[relnotes]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/whats_new-ref_relnotes_about

@@ -88,4 +88,4 @@ selected).
 
 ## References
 
-1. Configure, "Creating the credentials secret" and "Creating the Lightspeed custom resource file", Red Hat OpenShift Lightspeed 2.0. https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index
+1. Configure, "Creating the credentials secret" and "Creating the Lightspeed custom resource file", Red Hat OpenShift Lightspeed 2.0. https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/integrate-con_integrate_with_llms

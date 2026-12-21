@@ -135,9 +135,9 @@ oc get deploy,route -n evalhub
 
 ## References
 
-1. Evaluating AI systems (2.3 Deploy EvalHub with the TrustyAI Operator, 2.7 EvalHub multi-tenancy, 2.20 Configure MLflow experiment tracking for evaluation jobs, 2.22 Add a custom provider by using a ConfigMap, 2.23 Add a collection by using a ConfigMap, 2.29 Grant access to EvalHub, 2.30 EvalHub roles, 4.3 Deploy the EvalHub MCP server), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/evaluating_ai_systems/index
-2. Working with MLflow (global prompt registry namespaces), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_with_mlflow/index
-3. Customizing the dashboard (dashboard feature configuration options), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/managing_resources/customizing-the-dashboard
+1. Evaluating AI systems (2.3 Deploy EvalHub with the TrustyAI Operator, 2.7 EvalHub multi-tenancy, 2.20 Configure MLflow experiment tracking for evaluation jobs, 2.22 Add a custom provider by using a ConfigMap, 2.23 Add a collection by using a ConfigMap, 2.29 Grant access to EvalHub, 2.30 EvalHub roles, 4.3 Deploy the EvalHub MCP server), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/evaluating_ai_systems/index
+2. Working with MLflow (global prompt registry namespaces), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_mlflow/index
+3. Customizing the dashboard (dashboard feature configuration options), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_resources/customizing-the-dashboard
 4. Sync options, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
 5. Sync phases and waves, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
 6. Diff strategies (Server-Side Diff), Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/diff-strategies/

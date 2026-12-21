@@ -208,17 +208,17 @@ oc get statefulset openshell -n openshell; oc get csv -n agent-sandbox-system | 
 
 ## References
 
-1. Red Hat OpenShift AI Self-Managed 3.5, Release notes, "Developer Preview features". https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/release_notes/developer-preview-features_relnotes
-2. Red Hat OpenShift AI Self-Managed 3.5, Release notes, "Technology Preview features" (OpenCode coding agent deployment and operation). https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/release_notes/technology-preview-features_relnotes
-3. Red Hat OpenShift AI Self-Managed 3.5, Working with MLflow, "RBAC model for MLflow API usage". https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/working_with_mlflow/installing-mlflow_mlflow#rbac-model-api-usage_mlflow
+1. Red Hat OpenShift AI Self-Managed 3.5, Release notes, "Developer Preview features". https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/release_notes/developer-preview-features_relnotes
+2. Red Hat OpenShift AI Self-Managed 3.5, Release notes, "Technology Preview features" (OpenCode coding agent deployment and operation). https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/release_notes/technology-preview-features_relnotes
+3. Red Hat OpenShift AI Self-Managed 3.5, Working with MLflow, "RBAC model for MLflow API usage". https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/working_with_mlflow/installing-mlflow_mlflow#rbac-model-api-usage_mlflow
 4. NVIDIA OpenShell at commit `12cec59bf` (upstream). https://github.com/NVIDIA/OpenShell/tree/12cec59bf4c36c305032143eb90870bd16d8820b
 5. Red Hat Developer, "Red Hat build of Agent Sandbox: isolated workload management for Kubernetes" (2026-07-15). https://developers.redhat.com/articles/2026/07/15/red-hat-build-agent-sandbox-isolated-workload-management-kubernetes
 6. opendatahub-io/agent-ops, "Getting started with OpenShell on OpenShift" (pinned commit) (upstream). https://github.com/opendatahub-io/agent-ops/blob/7230605c8c0a4cec41c3e39e52e521db5c941355/guides/getting-started-openshell-openshift.md
 7. Argo CD, "Diffing customization" (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/diffing/
 8. Argo CD, "Sync Options" (RespectIgnoreDifferences, Prune=false, Delete=false, SkipDryRunOnMissingResource) (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
-9. OpenShift Container Platform 4.22, Authentication and authorization, "Managing security context constraints". https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/managing-pod-security-policies
+9. OpenShift Container Platform 4.22, Authentication and authorization, "Managing security context constraints". https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-control_pod_privileges_with_security_context_constraints_con
 10. Argo CD, "Diff Strategies" (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/diff-strategies/
-11. Red Hat OpenShift AI Self-Managed 3.5, Govern LLM access with Models-as-a-Service, "Models-as-a-Service subscriptions". https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/govern_llm_access_with_models-as-a-service/deploy-and-manage-models-as-a-service
-12. OpenShift Container Platform 4.22, Operators, "Administrator tasks" (approval strategy). https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/operators/administrator-tasks
+11. Red Hat OpenShift AI Self-Managed 3.5, Govern LLM access with Models-as-a-Service, "Models-as-a-Service subscriptions". https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/govern_llm_access_with_models-as-a-service/deploy-and-manage-models-as-a-service
+12. OpenShift Container Platform 4.22, Operators, "Administrator tasks" (approval strategy). https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/extend-olm_installing_from_software_catalog_using_cli_admin
 13. Argo CD, "Sync Phases and Waves" (hooks and delete policies) (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
-14. OpenShift Container Platform 4.22, Builds using BuildConfig, "Creating build inputs" (binary source). https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/builds_using_buildconfig/creating-build-inputs
+14. OpenShift Container Platform 4.22, Builds using BuildConfig, "Creating build inputs" (binary source). https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/develop-builds_define_build_inputs

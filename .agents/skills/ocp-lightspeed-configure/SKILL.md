@@ -95,25 +95,25 @@ Component `040-openshift-lightspeed`: one OLSConfig and the Job that keeps its M
 
 `rhoai-maas-governance` (the subscription and its keys), `manage-resources` (parking and resuming Qwen), `ocp-web-console` (the Console plugin list), `rhoai-troubleshoot`.
 
-[configure]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index#ols-configuring-openshift-lightspeed
-[secret-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index#ols-creating-the-credentials-secret-using-cli_ols-configuring-openshift-lightspeed
-[trusted-ca]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index#ols-configuring-lightspeed-with-a-trusted-ca-certificate-for-the-llm_ols-configuring-openshift-lightspeed
-[verify]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index#ols-verifying-openshift-lightspeed-deployment_ols-configuring-openshift-lightspeed
-[rbac]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index#ols-about-lightspeed-and-role-based-access-control_ols-configuring-openshift-lightspeed
-[filters]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index#ols-filtering-and-redacting-information_ols-configuring-openshift-lightspeed
-[cluster]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index#about-cluster-interaction_ols-configuring-openshift-lightspeed
-[security-defaults]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index#ols-security-defaults-by-deployment-mode_ols-configuring-openshift-lightspeed
-[tool-inspection]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index#ols-ref-tool-result-safety-inspection_ols-configuring-openshift-lightspeed
-[agentic]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index#ols-configuring-deploying-agentic-lightspeed
-[api]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index#olsconfig-api
-[api-providers]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/configure/index#spec-llm-providers-2
-[llm]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/about/index#ols-large-language-model-requirements_ols-about-openshift-lightspeed
-[llm-rhoai]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/about/index#rhoai_ols-large-language-model-requirements
-[dataflow]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/about/index#ols-data-flow-architecture_ols-model-provider-evaluation-results
-[datacollection]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/operate/index#ols-disabling-data-collection-operator_ols-using-openshift-lightspeed
-[relnotes]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/release_notes/index#ols-release-notes
-[known]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/release_notes/index#ols-2-0-known-issues_ols-release-notes
-[troubleshoot]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/troubleshoot/index#ols-troubleshooting-openshift-lightspeed
-[502]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/troubleshoot/index#ols-502-bad-gateway-errors_ols-troubleshooting-openshift-lightspeed
-[toolong]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/troubleshoot/index#ols-proc-error-prompt-is-too-long_ols-troubleshooting-openshift-lightspeed
-[truncated]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/html-single/troubleshoot/index#ols-proc-resolving-truncated-responses_ols-troubleshooting-openshift-lightspeed
+[configure]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/integrate-con_integrate_with_llms
+[secret-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/integrate-con_integrate_openshift_ai
+[trusted-ca]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/integrate-con_integrate_openshift_ai
+[verify]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/install-verify_the_installation
+[rbac]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/administer-ols_about_lightspeed_and_role_based_access_control
+[filters]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/secure-con_protect_user_privacy
+[cluster]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/integrate-con_extend_ai_with_cluster_data
+[security-defaults]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/observe-security_defaults_by_deployment_mode
+[tool-inspection]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/observe-tool_result_safety_inspection
+[agentic]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/configure-configure_and_deploy_openshift_lightspeed_autonomous_agents
+[api]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/develop-ols_olsconfig_api_specifications
+[api-providers]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/develop-ols_olsconfig_api_specifications
+[llm]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/install-large_language_model__llm__overview
+[llm-rhoai]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/integrate-con_integrate_openshift_ai
+[dataflow]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/discover-con_evaluate_data_privacy_compliance
+[datacollection]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/secure-con_protect_user_privacy
+[relnotes]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/whats_new-openshift_lightspeed_version_2_0
+[known]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/whats_new-openshift_lightspeed_version_2_0
+[troubleshoot]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/troubleshoot-con_troubleshoot_installation_access
+[502]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/troubleshoot-con_troubleshoot_installation_access
+[toolong]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/troubleshoot-con_troubleshoot_model_responses
+[truncated]: https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/2.0/troubleshoot-con_troubleshoot_model_responses

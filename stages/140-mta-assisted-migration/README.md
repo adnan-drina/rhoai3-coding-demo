@@ -8,7 +8,7 @@ The message for platform teams: the workspace arrives ready. The platform provis
 
 You will **provision** a migration project from the **Migrate with MTA** template (a writable copy of your Git repository, a workspace, a namespace and the delivery pipeline), **open** a workspace whose MTA extensions, analyzer, model access and settings are already in place, **analyze** the application against the analysis profile the template adds for your migration target, **resolve** the issues with Developer Lightspeed in agent mode, **run** the migrated service and **push** it through the same pipeline that built the legacy code.
 
-The template takes a Java application built with Maven that packages as a runnable jar, and offers the Java targets of the [MTA 8.3 supported migration paths](https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html/installing_the_migration_toolkit_for_applications/supported-migration-paths_installing-mta-title): Quarkus, Spring Boot on Red Hat Runtimes, Jakarta EE 9, OpenJDK 21, Camel 4 and containerization (cloud readiness). It also offers **Spring Boot 3**, an extra target selected from the MTA 8.3 default rule sets rather than a documented supported migration path. The source is whatever the repository contains; MTA's rules for the target find the source technologies themselves. This walkthrough migrates to Quarkus and uses the Coolstore cart, [`coolstore-cart-legacy`](https://github.com/adnan-drina/coolstore-cart-legacy): a Spring Boot 2.7 shopping cart on Java 11 with `javax` APIs, Jersey resources under `/api` and an OpenFeign client for the catalog service. The platform GitLab mirrors it as `rhoai-workloads/coolstore-cart-legacy`.
+The template takes a Java application built with Maven that packages as a runnable jar, and offers the Java targets of the [MTA 8.3 supported migration paths](https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/discover-ref_supported_migration_paths): Quarkus, Spring Boot on Red Hat Runtimes, Jakarta EE 9, OpenJDK 21, Camel 4 and containerization (cloud readiness). It also offers **Spring Boot 3**, an extra target selected from the MTA 8.3 default rule sets rather than a documented supported migration path. The source is whatever the repository contains; MTA's rules for the target find the source technologies themselves. This walkthrough migrates to Quarkus and uses the Coolstore cart, [`coolstore-cart-legacy`](https://github.com/adnan-drina/coolstore-cart-legacy): a Spring Boot 2.7 shopping cart on Java 11 with `javax` APIs, Jersey resources under `/api` and an OpenFeign client for the catalog service. The platform GitLab mirrors it as `rhoai-workloads/coolstore-cart-legacy`.
 
 ---
 
@@ -177,16 +177,16 @@ The template lives in the Stage 070 Developer Hub application, so this stage has
 
 | Resource | Link |
 |----------|------|
-| Supported migration paths | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html/installing_the_migration_toolkit_for_applications/supported-migration-paths_installing-mta-title |
-| Installing the MTA extension | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_the_visual_studio_code_extension_for_mta/index#installing-vscode-extension_vsc-extension-guide |
-| Installing the analyzer RPC binary | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_the_visual_studio_code_extension_for_mta/index#installing-analyzer-rpc_vsc-extension-guide |
-| Analysis profiles | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_the_visual_studio_code_extension_for_mta/index#analyzing-application-profiles_vsc-extension-guide |
-| Analyzing an application | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_the_visual_studio_code_extension_for_mta/index#vscode-analyzing-application_vsc-extension-guide |
-| Reviewing and resolving issues | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_the_visual_studio_code_extension_for_mta/index#vscode-reviewing-and-resolving-issues_vsc-extension-guide |
-| Developer Lightspeed workflows (agent mode without the LLM proxy) | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#llm-proxy-workflow_getting-started |
-| LLM provider settings | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#llm-provider-settings_configuring-llm |
-| Models served by OpenShift AI | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#llm-service-openshift-ai_configuring-llm |
-| Enabling agent mode | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_red_hat_developer_lightspeed_for_mta/index#enabling-agent-mode_agent-ai |
+| Supported migration paths | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/discover-ref_supported_migration_paths |
+| Installing the MTA extension | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-con_vscode_for_mta |
+| Installing the analyzer RPC binary | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-con_vscode_for_mta |
+| Analysis profiles | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-con_vscode_for_mta |
+| Analyzing an application | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-con_vscode_for_mta |
+| Reviewing and resolving issues | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-con_vscode_for_mta |
+| Developer Lightspeed workflows (agent mode without the LLM proxy) | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/configure-con_developer_lightspeed_pathways |
+| LLM provider settings | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/configure-assembly_configuring_llm |
+| Models served by OpenShift AI | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/configure-assembly_configuring_llm |
+| Enabling agent mode | https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/administer-con_lightspeed_for_mta |
 
 ## Previous Stage
 

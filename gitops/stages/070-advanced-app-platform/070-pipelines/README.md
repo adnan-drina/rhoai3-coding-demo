@@ -133,15 +133,15 @@ oc get securesign platform -n trusted-artifact-signer -o jsonpath='{.status.cond
 
 ## References
 
-1. Installing and configuring, sections 1.1, 3.13, 3.15 and 3.21.1, Red Hat OpenShift Pipelines 1.24. https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/installing_and_configuring/index
-2. Securing OpenShift Pipelines, chapters 1–5 (Tekton Chains) and 10 "Building of container images using Buildah as a non-root user", Red Hat OpenShift Pipelines 1.24. https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/securing_openshift_pipelines/index
-3. Release notes, Red Hat OpenShift Pipelines 1.24. https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/release_notes/index
+1. Installing and configuring, sections 1.1, 3.13, 3.15 and 3.21.1, Red Hat OpenShift Pipelines 1.24. https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/install-con_install_openshift_pipelines
+2. Securing OpenShift Pipelines, chapters 1–5 (Tekton Chains) and 10 "Building of container images using Buildah as a non-root user", Red Hat OpenShift Pipelines 1.24. https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/secure-control_pipeline_access_and_security
+3. Release notes, Red Hat OpenShift Pipelines 1.24. https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/whats_new-review_the_latest_changes__1_24_
 4. Install Trusted Artifact Signer using the Operator Lifecycle Manager, Red Hat Trusted Artifact Signer 1.5. https://docs.redhat.com/en/documentation/red_hat_trusted_artifact_signer/1.5/install-installing_trusted_artifact_signer_by_using_the_operator_lifecycle_manager
 5. Storage requirements for high availability, Red Hat Trusted Artifact Signer 1.5. https://docs.redhat.com/en/documentation/red_hat_trusted_artifact_signer/1.5/plan-storage_requirements_for_high_availability
-6. Managing security context constraints, 17.1.1 "Default security context constraints" (`nested-container`) and 17.6 "Role-based access to security context constraints", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/authentication_and_authorization/managing-pod-security-policies
-7. Network policy, 3.1.1.1 "Policy additivity" (`allow-from-router`), OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/html/network_security/network-policy
+6. Managing security context constraints, 17.1.1 "Default security context constraints" (`nested-container`) and 17.6 "Role-based access to security context constraints", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-control_pod_privileges_with_security_context_constraints_con
+7. Network policy, 3.1.1.1 "Policy additivity" (`allow-from-router`), OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-nw_networkpolicy_about
 8. Sync phases and waves, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
 9. Projects, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/projects/
 10. Validating Admission Policy, Kubernetes (upstream). https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/
 11. [Stage 070 README](../../../../stages/070-advanced-app-platform/README.md) and [Application manifest](../../../applications/070-pipelines.yaml).
-12. Managing performance and resource use, "Setting compute resource quota for OpenShift Pipelines" (alternative approaches), Red Hat OpenShift Pipelines 1.24. https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/html-single/managing_performance_and_resource_use/index#alternative-approaches-compute-resource-quota-pipelines_setting-compute-resource-quota-for-openshift-pipelines
+12. Managing performance and resource use, "Setting compute resource quota for OpenShift Pipelines" (alternative approaches), Red Hat OpenShift Pipelines 1.24. https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/optimize-op_alternative_approaches_compute_resource_quota_pipelines

@@ -80,10 +80,10 @@ oc get deploy -n redhat-ods-applications -l app.kubernetes.io/name=mcp-lifecycle
 
 ## References
 
-1. Red Hat OpenShift AI Self-Managed 3.5, Working with the MCP catalog, "Enable MCP server lifecycle management". https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/working_with_the_mcp_catalog/enabling-mcp-lifecycle-management
-2. Red Hat OpenShift AI Self-Managed 3.5, Managing resources, "Customizing the dashboard" (dashboard configuration options). https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/managing_resources/customizing-the-dashboard
-3. Red Hat OpenShift AI Self-Managed 3.5, Release notes, "Technology Preview features" (MCP Lifecycle Operator). https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/release_notes/technology-preview-features_relnotes
+1. Red Hat OpenShift AI Self-Managed 3.5, Working with the MCP catalog, "Enable MCP server lifecycle management". https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/working_with_the_mcp_catalog/enabling-mcp-lifecycle-management
+2. Red Hat OpenShift AI Self-Managed 3.5, Managing resources, "Customizing the dashboard" (dashboard configuration options). https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_resources/customizing-the-dashboard
+3. Red Hat OpenShift AI Self-Managed 3.5, Release notes, "Technology Preview features" (MCP Lifecycle Operator). https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/release_notes/technology-preview-features_relnotes
 4. red-hat-data-services/mcp-lifecycle-operator at `53bd6c07` (upstream source of the installed image). https://github.com/red-hat-data-services/mcp-lifecycle-operator/tree/53bd6c070992da40a92a15d14801d94b09c7ed25
 5. Red Hat Ecosystem Catalog, image record `rhoai/odh-mcp-lifecycle-operator-rhel9` v3.5.2. https://catalog.redhat.com/api/containers/v1/images/id/6ad8a069116092e88465d787
 6. Argo CD, "Sync Phases and Waves" (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
-7. Red Hat OpenShift AI Self-Managed 3.5, Working with the MCP catalog, "Set up the MCP gateway Operator as a prerequisite for MCP management". https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/working_with_the_mcp_catalog/assembly-mcp-gateway-operator-prerequisites_mcp-gateway-operator
+7. Red Hat OpenShift AI Self-Managed 3.5, Working with the MCP catalog, "Set up the MCP gateway Operator as a prerequisite for MCP management". https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/working_with_the_mcp_catalog/assembly-mcp-gateway-operator-prerequisites_mcp-gateway-operator

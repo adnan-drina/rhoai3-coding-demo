@@ -103,12 +103,12 @@ Stage 140 workspace (Stage 140 image, `migrate-with-mta`):
 
 `mta-lightspeed` (model access of the extensions), `mta-install` (operator and Hub), `ocp-devspaces-user-guide` (devfiles and workspaces), `hermes-kanban` (the Stage 130 runtime).
 
-[install]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_the_visual_studio_code_extension_for_mta/index#installing-vscode-extension_vsc-extension-guide
-[rpc]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_the_visual_studio_code_extension_for_mta/index#installing-analyzer-rpc_vsc-extension-guide
-[ide]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_the_visual_studio_code_extension_for_mta/index#configuring-lighstspeed-ide-settings_vsc-extension-guide
-[profiles]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_the_visual_studio_code_extension_for_mta/index#configuring-profile-settings_vsc-extension-guide
-[oidc]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_the_visual_studio_code_extension_for_mta/index#configure-oidc-authentication-ide-extension_vsc-extension-guide
-[profile]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/configuring_and_using_the_visual_studio_code_extension_for_mta/index#analyzing-application-profiles_vsc-extension-guide
-[zip]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/installing_the_migration_toolkit_for_applications/index#installing-cli-zip_installing-mta-cli
-[containerless]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/using_the_migration_toolkit_for_applications_command-line_interface/index#running-the-containerless-mta-cli_analyzing-applications-mta-cli
-[flags]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/html-single/using_the_migration_toolkit_for_applications_command-line_interface/index#mta-cli-analyze-flags_analyzing-applications-mta-cli
+[install]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-con_vscode_for_mta
+[rpc]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-con_vscode_for_mta
+[ide]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-con_vscode_for_mta
+[profiles]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-con_vscode_for_mta
+[oidc]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-con_vscode_for_mta
+[profile]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/extend-con_vscode_for_mta
+[zip]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/install-assembly_installing_mta_cli
+[containerless]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/administer-proc_running_the_containerless_mta_cli
+[flags]: https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3/administer-ref_mta_cli_analyze_flags

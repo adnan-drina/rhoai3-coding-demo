@@ -84,18 +84,18 @@ connections in
 
 `rhoai-kueue-workload-management` (queues and hardware profiles), `rhoai-users-groups-access` (groups and membership), `odf-object-bucket-claims` (buckets behind the connections), `ocp-devspaces-user-guide` (developer workspaces), `rhoai-maas-governance` (model access), `rhoai-dsci-dsc-configuration` (the DSC and the dashboard configuration).
 
-[projects]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_on_projects/index#using-projects_projects
-[access]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_on_projects/index#managing-access-to-projects_projects
-[roles]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_on_projects/index#default_project_roles
-[workbenches]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_on_projects/index#using-project-workbenches_projects
-[wb-create]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_on_projects/index#creating-a-project-workbench_projects
-[kueue]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_on_projects/index#kueue-workbench-scheduling-status_projects
-[conn]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_on_projects/index#using-connections_projects
-[api]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_on_projects/index#using-connections-api_projects
-[api-s3]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_on_projects/index#creating-s3-compatible-connection-type-api_projects
-[annot]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_on_projects/index#using_connection_annotations_based_on_workload_type
-[storage]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_on_projects/index#configuring-cluster-storage_projects
-[ide]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/working_in_your_data_science_ide/index#accessing-your-workbench-ide_ide
-[tstart]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#a_users_workbench_does_not_start
-[t404]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/managing_resources/index#a_user_receives_a_404_page_not_found_error_when_logging_in_to_jupyter
-[maasnb]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#test-maas-models-in-notebook_maas-user
+[projects]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#using-projects_projects
+[access]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#managing-access-to-projects_projects
+[roles]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#default_project_roles
+[workbenches]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#using-project-workbenches_projects
+[wb-create]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#creating-a-project-workbench_projects
+[kueue]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#kueue-workbench-scheduling-status_projects
+[conn]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#using-connections_projects
+[api]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#using-connections-api_projects
+[api-s3]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#creating-s3-compatible-connection-type-api_projects
+[annot]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#using_connection_annotations_based_on_workload_type
+[storage]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#configuring-cluster-storage_projects
+[ide]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_in_your_data_science_ide/index#accessing-your-workbench-ide_ide
+[tstart]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_resources/index#a_users_workbench_does_not_start
+[t404]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_resources/index#a_user_receives_a_404_page_not_found_error_when_logging_in_to_jupyter
+[maasnb]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/govern_llm_access_with_models-as-a-service/index#test-maas-models-in-notebook_maas-user
