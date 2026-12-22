@@ -24,7 +24,7 @@ reconciled() {
         and $s.operationState.phase == "Succeeded" and $s.operationState.syncResult.source.path == $src.path' >/dev/null && echo yes || echo no
 }
 dsc_ready() {
-    read_json datasciencecluster.v3.datasciencecluster.opendatahub.io default-dsc | jq -e "$COND"' .status.observedGeneration == .metadata.generation
+    read_json datasciencecluster.v3.datasciencecluster.opendatahub.io default-dsc | jq -e "$COND"' (first(.status.conditions[]? | select(.type == "ProvisioningSucceeded") | .observedGeneration) // .status.observedGeneration // 0) == .metadata.generation
         and cond("KserveReady")
         and .spec.components.kserve.managementState == "Managed"
         and cond("AIHubReady") and .spec.components.aiHub.managementState == "Managed"' >/dev/null && echo yes || echo no
@@ -33,7 +33,7 @@ dsc_ready() {
 kserve_ready() {
     local component uid
     component=$(read_json kserves.components.platform.opendatahub.io default-kserve)
-    jq -e "$COND"' .status.observedGeneration == .metadata.generation
+    jq -e "$COND"' (first(.status.conditions[]? | select(.type == "ProvisioningSucceeded") | .observedGeneration) // .status.observedGeneration // 0) == .metadata.generation
         and cond("Ready") and cond("KServeReady") and cond("ModelControllerReady")' <<<"$component" >/dev/null ||
         { echo "component not current/ready"; return; }
     uid=$(jq -r '.metadata.uid' <<<"$component")

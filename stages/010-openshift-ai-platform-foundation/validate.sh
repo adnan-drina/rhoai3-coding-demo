@@ -164,10 +164,12 @@ validate_core() {
   # ── 10. DataScienceCluster Ready ──────────────────────────────────────────────
   # The DataScienceCluster declares every component the demo uses; components whose prerequisites later stages install
   # (Kueue in 020, Connectivity Link in 040) are not ready yet, so the overall Ready condition is Stage 040's check.
+  # RHOAI 3.6 records the reconciled generation on the ProvisioningSucceeded condition, not in status.observedGeneration.
   record "DataScienceCluster current; Dashboard, Workbenches and MLflow ready" "$(oc --request-timeout=15s get \
     datasciencecluster.v3.datasciencecluster.opendatahub.io default-dsc -o json 2>/dev/null | jq -e '
-      (.status.observedGeneration // 0) >= .metadata.generation
-      and all("DashboardReady", "WorkbenchesReady", "MLflowOperatorReady"; . as $t | any(.status.conditions[]?; .type == $t and .status == "True"))' \
+      (first(.status.conditions[]? | select(.type == "ProvisioningSucceeded") | .observedGeneration) // .status.observedGeneration // 0) >= .metadata.generation
+      and (. as $d | all("DashboardReady", "WorkbenchesReady", "MLflowOperatorReady"; . as $t
+        | any($d.status.conditions[]?; .type == $t and .status == "True")))' \
     >/dev/null && echo pass || echo "not current or a Stage 010 component not ready")"
 
   # ── 12. RHOAI Dashboard route responds ───────────────────────────────────────
@@ -515,7 +517,8 @@ validate_foundation_services() {
           '{resourceSpans: [{resource: {attributes: [{key: "service.name", value: {stringValue: "foundation-validation"}}]},
             scopeSpans: [{scope: {name: "foundation-validation"}, spans: [{traceId: $t, spanId: $s,
             name: "foundation-roundtrip", kind: 1, startTimeUnixNano: $start, endTimeUnixNano: $end}]}]}]}')
-      api "http://127.0.0.1:$port/v1/traces" -H 'Content-Type: application/json' --data "$body" |
+      # RHOAI 3.6 serves the collector's OTLP receivers over TLS (service-CA certificate); curl -k as everywhere here.
+      api "https://127.0.0.1:$port/v1/traces" -H 'Content-Type: application/json' --data "$body" |
           jq -e '(.partialSuccess.rejectedSpans // 0) == 0' >/dev/null || { echo "collector rejected the span"; return; }
       url=$(read_json persesdatasource tempo-datasource -n "$NS" | jq -r '.spec.config.plugin.spec.proxy.spec.url')
       [[ "$url" == https://* ]] || { echo "no Tempo datasource endpoint"; return; }
