@@ -19,6 +19,10 @@ spec:
     devfileRegistry: {}
     pluginRegistry:
       openVSXURL: https://open-vsx.org
+    # Workspaces resolve extensions from open-vsx.org, so the 3.32 managed Open VSX registry (a server, a database and
+    # two claims, empty until extensions are published to it) is switched off ("Disable the managed Open VSX registry").
+    openVSXRegistry:
+      enable: false
     metrics:
       enable: true
   containerRegistry: {}
