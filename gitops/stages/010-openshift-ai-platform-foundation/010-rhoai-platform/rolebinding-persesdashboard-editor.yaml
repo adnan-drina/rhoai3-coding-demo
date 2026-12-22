@@ -1,0 +1,23 @@
+# Cluster Observability Operator 1.5.7 admits a write to its resources only when the writer also holds the verb on the
+# matching virtual resource in authorization.observability.openshift.io (ValidatingAdmissionPolicy
+# authorize-cr-writes.observability.openshift.io). RHOAI 3.6 does not grant it to its own operator, so the
+# DSCInitialization and KServe monitoring stopped at their first write. COO ships persesdashboard-editor-role for trusted writers;
+# this binds it to the RHOAI operator in its monitoring namespace. Covers the RHOAI and KServe PersesDashboards.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: rhoai-operator-persesdashboard-editor
+  namespace: redhat-ods-monitoring
+  labels:
+    app.kubernetes.io/name: rhoai-operator-coo-writes
+    app.kubernetes.io/component: monitoring
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: persesdashboard-editor-role
+subjects:
+- kind: ServiceAccount
+  name: redhat-ods-operator-controller-manager
+  namespace: redhat-ods-operator

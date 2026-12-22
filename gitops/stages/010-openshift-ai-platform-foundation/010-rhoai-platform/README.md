@@ -33,6 +33,7 @@ These singletons change together and have one owner, so they form one Applicatio
 | Kind | Name | Namespace | Wave | Purpose |
 |---|---|---|---|---|
 | Namespace | `redhat-ods-monitoring` | (cluster) | 1 | Monitoring namespace, created before the DSCI with `openshift.io/cluster-monitoring: "true"`. The operator also labels it `opendatahub.io/generated-namespace` |
+| RoleBinding | `rhoai-operator-coo-monitoringstack-editor`, `rhoai-operator-coo-servicemonitor-editor`, `rhoai-operator-persesdashboard-editor`, `rhoai-operator-persesdatasource-editor` | `redhat-ods-monitoring` | 2 | Bind the Cluster Observability Operator editor ClusterRoles to the RHOAI operator ServiceAccount, so COO 1.5.7 admits its monitoring writes (see How) |
 | DSCInitialization | `default-dsci` | (cluster) | 2 | Applications namespace `redhat-ods-applications`; monitoring `Managed` in `redhat-ods-monitoring`; trusted CA bundle `Managed` |
 | DataScienceCluster | `default-dsc` | (cluster) | 3 | Every component in the state the demo uses (see How) |
 | Auth | `auth` | (cluster) | 4 | `adminGroups: [rhods-admins]`, `allowedGroups: [rhods-admins, rhoai-developers]` |
@@ -150,6 +151,17 @@ holds the placeholder `apps.placeholder.example.com`. `stages/010-openshift-ai-p
 `ingresses.config.openshift.io/cluster` and passes the domain to the Application as a Kustomize patch
 (`scripts/stage-apps.sh deploy 010 --kustomize-patches`), so Git stays cluster-neutral.
 
+**Monitoring writes under Cluster Observability Operator 1.5.7.** COO 1.5.7 adds the ValidatingAdmissionPolicy
+`authorize-cr-writes.observability.openshift.io`: a create, update or delete of a COO resource (MonitoringStack,
+ServiceMonitor, Perses, PersesDashboard, PersesDatasource and others) is admitted only when the writer also holds that
+verb on the same resource in the virtual API group `authorization.observability.openshift.io`, in the object's
+namespace. RHOAI 3.6.0 does not grant this to its own operator, so on the fresh cluster the DSCInitialization stopped at
+its first ServiceMonitor and KServe at its first PersesDashboard in `redhat-ods-monitoring`. COO ships editor
+ClusterRoles for trusted writers; four RoleBindings bind them to `redhat-ods-operator/redhat-ods-operator-controller-manager`
+in `redhat-ods-monitoring` [7]. The MonitoringStack and ServiceMonitor roles are the cross-namespace variants, because the
+RHOAI monitoring stack scrapes other namespaces. They grant `create` and `update` on those two virtual resources, not
+`delete`. This is a workaround recorded in `BACKLOG.md`: remove it when RHOAI grants the permission itself.
+
 ## Validation
 
 `validate.sh` checks the following:
@@ -190,8 +202,9 @@ scripts/stage-apps.sh check-delegations
 | Observability dashboard | Available automatically once metrics are enabled [3]; `observabilityDashboard` default `true` [2] | `true`, written down | Aligned |
 | Access groups | Select admin and user groups; groups must exist; `system:authenticated` allows all users [4]; groups set in the `Auth` resource [2] | `Auth` from Git with explicit groups | Aligned |
 | Usage data collection | The options table says `disableTracking: true` hides the Settings section and disables tracking [2]. "Hide the usage data collection section in the dashboard UI" describes the same flag as hiding the section only, and "Disable usage data collection by using the CLI" is a separate procedure on the ConfigMap `odh-segment-key-config` [5] | `disableTracking: false`, the default: the section stays visible and collection stays at the product default. Git holds no `odh-segment-key-config` | Aligned. The two sections disagree on what `true` does: to stop the collection, add the change from the CLI procedure [5] as a Stage 010 manifest and record it here, not the flag alone |
-| Dashboard options | Documented options and defaults [2] | Four non-default values (table above), two of them Technology or Developer Preview | Deviation (justified: demo features; `disableKueue: false` enables a Developer Preview UI) |
+| Dashboard options | Documented options and defaults [2] | Three non-default values (table above), one of them Developer Preview | Deviation (justified: demo features; `disableKueue: false` enables a Developer Preview UI) |
 | Ownership of shared CRs | The reference chart declares the DSC once, with every component [6] | One manifest per singleton; no hook Job patches them and no `ignoreDifferences`, checked by `scripts/stage-apps.sh check-delegations` | Aligned |
+| COO 1.5.7 write authorization | Bind trusted writers to the COO editor ClusterRoles (COO 1.5 advisory; applied to the RHOAI operator in [7]) | Four RoleBindings in `redhat-ods-monitoring` | Workaround (`BACKLOG.md`) |
 
 ## References
 
@@ -201,3 +214,4 @@ scripts/stage-apps.sh check-delegations
 4. Manage users and groups (Select admin and user groups). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-users-and-groups
 5. Managing resources, Managing the collection of usage data (Disable usage data collection by using the CLI; Hide the usage data collection section in the dashboard UI). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_resources/managing-collection-of-usage-data
 6. rhai-on-openshift-chart, branch `rhoai-3.6` (Red Hat GitOps reference). red-hat-data-services/odh-gitops. https://github.com/red-hat-data-services/odh-gitops/tree/rhoai-3.6/charts/rhai-on-openshift-chart
+7. Let the RHOAI operator write its own Perses dashboards, pull request 35 (Red Hat demo platform GitOps). rhpds/openclaw-on-openshift-gitops. https://github.com/rhpds/openclaw-on-openshift-gitops/pull/35
