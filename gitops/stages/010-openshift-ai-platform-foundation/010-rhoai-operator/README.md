@@ -42,8 +42,10 @@ operator Deployment, and the `redhat-ods-applications` namespace the operator cr
   purpose: `check_operator_policy` in `scripts/lib.sh` refuses any channel other than `stable-3.6` and any installed
   version below the qualified minimum `3.6.0` or outside the 3.6 minor. No `startingCSV` is set.
 - **`DISABLE_DSC_CONFIG=true`.** This stops the operator from creating the default DSCInitialization, so
-  `010-rhoai-platform` can create `default-dsci` from Git with the monitoring stack configured [3]. This environment
-  variable is documented in the upstream Open Data Hub operator [3], not in the RHOAI 3.5 installation guide [1]. Do not
+  `010-rhoai-platform` can create `default-dsci` from Git with the monitoring stack configured [3]. The RHOAI
+  installation guide [1] does not name it, but Red Hat's own GitOps chart for OpenShift AI 3.6 sets it on the operator
+  Subscription (`rhai-on-openshift-chart`, `templates/operator/operator.yaml` in `red-hat-data-services/odh-gitops`,
+  branch `rhoai-3.6`) [5]; the upstream operator documents it [3]. Do not
   remove it while `010-rhoai-platform` owns the DSCI. Removing it would let the operator create a DSCI that GitOps then
   has to adopt.
 - **Ordering.** `deploy.sh` applies all deploy-order Applications in one `oc apply`. Ordering against
@@ -72,7 +74,7 @@ oc get csv -n redhat-ods-operator -l operators.coreos.com/rhods-operator.redhat-
 | OperatorGroup scope | The example has no `spec` (AllNamespaces) [1] | No `targetNamespaces` | Aligned |
 | Update channel | One of `fast`, `fast-x.y`, `stable`, `stable-x.y`, `eus-x.y`, `alpha` [1]; `stable-x.y` gets 7 months of full support [2] | `stable-3.6` | Aligned |
 | Update approval | The CLI example sets no approval mode [1] | `Automatic`, bounded by the repository version policy | Deviation (justified: demo follows z-streams; the policy script enforces minor and minimum version) |
-| Default DSCI creation | Not covered by the RHOAI 3.5 guide; upstream operator documents `DISABLE_DSC_CONFIG` [3] | Set to `true`; GitOps creates the DSCI | Deviation (justified: GitOps owns the DSCI; upstream-only setting, see findings) |
+| Default DSCI creation | Not covered by the installation guide; Red Hat's 3.6 GitOps chart sets `DISABLE_DSC_CONFIG=true` [5], upstream documents it [3] | Set to `true`; GitOps creates the DSCI | Aligned with the Red Hat GitOps chart |
 | Cluster monitoring label | Not stated in [1] | `openshift.io/cluster-monitoring: "true"` on the namespace | Aligned (additive) |
 | API tiers | The support tier of each OpenShift AI API is in the API tiers article, which needs a Customer Portal login [4] | No document in this repository states the tier of an API it writes (`DataScienceCluster`, `DSCInitialization`, `Auth`, `OdhDashboardConfig` and the component APIs of later stages) | Unverified: the article was not read. The version string of an API (`v1alpha1`, `v2`) is not its tier |
 
@@ -82,3 +84,4 @@ oc get csv -n redhat-ods-operator -l operators.coreos.com/rhods-operator.redhat-
 2. Understanding update channels. Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/installing_and_uninstalling_openshift_ai_self-managed/understanding-update-channels_install
 3. opendatahub-operator README, Usage: Configuration and Installation (`DISABLE_DSC_CONFIG`) (upstream). https://github.com/opendatahub-io/opendatahub-operator
 4. Red Hat OpenShift AI API tiers (Customer Portal article, login required; the URL carries no version). https://access.redhat.com/articles/7047935
+5. red-hat-data-services/odh-gitops, branch `rhoai-3.6`, `charts/rhai-on-openshift-chart/templates/operator/operator.yaml` (the chart the RHOAI 3.6 observability guide installs with Helm or OpenShift GitOps). https://github.com/red-hat-data-services/odh-gitops/blob/rhoai-3.6/charts/rhai-on-openshift-chart/templates/operator/operator.yaml

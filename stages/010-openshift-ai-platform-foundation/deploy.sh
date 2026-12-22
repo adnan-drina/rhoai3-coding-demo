@@ -49,7 +49,7 @@ mlflow_preflight() {
   local pvc obc storage secret
   read_json odhdashboardconfig odh-dashboard-config -n "$APPS" | jq -e '.spec.globalMLflowNamespaces // [] | . == [] or . == ["ai-curated-prompts"]' >/dev/null ||
     fail "Foreign global prompt configuration requires a reviewed merge before deployment"
-  read_json argocd openshift-gitops -n openshift-gitops | jq -e '.spec.extraConfig["resource.customizations.health.mlflow.opendatahub.io_MLflow"] // ""
+  read_json argocd openshift-gitops -n openshift-gitops | jq -e '[.spec.resourceHealthChecks[]? | select(.group == "mlflow.opendatahub.io" and .kind == "MLflow") | .check][0] // ""
     | . as $h | all("Available", "MLflowOperatorReady", "Migration", "observedGeneration"; . as $w | $h | contains($w))' >/dev/null ||
     fail "Install the reviewed native MLflow health gate (gitops/bootstrap) first"
   pvc=$(read_json pvc mlflow-postgresql -n "$APPS")
@@ -141,6 +141,13 @@ if [[ -n "$registry_ns" ]] && ! jq -e \
   echo "ERROR: Registry namespace is tracked by an Argo CD component other than Stage 030" >&2
   exit 1
 fi
+
+# The RHOAI 3.6 observability stack (Tempo and the OpenTelemetry collector) needs cert-manager for its mTLS. It comes
+# with the environment (Red Hat cert-manager Operator, as in the Stage 020 preflight).
+oc --request-timeout=10s get csv -A -o json | jq -e 'any(.items[]; (.metadata.name | startswith("cert-manager-operator."))
+  and .status.phase == "Succeeded")' >/dev/null &&
+  oc --request-timeout=10s wait --for=condition=Established crd/certificates.cert-manager.io --timeout=10s >/dev/null ||
+  { echo "ERROR: Provider cert-manager prerequisite unavailable (the RHOAI observability stack needs it)" >&2; exit 1; }
 
 # Fail fast if the nodes are too small for the demo stack, before any changes.
 require_node_sizing

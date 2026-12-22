@@ -128,13 +128,24 @@ Every flag the demo uses is written in its final state, grouped by the stage tha
 The RHOAI 3.6 schema has no `connectionTest` field and rejects a change to the deprecated `externalModels`, `mlflow`,
 `disableFineTuning`, `disableHardwareProfiles`, `disableAcceleratorProfiles` and `maasAuthPolicies` flags, so Git sets none
 of them. A flag without a value in this table is `true`. `autorag` and `automl` are `false`: both features are outside the demo
-scope. Values that differ from the documented defaults [2]:
+scope. Values that differ from the documented RHOAI 3.6 defaults [2], with the support level the reference gives:
 
-| Field | Value | Default [2] | Reason |
-|---|---|---|---|
-| `disableKueue` | `false` | `true` (Developer Preview) | Shows Kueue-backed hardware profiles and queues from Stage 020 |
-| `agentsCatalog` | `true` | `false` | Shows the Stage 030 Agent Catalog |
-| `vLLMDeploymentOnMaaS` | `true` | `false` | Turns on a Stage 040 Models-as-a-Service deployment option |
+| Field | Value | Default [2] | Support level [2] | Used by |
+|---|---|---|---|---|
+| `autorag`, `automl` | `false` | `true` | GA | Hidden: outside the demo scope |
+| `disableKueue` | `false` | `true` | Developer Preview | Stage 020 Kueue hardware profiles and queues |
+| `globalProjectPrompts` | `true` | `false` | Technology Preview | `010-mlflow` curated prompts |
+| `agentsCatalog` | `true` | `false` | Developer Preview | Stage 030 Agent Catalog |
+| `toolCalling`, `mcpCatalog`, `mcpRegistry` | `true` | `false` | Technology Preview | Stage 030 catalogs |
+| `vLLMDeploymentOnMaaS`, `llmdTemplates` | `true` | `false` | Technology Preview | Stage 040 model deployment options |
+| `genAiTracing`, `guardrails`, `aiAssetCustomEndpoints` | `true` | `false` | Technology Preview | Stage 040 playground |
+| `agentConfigManagement` | `true` | `false` | Developer Preview | Stage 040 saved playground agents |
+| `disableLMEval` | `false` | `true` | GA | Stage 050 Evaluations view |
+| `agentOps` | `true` | `false` | Developer Preview | Stage 060 Agent Ops view |
+
+`modelAsService` and `promptManagement` (both Technology Preview) and `genAiStudio` default to `true` on 3.6; Git sets
+them anyway so a stage's dependency is visible. `spec.globalMLflowNamespaces` is Technology Preview as well. The flag
+reference gives `observabilityDashboard` no label, while the observability guide calls the dashboard Technology Preview.
 
 `observabilityDashboard` and `disableTracking` keep their defaults (`true`, `false`). Writing them down makes the
 intent visible and lets `validate.sh` check `observabilityDashboard`.
@@ -208,14 +219,14 @@ scripts/stage-apps.sh check-delegations
 | Observability dashboard | Available automatically once metrics are enabled [3]; `observabilityDashboard` default `true` [2] | `true`, written down | Aligned |
 | Access groups | Select admin and user groups; groups must exist; `system:authenticated` allows all users [4]; groups set in the `Auth` resource [2] | `Auth` from Git with explicit groups | Aligned |
 | Usage data collection | The options table says `disableTracking: true` hides the Settings section and disables tracking [2]. "Hide the usage data collection section in the dashboard UI" describes the same flag as hiding the section only, and "Disable usage data collection by using the CLI" is a separate procedure on the ConfigMap `odh-segment-key-config` [5] | `disableTracking: false`, the default: the section stays visible and collection stays at the product default. Git holds no `odh-segment-key-config` | Aligned. The two sections disagree on what `true` does: to stop the collection, add the change from the CLI procedure [5] as a Stage 010 manifest and record it here, not the flag alone |
-| Dashboard options | Documented options and defaults [2] | Three non-default values (table above), one of them Developer Preview | Deviation (justified: demo features; `disableKueue: false` enables a Developer Preview UI) |
+| Dashboard options | Documented options and defaults [2] | 16 non-default values (table above): 4 Developer Preview, 10 Technology Preview flags turned on | Deviation (justified: each flag shows a demo feature; preview levels are labelled) |
 | Ownership of shared CRs | The reference chart declares the DSC once, with every component [6] | One manifest per singleton; no hook Job patches them and no `ignoreDifferences`, checked by `scripts/stage-apps.sh check-delegations` | Aligned |
 | COO 1.5.7 write authorization | Bind trusted writers to the COO editor ClusterRoles (COO 1.5 advisory; applied to the RHOAI operator in [7]) | Five RoleBindings and one Role in `redhat-ods-monitoring` | Workaround (`BACKLOG.md`) |
 
 ## References
 
 1. Installing and deploying OpenShift AI, Install and manage Red Hat OpenShift AI components by using the CLI. Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/installing_and_uninstalling_openshift_ai_self-managed/installing-and-deploying-openshift-ai_install#installing-openshift-ai-components-using-cli_component-install
-2. Customize the dashboard (Dashboard configuration options). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_resources/customizing-the-dashboard
+2. Dashboard configuration options. Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-dashboard_configuration_reference
 3. Manage observability (Enable the observability stack; Enable the observability dashboards). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-observability_managing-rhoai
 4. Manage users and groups (Select admin and user groups). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-users-and-groups
 5. Managing resources, Managing the collection of usage data (Disable usage data collection by using the CLI; Hide the usage data collection section in the dashboard UI). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_resources/managing-collection-of-usage-data

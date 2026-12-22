@@ -20,7 +20,6 @@ spec:
     - monitoring-console-plugin
     - gitops-plugin
     - odf-console
-    - odf-client-console
     - kuadrant-console-plugin
     - lightspeed-console-plugin
     # OpenShift Lightspeed 2.0 registers a second plugin for its agentic view.

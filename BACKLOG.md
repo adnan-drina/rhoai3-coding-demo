@@ -46,7 +46,7 @@ Accepted deviations (kept as is):
 - MaaS PostgreSQL uses `sslmode=disable`; plaintext stays inside the database's namespace-scoped NetworkPolicy. Reverse: serving certificate on `maas-postgres`, `sslmode=require` in the `maas-db-config` URI that `stages/040-governed-models-as-a-service/deploy.sh` writes.
 - MaaS telemetry `captureUser: true` keeps per-user usage and cost views; user identities are therefore in Prometheus.
 - Leader Worker Set stays installed as readiness for multi-node llm-d deployments (all current models are single-node).
-- `DISABLE_DSC_CONFIG=true` on the RHOAI Subscription stays: GitOps owns the DSCInitialization and DataScienceCluster, and the operator must not create competing defaults. Documented upstream only; confirm with Red Hat when convenient.
+- `DISABLE_DSC_CONFIG=true` on the RHOAI Subscription stays: GitOps owns the DSCInitialization and DataScienceCluster, and the operator must not create competing defaults. Red Hat's own 3.6 GitOps chart (`rhai-on-openshift-chart` in `red-hat-data-services/odh-gitops`, branch `rhoai-3.6`) sets the same variable.
 - The token-less read-only MCP server (`060-agent-tools`) keeps its 2026-10-09 design: reachable by any pod, fallback ServiceAccount with `view` in four namespaces and cluster-wide listings. Accepted risk, recorded in the Stage 060 trust boundaries.
 
 Scheduled:
