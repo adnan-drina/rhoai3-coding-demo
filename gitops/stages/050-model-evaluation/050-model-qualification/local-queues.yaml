@@ -1,7 +1,7 @@
 ---
 # Same cluster queues as the other projects (Stage 020 quota): evaluation jobs use the
 # CPU queue, the candidate model server a GPU queue (L40S reserved or RTX PRO 6000).
-apiVersion: kueue.x-k8s.io/v1beta1
+apiVersion: kueue.x-k8s.io/v1beta2
 kind: LocalQueue
 metadata:
   name: lq-cpu-default
@@ -11,7 +11,7 @@ metadata:
 spec:
   clusterQueue: cq-cpu-default
 ---
-apiVersion: kueue.x-k8s.io/v1beta1
+apiVersion: kueue.x-k8s.io/v1beta2
 kind: LocalQueue
 metadata:
   name: lq-gpu-reserved-demo
@@ -21,7 +21,7 @@ metadata:
 spec:
   clusterQueue: cq-gpu-reserved-demo
 ---
-apiVersion: kueue.x-k8s.io/v1beta1
+apiVersion: kueue.x-k8s.io/v1beta2
 kind: LocalQueue
 metadata:
   name: lq-gpu-rtxpro6000
