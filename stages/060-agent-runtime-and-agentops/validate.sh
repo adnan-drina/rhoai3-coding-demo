@@ -126,8 +126,10 @@ check_server() {
       and .cluster_auth_mode == "passthrough" and .cluster_provider_strategy == "in-cluster" and .require_tls == false
       and .toolsets == ["core", "config"] and (.enabled_tools // [] | length) == 0 and (.disabled_tools // [] | length) == 0
       and .denied_resources == [{group: "", version: "v1", kind: "Secret"}]' >/dev/null || { echo "caller-auth/read-only/tool policy differs"; return; }
-  jq -e --arg image "$MCP_IMAGE" '.spec.source.containerImage.ref == $image and .spec.config.port == 8080 and .spec.config.path == "/mcp"
-    and ([.status.conditions[]? | select(.type == "Ready")] | length == 1 and .[0].status == "True" and .[0].observedGeneration == $ARGS.named.g)' \
+  # The MCPServer v1beta1 contract: Accepted, Available (a replica Ready) and Verified (MCP handshake answered).
+  jq -e --arg image "$MCP_IMAGE" '[.status.conditions[]?] as $cond | .spec.source.containerImage.ref == $image and .spec.config.port == 8080 and .spec.config.path == "/mcp"
+    and all("Accepted", "Available", "Verified"; . as $t | [$cond[] | select(.type == $t)] | length == 1
+      and .[0].status == "True" and .[0].observedGeneration == $ARGS.named.g)' \
     --argjson g "$(jq '.metadata.generation' <<<"$server")" <<<"$server" >/dev/null || { echo "image, handshake configuration or readiness differs"; return; }
   for resource in deployment service networkpolicy; do
     read_json "$resource" "$name" -n mcp-servers | jq -e --arg uid "$(jq -r '.metadata.uid' <<<"$server")" \
