@@ -50,7 +50,6 @@ Accepted deviations (kept as is):
 - The token-less read-only MCP server (`060-agent-tools`) keeps its 2026-10-09 design: reachable by any pod, fallback ServiceAccount with `view` in four namespaces and cluster-wide listings. Accepted risk, recorded in the Stage 060 trust boundaries.
 
 Scheduled:
-- [ ] Switch `qwen3-8-27b` from a full vLLM `command`/`args` override to `VLLM_ADDITIONAL_ARGS` at the next model change (needs GPUs and re-qualification).
 
 ## Default model switch follow-ups (2026-10-13)
 

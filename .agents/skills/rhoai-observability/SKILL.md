@@ -61,7 +61,8 @@ Paths that do not start with `gitops/`, `scripts/` or `docs/` are relative to
    ```bash
    oc get dsci default-dsci -o jsonpath='{.spec.monitoring}{"\n"}'
    oc get monitoring,monitoringstack,tempomonolithic,opentelemetrycollector -n redhat-ods-monitoring
-   oc get clusterrolebinding rhoai-monitoring-traces-writer rhoai-monitoring-traces-reader -o wide
+   oc get clusterrole data-science-collector-tempo-trace-export
+   oc get clusterrolebinding rhoai-monitoring-traces-reader -o wide
    ```
 
 ## Pitfalls
