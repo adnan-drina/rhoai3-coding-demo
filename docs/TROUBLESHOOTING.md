@@ -2767,6 +2767,26 @@ same card for verification and advance. Do not broaden its write set, mint a new
 budget, waive the assessment, or repeat the product edits.
 
 
+## Stage 070 `configure-mta-ai` gets 403 minting the MaaS key
+
+**Affected stage:** Stage 070, `070-mta`, while `qwen3-8-27b` is stopped (for example parked for a Stage 050 qualification run). The hook `configure-mta-ai` fails each attempt with HTTP 403 on `POST /maas-api/v1/api-keys`, and `070-mta` retries without success. `deploy.sh` waits on `070-mta`, so `070-gitlab` and `070-rhdh` wait too.
+
+**Likely cause:** MaaS mints a key only for a subscription whose model serves. A stopped LLMInferenceService loses its HTTPRoute, MaaSSubscription `mta-migration-ai` turns Failed, and `maas-api` refuses with `requested model is unhealthy in subscription`. The same refusal applies to any first key for a subscription that grants only stopped models. A key that already exists keeps its record; the hook keeps an `active` key without minting.
+
+**Diagnose:**
+```bash
+oc get llminferenceservice qwen3-8-27b -n internal-models -o jsonpath='{.metadata.annotations.serving\.kserve\.io/stop}{"\n"}'
+oc get maassubscription mta-migration-ai -n models-as-a-service -o jsonpath='{.status.phase}{"\n"}'
+oc logs -n redhat-ai-gateway-infra deploy/maas-api --since=30m | grep -i 'unhealthy in subscription'
+```
+
+**Recover:** Start Qwen when a GPU is free (Stage 050 qualification shutdown in OPERATIONS frees one), wait until the subscription is Active, then re-run the hook:
+```bash
+oc annotate llminferenceservice qwen3-8-27b -n internal-models serving.kserve.io/stop-
+scripts/stage-apps.sh sync 070 --app 070-mta --resync
+```
+`070-gitlab` and `070-rhdh` do not need the key: they need only the `mta` Route, so they can be deployed first with `scripts/stage-apps.sh apply`, `sync` and `wait` for each.
+
 ## Stage 070 provisioner hooks get 401 from the Keycloak Admin API
 
 **Affected stage:** Stage 070 on Red Hat build of Keycloak 26.6.8 or later. `job-configure-mta-platform-sso` (and the GitLab and Developer Hub hooks that use `stage070-*-provisioner`) fail with `curl: (22) ... 401`, although the client-credentials token is issued, carries the expected `realm-management` roles and its signature is valid. Keycloak logs no event for the rejection.
