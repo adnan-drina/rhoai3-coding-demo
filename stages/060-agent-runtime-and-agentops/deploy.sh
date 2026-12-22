@@ -7,8 +7,9 @@
 #                           3.6 OpenShell installer (gateway and dashboard Helm releases) and the workspaces opencode
 #                           (ai-developer as user) and hermes
 #   060-agent-console       dashboard AgentOps visibility and read-only discovery roles
-#   060-agent-tools         the two native OpenShift MCP servers, registered in the MLflow MCP registry before they
-#                           deploy and activated once they run (Gen AI Studio publishing is Stage 040's)
+#   060-agent-tools         the two native OpenShift MCP servers, registered in the MLflow MCP registry once the
+#                           Application has created their namespace, and activated once they run (Gen AI Studio
+#                           publishing is Stage 040's)
 # Credentials stay in memory, pipes and owner-only temporary files that the installer and the CLI read; they never
 # appear in arguments or output. The runtime step needs the documented workstation tools on PATH: helm (3.17.3 or later),
 # uv, kubectl, openssl, curl and the release-matched OpenShell CLI (installer.json cliVersion).
@@ -475,8 +476,8 @@ deploy_console() {
 # ── MCP registry (MLflow) ─────────────────────────────────────────────────────
 # RHOAI 3.5 has no Register action in the MCP catalog; the MCP Servers registry is MLflow's (workspace mcp-servers).
 # Each entry in 060-agent-tools/catalog-source.json `registry_servers` becomes one registry server with version
-# registry_version: registered as a draft before the MCP servers deploy, then given its access endpoint and activated
-# once they run. Existing content is never overwritten; a difference stops the deployment.
+# registry_version: registered as a draft once the Application has synced (the workspace is namespace mcp-servers),
+# then given its access endpoint and activated once the servers run. Existing content is never overwritten; a difference stops the deployment.
 CATALOG_PIN="$REPO_ROOT/$GITOPS/060-agent-tools/catalog-source.json"
 REGISTRY_API=/mlflow/api/3.0/mlflow/mcp-servers
 # registry_open: port-forward to the MLflow service (Stage 050) and trust its service CA. Returns 1 when MLflow is absent.
@@ -588,8 +589,9 @@ deploy_agent_tools() {
     [[ -n "$(get mcpservers.mcp.x-k8s.io "$name" -n mcp-servers 2>/dev/null)" || -z "$(get service "$name" -n mcp-servers 2>/dev/null)" ]] ||
       fail "Existing Service $name cannot be adopted implicitly"
   done
-  register_mcp_servers
+  # The MLflow workspace maps 1:1 to namespace mcp-servers, which this Application creates: register after the sync.
   reconcile 060-agent-tools 600
+  register_mcp_servers
   activate_mcp_registry
   "$SCRIPT_DIR/validate.sh" --component 060-agent-tools
 }

@@ -124,7 +124,8 @@ ServiceAccount's permissions without a token. Keep its grants limited to non-sen
   the validator.
 - Registry: the RHOAI 3.5 catalog has no Register action next to Deploy, so `stages/060-agent-runtime-and-agentops/deploy.sh`
   registers both servers through the installed MLflow MCP registry API, in workspace `mcp-servers`: each entry and its
-  version as a draft before the servers deploy, then its access endpoint and `active` status once they run. Existing
+  version as a draft once the Application has synced (the MLflow workspace maps to namespace `mcp-servers`, which it
+  creates), then its access endpoint and `active` status once they run. Existing
   entries are never overwritten; with MLflow (Stage 050) absent the step is deferred. `validate.sh --component
   060-agent-tools` checks both entries. Catalog discovery, registry entry
   and runtime lifecycle are separate contracts; there is no automatic catalog-to-registry-to-Studio sync.
