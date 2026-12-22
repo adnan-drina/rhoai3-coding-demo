@@ -134,7 +134,7 @@ arguments, hardware profile `gpu-rtxpro6000`, the controller's default scheduler
 | `startupProbe` 180 x 10 s; 4-7 CPU, 48-56 GiB | Loading about 66 GB of weights from the node disk takes about 10 minutes; host memory for a 70.8 GB checkpoint (30 GiB in use once loaded) |
 
 Not a Red Hat validated model; qualification is open in `BACKLOG.md`. On a cluster with one RTX PRO 6000 node, park it with
-`oc scale llminferenceservice mistral-small4-119b -n internal-models --replicas 0`.
+`oc patch llminferenceservice mistral-small4-119b -n internal-models --type merge -p '{"spec":{"replicas":0}}'` (the LLMInferenceService CRD has no scale subresource, so `oc scale` fails).
 
 **Router.** Both models set `router.scheduler: {}`: the KServe controller of RHOAI 3.6 creates the `InferencePool` and
 the endpoint picker from its default scheduler configuration (`kserve-config-llm-scheduler` and its default
