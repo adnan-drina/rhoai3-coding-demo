@@ -42,6 +42,10 @@ spec:
           value: expandable_segments:True
         - name: OTEL_SERVICE_NAME
           value: qwen3-8-27b-nvfp4
+        # The collector's OTLP receiver requires TLS with a service CA certificate issued for the headless Service
+        # name only, so the exporter targets that name and trusts the service CA mounted with the ServiceAccount token.
+        - name: OTEL_EXPORTER_OTLP_TRACES_CERTIFICATE
+          value: /var/run/secrets/kubernetes.io/serviceaccount/service-ca.crt
       # Production arguments (VLLM_ADDITIONAL_ARGS of 040-local-models/qwen38-27b-llminferenceservice.yaml); the
       # ServingRuntime supplies TLS and the served name.
       args:
@@ -64,7 +68,7 @@ spec:
         # Request spans (timing and token usage) to the platform OpenTelemetry Collector, which stores them in the
         # platform Tempo ("Managing OpenShift AI" 12.5). No --collect-detailed-traces: its per-step timing work in the
         # engine would skew the latency and throughput the qualification measures.
-        - --otlp-traces-endpoint=grpc://data-science-collector-collector.redhat-ods-monitoring.svc:4317
+        - --otlp-traces-endpoint=https://data-science-collector-collector-headless.redhat-ods-monitoring.svc:4317
       resources:
         requests:
           cpu: "2"

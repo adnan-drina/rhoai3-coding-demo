@@ -1,6 +1,6 @@
-# Traces of the candidate guardrail (candidate-guardrails exports OTLP here), forked two ways:
-# - platform: every span unchanged to the platform OpenTelemetry Collector and Tempo ("Managing OpenShift AI" 12.5),
-#   where the guard and candidate vLLM llm_request spans join the guardrail's trace.
+# Traces of the candidate guardrail (candidate-guardrails exports OTLP here) go to MLflow only: on RHOAI 3.6 the
+# platform collector admits OTLP only from model-server pods (NetworkPolicy data-science-collector-monitoring-ingress),
+# so this collector cannot forward to Tempo (BACKLOG).
 # - mlflow: the guardrail's own spans (scope nemo_guardrails) to the MLflow experiment models-onboarding in workspace
 #   evaluated-models, beside the qualification runs, so each guarded call shows its request and response the way the
 #   MaaS experiments do. NeMo builds its spans after the request under the HTTP server span; here guardrails.request
@@ -123,10 +123,6 @@ spec:
               - set(span.attributes["gen_ai.input.messages"], spanevent.attributes["content"]) where spanevent.name == "gen_ai.content.prompt"
               - set(span.attributes["gen_ai.output.messages"], spanevent.attributes["content"]) where spanevent.name == "gen_ai.content.completion"
     exporters:
-      otlp_grpc/platform:
-        endpoint: data-science-collector-collector.redhat-ods-monitoring.svc:4317
-        tls:
-          insecure: true
       otlp_http/mlflow:
         endpoint: https://mlflow.redhat-ods-applications.svc:8443
         auth:
@@ -139,10 +135,6 @@ spec:
     service:
       extensions: [bearertokenauth]
       pipelines:
-        traces/platform:
-          receivers: [otlp]
-          processors: [batch]
-          exporters: [otlp_grpc/platform]
         traces/mlflow:
           receivers: [otlp]
           processors: [filter/guardrail-spans, transform/mlflow, batch]

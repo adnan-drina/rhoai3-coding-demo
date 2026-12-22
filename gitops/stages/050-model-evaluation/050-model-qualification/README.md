@@ -109,8 +109,12 @@ itself, or a candidate moved to `LLMInferenceService`), because the dashboard's 
 request twice; remove this ServiceMonitor then (BACKLOG).
 
 The candidate, `gemma-2-9b-abliterated` and `gpt-oss-safeguard-20b` start vLLM with
-`--otlp-traces-endpoint=grpc://data-science-collector-collector.redhat-ods-monitoring.svc:4317` and
-`OTEL_SERVICE_NAME=<model>`: request spans with timing and token usage go to the platform OpenTelemetry Collector, which
+`--otlp-traces-endpoint=https://data-science-collector-collector-headless.redhat-ods-monitoring.svc:4317`,
+`OTEL_SERVICE_NAME=<model>` and `OTEL_EXPORTER_OTLP_TRACES_CERTIFICATE` set to the service CA of the ServiceAccount
+volume. The collector's OTLP receiver requires TLS, and its service CA certificate names only the headless Service, so
+plaintext or the ClusterIP name fails. The collector's operator-owned NetworkPolicy admits OTLP only from model-server
+pods in namespaces labelled `monitoring.opendatahub.io/otlp: "true"`, which `namespace.yaml` sets; the label is not in
+the 3.6 documentation, only in that policy. Request spans with timing and token usage go to the platform OpenTelemetry Collector, which
 stores them in the platform Tempo ("Managing OpenShift AI" 12.5; the DSCI enables traces in Stage 010). Spans carry no
 prompts or completions, and EvalHub adapters do not propagate `traceparent`, so a span relates to a pipeline run only by
 its time window. `--collect-detailed-traces` is not set: its per-step timing work in the engine would skew the latency
@@ -124,10 +128,10 @@ variables on the NemoGuardrails CR start the server under `opentelemetry-instrum
 writes into `config.yaml` adds a span per input rail, LLM call and output rail, with the messages
 (`enable_content_capture: true`; the scans send synthetic attacks and this project is admin-only). The messages live
 only in the guardrail spans, because vLLM spans never carry them. `guardrail-trace-collector`
-(`guardrails/guardrail-trace-collector.yaml`) forwards them two ways:
+(`guardrails/guardrail-trace-collector.yaml`) forwards them to MLflow. It does not forward to Tempo: on 3.6 the
+platform collector admits OTLP only from model-server pods, so the guard and candidate `llm_request` spans reach Tempo
+without the guardrail's spans (BACKLOG).
 
-- **Tempo:** every span, unchanged, to the platform collector. The instrumented HTTP client passes the trace context
-  on, so the guard and candidate `llm_request` spans of a guarded call join the guardrail's trace there.
 - **MLflow:** the guardrail's own spans to experiment `models-onboarding`, like the MaaS experiments: Request is the
   attack, Response the guardrail's answer (the candidate's or the refusal), and each LLM call shows its prompt and
   completion. NeMo builds its spans under the HTTP server span and keeps the messages in events MLflow does not read,
@@ -325,8 +329,8 @@ oc get isvc,dspa,pipelineversion -n evaluated-models
 | Pipeline server as code | Pipeline definitions stored as Kubernetes resources [2] | Pipeline and PipelineVersion in Git; DSPA created by a hook Job | Gap (DSPA not declared in Git; see findings) |
 | MLflow for pipeline runs | MLflow integration per DSPA (`spec.mlflow`) [2] | Default detection plus plugin `insecureSkipVerify: true` | Deviation (justified: 3.5.1 passes no CA to step MLflow calls; operator decision 2026-10-12) |
 | Model runtime | vLLM NVIDIA GPU ServingRuntime for KServe; token authentication option [4] | Template instance, auth on; image and runtime version from the installed template at deploy time | Aligned |
-| Model call traces | Instrumented workloads send OTLP to the platform collector `data-science-collector` on 4317 or 4318, which stores traces in Tempo [12] | vLLM `--otlp-traces-endpoint` to Service `data-science-collector-collector:4317`, request spans only (no `--collect-detailed-traces`) | Deviation (justified: 3.5 documents no tracing setting for vLLM on an InferenceService, the flag is upstream vLLM; the guide's host `data-science-collector` has no Service on 3.5.2, the collector's Service is `data-science-collector-collector`) |
-| Guardrail traces | NeMo Guardrails `tracing` block (`span_format: opentelemetry`, adapter `OpenTelemetry`) plus `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_SERVICE_NAME`, `OTEL_METRICS_EXPORTER=none` on the CR, to an OTLP backend; content capture off in production; sampling in the collector [13] | Same block and variables, to `guardrail-trace-collector`, which forwards every span unchanged to the platform collector and Tempo; content capture on; no sampling | Deviation (justified: content capture on because the scans send synthetic attacks and the project is admin-only; every call kept because a qualification run is bounded; `OTEL_LOGS_EXPORTER=none` and `OTEL_PYTHON_EXCLUDED_URLS` added, marked in the CR) |
+| Model call traces | Instrumented workloads send OTLP to the platform collector `data-science-collector` on 4317 or 4318, which stores traces in Tempo [12] | vLLM `--otlp-traces-endpoint` over TLS to the headless Service `data-science-collector-collector-headless:4317` with the service CA, request spans only (no `--collect-detailed-traces`); namespace label `monitoring.opendatahub.io/otlp` | Deviation (justified: the documentation has no tracing setting for vLLM on an InferenceService, the flag is upstream vLLM; on 3.6 the receiver requires TLS, its certificate names only the headless Service, and the operator's NetworkPolicy admits labelled namespaces only) |
+| Guardrail traces | NeMo Guardrails `tracing` block (`span_format: opentelemetry`, adapter `OpenTelemetry`) plus `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_SERVICE_NAME`, `OTEL_METRICS_EXPORTER=none` on the CR, to an OTLP backend; content capture off in production; sampling in the collector [13] | Same block and variables, to `guardrail-trace-collector`, which forwards the guardrail's spans to MLflow (not to Tempo: the 3.6 platform collector admits model-server pods only); content capture on; no sampling | Deviation (justified: content capture on because the scans send synthetic attacks and the project is admin-only; every call kept because a qualification run is bounded; `OTEL_LOGS_EXPORTER=none` and `OTEL_PYTHON_EXCLUDED_URLS` added, marked in the CR) |
 | Evaluation call traces in MLflow | No 3.5 procedure: vLLM spans carry no messages [12], EvalHub logs aggregate metrics [1], the MLflow AI Gateway is not in this distribution | `model-trace-proxy` passes the calls of three steps on and posts each to MLflow's OTLP endpoint, like the Stage 040 load generator | Deviation (justified: the only way to see what the candidate was asked and answered per benchmark item on 3.5; custom passthrough, latency and throughput kept direct) |
 | Guardrail traces in MLflow | 3.5 documents the experiment Traces tab [14] but no OTLP ingest procedure; OTLP trace ingestion appears in 3.6 Early Access enablement material [15] | `guardrail-trace-collector` filters, reshapes and sends the guardrail's spans to MLflow's OTLP endpoint | Deviation (justified: the only way to show guarded calls beside the qualification runs on 3.5; upstream MLflow ingest and collector transform; NeMo custom tracing adapter for the Request of blocked attacks) |
 | MLflow trace access | Workloads get MLflow access through Roles on `mlflow.kubeflow.org` pseudo-resources; `resourceName` restricts an agent to sending traces to one experiment (`get`, `list`, `update` on `experiments`) [14] | Role `guardrail-trace-collector-mlflow-traces` with exactly that rule for `models-onboarding` | Aligned |

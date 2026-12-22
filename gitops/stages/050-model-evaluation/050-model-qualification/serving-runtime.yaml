@@ -26,7 +26,7 @@ spec:
     prometheus.io/port: "8080"
   containers:
     - name: kserve-container
-      image: registry.redhat.io/rhaii/vllm-cuda-rhel9@sha256:fd9540f3882b9aae5f862eba6c295d0e9c6b43f8c17b27b179481bfa330bfbc1
+      image: registry.redhat.io/rhaii/vllm-cuda-rhel9@sha256:dd52343af134f3cd55b95c699e4ce8a7fe3cdf5ceb7d4117259c8aa34603e35d
       command: [python, -m, vllm.entrypoints.openai.api_server]
       args: [--port=8080, --model=/mnt/models, "--served-model-name={{.Name}}"]
       env:

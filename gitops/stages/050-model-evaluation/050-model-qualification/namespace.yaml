@@ -14,6 +14,9 @@ metadata:
     evalhub.trustyai.opendatahub.io/tenant: ""
     # Kueue enforcement as in the other GPU projects (Stage 020).
     kueue.openshift.io/managed: "true"
+    # OTLP opt-in: the operator-owned NetworkPolicy data-science-collector-monitoring-ingress (RHOAI 3.6) admits
+    # traces on 4317/4318 only from model-server pods in namespaces with this label.
+    monitoring.opendatahub.io/otlp: "true"
     pod-security.kubernetes.io/audit: baseline
     pod-security.kubernetes.io/audit-version: latest
     pod-security.kubernetes.io/warn: baseline

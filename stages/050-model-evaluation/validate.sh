@@ -100,7 +100,7 @@ check "Guard model registered with its labels and linked to its InferenceService
 # (Tempo, "Managing OpenShift AI" 12.5) and none collects detailed traces, whose engine timing work would skew the
 # latency and throughput the qualification measures.
 model_trace_args() {
-  read_json inferenceservice -n "$TENANT" | jq -e --arg e "--otlp-traces-endpoint=grpc://data-science-collector-collector.redhat-ods-monitoring.svc:4317" \
+  read_json inferenceservice -n "$TENANT" | jq -e --arg e "--otlp-traces-endpoint=https://data-science-collector-collector-headless.redhat-ods-monitoring.svc:4317" \
     '[.items[]? | .spec.predictor.model.args // []] | length > 0
       and all(any(.[]; . == $e) and all(.[]; startswith("--collect-detailed-traces") | not))' >/dev/null &&
     echo yes || echo "an InferenceService lacks the platform trace endpoint or collects detailed traces"
@@ -109,7 +109,7 @@ check "Model servers trace to the platform collector without detailed traces" mo
 # Guardrail traces (Guardrails guide 1.2.8): the OTEL endpoint on the CR starts the server instrumented, and the
 # config.yaml tracing block (written by the provision-evalhub-model-auth hook) adds rail spans with the messages,
 # through the OpenTelemetryWithInput adapter so blocked attacks keep the caller's message.
-# guardrail-trace-collector forwards them to the platform Tempo and to MLflow experiment models-onboarding.
+# guardrail-trace-collector forwards them to MLflow experiment models-onboarding.
 guardrail_tracing() {
   read_json nemoguardrails candidate-guardrails -n "$TENANT" | jq -e \
     '[.spec.env[]? | select(.name == "OTEL_EXPORTER_OTLP_ENDPOINT") | .value]
