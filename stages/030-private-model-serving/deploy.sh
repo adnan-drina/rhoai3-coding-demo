@@ -74,7 +74,10 @@ read_optional odhdashboardconfig odh-dashboard-config -n redhat-ods-applications
     and .mcpCatalog == true and .mcpRegistry == true' >/dev/null || fail "The Stage 010 dashboard configuration must enable the catalogs and registry"
 # Existing Application identity and rendered objects. The registry namespace is either untracked (the RHOAI 3.6 operator
 # creates it from the DataScienceCluster aiHub.instancesNamespace; this stage adopts it) or already this stage's.
-"$STAGE_APPS" preflight 030 --repo-url "$GIT_REPO_URL"
+# The one ConfigMap, agent-catalog-sources, is a reviewed adoption: the RHOAI 3.6 model registry operator creates it
+# empty (agent_catalogs: []) and agent_catalog_preflight below accepts only that shape or this stage's own, so the
+# generic guard skips the kind.
+"$STAGE_APPS" preflight 030 --repo-url "$GIT_REPO_URL" --skip-kind ConfigMap
 registry_ns=$(read_optional namespace "$REG_NS")
 if [[ -n "$registry_ns" ]]; then
   jq -e '(.metadata.annotations["argocd.argoproj.io/tracking-id"] // "" | . == "" or startswith("030-private-model-serving:"))
