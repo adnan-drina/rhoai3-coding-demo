@@ -94,9 +94,11 @@ stage_preflight() {
         fail "Retired single Stage 040 Application still exists; finish the component move (docs/OPERATIONS.md)"
 
     # Existing Applications and rendered objects; namespaces must also be tracked (preflight accepts untracked ones).
-    # The OLSConfig singleton and the playground NemoGuardrails are reviewed adoptions of the provisioner's and the
-    # dashboard's objects (checked below), so the generic guard skips those kinds.
-    "$STAGE_APPS" preflight 040 --repo-url "$GIT_REPO_URL" --skip-kind OLSConfig --skip-kind NemoGuardrails >&2
+    # The OLSConfig singleton, the playground NemoGuardrails and the MaaS Config and MaasTenantConfig are reviewed
+    # adoptions of the provisioner's, the dashboard's and maas-controller's objects (checked below), so the generic
+    # guard skips those kinds. Stage 040 renders no other Config.
+    "$STAGE_APPS" preflight 040 --repo-url "$GIT_REPO_URL" --skip-kind OLSConfig --skip-kind NemoGuardrails \
+        --skip-kind Config --skip-kind MaasTenantConfig >&2
     # Reviewed adoption: OLSConfig cluster is either already 040-openshift-lightspeed's or the provisioner's original
     # (untracked, unowned, not being deleted); anything else stops the deployment.
     ols=$(read_optional olsconfigs.ols.openshift.io cluster)
@@ -112,7 +114,28 @@ stage_preflight() {
         and ((.metadata.annotations["argocd.argoproj.io/tracking-id"] // "") as $tid
             | $tid == $t or ($tid == "" and .metadata.labels["opendatahub.io/dashboard"] == "true"))' <<<"$guard" >/dev/null ||
         fail "existing NemoGuardrails demo-sandbox/nemoguardrails has another owner; adopt it only after review"
-    for ns in models-as-a-service internal-models "$DB_NS" kuadrant-system external-models openshift-lws-operator; do
+    # Reviewed adoption: with modelsAsAService Managed in the Stage 010 DataScienceCluster, RHOAI 3.6 maas-controller
+    # creates the tenant namespace, the cluster MaaS Config default and MaasTenantConfig default-tenant (owned by that
+    # Config) before Stage 040 runs. Each must be this stage's or exactly what maas-controller creates; Git then
+    # server-side applies only its own fields (040-maas-platform README).
+    maas_ns=$(read_optional namespace models-as-a-service)
+    [[ -z "$maas_ns" ]] || jq -e --arg t "040-maas-platform:/Namespace:openshift-gitops/models-as-a-service" '
+        (.metadata.ownerReferences // [] | length) == 0 and .metadata.deletionTimestamp == null
+        and ((.metadata.annotations["argocd.argoproj.io/tracking-id"] // "") as $tid
+            | $tid == $t or ($tid == "" and .metadata.labels["app.kubernetes.io/managed-by"] == "maas-controller"))' \
+        <<<"$maas_ns" >/dev/null || fail "existing Namespace models-as-a-service has another owner; adopt it only after review"
+    maas_config=$(read_optional configs.maas.opendatahub.io default)
+    [[ -z "$maas_config" ]] || jq -e --arg t "040-maas-platform:maas.opendatahub.io/Config:openshift-gitops/default" '
+        (.metadata.ownerReferences // [] | length) == 0 and .metadata.deletionTimestamp == null
+        and ((.metadata.annotations["argocd.argoproj.io/tracking-id"] // "") | . == $t or . == "")' <<<"$maas_config" >/dev/null ||
+        fail "existing MaaS Config default has another owner; adopt it only after review"
+    tenant=$(read_optional maastenantconfigs.maas.opendatahub.io default-tenant -n models-as-a-service)
+    [[ -z "$tenant" ]] || jq -e --arg t "040-maas-platform:maas.opendatahub.io/MaasTenantConfig:models-as-a-service/default-tenant" '
+        .metadata.deletionTimestamp == null
+        and ((.metadata.annotations["argocd.argoproj.io/tracking-id"] // "") | . == $t or . == "")
+        and all(.metadata.ownerReferences[]?; .apiVersion == "maas.opendatahub.io/v1alpha1" and .kind == "Config" and .name == "default")' \
+        <<<"$tenant" >/dev/null || fail "existing MaasTenantConfig default-tenant has another owner; adopt it only after review"
+    for ns in internal-models "$DB_NS" kuadrant-system external-models openshift-lws-operator; do
         require_ours Namespace namespace "$ns"
     done
 
