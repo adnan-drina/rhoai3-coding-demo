@@ -118,7 +118,9 @@ if [[ -n "$(oc --request-timeout=10s get applications.argoproj.io 030-private-mo
   # An existing discovery update must not start models deliberately parked at zero replicas.
   check_serving_prerequisites 030
 else
-  "$ROOT_DIR/stages/020-gpu-infrastructure-private-ai/validate.sh" --readiness
+  # Exit 2 is ready with a warning, such as a GPU pool waiting for AWS capacity.
+  gpu_rc=0; "$ROOT_DIR/stages/020-gpu-infrastructure-private-ai/validate.sh" --readiness || gpu_rc=$?
+  (( gpu_rc == 0 || gpu_rc == 2 )) || { echo "ERROR: Stage 020 GPU readiness failed" >&2; exit 1; }
 fi
 require_node_sizing
 # First change: this stage's own Application at the reviewed commit; deploy applies, syncs and waits for it.

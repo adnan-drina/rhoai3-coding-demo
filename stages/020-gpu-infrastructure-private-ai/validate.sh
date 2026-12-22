@@ -95,15 +95,26 @@ nfd_ready() {
 }
 
 # Every GPU MachineSet in Git has its Machines running: as many ready as its live (operator-scaled) replica count.
+# A MachineSet whose missing Machines AWS refuses only for InsufficientInstanceCapacity reports "aws capacity: ...":
+# neither Git nor the cluster can fix that, so it is a warning (the pool's README says how to try another zone).
 machinesets_ready() {
-    local names live
+    local names live machines
     names=$(oc kustomize "$REPO_ROOT/gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-machinesets" \
         | ruby -ryaml -rjson -e 'puts JSON.generate(YAML.load_stream(STDIN.read).compact.map { |m| m["metadata"]["name"] })')
     live=$(read_json machinesets.machine.openshift.io -n openshift-machine-api)
-    jq -r --argjson n "$names" '[.items[] | select(.metadata.name as $m | $n | index($m))] as $ms
-        | if ($ms | length) != ($n | length) then "missing: \($n - ($ms | map(.metadata.name)) | join(", "))"
-          elif any($ms[]; (.status.readyReplicas // 0) != .spec.replicas)
-          then "not ready: \([$ms[] | select((.status.readyReplicas // 0) != .spec.replicas) | "\(.metadata.name) \(.status.readyReplicas // 0)/\(.spec.replicas)"] | join(", "))"
+    machines=$(read_json machines.machine.openshift.io -n openshift-machine-api)
+    jq -r --argjson n "$names" --argjson machines "${machines:-{\"items\": []\}}" '
+        [.items[] | select(.metadata.name as $m | $n | index($m))] as $ms
+        | [$ms[] | select((.status.readyReplicas // 0) != .spec.replicas)] as $short
+        | def capacity_only($set): [$machines.items[]
+              | select(.metadata.labels["machine.openshift.io/cluster-api-machineset"] == $set and .status.phase != "Running")]
+            | length > 0 and all(.[]; any(.status.providerStatus.conditions[]?;
+                .type == "MachineCreation" and .status == "False" and ((.message // "") | contains("InsufficientInstanceCapacity"))));
+        if ($ms | length) != ($n | length) then "missing: \($n - ($ms | map(.metadata.name)) | join(", "))"
+          elif ($short | length) > 0 and all($short[]; capacity_only(.metadata.name))
+          then "aws capacity: \([$short[] | "\(.metadata.name) \(.status.readyReplicas // 0)/\(.spec.replicas)"] | join(", "))"
+          elif ($short | length) > 0
+          then "not ready: \([$short[] | "\(.metadata.name) \(.status.readyReplicas // 0)/\(.spec.replicas)"] | join(", "))"
           elif ([$ms[].spec.replicas] | add) == 0 then "every GPU pool is scaled to 0"
           else "yes" end' <<<"$live"
 }
@@ -185,7 +196,12 @@ check "Component Applications at one exact revision, Synced/Healthy" application
 check "AI administrators use the scoped native monitoring metrics Role" metrics_access yes
 check "Pinned native NVIDIA console dashboard configuration" console_dashboard yes
 check "nfd current CSV Succeeded" "operator_current openshift-nfd nfd" yes
-check "GPU MachineSets from Git have their Machines ready" machinesets_ready yes
+MS_RESULT=$(machinesets_ready 2>/dev/null || echo "ERROR")
+if [[ "$MS_RESULT" == "aws capacity: "* ]]; then
+    record_warn "GPU MachineSets from Git have their Machines ready" "waiting for AWS GPU capacity: ${MS_RESULT#aws capacity: }"
+else
+    record "GPU MachineSets from Git have their Machines ready" "$MS_RESULT"
+fi
 check "gpu-operator-certified current CSV Succeeded" "operator_current nvidia-gpu-operator gpu-operator-certified" yes
 check "kueue-operator current CSV Succeeded" "operator_current openshift-kueue-operator kueue-operator" yes
 check "NFD Available with fresh native worker/master" nfd_ready yes

@@ -319,7 +319,7 @@ oc describe installplan <name> -n <namespace>
 
 **Affected stage:** Stage 020
 
-**Symptom:** `deploy.sh` stops with "No node advertises an NVIDIA GPU (nvidia.com/gpu with nvidia.com/gpu.product) after 1800s; check the 020-gpu-machinesets Machines for AWS capacity errors", or `validate.sh` fails "GPU MachineSets from Git have their Machines ready" or "GPU nodes are Ready and advertise labelled NVIDIA GPUs".
+**Symptom:** `deploy.sh` stops with "No node advertises an NVIDIA GPU (nvidia.com/gpu with nvidia.com/gpu.product) after 1800s; check the 020-gpu-machinesets Machines for AWS capacity errors", or `validate.sh` fails "GPU MachineSets from Git have their Machines ready" or "GPU nodes are Ready and advertise labelled NVIDIA GPUs". When AWS refuses a Machine only for capacity, `validate.sh` warns "waiting for AWS GPU capacity" instead and exits 2, which the Stage 030 and 040 deploys accept.
 
 **Likely cause:** A GPU Machine did not become a node: AWS has no capacity for the instance type in the MachineSet's zone (`InsufficientInstanceCapacity`), or every GPU pool is scaled to 0. Or a GPU node is not Ready, or the NVIDIA operands have not reached it: the driver is still building, NFD has not labelled the node (`feature.node.kubernetes.io/pci-10de.present`), or the node carries a taint other than `nvidia.com/gpu` that the `ClusterPolicy` does not tolerate. The `ClusterPolicy` state in the error message tells which.
 
@@ -327,7 +327,7 @@ oc describe installplan <name> -n <namespace>
 
 ```bash
 oc get machinesets -n openshift-machine-api -L demo.rhoai.io/gpu-pool
-oc get machines -n openshift-machine-api -o custom-columns='NAME:.metadata.name,PHASE:.status.phase,REASON:.status.errorReason,MESSAGE:.status.errorMessage'
+oc get machines -n openshift-machine-api -o custom-columns='NAME:.metadata.name,PHASE:.status.phase,REASON:.status.errorReason,CREATION:.status.providerStatus.conditions[?(@.type=="MachineCreation")].message'
 oc get nodes -L feature.node.kubernetes.io/pci-10de.present -L nvidia.com/gpu.present -L nvidia.com/gpu.product
 oc get nodes -o custom-columns='NAME:.metadata.name,GPU:.status.allocatable.nvidia\.com/gpu,TAINTS:.spec.taints[*].key'
 oc get clusterpolicy gpu-cluster-policy -o jsonpath='{.status.state}{"\n"}'

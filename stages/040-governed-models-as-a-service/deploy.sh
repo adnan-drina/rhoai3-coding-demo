@@ -565,7 +565,9 @@ state=$(stage_preflight)
 if [[ -n "$("$STAGE_APPS" names 040 | xargs oc --request-timeout=10s get applications.argoproj.io -n openshift-gitops --ignore-not-found -o name)" ]]; then
   check_serving_prerequisites 040
 else
-  "$REPO_ROOT/stages/020-gpu-infrastructure-private-ai/validate.sh" --readiness
+  # Exit 2 is ready with a warning, such as a GPU pool waiting for AWS capacity.
+  gpu_rc=0; "$REPO_ROOT/stages/020-gpu-infrastructure-private-ai/validate.sh" --readiness || gpu_rc=$?
+  (( gpu_rc == 0 || gpu_rc == 2 )) || { echo "ERROR: Stage 020 GPU readiness failed" >&2; exit 1; }
 fi
 require_node_sizing
 
