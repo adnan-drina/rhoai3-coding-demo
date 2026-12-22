@@ -81,8 +81,8 @@ Paths without a directory are in `gitops/stages/040-governed-models-as-a-service
   into `internal-models` (`docs/TROUBLESHOOTING.md#qwen-calls-through-maas-hang-then-return-503`).
 - Services with a custom scheduler config keep it on upgrade ([scheduler upgrade][sched-upgrade]).
   The Git models have none, so an upgrade brings the controller's new defaults. The router
-  template `single-node-queue-router` still names `inference.networking.x-k8s.io/v1alpha1`; whether a
-  dashboard deployment with it starts on RHOAI 3.6 is an open check in `BACKLOG.md`.
+  template `single-node-queue-router` uses the 3.6 `llm-d.ai/v1` EndpointPickerConfig; whether a
+  dashboard deployment with it starts is an open check in `BACKLOG.md`.
 - How the launch script uses `VLLM_ADDITIONAL_ARGS`: read the `main` container of
   `v3-6-0-kserve-config-llm-template` in `redhat-ods-applications` (`oc get llminferenceserviceconfigs`). The guide
   says `VLLM_ADDITIONAL_ARGS` merges with the system defaults ([Configure vLLM args][vllm-args]) and that a custom

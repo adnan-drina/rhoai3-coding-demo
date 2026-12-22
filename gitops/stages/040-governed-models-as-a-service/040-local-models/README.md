@@ -52,7 +52,7 @@ own models.
 | Kind | Name | Namespace | Purpose |
 |---|---|---|---|
 | LLMInferenceServiceConfig | `single-node-exclusive-gpu` | `redhat-ods-applications` | `opendatahub.io/config-type: workload-single-node`: one replica, 2-4 CPU, 16-24 GiB, one `nvidia.com/gpu`. Wave 15 |
-| LLMInferenceServiceConfig | `single-node-queue-router` | `redhat-ods-applications` | `opendatahub.io/config-type: router`, `opendatahub.io/supported-topologies: ["workload-single-node"]`: endpoint picker with `queue-scorer` and `max-score-picker`, an inline `inference.networking.x-k8s.io/v1alpha1` `EndpointPickerConfig` (whether it still starts on RHOAI 3.6 is an open check in `BACKLOG.md`). Wave 15 |
+| LLMInferenceServiceConfig | `single-node-queue-router` | `redhat-ods-applications` | `opendatahub.io/config-type: router`, `opendatahub.io/supported-topologies: ["workload-single-node"]`: endpoint picker with `queue-scorer` and `max-score-picker`, an inline `llm-d.ai/v1` `EndpointPickerConfig` (whether it still starts on RHOAI 3.6 is an open check in `BACKLOG.md`). Wave 15 |
 
 ### Model serving and MaaS publication
 
