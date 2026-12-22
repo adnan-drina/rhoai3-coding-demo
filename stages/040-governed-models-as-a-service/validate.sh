@@ -46,7 +46,9 @@ read_json() { oc --request-timeout="$TIMEOUT" get "$@" -o json; }
 DEFS='
 def current: (.metadata.generation | type) == "number" and .status.observedGeneration == .metadata.generation
     and .metadata.deletionTimestamp == null;
-def cond_fresh($t): .metadata.generation as $g | any(.status.conditions[]?; .type == $t and .status == "True" and .observedGeneration == $g);
+# RHOAI 3.6 external inference objects report the generation in status.observedGeneration, not on the condition.
+def cond_fresh($t): .metadata.generation as $g | .status.observedGeneration as $s
+    | any(.status.conditions[]?; .type == $t and .status == "True" and (.observedGeneration // $s) == $g);
 def ready_cond($t): .metadata.generation as $root_generation | any(.status.conditions[]?; .type == $t and .status == "True"
     and (if has("observedGeneration") then .observedGeneration == $root_generation else true end));
 def controlled_by($uid): any(.metadata.ownerReferences[]?; .uid == $uid and .controller == true);
