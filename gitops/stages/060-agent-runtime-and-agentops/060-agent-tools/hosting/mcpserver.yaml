@@ -1,6 +1,6 @@
 # Native installed RHOAI 3.5.1 lifecycle image source:
 # red-hat-data-services/mcp-lifecycle-operator cc66894be8cd87d35064e67ec02dbc6e5b5c3c89.
-apiVersion: mcp.x-k8s.io/v1alpha1
+apiVersion: mcp.x-k8s.io/v1beta1
 kind: MCPServer
 metadata:
   name: openshift-mcp-server
@@ -60,3 +60,9 @@ spec:
         timeoutSeconds: 3
   mcp:
     stateless: true
+  # RHOAI 3.6 runs the lifecycle operator with the restricted NetworkPolicy posture: with no ingressFrom the generated
+  # policy denies all ingress, so the operator's handshake fails and the address is never published. An empty
+  # namespaceSelector admits the operator, the router and every in-cluster client, the boundary the README describes.
+  network:
+    ingressFrom:
+      - namespaceSelector: {}

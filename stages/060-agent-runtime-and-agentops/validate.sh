@@ -68,8 +68,8 @@ validate_mcp_lifecycle() {
     | .metadata.deletionTimestamp == null and any(.metadata.ownerReferences[]?; .uid == $c.metadata.uid and .kind == "MCPLifecycleOperator" and .controller == true)
     and $n > 0 and $s.observedGeneration == .metadata.generation
     and all("replicas", "updatedReplicas", "readyReplicas", "availableReplicas"; ($s[.] // 0) == $n))' >/dev/null && echo yes || echo no)"
-  record "MCPServer API established and served (mcp.x-k8s.io v1alpha1)" "$(read_json crd mcpservers.mcp.x-k8s.io | yes_no '.spec.group == "mcp.x-k8s.io"
-    and any(.spec.versions[]; .name == "v1alpha1" and .served) and any(.status.conditions[]?; .type == "Established" and .status == "True")')"
+  record "MCPServer API established, v1beta1 served and stored (mcp.x-k8s.io)" "$(read_json crd mcpservers.mcp.x-k8s.io | yes_no '.spec.group == "mcp.x-k8s.io"
+    and any(.spec.versions[]; .name == "v1beta1" and .served and .storage) and any(.status.conditions[]?; .type == "Established" and .status == "True")')"
 }
 
 # ── 060-agent-tools: the token-less read-only server and the token-bearing read-write server ──────────────────

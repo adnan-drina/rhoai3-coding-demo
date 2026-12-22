@@ -10,7 +10,7 @@ agent tools.
 |---|---|
 | Argo CD Application | `060-agent-tools` ([manifest](../../../applications/060-agent-tools.yaml)) |
 | Deployed by | [`stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-tools [--revision REF]`](../../../../stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-tools) (own deploy script). It runs the preflight, applies the Application at the selected ref, syncs it and waits; protocol qualification is a separate step. `--publish-studio` runs Stage 040 `stages/040-governed-models-as-a-service/deploy.sh`. |
-| Validated by | [`stages/060-agent-runtime-and-agentops/validate.sh`](../../../../stages/060-agent-runtime-and-agentops/validate.sh) `--component 060-agent-tools` (first the `mcp-lifecycle` checks: DSC component `Managed` and `MCPLifecycleOperatorReady`, component CR owned by the DSC and Ready, one rolled-out operator Deployment, CRD `mcpservers.mcp.x-k8s.io` serving `v1alpha1`; then Application Synced at the expected revision; ownership of every customer object; hosting project metadata and the `rhods-admins` group binding; per server: Route presence or absence, effective `config.toml` policy, MCPServer and Deployment image equal to the image in `catalog-source.json`, `Ready` condition, Deployment, Service and NetworkPolicy controlled by the MCPServer, ServiceAccount and rollout). Protocol and caller isolation are not checked (the former Stage 040 qualifier `qualify-catalog-mcp.sh` is in git history at `82092e01`). |
+| Validated by | [`stages/060-agent-runtime-and-agentops/validate.sh`](../../../../stages/060-agent-runtime-and-agentops/validate.sh) `--component 060-agent-tools` (first the `mcp-lifecycle` checks: DSC component `Managed` and `MCPLifecycleOperatorReady`, component CR owned by the DSC and Ready, one rolled-out operator Deployment, CRD `mcpservers.mcp.x-k8s.io` serving and storing `v1beta1`; then Application Synced at the expected revision; ownership of every customer object; hosting project metadata and the `rhods-admins` group binding; per server: Route presence or absence, effective `config.toml` policy, MCPServer and Deployment image equal to the image in `catalog-source.json`, `Ready` condition, Deployment, Service and NetworkPolicy controlled by the MCPServer, ServiceAccount and rollout). Protocol and caller isolation are not checked (the former Stage 040 qualifier `qualify-catalog-mcp.sh` is in git history at `82092e01`). |
 | Sync | Manual. Annotation `compare-options: ServerSideDiff=true`; sync option `RespectIgnoreDifferences=true` (no `ignoreDifferences` defined). The Application carries `sync-wave: "60"`, which has no effect because no parent Application manages it. |
 | Depends on | `010-rhoai-platform` (`mcplifecycleoperator` `Managed` in the DSC, which brings the MCPServer API and the lifecycle operator; `mcpCatalog: true` in the dashboard configuration). Namespaces `demo-sandbox`, `internal-models`, `external-models`, `models-as-a-service` for the read-only RoleBindings (Stages 030/040). |
 | Used by | Stage 040 `040-genai-studio`: discovery entries `OpenShift-MCP` and `OpenShift-MCP-ReadWrite` in ConfigMap `gen-ai-aa-mcp-servers`, written by `stages/040-governed-models-as-a-service/deploy.sh`, and the OpenShift Ops Assistant agent profile. Stage 070 Dev Spaces workspaces (in-cluster read-only URL). MLflow MCP Registry entry (written by the former helper `publish-mcp-registry.py`, in git history at `82092e01`). |
@@ -27,16 +27,15 @@ Two servers exist because inspection and change need different trust:
 
 - **Read-only, token-less, in-cluster.** Tools that only read cluster state are useful to the playground and to
   agents without asking each user for a token. Without a bearer the server acts as its own bounded ServiceAccount.
-  It has no Route, because the operator's NetworkPolicy admits any cluster peer.
+  It has no Route; its `ingressFrom` admits any cluster peer (see Transport and network boundary).
 - **Read-write, token required, HTTPS Route.** Create, update, scale and delete run only with the caller's token, so
   the Kubernetes API authorizes every action as the caller. The server's own ServiceAccount has no permissions.
 
 The catalog's default deployment grants the server ServiceAccount `view`; that grant is replaced by caller
 authentication (read-write) or by an explicit, narrow RoleBinding set (read-only).
 
-The MCP Catalog is a Technology Preview in the dashboard configuration and a Developer Preview for its administrative
-interface; the lifecycle operator is a Technology Preview, and the served `mcp.x-k8s.io/v1alpha1` API has no
-backwards-compatibility commitment [1], [3], [4].
+The MCP Lifecycle Operator is generally available in RHOAI 3.6, and `mcp.x-k8s.io/v1beta1` is its supported API; the
+AI Hub MCP Catalog stays a Technology Preview and its administrative interface a Developer Preview [1], [3], [4], [5].
 
 ## What
 
@@ -98,8 +97,11 @@ Notes on the security-relevant fields:
 
 ### Transport and network boundary
 
-The operator-generated NetworkPolicy allows ingress from any source on port 8080. NetworkPolicies are additive, so
-another policy cannot subtract that allowance [8]. The accepted boundary is HTTPS at the OpenShift Route (edge
+RHOAI 3.6 runs the lifecycle operator with the restricted ingress posture: the NetworkPolicy it generates denies
+ingress unless `spec.network.ingressFrom` names the operator and every client [1]. Both MCPServers set one empty
+`namespaceSelector`, which admits the operator's handshake, the router and the in-cluster clients (the playground in
+`demo-sandbox`, Dev Spaces workspaces) on port 8080. Narrowing it to those namespaces is possible but is not done here.
+NetworkPolicies are additive, so another policy cannot subtract that allowance [8]. The accepted boundary is HTTPS at the OpenShift Route (edge
 termination at the Ingress Controller, HTTP redirected to HTTPS [9]) and plain HTTP, including the forwarded bearer,
 from the router to the pod and between cluster peers. The RHOAI 3.5.1 lifecycle controller [12] uses an HTTP MCP
 handshake. This is not end-to-end TLS and not a central MCP gateway. Clients must verify the ingress certificate and
@@ -113,7 +115,7 @@ ServiceAccount's permissions without a token. Keep its grants limited to non-sen
 - GitOps owns only the MCPServers and their customer configuration (ConfigMaps, ServiceAccounts, RBAC, Route). The
   lifecycle operator owns the workloads. Restart, scale and delete go through the MCPServer (UID-bound cleanup) [2].
 - The MCP Lifecycle Operator is the RHOAI component `mcplifecycleoperator`, declared `Managed` by Stage 010 [1], [5].
-  The RHOAI operator then deploys the operator and serves the `MCPServer` API (`mcp.x-k8s.io/v1alpha1`). Setting the
+  The RHOAI operator then deploys the operator and serves the `MCPServer` API (`mcp.x-k8s.io/v1beta1`; `v1alpha1` is deprecated). Setting the
   component back to `Removed` can delete MCPServer resources; check user namespaces first [1].
 - `stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-tools` refuses unpublished source, checks that
   the DSC declares `mcplifecycleoperator` `Managed` and that `mcpCatalog` is `true`, waits up to five minutes for
@@ -182,11 +184,11 @@ qualified by this check`. Both MCPServers should show `READY True`.
 
 ## References
 
-1. Red Hat OpenShift AI Self-Managed 3.5, Working with the MCP catalog, "Enable MCP server lifecycle management". https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/working_with_the_mcp_catalog/enabling-mcp-lifecycle-management
+1. Red Hat OpenShift AI 3.6, "Enable MCP server lifecycle management" (MCP Lifecycle Operator; Ingress policy; MCPServer API). https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-enabling_mcp_lifecycle_management
 2. Red Hat OpenShift AI Self-Managed 3.5, Working with the MCP catalog, "Deploy and manage MCP servers". https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/working_with_the_mcp_catalog/deploying-and-managing-mcp-servers
 3. Red Hat OpenShift AI Self-Managed 3.5, Managing resources, "Customizing the dashboard" (`mcpCatalog` Technology Preview). https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_resources/customizing-the-dashboard
 4. Red Hat OpenShift AI Self-Managed 3.5, Release notes, "Developer Preview features" (MCP Catalog administrative interface; MCP Catalog for enterprise management of MCP servers). https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/release_notes/developer-preview-features_relnotes
-5. Red Hat OpenShift AI Self-Managed 3.5, Release notes, "Technology Preview features" (MCP Lifecycle Operator). https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/release_notes/technology-preview-features_relnotes
+5. Red Hat OpenShift AI 3.6, Release notes. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes
 6. Red Hat Ecosystem Catalog, image record `openshift-mcp-tech-preview/openshift-mcp-server-rhel9` 0.4.0. https://catalog.redhat.com/api/containers/v1/images/id/6ac3e9901df7f5523e993caf
 7. openshift/openshift-mcp-server at `3ba1f65`, `docs/configuration.md` (upstream source of the image). https://github.com/openshift/openshift-mcp-server/blob/3ba1f65aca7a8a23dc3744a57f3723d4a7699772/docs/configuration.md
 8. OpenShift Container Platform 4.22, Network security, "Network policy" (About network policy). https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-nw_networkpolicy_about
