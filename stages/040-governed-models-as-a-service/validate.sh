@@ -12,7 +12,6 @@
 #   RHOAI_STAGE040_MODEL (one model), RHOAI_STAGE040_SINGLE_COMPLETION=true (one completion, needs a model),
 #   RHOAI_STAGE040_TEST_EXTERNAL=false (skip external models: result pending), RHOAI_STAGE040_SUBSCRIPTION,
 #   RHOAI_STAGE040_CA_BUNDLE (extra CA file), RHOAI_STAGE040_EVIDENCE_PATH (new file under /private/tmp).
-# Model registry records are checked unless RHOAI_STAGE040_SKIP_REGISTRY=true (deploy.sh, before it registers them).
 # Exit codes: 0 pass, 1 fail, 2 pending (functional only). API contract: shipped MaaS 563117f1/openapi3.yaml.
 # --component 040-showback-demo checks the installed optional component: its Application Synced and Healthy, and the
 # offer catalog's hourly limits equal to the live MaaS subscriptions. Inference and the dashboards are exercised by
@@ -407,7 +406,7 @@ if [[ -n "$showback_application" ]]; then
     check "Optional showback Application Synced and Healthy" showback_source_state yes
     check "Showback catalog hourly limits match the MaaS subscriptions" showback_limits_state yes
 fi
-# Model registry records (deploy.sh writes them after readiness): every checkpoint Git declares (Qwen, its prepared
+# Model registry records (deploy.sh writes them before the models deploy, then links each deployment): every checkpoint Git declares (Qwen, its prepared
 # format alternates, Mistral) registered once with its pinned version and artifact and the labels
 # and properties of model-registry-metadata.json, and each deployed checkpoint linked to its record.
 registry_records() {
@@ -468,9 +467,7 @@ registry_records() {
     done <<<"$targets"
     echo yes
 }
-if [[ "${RHOAI_STAGE040_SKIP_REGISTRY:-}" != true ]]; then
-    check "Model registry lists every declared checkpoint with its labels, and each deployment links to its record" registry_records yes
-fi
+check "Model registry lists every declared checkpoint with its labels, and each deployment links to its record" registry_records yes
 # Endpoint-picker collision (RHOAIENG-93709): routes sharing a listener must not repeat a rule name, because the
 # gateway's Istio keys endpoint-picker settings by rule name. Names repeated across different listeners are fine.
 listener_rule_names() {

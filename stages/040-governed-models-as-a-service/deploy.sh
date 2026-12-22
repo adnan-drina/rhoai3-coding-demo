@@ -3,8 +3,9 @@
 # published revision. Before the first write: Stages 010 and 030 reconciled and declaring what Stage 040 uses, the
 # adoption preflight, provider credentials available, and a retained MaaS database consistent with its credentials.
 # Then: the component Applications; provider and database credentials created in the cluster (never in Git); the
-# Studio catalog entries for the Stage 060 MCP servers (studio-mcp/publish.sh; deferred until Stage 060 deploys them); the model registry
-# records of the deployed models and their prepared alternates. Secret values travel only through pipes and jq's
+# Studio catalog entries for the Stage 060 MCP servers (studio-mcp/publish.sh; deferred until Stage 060 deploys them). Model
+# registry records come first: every checkpoint Git declares is registered before the models deploy, and each
+# deployment is linked to its record as soon as Argo CD has created it, Ready or not. Secret values travel only through pipes and jq's
 # environment: never Git, arguments or output.
 # RHOAI_STAGE040_ROTATE_PROVIDER_SECRET=true replaces the OpenAI provider key in place from OPENAI_API_KEY.
 # --component 040-showback-demo reconciles only the optional showback bundle, with shared prerequisites read-only.
@@ -358,7 +359,10 @@ setup_database() {
 # ── Model registry records: one registered model per checkpoint, one version per immutable revision ──────────
 # Each model's labels and properties come from model-registry-metadata.json beside its manifest: Qwen, its prepared
 # format alternates and Mistral.
+# Mode "records": register every checkpoint Git declares (deployed models and prepared alternates), no cluster object
+# needed. Mode "link": link each LLMInferenceService to its record once Argo CD has created it.
 register_model_cards() {
+    local mode=$1
 
     NS=internal-models
     REGISTRY=demo-registry
@@ -495,18 +499,28 @@ register_model_cards() {
         IFS='|' read -r name app dir <<<"$target"
         rendered=$(oc kustomize "$dir" | yaml_stream_json)
         uri=$(jq -r --arg n "$name" '.[] | select(.kind == "LLMInferenceService" and .metadata.name == $n) | .spec.model.uri' <<<"$rendered")
-        llmi=$(oc --request-timeout=10s get llminferenceservices.serving.kserve.io "$name" -n "$NS" --ignore-not-found -o json)
+        if [[ "$mode" == records ]]; then
+            registered=$(register "$uri" "$dir/model-registry-metadata.json")  # captured, so a failure stops the script (set -e)
+            read -r title _ _ <<<"$registered"
+            active+=" $name=$uri"
+            echo "PASS Registered pinned source before deployment: $name -> $title"
+            continue
+        fi
+        # The link needs the deployment object at the Git source, not a Ready model: the record's desiredState follows
+        # the replicas Git declares, and a cold start can take most of an hour.
+        llmi=""
+        for _ in $(seq 1 60); do
+            llmi=$(oc --request-timeout=10s get llminferenceservices.serving.kserve.io "$name" -n "$NS" --ignore-not-found -o json)
+            [[ -n "$llmi" ]] && jq -e --arg u "$uri" '.spec.model.uri == $u' <<<"$llmi" >/dev/null && break
+            sleep 10
+        done
         [[ -n "$llmi" ]] || fail "$name deployment absent"
         jq -e --arg u "$uri" --arg app "$app:" '.spec.model.uri == $u
-            and (.metadata.annotations["argocd.argoproj.io/tracking-id"] // "" | startswith($app))
-            and (.metadata.generation | type) == "number" and .status.observedGeneration == .metadata.generation' \
-            <<<"$llmi" >/dev/null || fail "$name source, ownership or readiness differs"
+            and (.metadata.annotations["argocd.argoproj.io/tracking-id"] // "" | startswith($app))' \
+            <<<"$llmi" >/dev/null || fail "$name source or ownership differs"
         parked=$(jq -r '.spec.replicas == 0' <<<"$llmi")
-        [[ "$parked" == true ]] || jq -e 'any(.status.conditions[]?; .type == "Ready" and .status == "True")' <<<"$llmi" >/dev/null ||
-            fail "active model $name must be Ready before registry publication"
-        registered=$(register "$uri" "$dir/model-registry-metadata.json")  # captured, so a failure stops the script (set -e)
+        registered=$(register "$uri" "$dir/model-registry-metadata.json")  # idempotent: the records written before deployment
         read -r title model_id version_id <<<"$registered"
-        active+=" $name=$uri"
         existing=$(jq -r '.metadata.labels["modelregistry.opendatahub.io/registered-model-id"] // ""' <<<"$llmi")
         if [[ -n "$existing" && "$existing" != "$model_id" ]]; then
             # Relink only for a format switch: the linked record must be another checkpoint, never a same-name duplicate.
@@ -526,11 +540,12 @@ register_model_cards() {
             <<<"$llmi" | oc --request-timeout=10s patch llminferenceservices.serving.kserve.io "$name" -n "$NS" \
             --type=json --patch-file=/dev/stdin >/dev/null || fail "deployment linkage patch failed"
         if [[ "$parked" == true ]]; then
-            echo "PASS Registered pinned metadata; parked runtime not qualified: $name -> $title"
+            echo "PASS Linked parked deployment to its registry record: $name -> $title"
         else
-            echo "PASS Registered pinned source and native deployment linkage: $name -> $title"
+            echo "PASS Linked deployment to its registry record: $name -> $title"
         fi
     done
+    [[ "$mode" == records ]] || return 0
 
     # Prepared alternates: each format component registers its artifact (no deployment linkage), so the registry
     # lists every build that can be switched on.
@@ -613,7 +628,10 @@ oc --request-timeout=10s get ingresscontroller default -n openshift-ingress-oper
     + (if $azure == "" then [{op: "remove", path: "/spec/llm/providers/2"}]
     else [{op: "replace", path: "/spec/llm/providers/2/url", value: $azure}] end) | tojson)}]}' > "$work/patches.json"
 
-# First change: the component Applications at the reviewed commit. Their hooks wait for the credentials below
+# First change: the model registry records of every checkpoint Git declares, so each model is registered before it
+# deploys (Stage 030 runs the registry).
+register_model_cards records
+# Then the component Applications at the reviewed commit. Their hooks wait for the credentials below
 # (040-maas-database's wait-db-credentials Job), so set those up before waiting.
 "$STAGE_APPS" deploy 040 --revision "$revision" --repo-url "$GIT_REPO_URL" --kustomize-patches "$work/patches.json" --no-wait
 for secret in openai-provider-api-key anthropic-provider-api-key nvidia-provider-api-key; do
@@ -622,6 +640,8 @@ done
 # Read-only: Automatic InstallPlans resolve to the reviewed channel and minimum versions.
 check_operator_policy "$REPO_ROOT/gitops/stages/040-governed-models-as-a-service" --wait 900
 if [[ "$state" == fresh ]]; then setup_database --fresh-database; else setup_database; fi
+# Link each model deployment to the registry record written above, as soon as Argo CD has created it.
+register_model_cards link
 "$STAGE_APPS" wait 040 --revision "$revision" --repo-url "$GIT_REPO_URL" --timeout 2400
 kuadrant_dependencies
 # An installed optional showback component follows the same revision (it never auto-syncs on its own).
@@ -634,11 +654,8 @@ fi
 
 deadline=$((SECONDS + 900))
 # Exit 2 (warnings only) is ready: a warning reports user state, such as a playground created before its state mount.
-until ready_rc=0; RHOAI_STAGE040_SKIP_REGISTRY=true "$SCRIPT_DIR/validate.sh" --readiness || ready_rc=$?; (( ready_rc == 0 || ready_rc == 2 )); do
+until ready_rc=0; "$SCRIPT_DIR/validate.sh" --readiness || ready_rc=$?; (( ready_rc == 0 || ready_rc == 2 )); do
   (( SECONDS < deadline )) || { log_error "Stage 040 readiness timed out; inspect the operator and component conditions."; exit 1; }
   sleep 10
 done
-# Register the deployed model and its prepared format alternates in the model registry (idempotent, never overwrites).
-register_model_cards
-
 log_success "Stage 040 reconciled at ${revision}; authenticated inference and Studio acceptance are separate (validate.sh --functional)."

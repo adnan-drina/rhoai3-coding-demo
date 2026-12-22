@@ -60,9 +60,10 @@ Paths that start with `model-discovery/` are in `gitops/stages/030-private-model
    `./stages/030-private-model-serving/deploy.sh` and `validate.sh`. The
    deploy script refuses a live `demo-registry` whose spec differs from Git,
    or whose database PVC and credential Secret it does not own.
-2. Records: `./stages/040-governed-models-as-a-service/deploy.sh` and
-   `./stages/050-model-evaluation/deploy.sh` register after their stage is
-   ready. `./stages/040-governed-models-as-a-service/validate.sh --readiness`
+2. Records: `./stages/040-governed-models-as-a-service/deploy.sh` registers
+   every declared checkpoint before its Applications sync, then links each
+   deployment once Argo CD has created it; `./stages/050-model-evaluation/deploy.sh`
+   registers after its stage is ready. `./stages/040-governed-models-as-a-service/validate.sh --readiness`
    checks every declared checkpoint, its labels and each deployment link.
 3. Evaluation result: `stages/050-model-evaluation/evaluation/record.sh`
    (usage in the script header; `--dry-run` changes nothing).
@@ -88,8 +89,8 @@ Paths that start with `model-discovery/` are in `gitops/stages/030-private-model
   ([Delete a model registry][delete]). The CR and the namespace are
   `Prune=false,Delete=false`, so removing them from Git leaves them too. The
   records live in that database.
-- Registration refuses until Stage 040 is reconciled at the tracked revision
-  and each active model is Ready. A parked model gets metadata only.
+- Stage 040 links a deployment without waiting for Ready: the record's
+  `desiredState` follows the replicas Git declares (`UNDEPLOYED` when parked).
 - The `hf://` entries are records, not deployable sources: the registry
   deploys a URI-registered model only from a public OCI repository
   ([Register a model][register]).
