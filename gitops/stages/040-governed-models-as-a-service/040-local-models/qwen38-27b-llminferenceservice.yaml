@@ -73,9 +73,10 @@ spec:
         # Hybrid prefix caching uses mamba-cache-mode=align because this runtime rejects mode "all".
         # Qwen 3.8's recommended non-thinking sampling and mode together
         # (https://huggingface.co/Qwen/Qwen3.8-27B#best-practices); requests override both.
-        # gpu-memory-utilization 0.75 (0.90 on RHOAI 3.5): the 3.6 runtime autotunes FlashInfer FP4 GEMM kernels after
-        # allocating the KV cache, and the tuning needs more than 14 GiB beyond the vLLM budget: at 0.90 and at 0.85 the
-        # engine died with CUDA OOM (2026-12-22). At 0.75 the KV pool holds about 1.4M tokens, five full-window requests.
+        # FlashInfer autotune off (--no-enable-flashinfer-autotune; vLLM turns it on at -O1 and above, the default). On
+        # the RHOAI 3.6 runtime its FP4 GEMM tuning ran about 28 minutes on this GPU and then filled the GPU: the engine
+        # died with CUDA OOM at memory shares 0.90, 0.85 and 0.75 alike (2026-12-22). Without it FlashInfer picks kernels
+        # by heuristics, which vLLM says may be slower. gpu-memory-utilization 0.90, as on RHOAI 3.5.
         env:
           - name: PYTORCH_ALLOC_CONF
             value: expandable_segments:True
@@ -86,7 +87,8 @@ spec:
               --mamba-cache-mode=align
               --max-model-len=262144
               --kv-cache-dtype=fp8
-              --gpu-memory-utilization=0.75
+              --gpu-memory-utilization=0.90
+              --no-enable-flashinfer-autotune
               --language-model-only
               --max-num-batched-tokens=16384
               --max-num-seqs=16
@@ -100,10 +102,9 @@ spec:
           - containerPort: 8000
             name: http
             protocol: TCP
-        # On the RHOAI 3.6 runtime a cold start on a fresh node runs FlashInfer FP4 GEMM autotuning after the weights
-        # load, past the platform default startup allowance (60 x 10 s), which killed vLLM mid-warmup on the fresh
-        # OpenShift 5.0 cluster (2026-12-22). The autotune alone took about 16 minutes on one RTX PRO 6000. Allow 60
-        # minutes, as for Mistral; Kueue's gang-scheduling timeout (Stage 020) is 60 minutes too.
+        # A cold start on a new GPU node pulls the ModelCar image (10-15 minutes), then loads and compiles; the platform
+        # default startup allowance (60 x 10 s) killed vLLM mid-warmup on the fresh OpenShift 5.0 cluster (2026-12-22).
+        # Allow 60 minutes, as for Mistral; Kueue's gang-scheduling timeout (Stage 020) is 60 minutes too.
         startupProbe:
           httpGet:
             path: /health

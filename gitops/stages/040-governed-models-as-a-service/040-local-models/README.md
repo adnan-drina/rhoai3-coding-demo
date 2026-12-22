@@ -102,7 +102,8 @@ here. Non-default arguments and their reasons:
 
 | Argument | Reason |
 |---|---|
-| `--max-model-len=262144`, `--kv-cache-dtype=fp8`, `--gpu-memory-utilization=0.75` | Full context window for coding agents; FP8 KV cache fits about six full-window requests on the 96 GB GPU (serving study at 0.90, `docs/OPERATIONS.md`, "Model serving study and default model (2026-10-13)"). 0.75 since RHOAI 3.6: its runtime autotunes FP4 kernels after allocating the KV cache, and the tuning ran out of GPU memory at 0.90 and at 0.85; at 0.75 the KV pool holds about 1.4M tokens, five full-window requests |
+| `--max-model-len=262144`, `--kv-cache-dtype=fp8`, `--gpu-memory-utilization=0.90` | Full context window for coding agents; FP8 KV cache fits about six full-window requests on the 96 GB GPU (serving study at 0.90, `docs/OPERATIONS.md`, "Model serving study and default model (2026-10-13)") |
+| `--no-enable-flashinfer-autotune` | On the RHOAI 3.6 runtime the FlashInfer FP4 GEMM autotune ran about 28 minutes on this GPU, then filled it: the engine died with CUDA OOM at memory shares 0.90, 0.85 and 0.75 alike (2026-12-22). FlashInfer picks kernels by heuristics instead, which vLLM says may be slower. Both models and the Stage 050 candidate |
 | `--max-num-batched-tokens=16384`, `--async-scheduling` | The 2026-10-13 study profile. No MTP speculative decoding: RHOAI 3.6 has not validated tool calling with speculative decoding or MTP and says to disable them for tool-calling workloads [9]; the study's 776 ms first token and 302.6 output tokens/s were measured with MTP on the earlier revision |
 | `--max-num-seqs=16` | A Stage 050 evaluation request with 16 samples decodes in one batch |
 | `--enable-prefix-caching`, `--mamba-cache-mode=align` | Prefix caching for the hybrid model; this runtime rejects mode `all` |
@@ -111,9 +112,8 @@ here. Non-default arguments and their reasons:
 | `--language-model-only`, `--enable-force-include-usage` | Text-only serving; usage in every response so MaaS token metering works |
 
 Probes use HTTPS `/health` with a 600 s liveness delay and up to 10 minutes of readiness failures, for the model
-download and load. A 60-minute startup probe (360 x 10 s) replaces the platform default of 10 minutes: on the RHOAI 3.6
-runtime a cold start runs FlashInfer FP4 autotuning after the weights load (about 16 minutes for Qwen on one RTX PRO
-6000), and the default killed vLLM mid-warmup. Kueue's gang-scheduling timeout, set by the Stage 020 deploy, is 60
+download and load. A 60-minute startup probe (360 x 10 s) replaces the platform default of 10 minutes: a cold start on a new
+GPU node pulls the ModelCar image (10-15 minutes) before the load and compile, and the default killed vLLM mid-warmup. Kueue's gang-scheduling timeout, set by the Stage 020 deploy, is 60
 minutes to match; its 30-minute default evicted every cold Qwen start on a new GPU node. `rolloutStrategy` sets `maxSurge: 0` and `maxUnavailable: 1` on both models: each replica needs one GPU from a
 queue sized to the GPU nodes, so the default rolling update (one surge pod) waited for a second GPU and never finished.
 A spec change now replaces the pod in place, with a short outage. Resources: 2-4 CPU, 16-24 GiB memory, one GPU, and a 2 GiB in-memory `/dev/shm`.
@@ -133,7 +133,7 @@ platform launch script with `VLLM_ADDITIONAL_ARGS`, hardware profile `gpu-rtxpro
 | Gateway listener `mistral-small4` only, not `api` | Known issue RHOAIENG-93709: a second local model on the shared `api` listener hands the Qwen route this model's endpoint picker and every Qwen call through MaaS fails ([Troubleshooting](../../../../docs/TROUBLESHOOTING.md#qwen-calls-through-maas-hang-then-return-503)). Add the `api` ref once the gateway's Istio carries istio/istio#61601 |
 | `--reasoning-parser=mistral`, `--enable-auto-tool-choice`, `--tool-call-parser=mistral` | The model card's vLLM command. The chat template defaults to `reasoning_effort` `none` (non-thinking, as Qwen); clients ask for `high` per request |
 | `--max-model-len=262144`, `--max-num-seqs=16`, `--max-num-batched-tokens=16384` | Same window and batch as Qwen; the KV pool held 868,592 tokens on this GPU (2026-10-27), about three full-window requests. The checkpoint uses MLA, so the KV cache dtype stays the default |
-| `startupProbe` 360 x 10 s; 4-7 CPU, 48-56 GiB | Loading about 66 GB of weights takes about 10 minutes, then the FP4 autotune runs; host memory for a 70.8 GB checkpoint (30 GiB in use once loaded). The ModelCar replaces the Hugging Face download, which the RHOAI 3.6 storage initializer could not finish (OOMKilled at its 24Gi limit) |
+| `startupProbe` 360 x 10 s; 4-7 CPU, 48-56 GiB | Loading about 66 GB of weights takes about 10 minutes; host memory for a 70.8 GB checkpoint (30 GiB in use once loaded). The ModelCar replaces the Hugging Face download, which the RHOAI 3.6 storage initializer could not finish (OOMKilled at its 24Gi limit) |
 
 Qualification on this cluster is open in `BACKLOG.md`. On a cluster with one RTX PRO 6000 node, park it with
 `oc patch llminferenceservice mistral-small4-119b -n internal-models --type merge -p '{"spec":{"replicas":0}}'` (the LLMInferenceService CRD has no scale subresource, so `oc scale` fails).

@@ -55,7 +55,8 @@ spec:
         - --mamba-cache-mode=align
         - --max-model-len=262144
         - --kv-cache-dtype=fp8
-        - --gpu-memory-utilization=0.85
+        - --gpu-memory-utilization=0.90
+        - --no-enable-flashinfer-autotune
         - --language-model-only
         - --max-num-batched-tokens=16384
         - --max-num-seqs=16

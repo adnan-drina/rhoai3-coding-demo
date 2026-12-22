@@ -138,8 +138,8 @@ log_info "GPU MachineSets derived from the worker MachineSets of their zones: $(
 echo 'Stage 020 components reconciled; native Automatic operator reconciliation is bounded below.'
 check_operator_policy "$ROOT_DIR/gitops/stages/020-gpu-infrastructure-private-ai" --wait 900
 # Gang scheduling: Kueue evicts a workload whose pods are not ready within the timeout ("Gang scheduling configuration",
-# OpenShift 5.0). The default, 30 minutes, is shorter than a cold Qwen start on a new GPU node (ModelCar pull 10-15
-# minutes, then vLLM's FlashInfer FP4 autotune about 16), so each attempt was evicted. OpenShift AI creates the Kueue CR
+# OpenShift 5.0). The default, 30 minutes, evicted cold Qwen starts on a new GPU node (ModelCar pull 10-15 minutes, then
+# load and warm-up; with vLLM's FlashInfer FP4 autotune, since turned off, about 28 more). OpenShift AI creates the Kueue CR
 # (Kueue Unmanaged), so the field is patched here rather than declared in Git.
 for _ in $(seq 1 60); do oc --request-timeout=10s get kueues.kueue.openshift.io cluster >/dev/null 2>&1 && break; sleep 10; done
 oc --request-timeout=10s get kueues.kueue.openshift.io cluster >/dev/null || { log_error "OpenShift AI has not created the Kueue CR"; exit 1; }

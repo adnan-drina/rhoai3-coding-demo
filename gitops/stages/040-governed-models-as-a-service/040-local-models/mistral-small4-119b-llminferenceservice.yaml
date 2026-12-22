@@ -65,7 +65,8 @@ spec:
         # defaults to reasoning_effort "none" (non-thinking, as Qwen); clients ask for "high" per request.
         # Context 262144 as Qwen: at 16384 this GPU held an 868,592-token KV pool (2026-10-27), about
         # three full-window requests. max-num-seqs 16 and batched tokens 16384 match Qwen.
-        # gpu-memory-utilization 0.85, as Qwen: the 3.6 runtime's FP4 GEMM autotune needs headroom after the KV cache.
+        # FlashInfer autotune off and gpu-memory-utilization 0.90, as Qwen: on the RHOAI 3.6 runtime the FP4 GEMM
+        # autotune fills the GPU and the engine dies with CUDA OOM.
         # These are settings on this cluster, not a Red Hat certification.
         env:
           - name: PYTORCH_ALLOC_CONF
@@ -75,7 +76,8 @@ spec:
               --enable-force-include-usage
               --enable-prefix-caching
               --max-model-len=262144
-              --gpu-memory-utilization=0.85
+              --gpu-memory-utilization=0.90
+              --no-enable-flashinfer-autotune
               --language-model-only
               --max-num-batched-tokens=16384
               --max-num-seqs=16
@@ -87,8 +89,7 @@ spec:
             name: http
             protocol: TCP
         # Reading ~66 GB of weights from the node's gp3 disk takes about 10 minutes; the platform default startup
-        # allowance (60 x 10 s) killed the first start seconds before the server opened. On RHOAI 3.6 the FlashInfer FP4
-        # autotune follows the load (about 16 minutes for Qwen). Allow 60 minutes, as for Qwen.
+        # allowance (60 x 10 s) killed the first start seconds before the server opened. Allow 60 minutes, as for Qwen.
         startupProbe:
           httpGet:
             path: /health
