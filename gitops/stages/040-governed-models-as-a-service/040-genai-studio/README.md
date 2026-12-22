@@ -238,7 +238,7 @@ oc logs -n demo-sandbox job/$(oc get jobs -n demo-sandbox -l app.kubernetes.io/n
 | Custom endpoints | Enabled with `aiAssetCustomEndpoints`; credential stored as a project Secret; created in the UI [1, chapters 4-5] | Created by a Job writing the backend ConfigMap and Secret | Deviation (justified: GitOps pre-provisioning of the RHOAIENG-90257 workaround; depends on an undocumented internal format) |
 | Saved agents | Developer Preview [1, chapter 15] | One agent provisioned from Git | Aligned (demo use only) |
 | Prompt registry | Saved prompts are stored in MLflow [1, chapter 13]; SDK `kubernetes-namespaced` auth with the pod's ServiceAccount [4] | Job registers the prompt with that auth | Aligned |
-| Support status | Gen AI playground is Technology Preview [1][2] | Demo use | Aligned |
+| Support status | 3.6 marks custom playground endpoints as Technology Preview, not the playground itself ("Set up a playground for your project" [1]); tracing and other features keep their own labels [2] | Demo use, custom endpoint for the GPT-6 Luna model | Aligned |
 | Job image | Pinned images | Prompt Job and endpoint Job (`registry.redhat.io/openshift5/ose-cli-rhel9`) both pinned by digest | Aligned |
 | TLS | Verify server certificates | Endpoint Job calls the MaaS API with `curl -k` | Gap (TLS verification disabled when sending the ServiceAccount token) |
 | Pod security | Restricted profile | Prompt Job sets non-root, seccomp, drop ALL; endpoint Job sets no security context or resources | Gap (endpoint Job relies on SCC defaults) |
