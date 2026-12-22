@@ -55,7 +55,8 @@ Objects not in Git:
   `autoCreateQueues: false`. `deploy.sh` stops unless the live DSC says `Unmanaged`.
 - **`autoCreateQueues: false`.** OpenShift AI then does not create a default ClusterQueue and LocalQueue per
   managed namespace. This is the documented choice for strict quota control; all queues come from
-  `020-gpu-quotas` and the consuming stages [1].
+  `020-gpu-quotas` and the consuming stages [1]. It does not cover the dashboard: with `disableKueue: false`, a project
+  created from the OpenShift AI dashboard gets the Kueue label and a default LocalQueue from the dashboard.
 - **Kueue CR.** Not declared here: OpenShift AI creates it [1]. On this cluster it is named `cluster` with
   frameworks Deployment, Pod, PyTorchJob, RayCluster, RayJob, SparkApplication, StatefulSet and TrainJob.
 - **ignoreDifferences.** None on this Application.
@@ -70,7 +71,7 @@ Objects not in Git:
 
 ```bash
 oc get datasciencecluster default-dsc -o jsonpath='{.spec.components.kueue}{"\n"}'
-oc get kueue cluster -o jsonpath='{range .status.conditions[*]}{.type}={.status} {end}{"\n"}'
+oc get kueues.kueue.openshift.io cluster -o jsonpath='{range .status.conditions[*]}{.type}={.status} {end}{"\n"}'
 ```
 
 ## Alignment with official guidance

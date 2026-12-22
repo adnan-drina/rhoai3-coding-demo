@@ -11,4 +11,3 @@ resources:
   - dcgm-metrics
   - rolebinding-gpu-metrics-admins.yaml
   - console-dashboard
-  - rhoai-monitoring

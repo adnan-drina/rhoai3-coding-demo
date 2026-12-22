@@ -68,13 +68,6 @@ exporter, MIG manager, operator validator); the `gpu-operator`, `nvidia-dcgm-exp
 `020-gpu-machinesets`. On a cluster without GPU nodes the operand DaemonSets schedule no pods and the `ClusterPolicy` still
 reports `ready`.
 
-### `rhoai-monitoring/`: GPU metrics for OpenShift AI
-
-| Kind | Name | Namespace | Purpose |
-|---|---|---|---|
-| ServiceMonitor | `accelerator-gpu-utilization` | `redhat-ods-monitoring` | Scrapes the DCGM exporter in `nvidia-gpu-operator` into the OpenShift AI datasource and renames DCGM series to the `accelerator_*` names the product LLM Utilization dashboard queries. Label `monitoring.opendatahub.io/scrape=true` |
-
-
 ## How
 
 - **Installation.** Channel `v26.7`, Automatic approval, no `startingCSV`.
@@ -105,7 +98,7 @@ reports `ready`.
   (Prometheus and Thanos Querier API access on port 9091) [4], not `cluster-monitoring-view` across the cluster.
 - **DCGM metric list.** GPU Operator v26.7 ships dcgm-exporter 4.9.0, which renamed its default metrics to DCGM 4.7
   names and changed some units (for example `DCGM_FI_DEV_GPU_UTIL` in percent became `DCGM_FI_DEV_GPU_UTIL_RATIO`) [5].
-  The pinned dashboard, the `rhoai-monitoring/` ServiceMonitor and `validate.sh --functional` still query the old
+  The pinned dashboard, the RHOAI collector's built-in DCGM job and `validate.sh --functional` still query the old
   names. A custom list replaces the exporter defaults, so `dcgm-metrics.csv` repeats the 4.9.0
   defaults and then adds the old names that are still their own DCGM field with the old unit (`GPU_UTIL`,
   `MEM_COPY_UTIL`, `FB_USED`, the clocks). The exporter exports one name per DCGM field and the first CSV row wins
@@ -120,7 +113,11 @@ reports `ready`.
 - **Secrets.** None. vGPU licensing (`licensingConfig.secretName`) is empty because vGPU is not used.
 - **Cluster-specific values.** None.
 
-- **GPU utilization ServiceMonitor.** The product LLM Utilization dashboard queries `accelerator_gpu_utilization` on the OpenShift AI datasource, and the generated collector job does not deliver it (`BACKLOG.md`, `docs/TROUBLESHOOTING.md`). This ServiceMonitor keeps only `DCGM_FI_DEV_GPU_UTIL` and renames it to `accelerator_gpu_utilization`, as the NVIDIA operator's `nvidia-dcgm-exporter` PrometheusRule does for cluster monitoring. It does not copy that rule's memory names: it maps `DCGM_FI_DEV_MEM_COPY_UTIL`, a percentage, to `accelerator_memory_used_bytes` and the MiB framebuffer total to `accelerator_memory_total_bytes`, so the units would be wrong; the collector already forwards the DCGM memory series [NVIDIA dcgm-exporter counters](https://github.com/NVIDIA/dcgm-exporter/blob/main/etc/default-counters.csv).
+- **GPU utilization for OpenShift AI.** RHOAI 3.6 scrapes the DCGM exporter itself (DSCI
+  `spec.monitoring.metrics.builtinDCGMScrapeEnabled`, on by default; job `rhoai-accelerator-metrics`) and records
+  `accelerator_gpu_utilization` with `exported_namespace` and `exported_pod`, which the product model dashboards join to
+  find the model. The repository's former ServiceMonitor `accelerator-gpu-utilization` duplicated that series, so
+  per-model sums counted each GPU twice; it was removed on 2026-12-22.
 
 ## Validation
 
