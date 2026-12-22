@@ -27,73 +27,82 @@ spec:
       apiKey: true
       tokenLifetime: 2160h
       autoRenewToken: true
-  extraConfig:
+  # Custom Lua health checks, in the dedicated ArgoCD field (the operator writes them to argocd-cm; extraConfig is
+  # for settings without a field of their own). Argo CD has no built-in check for MLflow; the PVC and Subscription
+  # checks replace the built-in ones on purpose.
+  resourceHealthChecks:
     # A WaitForFirstConsumer default class (gp3-csi on AWS): PVCs stay Pending until a
     # pod mounts them, but consumers are scheduled in later sync waves. Treat
     # Pending as healthy so waves do not deadlock on unbound PVCs.
-    resource.customizations.health.PersistentVolumeClaim: |
-      hs = {}
-      if obj.status ~= nil and obj.status.phase ~= nil then
-        if obj.status.phase == "Bound" then
-          hs.status = "Healthy"
-          hs.message = "Bound"
-          return hs
-        end
-        -- Limitation: every Pending claim reads Healthy, including a missing StorageClass or failed provisioning
-        -- (Lua cannot read the class's binding mode). Those failures surface on the consuming workload, which
-        -- never becomes Healthy; storage readiness is never inferred from PVC health alone.
-        if obj.status.phase == "Pending" then
-          hs.status = "Healthy"
-          hs.message = "Pending; WaitForFirstConsumer binds on first pod"
-          return hs
-        end
-        if obj.status.phase == "Lost" then
-          hs.status = "Degraded"
-          hs.message = "Lost"
-          return hs
-        end
-      end
-      hs.status = "Progressing"
-      hs.message = "Waiting for PVC status"
-      return hs
-    resource.customizations.health.operators.coreos.com_Subscription: |
-      hs = {status = "Progressing", message = "Waiting for native OLM resolution"}
-      if obj.status ~= nil then
-        if obj.status.conditions ~= nil then
-          for _, c in ipairs(obj.status.conditions) do
-            if (c.type == "CatalogSourcesUnhealthy" or c.type == "ResolutionFailed") and c.status == "True" then
-              return {status = "Degraded", message = c.message or c.type}
+    - group: ""
+      kind: PersistentVolumeClaim
+      check: |
+          hs = {}
+          if obj.status ~= nil and obj.status.phase ~= nil then
+            if obj.status.phase == "Bound" then
+              hs.status = "Healthy"
+              hs.message = "Bound"
+              return hs
+            end
+            -- Limitation: every Pending claim reads Healthy, including a missing StorageClass or failed provisioning
+            -- (Lua cannot read the class's binding mode). Those failures surface on the consuming workload, which
+            -- never becomes Healthy; storage readiness is never inferred from PVC health alone.
+            if obj.status.phase == "Pending" then
+              hs.status = "Healthy"
+              hs.message = "Pending; WaitForFirstConsumer binds on first pod"
+              return hs
+            end
+            if obj.status.phase == "Lost" then
+              hs.status = "Degraded"
+              hs.message = "Lost"
+              return hs
             end
           end
-        end
-        if obj.status.installedCSV ~= nil and obj.status.installedCSV == obj.status.currentCSV and obj.status.state == "AtLatestKnown" then
-          return {status = "Healthy", message = "Current native CSV resolved; stage validator checks Succeeded/version"}
-        end
-      end
-      return hs
+          hs.status = "Progressing"
+          hs.message = "Waiting for PVC status"
+          return hs
+    - group: operators.coreos.com
+      kind: Subscription
+      check: |
+          hs = {status = "Progressing", message = "Waiting for native OLM resolution"}
+          if obj.status ~= nil then
+            if obj.status.conditions ~= nil then
+              for _, c in ipairs(obj.status.conditions) do
+                if (c.type == "CatalogSourcesUnhealthy" or c.type == "ResolutionFailed") and c.status == "True" then
+                  return {status = "Degraded", message = c.message or c.type}
+                end
+              end
+            end
+            if obj.status.installedCSV ~= nil and obj.status.installedCSV == obj.status.currentCSV and obj.status.state == "AtLatestKnown" then
+              return {status = "Healthy", message = "Current native CSV resolved; stage validator checks Succeeded/version"}
+            end
+          end
+          return hs
     # Native MLflow health requires availability, current operator reconciliation and a successful migration. The
     # migration condition stays on the generation it last ran for: a spec change such as workers needs no migration.
-    resource.customizations.health.mlflow.opendatahub.io_MLflow: |
-      hs = {status = "Progressing", message = "Waiting for Available and current MLflowOperatorReady conditions"}
-      local available = false
-      local current = false
-      local migrated = false
-      if obj.status ~= nil and obj.status.conditions ~= nil then
-        for _, condition in ipairs(obj.status.conditions) do
-          if condition.type == "Available" then
-            available = condition.status == "True"
-          elseif condition.type == "Migration" then
-            migrated = condition.status == "True"
-          elseif condition.type == "MLflowOperatorReady" then
-            current = condition.status == "True" and (condition.observedGeneration or 0) >= obj.metadata.generation
+    - group: mlflow.opendatahub.io
+      kind: MLflow
+      check: |
+          hs = {status = "Progressing", message = "Waiting for Available and current MLflowOperatorReady conditions"}
+          local available = false
+          local current = false
+          local migrated = false
+          if obj.status ~= nil and obj.status.conditions ~= nil then
+            for _, condition in ipairs(obj.status.conditions) do
+              if condition.type == "Available" then
+                available = condition.status == "True"
+              elseif condition.type == "Migration" then
+                migrated = condition.status == "True"
+              elseif condition.type == "MLflowOperatorReady" then
+                current = condition.status == "True" and (condition.observedGeneration or 0) >= obj.metadata.generation
+              end
+            end
           end
-        end
-      end
-      if available and current and migrated then
-        hs.status = "Healthy"
-        hs.message = "MLflow Available with current operator reconciliation"
-      end
-      return hs
+          if available and current and migrated then
+            hs.status = "Healthy"
+            hs.message = "MLflow Available with current operator reconciliation"
+          end
+          return hs
   rbac:
     policy: |
       g, system:cluster-admins, role:admin
