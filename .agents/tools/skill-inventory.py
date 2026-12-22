@@ -118,12 +118,10 @@ PACKAGE_ALIASES = {
     "nfd": r"\bnfd\b|Node Feature Discovery",
     "gpu-operator-certified": r"gpu-operator|GPU Operator",
     "kueue-operator": r"kueue|Kueue",
-    "leader-worker-set": r"leader-worker-set|Leader Worker Set|\bLWS\b",
     "rhcl-operator": r"\brhcl\b|rhcl-operator|Connectivity Link",
     "authorino-operator": r"authorino|Authorino",
     "dns-operator": r"dns-operator|DNS Operator",
     "limitador-operator": r"limitador|Limitador",
-    "servicemeshoperator3": r"servicemesh|Service Mesh",
     "agent-sandbox-operator": r"agent-sandbox|Agent Sandbox",
     "devspaces": r"devspaces|Dev Spaces",
 }

@@ -8,5 +8,4 @@ labels:
       demo.rhoai.io/stage: "040"
 
 resources:
-  - lws
   - rhcl

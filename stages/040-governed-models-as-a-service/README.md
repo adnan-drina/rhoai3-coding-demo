@@ -47,7 +47,7 @@ Provider keys and database credentials stay outside Git. Each model request must
 
 ## Red Hat Products Used
 
-Red Hat OpenShift AI 3.6, OpenShift Container Platform 5.0, Red Hat Connectivity Link 1.5 and OpenShift Service Mesh 3.4. Native external-model integration and GenAI Studio retain their documented product support status; upstream MCP is a separately pinned project component.
+Red Hat OpenShift AI 3.6, OpenShift Container Platform 5.0, Red Hat Connectivity Link 1.5 on the OpenShift Gateway API controller. Native external-model integration and GenAI Studio retain their documented product support status; upstream MCP is a separately pinned project component.
 
 ## Deploy And Validate
 

@@ -857,7 +857,7 @@ products:
             reviewed: { version: "5.0", date: 2026-12-22, note: "package 6 re-map to 5.0: section names confirmed at 5.0 through the docs MCP, skill decisions not re-read against them" }
           - book: ai_workloads
             topics: [leader-worker-set]
-            status: active
+            status: not-deployed
             skill: rhoai-distributed-inference-llmd
             sections: [optimize-lws_about]
             reviewed: { version: "5.0", date: 2026-12-22, note: "package 6 re-map to 5.0: section names confirmed at 5.0 through the docs MCP, skill decisions not re-read against them" }

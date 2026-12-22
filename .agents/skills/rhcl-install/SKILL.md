@@ -7,7 +7,7 @@ metadata:
   skill-group: "Connectivity Link"
 description: >
   Use when installing or updating Connectivity Link for MaaS: the
-  rhcl-operator and servicemeshoperator3 Subscriptions in
+  rhcl-operator Subscription in
   040-maas-operators, their OPERATOR_POLICY entries, a z-stream or minor
   update, or the Kuadrant CR and its observability switch.
 ---
@@ -26,12 +26,12 @@ Connectivity Link (Kuadrant) is the policy layer under Models-as-a-Service. Its 
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| Two Subscriptions in `openshift-operators` (the global OperatorGroup), `rhcl-operator` on `stable-1.5` and `servicemeshoperator3` on `stable-3.4`, with Automatic approval and no `startingCSV`. Each file holds its channel | `040-maas-operators/rhcl/*-subscription.yaml` | [Install from the CLI][install-cli] |
+| One Subscription in `openshift-operators` (the global OperatorGroup), `rhcl-operator` on `stable-1.5`, with Automatic approval and no `startingCSV`. The file holds its channel | `040-maas-operators/rhcl/*-subscription.yaml` | [Install from the CLI][install-cli] |
 | The Authorino, Limitador and DNS operators have no Subscriptions of their own: Connectivity Link 1.5 is one operator that deploys them | same files | [Install from the CLI][install-cli] (its verification lists them) |
 | The qualified channel and minimum of each operator is one entry in `OPERATOR_POLICY`. `check_operator_policy` refuses another channel, an older release and another minor | `scripts/lib.sh` | [Release notes][relnotes] |
 | `rhcl-operator` follows a per-minor channel. A z-stream arrives without a Git change; a new minor is a channel change in Git | `040-maas-operators/rhcl/rhcl-operator-subscription.yaml` (`spec.channel`) | [Update procedure][update-proc] |
 | The Subscription `config` raises the Kuadrant operator's resources and sets `AUTH_SERVICE_TIMEOUT`. The comment in the manifest gives the reason | same file (`spec.config`) | not in the install guide; a Gap row in the `040-maas-operators` README |
-| `servicemeshoperator3` stays installed for the Istio API CRDs the platform uses. Git declares no `Istio` CR: the Gateway runs on the OpenShift Gateway controller | `040-maas-operators/rhcl/servicemeshoperator3-subscription.yaml`, `040-maas-operators/README.md` (How, Service Mesh) | [Supported configurations][configs] |
+| No Service Mesh operator: the Gateway runs on the OpenShift Gateway controller, and on OpenShift 5.0 the Ingress Operator creates the Istio API CRDs (`WasmPlugin`, `DestinationRule`, `ServiceEntry`) that Connectivity Link and MaaS use | `040-maas-operators/README.md` (How, Service Mesh) | [Supported configurations][configs] |
 | Git declares `Kuadrant` and `Authorino` (with the TLS listener MaaS requires: skill `rhoai-maas-governance`), but no `Limitador` and no counter storage: the operator creates `limitador` from the `Kuadrant` CR. The known issue about Redis storage does not apply | `040-gateway-governance/governance/` | [Known issues][known] |
 | `Kuadrant` sets `spec.observability.enable: true`. The operator then creates the ServiceMonitors and PodMonitors that user workload monitoring scrapes. The MaaS usage views and the showback dashboards read the Limitador series. Git configures nothing else from the observability guide | `040-gateway-governance/governance/kuadrant.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-observability-operators/cluster-monitoring/`, `gitops/stages/040-governed-models-as-a-service/040-showback-demo/` | [Enable observability monitoring][obs] |
 | The operator's console plugin is enabled through the one plugin list in Git, never by a patch | `gitops/stages/010-openshift-ai-platform-foundation/010-console-observability/console-plugins.yaml` | — |
@@ -51,7 +51,7 @@ Install or change:
 3. Read back, read-only. The monitors are checked with the command in [Enable observability monitoring][obs]:
 
    ```bash
-   oc get subscription rhcl-operator servicemeshoperator3 \
+   oc get subscription rhcl-operator \
      -n openshift-operators -o custom-columns=NAME:.metadata.name,CHANNEL:.spec.channel,CSV:.status.installedCSV
    oc get kuadrant kuadrant -n kuadrant-system -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}{"\n"}'
    ```

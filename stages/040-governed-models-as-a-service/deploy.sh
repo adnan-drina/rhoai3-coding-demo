@@ -135,7 +135,7 @@ stage_preflight() {
         and ((.metadata.annotations["argocd.argoproj.io/tracking-id"] // "") | . == $t or . == "")
         and all(.metadata.ownerReferences[]?; .apiVersion == "maas.opendatahub.io/v1alpha1" and .kind == "Config" and .name == "default")' \
         <<<"$tenant" >/dev/null || fail "existing MaasTenantConfig default-tenant has another owner; adopt it only after review"
-    for ns in internal-models "$DB_NS" kuadrant-system external-models openshift-lws-operator; do
+    for ns in internal-models "$DB_NS" kuadrant-system external-models; do
         require_ours Namespace namespace "$ns"
     done
 

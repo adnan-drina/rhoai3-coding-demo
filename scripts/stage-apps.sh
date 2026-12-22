@@ -33,7 +33,7 @@ NS=openshift-gitops
 DESTINATION='{"server":"https://kubernetes.default.svc","namespace":"openshift-gitops"}'
 # Cluster-scoped kinds (group/kind) that may omit metadata.namespace; their tracking ids use the destination namespace.
 CLUSTER_SCOPED='["/Namespace","rbac.authorization.k8s.io/ClusterRole","rbac.authorization.k8s.io/ClusterRoleBinding",
- "user.openshift.io/Group","operator.openshift.io/Console","operator.openshift.io/LeaderWorkerSetOperator",
+ "user.openshift.io/Group","operator.openshift.io/Console",
  "observability.openshift.io/UIPlugin","nvidia.com/ClusterPolicy","kueue.x-k8s.io/ClusterQueue","kueue.x-k8s.io/ResourceFlavor",
  "datasciencecluster.opendatahub.io/DataScienceCluster","dscinitialization.opendatahub.io/DSCInitialization",
  "services.platform.opendatahub.io/Auth","mlflow.opendatahub.io/MLflow","policy.networking.k8s.io/AdminNetworkPolicy",

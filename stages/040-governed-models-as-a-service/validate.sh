@@ -317,8 +317,8 @@ local_model() {
     parked=false; [[ "$replicas" == 0 && "$delegated" == true ]] && parked=true
     [[ "$parked" == true ]] || jqd -e 'ready_cond("Ready")' <<<"$obj" >/dev/null || { echo "model not Ready"; return; }
     # Workloads owned (transitively) by the model.
-    # Workloads the model controls, directly or through a controlled workload (e.g. a LeaderWorkerSet).
-    workloads=$(for k in deployments statefulsets leaderworkersets.leaderworkerset.x-k8s.io; do read_json "$k" -n internal-models; done |
+    # Workloads the model controls, directly or through a controlled workload.
+    workloads=$(for k in deployments statefulsets; do read_json "$k" -n internal-models; done |
         jq -s -c --arg uid "$(jq -r '.metadata.uid' <<<"$obj")" '[.[].items[]] as $all
         | def grow($owned): ([$all[] | select(any(.metadata.ownerReferences[]?; .controller == true and (.uid as $o | $owned | index($o))))
             | .metadata.uid] + $owned | unique) as $next | if ($next | length) == ($owned | length) then $owned else grow($next) end;

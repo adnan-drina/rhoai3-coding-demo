@@ -43,7 +43,7 @@ argument is in `gitops/stages/040-governed-models-as-a-service/040-local-models/
 | The FP8 checkpoint is a prepared Kustomize component, off by default | `components/qwen38-fp8/kustomization.yaml`, `kustomization.yaml` | no product section |
 | Serving health alerts are a repo `PrometheusRule` on vLLM metrics with demo thresholds, not an SLA. `rhoai-developers` and `rhods-admins` read them through `monitoring-rules-view` | `monitoring/prometheusrule-vllm-serving-health.yaml`, `monitoring/rolebinding-monitoring-rules-view.yaml` | [vLLM metrics][vllm], [Configure monitoring][monitorcfg] |
 | User workload monitoring is enabled by Stage 010. There is no Grafana: dashboards are on the product Observability page | `gitops/stages/010-openshift-ai-platform-foundation/010-observability-operators/cluster-monitoring/` | [Configure monitoring][monitorcfg], [Monitor llm-d deployments][monitor]; see `rhoai-observability` |
-| The Leader Worker Set Operator is installed only as the llm-d multi-node prerequisite. Git holds its namespace, OperatorGroup, Subscription and `LeaderWorkerSetOperator` `cluster`, and no `LeaderWorkerSet` | `gitops/stages/040-governed-models-as-a-service/040-maas-operators/lws/`; `OPERATOR_POLICY` in `scripts/lib.sh` | [Enable distributed inference][enable], [Leader Worker Set Operator][lws] |
+| The Leader Worker Set Operator, the llm-d multi-node prerequisite, is not installed: every model is single-node. Install it before a model sets workers or parallelism; DSC condition `KserveLLMInferenceServiceWideEPDependencies` reports False without it, and nothing else depends on that | not in Git | [Enable distributed inference][enable], [Leader Worker Set Operator][lws] |
 | Not used: Workload Variant Autoscaler, priority queuing, prefill/decode disaggregation, controlled (canary) deployment, WideEP, `spec.tracing` | not in Git | [WVA][wva], [Priority queuing][flow], [P/D disaggregation][pd], [Controlled deployment][canary] |
 
 Paths without a directory are in `gitops/stages/040-governed-models-as-a-service/040-local-models/`.
@@ -66,7 +66,6 @@ Paths without a directory are in `gitops/stages/040-governed-models-as-a-service
      -o jsonpath='{.spec.replicas}{" "}{range .status.conditions[*]}{.type}={.status} {end}{"\n"}'
    oc get pods,httproute,inferencepool,workloads.kueue.x-k8s.io -n internal-models
    oc get prometheusrule vllm-serving-health -n internal-models
-   oc get subscription leader-worker-set -n openshift-lws-operator -o jsonpath='{.status.installedCSV}{"\n"}'
    ```
 
 5. Serve FP8: enable `components/qwen38-fp8` in `kustomization.yaml`, publish the branch and run

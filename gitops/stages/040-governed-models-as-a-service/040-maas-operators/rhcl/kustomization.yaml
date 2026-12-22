@@ -3,4 +3,3 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
 - rhcl-operator-subscription.yaml
-- servicemeshoperator3-subscription.yaml
