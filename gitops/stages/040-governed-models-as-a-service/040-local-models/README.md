@@ -3,7 +3,7 @@
 This Application serves the two private models on the cluster with Distributed Inference with llm-d
 (`LLMInferenceService`) and publishes each to Models-as-a-Service (MaaS) with a `MaaSModelRef`: the shared coding model
 `qwen3-8-27b` (Qwen 3.8 27B) and `mistral-small4-119b` (Mistral Small 4 119B, the showback demo's dedicated Marketing
-model), one RTX PRO 6000 GPU each, on GPU nodes the environment provides. It also owns the `internal-models` project, its Kueue LocalQueues and two
+model), one RTX PRO 6000 GPU each, on GPU nodes from `020-gpu-machinesets`. It also owns the `internal-models` project, its Kueue LocalQueues and two
 reusable deployment templates for the dashboard. Developers, Dev Spaces workspaces, agents, the Gen AI playground and
 Stage 050 evaluations consume the models only through the MaaS gateway, never through the pod.
 
@@ -13,7 +13,7 @@ Stage 050 evaluations consume the models only through the MaaS gateway, never th
 | Deployed by | `stages/040-governed-models-as-a-service/deploy.sh` (deploy-order 5, together with `040-external-models`) |
 | Validated by | `stages/040-governed-models-as-a-service/validate.sh --readiness` (runs `stages/040-governed-models-as-a-service/validate.sh`: model spec equals Git except delegated `replicas`, Ready condition unless parked, owned workloads, route listener set and canonical model header, `MaaSModelRef` Ready/GovernanceAttached/RuntimeReady, template spec and labels); `scripts/stage-apps.sh status` (Synced and Healthy at the deployed revision) |
 | Sync | Automated, `prune` and `selfHeal`. Sync options `CreateNamespace`, `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences` (and a `ServerSideDiff=true` sync option that has no effect). Compare option `ServerSideDiff=true` (annotation). `ignoreDifferences` on each `LLMInferenceService`: `/spec/replicas` and the `modelregistry.opendatahub.io/*` labels |
-| Depends on | Stage 010 (OpenShift AI with KServe and the `rhods-admins` group), Stage 020 (`gpu-rtxpro6000` hardware profile, `cq-gpu-rtxpro6000` and `cq-gpu-reserved-demo` ClusterQueues sized from the environment's GPU nodes), `040-maas-platform` (MaaS enabled), `040-gateway-governance` (Gateway `maas-default-gateway` with listeners `api`, `qwen3-8` and `mistral-small4`) |
+| Depends on | Stage 010 (OpenShift AI with KServe and the `rhods-admins` group), Stage 020 (`gpu-rtxpro6000` hardware profile, `cq-gpu-rtxpro6000` and `cq-gpu-reserved-demo` ClusterQueues sized from the GPU nodes), `040-maas-platform` (MaaS enabled), `040-gateway-governance` (Gateway `maas-default-gateway` with listeners `api`, `qwen3-8` and `mistral-small4`) |
 | Used by | `040-model-access` (every subscription lists `qwen3-8-27b`), `040-showback-demo` (only Marketing's use-case subscriptions reach `mistral-small4-119b`), `040-genai-studio` (OpenShift Ops Assistant agent), Stage 050 evaluations, Stage 060 agent runtime subscriptions, Stage 070 Dev Spaces and MTA, `stages/040-governed-models-as-a-service/deploy.sh` (Model Registry entries) |
 
 ## Why

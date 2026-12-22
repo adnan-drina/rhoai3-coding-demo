@@ -214,7 +214,7 @@ oc get llminferenceservice qwen3-6-27b -n models-as-a-service \
 
 **Affected stage:** Stage 040 (first pull of a large modelcar)
 
-**Likely cause:** kubelet DiskPressure mid-pull. Modelcar images are large (~30-36GB); on a 100GB root volume the pull plus cached base images crosses the image-GC threshold and garbage collection thrashes the very layers being pulled. The environment provides the GPU nodes, so their root disk size is the environment's: about 200GB avoids this.
+**Likely cause:** kubelet DiskPressure mid-pull. Modelcar images are large (~30-36GB); on a 100GB root volume the pull plus cached base images crosses the image-GC threshold and garbage collection thrashes the very layers being pulled. The GPU MachineSets in `020-gpu-machinesets` declare a 200GB root disk, which avoids this.
 
 **Diagnose:**
 
@@ -226,7 +226,7 @@ oc debug node/<gpu-node> -- chroot /host df -h /var  # watch used% growth
 
 **Recover:**
 
-- If the volume is undersized, ask the environment's owner for GPU nodes with a larger root disk (about 200GB). When the replaced nodes are Ready, re-run `stages/020-gpu-infrastructure-private-ai/deploy.sh` if their number or type changed.
+- If the volume is undersized, check that the node's MachineSet declares 200GB (`oc get machineset <name> -n openshift-machine-api -o jsonpath='{.spec.template.spec.providerSpec.value.blockDevices}'`). A disk change in a MachineSet applies only to new Machines: scale the MachineSet to 0 and back to 1 (the model on it stops meanwhile), then re-run `stages/020-gpu-infrastructure-private-ai/deploy.sh`.
 - If pressure already cleared, the pull resumes on its own; disk usage growth in /var confirms progress.
 
 ## Argo CD Operation Stuck On A Hook Job
@@ -319,13 +319,15 @@ oc describe installplan <name> -n <namespace>
 
 **Affected stage:** Stage 020
 
-**Symptom:** `deploy.sh` stops with "No node advertises an NVIDIA GPU (nvidia.com/gpu with nvidia.com/gpu.product) after 1800s; the environment must provide GPU nodes", or `validate.sh` fails "The environment's GPU nodes are Ready and advertise labelled NVIDIA GPUs".
+**Symptom:** `deploy.sh` stops with "No node advertises an NVIDIA GPU (nvidia.com/gpu with nvidia.com/gpu.product) after 1800s; check the 020-gpu-machinesets Machines for AWS capacity errors", or `validate.sh` fails "GPU MachineSets from Git have their Machines ready" or "GPU nodes are Ready and advertise labelled NVIDIA GPUs".
 
-**Likely cause:** The environment provides no GPU node, a GPU node is not Ready, or the NVIDIA operands have not reached it: the driver is still building, NFD has not labelled the node (`feature.node.kubernetes.io/pci-10de.present`), or the node carries a taint other than `nvidia.com/gpu` that the `ClusterPolicy` does not tolerate. The `ClusterPolicy` state in the error message tells which.
+**Likely cause:** A GPU Machine did not become a node: AWS has no capacity for the instance type in the MachineSet's zone (`InsufficientInstanceCapacity`), or every GPU pool is scaled to 0. Or a GPU node is not Ready, or the NVIDIA operands have not reached it: the driver is still building, NFD has not labelled the node (`feature.node.kubernetes.io/pci-10de.present`), or the node carries a taint other than `nvidia.com/gpu` that the `ClusterPolicy` does not tolerate. The `ClusterPolicy` state in the error message tells which.
 
 **Diagnose:**
 
 ```bash
+oc get machinesets -n openshift-machine-api -L demo.rhoai.io/gpu-pool
+oc get machines -n openshift-machine-api -o custom-columns='NAME:.metadata.name,PHASE:.status.phase,REASON:.status.errorReason,MESSAGE:.status.errorMessage'
 oc get nodes -L feature.node.kubernetes.io/pci-10de.present -L nvidia.com/gpu.present -L nvidia.com/gpu.product
 oc get nodes -o custom-columns='NAME:.metadata.name,GPU:.status.allocatable.nvidia\.com/gpu,TAINTS:.spec.taints[*].key'
 oc get clusterpolicy gpu-cluster-policy -o jsonpath='{.status.state}{"\n"}'
@@ -334,9 +336,17 @@ oc get pods -n nvidia-gpu-operator -o wide
 
 **Recover:**
 
-- No node with `pci-10de.present`: the environment has no GPU node. Ask its owner for one; no stage creates nodes.
+- A GPU Machine stays `Provisioning` or `Failed` with `InsufficientInstanceCapacity`: a MachineSet launches in one zone and never retries another. Scale another zone's MachineSet up and this one down, then re-run `deploy.sh` so the queues follow:
+
+  ```bash
+  oc scale machineset gpu-rtxpro6000-a -n openshift-machine-api --replicas=0
+  oc scale machineset gpu-rtxpro6000-b -n openshift-machine-api --replicas=1
+  ```
+
+- Every GPU MachineSet at 0 replicas: scale the pool you need to 1 (`oc scale machineset gpu-rtxpro6000-a -n openshift-machine-api --replicas=1`).
+- A GPU MachineSet whose Machines fail with the infrastructure ID `infra-id-set-by-deploy`: the Application was synced without the `deploy.sh` patch. Re-run `deploy.sh`.
 - A GPU node without `nvidia.com/gpu.product`: wait for the driver and GPU Feature Discovery pods on that node (the driver build takes several minutes), or read their logs. A longer wait is `GPU_WAIT_SECONDS=3600 ./stages/020-gpu-infrastructure-private-ai/deploy.sh`.
-- A taint with another key on the GPU node: ask the environment's owner to use `nvidia.com/gpu:NoSchedule`, which the `ClusterPolicy`, the Kueue flavors and the model servers tolerate.
+- A taint with another key on the GPU node: the MachineSets in Git set `nvidia.com/gpu:NoSchedule`, which the `ClusterPolicy`, the Kueue flavors and the model servers tolerate. Remove a taint added by hand, or replace the Machine.
 - Re-run `./stages/020-gpu-infrastructure-private-ai/deploy.sh`, then `./stages/020-gpu-infrastructure-private-ai/validate.sh`.
 
 ## GPU Metrics Empty After A GPU Operator Update (DCGM Names Renamed)
@@ -387,9 +397,9 @@ oc get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications \
 
 **Affected stage:** Stage 020 queues; Stage 040 and 050 models that consume them
 
-**Symptom:** `validate.sh` fails "GPU ClusterQueue quotas match the GPUs the environment provides" with `cq-gpu-<type> has N GPUs, nodes provide M (re-run deploy.sh)`, or a model's Kueue `Workload` stays pending while a GPU of its type is free.
+**Symptom:** `validate.sh` fails "GPU ClusterQueue quotas match the GPUs of the Ready GPU nodes" with `cq-gpu-<type> has N GPUs, nodes provide M (re-run deploy.sh)`, or a model's Kueue `Workload` stays pending while a GPU of its type is free.
 
-**Likely cause:** The environment's GPU nodes changed since the last Stage 020 `deploy.sh`: nodes were added, removed or replaced, or a node is not Ready after the environment was stopped and started. The GPU quotas are 0 in Git and only `deploy.sh` sizes them, as a Kustomize patch on `020-gpu-quotas`. A tool that rewrote that Application without the patch also resets them to 0. During a model rollout, old ReplicaSets can also keep Kueue reservations.
+**Likely cause:** The GPU nodes changed since the last Stage 020 `deploy.sh`: a GPU MachineSet was scaled, a Machine was replaced, or a node is not Ready after the cluster was stopped and started. The GPU quotas are 0 in Git and only `deploy.sh` sizes them, as a Kustomize patch on `020-gpu-quotas`. A tool that rewrote that Application without the patch also resets them to 0. During a model rollout, old ReplicaSets can also keep Kueue reservations.
 
 **Diagnose:**
 

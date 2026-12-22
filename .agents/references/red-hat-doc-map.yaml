@@ -1048,9 +1048,10 @@ products:
       machine_management_configuration_and_nodes:
         routes:
           - book: machine_management
-            status: not-deployed
+            status: active
+            skill: rhoai-nvidia-gpu-accelerators
             sections: [plan-machine_api_overview, plan-machine_managing_compute_machines, deploy-shared_machineset_manually_scaling, configure-machineset_modifying_mapi, optimize-machine_delete]
-            reviewed: { version: "4.22", date: 2026-12-21, note: "not deployed: the environment provides the CPU and GPU nodes; Git declares no MachineSet and no stage scales a node" }
+            reviewed: { version: "4.22", date: 2026-12-21, note: "020-gpu-machinesets declares the AWS GPU MachineSets; the Stage 020 deploy.sh copies their provider fields from the worker MachineSets and operators scale them by hand; the provisioner owns the CPU workers" }
           - book: machine_configuration
             status: not-deployed
             sections: [configure-machine_config_overview_2, get_started-configure_my_nodes_by_using_machine_config_objects_con, configure-machine_config_node_disruption_example, administer-machine_config_pin_preload_images, configure-machine_config_custom_mcp_existing, discover-coreos_layering_configuring_on, observe-machine_config_daemon_metrics_understanding]

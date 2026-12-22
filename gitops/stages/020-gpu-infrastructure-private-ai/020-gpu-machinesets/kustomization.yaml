@@ -1,0 +1,9 @@
+# AWS GPU worker pools, one MachineSet per file. Git holds each pool's shape; Stage 020 deploy.sh adds the cluster's
+# provider fields as Kustomize patches on the 020-gpu-machinesets Application.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- gpu-rtxpro6000-a.yaml
+- gpu-rtxpro6000-b.yaml
+- gpu-rtxpro6000-c.yaml
+- gpu-l40s-a.yaml

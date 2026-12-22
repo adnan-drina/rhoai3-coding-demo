@@ -1,0 +1,51 @@
+# RTX PRO 6000 Blackwell pool: g7e.2xlarge (one 96 GB GPU, FP8 and NVFP4), Kueue flavor gpu-rtxpro6000, the default
+# pool of the Stage 040 and 050 models. A MachineSet launches in one zone only, so the pool has one per zone suffix and
+# this zone starts at 0 nodes; scale it when AWS has no g7e capacity in zone a.
+# Cluster-specific provider fields (infrastructure ID, AMI, subnet, security groups, IAM profile, tags, user data) are
+# copied from the cluster's CPU worker MachineSet of the same zone by stages/020-gpu-infrastructure-private-ai/deploy.sh.
+---
+apiVersion: machine.openshift.io/v1beta1
+kind: MachineSet
+metadata:
+  name: gpu-rtxpro6000-c
+  namespace: openshift-machine-api
+  annotations:
+    # A GPU node is never removed by a prune or an Application delete; scale the pool to 0 instead.
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    demo.rhoai.io/zone-suffix: c
+  labels:
+    app.kubernetes.io/part-of: gpu-infra
+    app.kubernetes.io/component: gpu-worker
+    demo.rhoai.io/gpu-pool: rtxpro6000
+    machine.openshift.io/cluster-api-cluster: infra-id-set-by-deploy
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      machine.openshift.io/cluster-api-cluster: infra-id-set-by-deploy
+      machine.openshift.io/cluster-api-machineset: gpu-rtxpro6000-c
+  template:
+    metadata:
+      labels:
+        machine.openshift.io/cluster-api-cluster: infra-id-set-by-deploy
+        machine.openshift.io/cluster-api-machine-role: worker
+        machine.openshift.io/cluster-api-machine-type: worker
+        machine.openshift.io/cluster-api-machineset: gpu-rtxpro6000-c
+    spec:
+      metadata:
+        labels:
+          node-role.kubernetes.io/gpu: ''
+          demo.rhoai.io/gpu-pool: rtxpro6000
+      taints:
+      - key: nvidia.com/gpu
+        effect: NoSchedule
+      providerSpec:
+        value:
+          apiVersion: machine.openshift.io/v1beta1
+          kind: AWSMachineProviderConfig
+          instanceType: g7e.2xlarge
+          blockDevices:
+          - ebs:
+              encrypted: true
+              volumeSize: 200
+              volumeType: gp3

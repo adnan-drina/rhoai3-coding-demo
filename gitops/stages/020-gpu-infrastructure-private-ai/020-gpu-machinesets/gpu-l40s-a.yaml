@@ -1,0 +1,49 @@
+# L40S pool: g6e.2xlarge (one 48 GB GPU), Kueue flavor gpu-l40s: the reserved team queue and the Stage 050 helper models.
+# Cluster-specific provider fields are copied from the cluster's CPU worker MachineSet of the same zone by
+# stages/020-gpu-infrastructure-private-ai/deploy.sh.
+---
+apiVersion: machine.openshift.io/v1beta1
+kind: MachineSet
+metadata:
+  name: gpu-l40s-a
+  namespace: openshift-machine-api
+  annotations:
+    # A GPU node is never removed by a prune or an Application delete; scale the pool to 0 instead.
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    demo.rhoai.io/zone-suffix: a
+  labels:
+    app.kubernetes.io/part-of: gpu-infra
+    app.kubernetes.io/component: gpu-worker
+    demo.rhoai.io/gpu-pool: l40s
+    machine.openshift.io/cluster-api-cluster: infra-id-set-by-deploy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      machine.openshift.io/cluster-api-cluster: infra-id-set-by-deploy
+      machine.openshift.io/cluster-api-machineset: gpu-l40s-a
+  template:
+    metadata:
+      labels:
+        machine.openshift.io/cluster-api-cluster: infra-id-set-by-deploy
+        machine.openshift.io/cluster-api-machine-role: worker
+        machine.openshift.io/cluster-api-machine-type: worker
+        machine.openshift.io/cluster-api-machineset: gpu-l40s-a
+    spec:
+      metadata:
+        labels:
+          node-role.kubernetes.io/gpu: ''
+          demo.rhoai.io/gpu-pool: l40s
+      taints:
+      - key: nvidia.com/gpu
+        effect: NoSchedule
+      providerSpec:
+        value:
+          apiVersion: machine.openshift.io/v1beta1
+          kind: AWSMachineProviderConfig
+          instanceType: g6e.2xlarge
+          blockDevices:
+          - ebs:
+              encrypted: true
+              volumeSize: 200
+              volumeType: gp3

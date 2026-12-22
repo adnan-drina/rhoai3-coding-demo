@@ -63,7 +63,7 @@ KServe provides model-serving orchestration. Model Registry records models, vers
 
 ## Deploy And Validate
 
-Deploy Stage 020 first: on a first deploy `deploy.sh` runs the Stage 020 readiness checks (the environment's GPU
+Deploy Stage 020 first: on a first deploy `deploy.sh` runs the Stage 020 readiness checks (the GPU Machines and
 nodes Ready with labelled GPUs, the NVIDIA validator and DCGM exporter, the GPU queues sized) and refuses before any
 change when they fail.
 

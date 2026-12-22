@@ -2,7 +2,7 @@
 name: rhoai-kueue-workload-management
 metadata:
   author: rhoai3-coding-demo
-  version: 5.0.0
+  version: 5.0.1
   product: rhoai
   skill-group: "RHOAI Platform"
 description: >
@@ -39,7 +39,7 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 | Not in Git: the `Kueue` CR and the `default-profile` HardwareProfile. OpenShift AI creates both | `020-kueue/README.md`, `020-gpu-quotas/README.md` ("Objects not in Git") | [Kueue workload management][kueue] |
 | All queues are Git objects: one ResourceFlavor and one ClusterQueue per GPU type, plus a CPU flavor and queue. One ClusterQueue per GPU type because a profile names one LocalQueue and Kueue takes the first flavor that fits inside a ClusterQueue. Quota is `nominalQuota` in each file | `020-gpu-quotas/queues/cq-*.yaml` | [Manage queues outside the Operator][kueue-outside] |
 | The GPU ClusterQueue quotas are `0` in Git. The Stage 020 `deploy.sh` sums the GPUs, whole CPUs and whole GiB allocatable on the Ready nodes whose `nvidia.com/gpu.product` equals the queue's flavor product and applies them as a Kustomize patch on the `020-gpu-quotas` Application. A GPU ClusterQueue must keep its layout (CPU and memory group first, then one `nvidia.com/gpu` flavor), or the script stops | `gpu_quota_patches` in `stages/020-gpu-infrastructure-private-ai/deploy.sh` | [Manage queues outside the Operator][kueue-outside] |
-| A GPU flavor selects its GPU type by the GPU Feature Discovery label `nvidia.com/gpu.product` and tolerates `nvidia.com/gpu` (`Exists`, `NoSchedule`), whether or not the environment taints its GPU nodes. No cohorts and no preemption settings: workbenches need a non-preemptive queue | `020-gpu-quotas/queues/gpu-*.yaml` | [Kueue workload management][kueue], [Controlling pod placement onto nodes][placement] |
+| A GPU flavor selects its GPU type by the GPU Feature Discovery label `nvidia.com/gpu.product` and tolerates `nvidia.com/gpu` (`Exists`, `NoSchedule`), the taint the GPU MachineSets set. No cohorts and no preemption settings: workbenches need a non-preemptive queue | `020-gpu-quotas/queues/gpu-*.yaml` | [Kueue workload management][kueue], [Controlling pod placement onto nodes][placement] |
 | Three global HardwareProfiles in `redhat-ods-applications`, all scheduling type `Queue` with `localQueueName` `lq-<profile>` and no node selector or toleration: the flavor places the pod | `020-gpu-quotas/hardware-profiles/*.yaml` | [Manage hardware profiles][hwp], [Create a hardware profile][hwp-create] |
 | A GPU profile allows exactly one `nvidia.com/gpu` (one card, no time slicing). Its CPU and memory `maxCount` (7 CPU, 56Gi) stay below the allocatable capacity of an 8 vCPU / 64 GiB GPU node, so one pod fits one node | `020-gpu-quotas/hardware-profiles/gpu-*.yaml` (comment in `gpu-reserved-demo.yaml`) | [Create a hardware profile][hwp-create], [GPU time slicing][timeslice] |
 | The profiles' LocalQueues exist only in the projects meant to use them. Stage 020 declares those of `demo-sandbox`; each consuming stage declares its own. List them with `git grep -l 'kind: LocalQueue' -- gitops`. This deviates from "a `LocalQueue` name that exists in all user projects" and is recorded | `020-gpu-quotas/queues/lq-*.yaml`, `020-gpu-quotas/README.md` (alignment table) | [Create a hardware profile][hwp-create] |
@@ -51,7 +51,7 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 ## Procedure
 
 1. Change the Subscription, queues, flavors and profiles in Git only, never in the dashboard. `check_operator_policy`, which `deploy.sh` and `validate.sh` run, fails on a channel or approval mode that differs from `OPERATOR_POLICY`.
-2. A new GPU type needs, in this order: a ResourceFlavor that selects its `nvidia.com/gpu.product` value (read it from a live node) and a ClusterQueue with `0` quotas in the layout of the existing ones (same sync wave), then a profile and a LocalQueue in every project that will select it (one wave later). Add the flavor to `FLAVORS` and the queue to the loop in `stages/020-gpu-infrastructure-private-ai/validate.sh`. The environment provides the nodes.
+2. A new GPU type needs, in this order: a ResourceFlavor that selects its `nvidia.com/gpu.product` value (read it from a live node) and a ClusterQueue with `0` quotas in the layout of the existing ones (same sync wave), then a profile and a LocalQueue in every project that will select it (one wave later). Add the flavor to `FLAVORS` and the queue to the loop in `stages/020-gpu-infrastructure-private-ai/validate.sh`. The nodes need a MachineSet in `020-gpu-machinesets` (skill `rhoai-nvidia-gpu-accelerators`).
 3. Size a profile's `maxCount` against one node of its type: `oc describe node -l nvidia.com/gpu.product=<product>`.
 4. Deploy and validate:
 
@@ -60,7 +60,7 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
    ./stages/020-gpu-infrastructure-private-ai/validate.sh
    ```
 
-   Re-run `deploy.sh` after the environment's GPU nodes change: it re-sizes the GPU quotas. The validation checks DSC `kueue` `Unmanaged` with `autoCreateQueues=false` (and the DSC current with `KueueReady`), one `Kueue` CR `Available` with `CertManagerAvailable`, that each GPU flavor selects its product and tolerates `nvidia.com/gpu`, that each GPU queue's GPU quota equals the GPUs of its product's Ready nodes, the ClusterQueues and the `demo-sandbox` LocalQueues `Active`, and that each profile names `lq-<profile>`. The LocalQueues of the consuming projects are checked by the `validate.sh` of Stages 040 and 050.
+   Re-run `deploy.sh` after a GPU MachineSet is scaled or the GPU nodes change: it re-sizes the GPU quotas. The validation checks DSC `kueue` `Unmanaged` with `autoCreateQueues=false` (and the DSC current with `KueueReady`), one `Kueue` CR `Available` with `CertManagerAvailable`, that each GPU flavor selects its product and tolerates `nvidia.com/gpu`, that each GPU queue's GPU quota equals the GPUs of its product's Ready nodes, the ClusterQueues and the `demo-sandbox` LocalQueues `Active`, and that each profile names `lq-<profile>`. The LocalQueues of the consuming projects are checked by the `validate.sh` of Stages 040 and 050.
 5. By hand, after the cluster guard in root `AGENTS.md`:
 
    ```bash

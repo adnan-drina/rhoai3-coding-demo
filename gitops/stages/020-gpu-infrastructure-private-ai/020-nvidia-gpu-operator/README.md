@@ -2,7 +2,7 @@
 
 This Application installs the certified NVIDIA GPU Operator and its `ClusterPolicy`. The operator installs the
 driver, container toolkit, device plugin, GPU Feature Discovery and DCGM exporter on every GPU node, so each GPU
-shows up as one schedulable `nvidia.com/gpu` unit. The GPU nodes come from the environment. The Application also
+shows up as one schedulable `nvidia.com/gpu` unit. The GPU nodes come from `020-gpu-machinesets`. The Application also
 publishes the NVIDIA DCGM dashboard in the OpenShift console and lets OpenShift AI administrators query GPU metrics.
 Model serving in Stages 030 to 050 consumes the GPUs; administrators consume the dashboard.
 
@@ -12,7 +12,7 @@ Model serving in Stages 030 to 050 consumes the GPUs; administrators consume the
 | Deployed by | [`stages/020-gpu-infrastructure-private-ai/deploy.sh`](../../../../stages/020-gpu-infrastructure-private-ai/deploy.sh) (deploy-order 2) |
 | Validated by | [`stages/020-gpu-infrastructure-private-ai/validate.sh`](../../../../stages/020-gpu-infrastructure-private-ai/validate.sh) (metrics Role binding, pinned dashboard, CSV, `ClusterPolicy` ready, validator/DCGM DaemonSets, DCGM metric list and legacy-name rule, per-node driver; `--functional` adds CUDA vectorAdd and DCGM metrics) |
 | Sync | Automated, prune and self-heal; `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences`; Server-Side Diff by compare-options annotation; retry 10, 5s to 3m |
-| Depends on | `020-node-feature-discovery` (GPU node labels); `certified-operators` catalog; group `rhods-admins` and Role `cluster-monitoring-metrics-api` (platform monitoring); GPU nodes provided by the environment |
+| Depends on | `020-node-feature-discovery` (GPU node labels); `certified-operators` catalog; group `rhods-admins` and Role `cluster-monitoring-metrics-api` (platform monitoring); `020-gpu-machinesets` (the GPU nodes) |
 | Used by | `020-gpu-quotas` (GPU capacity behind the queues; its flavors select the GPU Feature Discovery label `nvidia.com/gpu.product`); Stage 030/040/050 model servers; `stages/020-gpu-infrastructure-private-ai/deploy.sh` (waits for a node that advertises `nvidia.com/gpu` with a product label, then sizes the GPU queues) |
 
 ## Why
@@ -64,8 +64,8 @@ Objects not in Git (operator-owned): the CSV; the operand DaemonSets in `nvidia-
 (`nvidia-driver-daemonset-<rhcos-version>`, container toolkit, device plugin, GFD, DCGM, DCGM exporter, node status
 exporter, MIG manager, operator validator); the `gpu-operator`, `nvidia-dcgm-exporter` and
 `nvidia-node-status-exporter` ServiceMonitors; the `nvidia.com/gpu.*` node labels. The Role
-`cluster-monitoring-metrics-api` is owned by the Cluster Monitoring Operator. The GPU nodes themselves belong to the
-environment. On a cluster without GPU nodes the operand DaemonSets schedule no pods and the `ClusterPolicy` still
+`cluster-monitoring-metrics-api` is owned by the Cluster Monitoring Operator. The GPU nodes themselves come from
+`020-gpu-machinesets`. On a cluster without GPU nodes the operand DaemonSets schedule no pods and the `ClusterPolicy` still
 reports `ready`.
 
 ### `rhoai-monitoring/`: GPU metrics for OpenShift AI
@@ -86,7 +86,7 @@ reports `ready`.
   - `operator.use_ocp_driver_toolkit: true` and `driver.enabled: true`: the driver is built with the OpenShift
     Driver Toolkit, so its DaemonSet is named per RHCOS version [2]. `validate.sh` relies on that name.
   - `daemonsets.tolerations` tolerates `nvidia.com/gpu:NoSchedule`, the taint NVIDIA documents for dedicated GPU
-    nodes, so the operands run on the environment's GPU nodes whether or not it taints them.
+    nodes and the taint the `020-gpu-machinesets` MachineSets set, so the operands run on the GPU nodes.
   - `dcgmExporter.serviceMonitor.enabled: true`: DCGM metrics reach platform monitoring and the console dashboard.
   - `dcgmExporter.config.name: nvidia-dcgm-metrics`: the exporter collects the Git metric list (see DCGM metric list).
   - No time-slicing or MIG partitioning is configured (`mig.strategy: single`, no device-plugin config): one
@@ -125,7 +125,7 @@ tracking, title and SHA-256; the CSV `Succeeded`; `ClusterPolicy` state `ready`;
 `nvidia-dcgm-exporter` DaemonSets owned by the policy and ready on every GPU node; the `ClusterPolicy` reading
 `nvidia-dcgm-metrics` with old and new names and the legacy-name rule; one current Driver Toolkit driver DaemonSet
 per GPU node RHCOS version. `--functional` adds the CUDA vectorAdd validator result and a port-forwarded DCGM
-`/metrics` scrape per node. The GPU node checks fail when the environment provides no GPU node.
+`/metrics` scrape per node. The GPU node checks fail when no GPU Machine has become a Ready node.
 
 ```bash
 oc get clusterpolicy gpu-cluster-policy -o jsonpath='{.status.state}{"\n"}'

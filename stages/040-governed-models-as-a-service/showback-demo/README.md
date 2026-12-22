@@ -55,7 +55,7 @@ Run the commands from the repository root after the usual cluster login. Each st
    ./stages/040-governed-models-as-a-service/deploy.sh --component 040-showback-demo --revision <full-sha>
    ```
 
-2. **Start the models you need.** Shared needs Qwen, External needs neither. Dedicated needs Mistral on a second RTX PRO 6000 node, which the environment must provide (the last command; Git declares one replica, so this only resumes a parked model).
+2. **Start the models you need.** Shared needs Qwen, External needs neither. Dedicated needs Mistral on a second RTX PRO 6000 node: Git starts the RTX PRO 6000 pool at one node, so scale it first (`oc scale machineset gpu-rtxpro6000-a -n openshift-machine-api --replicas=2`, then re-run the Stage 020 `deploy.sh` to re-size the queue). Then run the commands below (the last command; Git declares one replica, so this only resumes a parked model).
 
    ```bash
    oc patch llminferenceservice qwen3-8-27b -n internal-models --type=merge -p '{"spec":{"replicas":1}}'

@@ -11,7 +11,7 @@ This stage turns the GPU into a platform service. Data scientists select a hardw
 ## Architecture
 
 ```
-GPU nodes provided by the environment (NVIDIA RTX PRO 6000 Blackwell, optionally L40S)
+AWS GPU MachineSets from Git → GPU nodes (NVIDIA RTX PRO 6000 Blackwell on g7e.2xlarge, L40S on g6e.2xlarge)
    │
    ▼
 NFD Operator → NodeFeatureDiscovery → node hardware feature labels
@@ -43,37 +43,38 @@ The workbench creation form exposes GPU capacity as simple dropdown choices — 
 
 ### Kueue ClusterQueues
 
-The CPU queue supports workbenches; `cq-gpu-rtxpro6000` (RTX PRO 6000) and `cq-gpu-reserved-demo` (L40S) provide exclusive GPUs for model-serving consumers, each through its own LocalQueue in `demo-sandbox`, `internal-models` and `evaluated-models`. Each GPU queue holds as many GPUs as the environment's nodes of that type provide.
+The CPU queue supports workbenches; `cq-gpu-rtxpro6000` (RTX PRO 6000) and `cq-gpu-reserved-demo` (L40S) provide exclusive GPUs for model-serving consumers, each through its own LocalQueue in `demo-sandbox`, `internal-models` and `evaluated-models`. Each GPU queue holds as many GPUs as the Ready GPU nodes of that type provide.
 
 
 ## What This Stage Adds
 
 The GPU-as-a-Service layer on top of the Stage 010 base platform.
 
-- **GPU types** — the environment provides the GPU nodes; the stage makes them usable and governed. The default GPU type is the NVIDIA RTX PRO 6000 Blackwell Server Edition (96 GB, FP8 and NVFP4 tensor cores), chosen by the 2026-10-13 serving study; the NVIDIA L40S (48 GB) is the second supported type
+- **GPU MachineSets** — four Machine API MachineSets in Git create the GPU nodes on AWS: `gpu-rtxpro6000-a` (`g7e.2xlarge`, starts at one node), `gpu-rtxpro6000-b` and `-c` (start at zero, for when zone `a` has no capacity) and `gpu-l40s-a` (`g6e.2xlarge`, starts at one node), each with a 200 GB root disk and the taint `nvidia.com/gpu:NoSchedule`. `deploy.sh` copies the cluster-specific provider fields from the cluster's CPU worker MachineSet in the same zone
+- **GPU types** — the stage makes the GPU nodes usable and governed. The default GPU type is the NVIDIA RTX PRO 6000 Blackwell Server Edition (96 GB, FP8 and NVFP4 tensor cores), chosen by the 2026-10-13 serving study; the NVIDIA L40S (48 GB) is the second supported type
 - **Node Feature Discovery** — NFD Operator (`stable` channel, Automatic approval) publishes hardware feature labels; GPU Feature Discovery within the GPU Operator adds NVIDIA-specific labels used for Kueue placement
 - **NVIDIA GPU Operator** — certified operator (`v26.7` channel, Automatic updates within the channel, driver 595.91.07 supports Blackwell) installs driver stack, container toolkit, GFD, DCGM exporter, and device plugin; each GPU is one schedulable `nvidia.com/gpu` unit with no time-slicing
 - **GPU in the OpenShift console** — the pinned **NVIDIA DCGM Exporter Dashboard** under **Observe → Dashboards**; the DCGM exporter collects its default metrics plus the pre-4.9 names the dashboard queries
 - **Red Hat build of Kueue** — standalone operator (`stable-v1.5` channel, Automatic approval); the Stage 010 DataScienceCluster declares the integration `kueue.managementState: Unmanaged` with `autoCreateQueues: false`, and Kueue reports Ready once this operator runs; the existing Red Hat cert-manager installation is reused as a prerequisite
-- **Queue topology** — one CPU ResourceFlavor and one ResourceFlavor per GPU type (`gpu-l40s`, `gpu-rtxpro6000`), each selecting only its GPU product by the GPU Feature Discovery label `nvidia.com/gpu.product` and tolerating the `nvidia.com/gpu` taint; one ClusterQueue per GPU type (`cq-gpu-reserved-demo` for L40S, `cq-gpu-rtxpro6000`) because a hardware profile names one LocalQueue and Kueue picks the first fitting flavor inside a ClusterQueue. The GPU queue quotas are zero in Git; `deploy.sh` sets them to the GPUs, CPU and memory of the environment's GPU nodes
+- **Queue topology** — one CPU ResourceFlavor and one ResourceFlavor per GPU type (`gpu-l40s`, `gpu-rtxpro6000`), each selecting only its GPU product by the GPU Feature Discovery label `nvidia.com/gpu.product` and tolerating the `nvidia.com/gpu` taint; one ClusterQueue per GPU type (`cq-gpu-reserved-demo` for L40S, `cq-gpu-rtxpro6000`) because a hardware profile names one LocalQueue and Kueue picks the first fitting flavor inside a ClusterQueue. The GPU queue quotas are zero in Git; `deploy.sh` sets them to the GPUs, CPU and memory of the Ready GPU nodes
 - **RHOAI Hardware Profiles** — CPU Default, NVIDIA L40S and NVIDIA RTX PRO 6000 Queue-type profiles turn queue and resource choices into dashboard-friendly dropdown selections; the flavor, not the profile, places the workload (RHOAI 3.5, Manage workloads with Kueue)
 
 ## What To Notice And Why It Matters
 
 - **One model per card** — this project uses exclusive cards to leave memory available for its selected model weights and inference runtime; it does not demonstrate GPU time-slicing
 - **CPU queue sizing** — `cq-cpu-default` provides cpu: 40, memory: 128Gi, sized for the CPU model plane (reranker, embedding InferenceServices, workbenches)
-- **The environment owns the GPU nodes** — the stage creates and scales no node. It selects GPU nodes by NVIDIA's standard labels and taint, so it works on any environment whose GPU nodes the NVIDIA GPU Operator can enable. When the environment adds or removes GPU nodes, re-running `deploy.sh` re-sizes the queues
+- **Git owns the pool shape, the administrator owns the size** — Git declares each GPU pool's instance type, disk, labels and taint; Argo CD ignores the replica count, so an administrator scales a pool with `oc scale machineset` and GPUs are paid for only while needed. Kueue and the GPU Operator select GPU nodes by NVIDIA's standard labels, not by MachineSet. After the GPU nodes change, re-running `deploy.sh` re-sizes the queues
 - **One DataScienceCluster** — Stage 020 changes no DataScienceCluster field; it installs the operator that the Stage 010 declaration waits for, and `deploy.sh` checks that Kueue is declared `Unmanaged`
 
 ## How Red Hat And Open Source Make It Work
 
-The environment provides the GPU nodes. Node Feature Discovery publishes hardware facts. The NVIDIA GPU Operator installs the driver stack and exposes GPU capacity to Kubernetes. The Red Hat build of Kueue turns that capacity into quota-controlled queues with admission control and fair sharing. Red Hat OpenShift AI hardware profiles present those queues as simple dashboard choices so data scientists never interact with node-level scheduling primitives.
+The OpenShift Machine API creates the GPU nodes from MachineSets in Git. Node Feature Discovery publishes hardware facts. The NVIDIA GPU Operator installs the driver stack and exposes GPU capacity to Kubernetes. The Red Hat build of Kueue turns that capacity into quota-controlled queues with admission control and fair sharing. Red Hat OpenShift AI hardware profiles present those queues as simple dashboard choices so data scientists never interact with node-level scheduling primitives.
 
 ## Trust Boundaries
 
 | Boundary | Control |
 |----------|---------|
-| GPU access | Workloads reach a GPU node through a Kueue ResourceFlavor, which selects the GPU product and tolerates the `nvidia.com/gpu` taint; when the environment taints its GPU nodes, only those workloads land there |
+| GPU access | Workloads reach a GPU node through a Kueue ResourceFlavor, which selects the GPU product and tolerates the `nvidia.com/gpu` taint; the GPU MachineSets taint their nodes, so only those workloads land there |
 | Quota enforcement | Kueue ClusterQueues bound by nominal quota — workloads exceeding quota are queued, not rejected silently |
 | Isolation | `cq-gpu-reserved-demo` has no cohort; its GPU allocation cannot be borrowed by other queues |
 | Capacity | Each GPU queue admits at most the GPUs its type provides; models give their GPU back by scaling to zero or with the `serving.kserve.io/stop` annotation |
@@ -99,13 +100,13 @@ The environment provides the GPU nodes. Node Feature Discovery publishes hardwar
 
 ## Deploy And Validate
 
-The stage is deployed as four Argo CD Applications that track `GIT_REPO_BRANCH` (default `main`): `020-node-feature-discovery`, `020-nvidia-gpu-operator`, `020-kueue` and `020-gpu-quotas` (Kueue queues and hardware profiles). `deploy.sh` waits for the environment's GPU nodes to advertise `nvidia.com/gpu` (`GPU_WAIT_SECONDS`, default 1800) and fails when none does; it then sizes the GPU queues from those nodes and warns when no RTX PRO 6000 node exists.
+The stage is deployed as five Argo CD Applications that track `GIT_REPO_BRANCH` (default `main`): `020-gpu-machinesets` (the GPU MachineSets), `020-node-feature-discovery`, `020-nvidia-gpu-operator`, `020-kueue` and `020-gpu-quotas` (Kueue queues and hardware profiles). It requires an AWS cluster: `deploy.sh` first copies the provider fields of each zone's CPU worker MachineSet into a Kustomize patch on `020-gpu-machinesets`. It then waits for a GPU node to advertise `nvidia.com/gpu` (`GPU_WAIT_SECONDS`, default 1800) and fails when none does, sizes the GPU queues from those nodes and warns when no RTX PRO 6000 node exists.
 
 ```bash
-# Deploy; re-run after the environment's GPU nodes change to re-size the GPU queues
+# Deploy; re-run after a GPU MachineSet is scaled to re-size the GPU queues
 ./stages/020-gpu-infrastructure-private-ai/deploy.sh
 
-# Native readiness (the environment's GPU nodes Ready with labelled GPUs, queue quotas equal to them)
+# Native readiness (GPU Machines ready, GPU nodes Ready with labelled GPUs, queue quotas equal to them)
 ./stages/020-gpu-infrastructure-private-ai/validate.sh --readiness
 
 # Read-only native CUDA validator and per-node DCGM checks
@@ -123,6 +124,7 @@ Administrators open **Observe → Dashboards** and select **NVIDIA DCGM Exporter
 | [RHOAI 3.5 - Working with accelerators](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_accelerators/index) | NVIDIA GPU enablement and hardware profiles |
 | [RHOAI 3.5 - Managing workloads with Kueue](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-workloads-with-kueue) | Kueue integration posture |
 | [RHOAI 3.5 - Managing distributed workloads](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-distributed-workloads_managing-rhoai) | ResourceFlavor, ClusterQueue, LocalQueue concepts |
+| [OCP 4.22 - Managing compute machines with the Machine API](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-machine_managing_compute_machines) | GPU MachineSets on AWS |
 | [OCP 4.22 - Node Feature Discovery](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/configure-psap_node_feature_discovery_operator__discover_and_label_hardware_features_on_nodes) | NFD Operator and hardware feature labels |
 
 ## Next Stage

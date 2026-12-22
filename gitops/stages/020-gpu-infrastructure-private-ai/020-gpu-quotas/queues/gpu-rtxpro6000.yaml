@@ -11,9 +11,9 @@ metadata:
     app.kubernetes.io/component: workload-admission
     app.kubernetes.io/managed-by: argocd
 spec:
-  # NVIDIA RTX PRO 6000 Blackwell (96 GB) nodes provided by the environment.
+  # NVIDIA RTX PRO 6000 Blackwell (96 GB) nodes from the gpu-rtxpro6000-* MachineSets (020-gpu-machinesets).
   # GPU Feature Discovery (NVIDIA GPU Operator) sets nvidia.com/gpu.product on every GPU node; nvidia.com/gpu is the
-  # taint NVIDIA documents for dedicated GPU nodes (tolerated whether or not the environment sets it).
+  # taint NVIDIA documents for dedicated GPU nodes (the GPU MachineSets set it).
   nodeLabels:
     nvidia.com/gpu.product: NVIDIA-RTX-PRO-6000-Blackwell-Server-Edition
   tolerations:

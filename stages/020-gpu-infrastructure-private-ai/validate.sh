@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Read-only Stage 020 checks: operators, NFD, the NVIDIA ClusterPolicy and its workloads, the GPU nodes the
-# environment provides, Kueue, flavors, queues sized from those nodes and hardware profiles. --functional adds per-GPU CUDA vectorAdd and DCGM metrics
+# Read-only Stage 020 checks: the GPU MachineSets, operators, NFD, the NVIDIA ClusterPolicy and its workloads, the GPU
+# nodes, Kueue, flavors, queues sized from those nodes and hardware profiles. --functional adds per-GPU CUDA vectorAdd and DCGM metrics
 # evidence. Queue admission and dashboard persona visibility are separate acceptance (OPERATIONS).
 # Usage: stages/020-gpu-infrastructure-private-ai/validate.sh [--readiness|--functional]
 set -euo pipefail
@@ -94,6 +94,19 @@ nfd_ready() {
         native_workload deployment nfd-master openshift-nfd "$NFD_UID" && echo yes || echo no
 }
 
+# Every GPU MachineSet in Git has its Machines running: as many ready as its live (operator-scaled) replica count.
+machinesets_ready() {
+    local names live
+    names=$(oc kustomize "$REPO_ROOT/gitops/stages/020-gpu-infrastructure-private-ai/020-gpu-machinesets" \
+        | ruby -ryaml -rjson -e 'puts JSON.generate(YAML.load_stream(STDIN.read).compact.map { |m| m["metadata"]["name"] })')
+    live=$(read_json machinesets.machine.openshift.io -n openshift-machine-api)
+    jq -r --argjson n "$names" '[.items[] | select(.metadata.name as $m | $n | index($m))] as $ms
+        | if ($ms | length) != ($n | length) then "missing: \($n - ($ms | map(.metadata.name)) | join(", "))"
+          elif any($ms[]; (.status.readyReplicas // 0) != .spec.replicas)
+          then "not ready: \([$ms[] | select((.status.readyReplicas // 0) != .spec.replicas) | "\(.metadata.name) \(.status.readyReplicas // 0)/\(.spec.replicas)"] | join(", "))"
+          elif ([$ms[].spec.replicas] | add) == 0 then "every GPU pool is scaled to 0"
+          else "yes" end' <<<"$live"
+}
 cp=$(read_json clusterpolicy gpu-cluster-policy)
 CP_UID=$(jq -r '.metadata.uid' <<<"$cp")
 gpu_nodes=$(read_json nodes | jq -c '[.items[] | select(.metadata.labels["nvidia.com/gpu.present"] == "true"
@@ -172,6 +185,7 @@ check "Component Applications at one exact revision, Synced/Healthy" application
 check "AI administrators use the scoped native monitoring metrics Role" metrics_access yes
 check "Pinned native NVIDIA console dashboard configuration" console_dashboard yes
 check "nfd current CSV Succeeded" "operator_current openshift-nfd nfd" yes
+check "GPU MachineSets from Git have their Machines ready" machinesets_ready yes
 check "gpu-operator-certified current CSV Succeeded" "operator_current nvidia-gpu-operator gpu-operator-certified" yes
 check "kueue-operator current CSV Succeeded" "operator_current openshift-kueue-operator kueue-operator" yes
 check "NFD Available with fresh native worker/master" nfd_ready yes
@@ -179,7 +193,7 @@ check "ClusterPolicy native ready" clusterpolicy_ready yes
 check "nvidia-operator-validator native owner/current readiness" "owned_daemonset nvidia-operator-validator" yes
 check "nvidia-dcgm-exporter native owner/current readiness" "owned_daemonset nvidia-dcgm-exporter" yes
 check "DCGM metric list and legacy-name rule from Git" dcgm_metric_list yes
-check "The environment's GPU nodes are Ready and advertise labelled NVIDIA GPUs" gpu_nodes_ready yes
+check "GPU nodes are Ready and advertise labelled NVIDIA GPUs" gpu_nodes_ready yes
 jq -r 'group_by(.metadata.labels["nvidia.com/gpu.product"] // "unlabelled")[]
     | "  \(.[0].metadata.labels["nvidia.com/gpu.product"] // "unlabelled"): \(map(.metadata.name) | join(", "))"' <<<"$gpu_nodes"
 if jq -e --argjson f "$FLAVORS" '[$f[][1]] as $p | any(.[]; .metadata.labels["nvidia.com/gpu.product"] as $l | $p | index($l))' \
@@ -196,7 +210,7 @@ done
 check "Kueue Unmanaged with autoCreateQueues=false" kueue_declared yes
 check "Native Kueue Available with fresh owned controller" kueue_ready yes
 check "Each GPU ResourceFlavor selects its GPU product and tolerates nvidia.com/gpu" flavors yes
-check "GPU ClusterQueue quotas match the GPUs the environment provides" quota_sized yes
+check "GPU ClusterQueue quotas match the GPUs of the Ready GPU nodes" quota_sized yes
 for suffix in cpu-default gpu-reserved-demo gpu-rtxpro6000; do
     check "ClusterQueue $suffix Active" "queue_active clusterqueue cq-$suffix" yes
     check "Sandbox LocalQueue $suffix Active" "queue_active localqueue lq-$suffix -n demo-sandbox" yes

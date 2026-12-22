@@ -30,7 +30,7 @@ The dashboards are the generated output of a small, uncommitted generator; edit 
 ./stages/040-governed-models-as-a-service/validate.sh --component 040-showback-demo
 ```
 
-Mistral needs a second RTX PRO 6000 node, which the environment provides; its replicas belong to `040-local-models`.
+Mistral needs a second RTX PRO 6000 node, from scaling an RTX PRO 6000 MachineSet of `020-gpu-machinesets`; its replicas belong to `040-local-models`.
 
 ## Validation
 

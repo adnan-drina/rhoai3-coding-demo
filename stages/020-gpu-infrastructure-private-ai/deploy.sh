@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Stage 020: GPU infrastructure (Node Feature Discovery, NVIDIA GPU Operator, Kueue, quotas and hardware profiles) on the
-# GPU nodes the environment provides.
+# Stage 020: GPU infrastructure (AWS GPU MachineSets, Node Feature Discovery, NVIDIA GPU Operator, Kueue, quotas and
+# hardware profiles).
 #   deploy.sh [--revision REF]
 #       Deploys the component Applications tracking REF (default GIT_REPO_BRANCH, then main) after the read-only
-#       prerequisites. The GPU ClusterQueue quotas are sized from the Ready GPU nodes of each flavor's
+#       prerequisites. Each GPU MachineSet in Git gets the provider fields of the cluster's CPU worker MachineSet in its
+#       zone as a Kustomize patch on 020-gpu-machinesets. The GPU ClusterQueue quotas are sized from the Ready GPU nodes of each flavor's
 #       nvidia.com/gpu.product and reach 020-gpu-quotas as a Kustomize patch; on a fresh cluster GPU Feature Discovery
 #       labels the nodes only after this stage's operators run, so the quotas are sized again once it has.
 # Usage: stages/020-gpu-infrastructure-private-ai/deploy.sh [--revision REF]
@@ -58,6 +59,36 @@ gpu_quota_patches() {
               value: ($n | map(.status.allocatable["nvidia.com/gpu"] | tonumber) | add // 0 | tostring)}] | tojson)}]
     | {"020-gpu-quotas": .}'
 }
+# Kustomize patches for 020-gpu-machinesets: each GPU MachineSet copies, from the active AWS CPU worker MachineSet whose
+# zone ends with its demo.rhoai.io/zone-suffix, the labels (infrastructure ID, OS stream) and every provider field
+# except those Git declares (instanceType, blockDevices). The first such worker MachineSet by name is the source.
+machineset_patches() {
+  local rendered live infra
+  rendered=$(oc kustomize "$stage_gitops/020-gpu-machinesets" | ruby -ryaml -rjson -e 'puts JSON.generate(YAML.load_stream(STDIN.read).compact)')
+  live=$(oc --request-timeout=10s get machinesets.machine.openshift.io -n openshift-machine-api -o json)
+  infra=$(oc --request-timeout=10s get infrastructure cluster -o jsonpath='{.status.infrastructureName}')
+  jq -n -c --argjson r "$rendered" --argjson live "$live" --arg infra "$infra" '
+    def esc: gsub("~"; "~0") | gsub("/"; "~1");
+    [$live.items[] | select((.metadata.labels["demo.rhoai.io/gpu-pool"] // "") == ""
+      and .spec.template.spec.providerSpec.value.kind == "AWSMachineProviderConfig"
+      and .spec.template.metadata.labels["machine.openshift.io/cluster-api-machine-role"] == "worker"
+      and .metadata.labels["machine.openshift.io/cluster-api-cluster"] == $infra
+      and (.spec.replicas // 0) > 0)] | sort_by(.metadata.name) as $workers
+    | [$r[] | select(.kind == "MachineSet")
+        | .metadata.name as $ms | .metadata.annotations["demo.rhoai.io/zone-suffix"] as $z
+        | ([$workers[] | select(.spec.template.spec.providerSpec.value.placement.availabilityZone | endswith($z))] | first) as $src
+        | if $src == null then error("\($ms): no active AWS CPU worker MachineSet of cluster \($infra) in a zone ending with \($z)") else . end
+        | {target: {group: "machine.openshift.io", version: "v1beta1", kind: "MachineSet", name: $ms},
+           patch: ([
+             ($src.metadata.labels | to_entries[] | {op: "add", path: "/metadata/labels/\(.key | esc)", value: .value}),
+             {op: "add", path: "/spec/selector/matchLabels/machine.openshift.io~1cluster-api-cluster", value: $infra},
+             ($src.spec.template.metadata.labels | to_entries[] | select(.key != "machine.openshift.io/cluster-api-machineset")
+               | {op: "add", path: "/spec/template/metadata/labels/\(.key | esc)", value: .value}),
+             ($src.spec.template.spec.providerSpec.value | to_entries[]
+               | select(.key | IN("instanceType", "blockDevices", "apiVersion", "kind") | not)
+               | {op: "add", path: "/spec/template/spec/providerSpec/value/\(.key | esc)", value: .value})] | tojson)}]
+    | {"020-gpu-machinesets": .}'
+}
 # GPU count per ClusterQueue in a patch file, for the log.
 gpu_quota_summary() {
   jq -r '."020-gpu-quotas"[] | "\(.target.name)=\(.patch | fromjson | .[2].value) GPU"' "$1" | paste -sd, - | sed 's/,/, /g'
@@ -89,17 +120,21 @@ oc --request-timeout=10s get csv -A -o json | jq -e 'any(.items[]; (.metadata.na
 "$STAGE_APPS" preflight 020 --repo-url "$GIT_REPO_URL"
 oc --request-timeout=10s get nodes -o json | jq -e '(.items | length) > 0 and all(.items[]; .status.nodeInfo.architecture == "amd64")' \
   >/dev/null || { echo "ERROR: Reviewed native source requires amd64 nodes" >&2; exit 1; }
+[[ $(oc --request-timeout=10s get infrastructure cluster -o jsonpath='{.status.platformStatus.type}') == AWS ]] ||
+  { echo "ERROR: the GPU MachineSets in Git are AWS machine pools; this cluster is not on AWS" >&2; exit 1; }
 require_node_sizing
-quotas=$(mktemp) sized=$(mktemp); trap 'rm -f "$quotas" "$sized"' EXIT
+quotas=$(mktemp) sized=$(mktemp) patches=$(mktemp); trap 'rm -f "$quotas" "$sized" "$patches"' EXIT
 gpu_quota_patches >"$quotas"
+machineset_patches | jq -s 'add' - "$quotas" >"$patches"
+log_info "GPU MachineSets derived from the worker MachineSets of their zones: $(jq -r '."020-gpu-machinesets" | map(.target.name) | join(", ")' "$patches")"
 # First change: the component Applications at the reviewed commit; deploy applies, syncs and waits for each.
-"$STAGE_APPS" deploy 020 --revision "$revision" --repo-url "$GIT_REPO_URL" --kustomize-patches "$quotas"
+"$STAGE_APPS" deploy 020 --revision "$revision" --repo-url "$GIT_REPO_URL" --kustomize-patches "$patches"
 echo 'Stage 020 components reconciled; native Automatic operator reconciliation is bounded below.'
 check_operator_policy "$ROOT_DIR/gitops/stages/020-gpu-infrastructure-private-ai" --wait 900
-# GPU nodes come from the environment; NFD, the driver, the device plugin and GPU Feature Discovery make them usable.
+# The Machine API boots the GPU nodes; NFD, the driver, the device plugin and GPU Feature Discovery make them usable.
 deadline=$((SECONDS + GPU_WAIT_SECONDS))
 until [[ $(gpu_node_count) -gt 0 ]]; do
-  (( SECONDS < deadline )) || { log_error "No node advertises an NVIDIA GPU (nvidia.com/gpu with nvidia.com/gpu.product) after ${GPU_WAIT_SECONDS}s; the environment must provide GPU nodes (ClusterPolicy state: $(oc --request-timeout=10s get clusterpolicy gpu-cluster-policy -o jsonpath='{.status.state}' 2>/dev/null || echo unknown))"; exit 1; }
+  (( SECONDS < deadline )) || { log_error "No node advertises an NVIDIA GPU (nvidia.com/gpu with nvidia.com/gpu.product) after ${GPU_WAIT_SECONDS}s; check the 020-gpu-machinesets Machines for AWS capacity errors (ClusterPolicy state: $(oc --request-timeout=10s get clusterpolicy gpu-cluster-policy -o jsonpath='{.status.state}' 2>/dev/null || echo unknown))"; exit 1; }
   log_info "Waiting for GPU nodes to advertise nvidia.com/gpu"
   sleep 15
 done
@@ -110,6 +145,6 @@ if ! cmp -s "$quotas" "$sized"; then
   "$STAGE_APPS" sync 020 --app 020-gpu-quotas
   "$STAGE_APPS" wait 020 --app 020-gpu-quotas --revision "$revision" --repo-url "$GIT_REPO_URL" --timeout 600
 fi
-log_success "GPU queues sized from the environment's GPU nodes: $(gpu_quota_summary "$sized")"
+log_success "GPU queues sized from the GPU nodes: $(gpu_quota_summary "$sized")"
 jq -e '."020-gpu-quotas"[] | select(.target.name == "cq-gpu-rtxpro6000") | .patch | fromjson | .[2].value != "0"' "$sized" >/dev/null ||
   log_warn "No NVIDIA RTX PRO 6000 node: the Stage 040 and 050 models that use the gpu-rtxpro6000 profile cannot be admitted"
