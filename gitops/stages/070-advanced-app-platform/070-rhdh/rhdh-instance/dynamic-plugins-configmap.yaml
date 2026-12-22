@@ -1,4 +1,9 @@
-# RHDH 1.10: embedded modules plus a digest-pinned Community Tekton plugin.
+# RHDH 2.1: no bundled plugin wrappers, so every plugin is an OCI artifact. A plugin whose ref:// name a 2.1 page
+# documents uses it (the Operator resolves it for the installed release); the others are digest-pinned oci:// refs
+# copied from the 2.1 GA, Technology Preview and community plugin tables. `enabled` replaces the deprecated `disabled`.
+# Frontend wiring (mountPoints, translationResources) is gone: on the New Frontend System the plugins' extensions are
+# auto-discovered, and overrides go under app.extensions in app-config-rhdh.
+# Ref: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/migrate-migrate_plugin_references_to_oci_format
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -11,65 +16,33 @@ data:
     includes:
       - dynamic-plugins.default.yaml
     plugins:
-      # Telemetry to Red Hat (Segment) is on by default; the demo turns it off (RHDH 1.10 telemetry guide).
-      - package: ./dynamic-plugins/dist/backstage-community-plugin-analytics-provider-segment
-        disabled: true
-      - package: ./dynamic-plugins/dist/backstage-plugin-catalog-backend-module-gitlab-dynamic
-        disabled: false
-      - package: ./dynamic-plugins/dist/backstage-community-plugin-rbac
-        disabled: false
-      - package: ./dynamic-plugins/dist/backstage-plugin-scaffolder-backend-module-gitlab-dynamic
-        disabled: false
-      - package: ./dynamic-plugins/dist/backstage-plugin-kubernetes-backend-dynamic
-        disabled: false
-      - package: ./dynamic-plugins/dist/backstage-plugin-kubernetes
-        disabled: false
-      - package: ./dynamic-plugins/dist/backstage-community-plugin-topology
-        disabled: false
-      - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-community-plugin-tekton@sha256:a26ed788824fbd29e65b02f956dad8f35275a8ccd1110b23fc17957104d38a01
-        disabled: false
-        pluginConfig:
-          dynamicPlugins:
-            frontend:
-              backstage-community.plugin-tekton:
-                translationResources:
-                  - importName: tektonTranslations
-                    ref: tektonTranslationRef
-                mountPoints:
-                  - mountPoint: entity.page.ci/cards
-                    importName: TektonCI
-                    config:
-                      layout:
-                        gridColumn: 1 / -1
-                      if:
-                        allOf:
-                          - isTektonCIAvailable
-      # Community Argo CD backend (bs_1.49.4__1.4.0), paired with the Community frontend below as RHDH 1.10 recommends.
-      - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-community-plugin-argocd-backend@sha256:de3a311dafb2a853354f30434451fc04c56b5ee53f085f38471410c695f16e46
-        disabled: false
-      - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-community-plugin-argocd@sha256:a359632458c901e6b22019b161c45ec3d45398f74ad0c4dccfdf46974b9152a7
-        disabled: false
-        # Mounts as documented for RHDH; the package's own example (ArgocdPage) is not exported by this build.
-        pluginConfig:
-          dynamicPlugins:
-            frontend:
-              backstage-community.plugin-argocd:
-                mountPoints:
-                  - mountPoint: entity.page.overview/cards
-                    importName: ArgocdDeploymentSummary
-                    config:
-                      layout:
-                        gridColumnEnd:
-                          lg: span 8
-                          xs: span 12
-                      if:
-                        allOf:
-                          - isArgocdConfigured
-                  - mountPoint: entity.page.cd/cards
-                    importName: ArgocdDeploymentLifecycle
-                    config:
-                      layout:
-                        gridColumn: 1 / -1
-                      if:
-                        allOf:
-                          - isArgocdConfigured
+      # Telemetry to Red Hat (Segment) is on by default; the demo turns it off (RHDH 2.1 "Disable telemetry collection").
+      - package: ref://backstage-community-plugin-analytics-provider-segment
+        enabled: false
+      # Sign-in: auth providers are no longer built into RHDH 2.1; auth.providers.oidc needs this plugin (GA).
+      - package: oci://quay.io/rhdh/backstage-plugin-auth-backend-module-oidc-provider@sha256:1f52bc30019ab66d9a37b304f6801f2c9ba7b3fcd5f70fcbad810ae080e0b3d7
+        enabled: true
+      # GitLab discovery (GA, 2.1.0--0.8.7).
+      - package: oci://quay.io/rhdh/backstage-plugin-catalog-backend-module-gitlab@sha256:f384f7c40544f62e5b9d5a35ee2379b5ce75eb7c0dd92c83209319e5ee072a6c
+        enabled: true
+      - package: ref://backstage-community-plugin-rbac
+        enabled: true
+      # GitLab scaffolder actions (Technology Preview, 2.1.0--0.11.10).
+      - package: oci://quay.io/rhdh/backstage-plugin-scaffolder-backend-module-gitlab@sha256:2e795ffd45ddfd21fa78bf83aff4421d0a61864400d767a60ecf0091d823dcae
+        enabled: true
+      - package: ref://backstage-plugin-kubernetes-backend
+        enabled: true
+      - package: ref://backstage-plugin-kubernetes
+        enabled: true
+      # Topology (GA, 2.1.0--3.0.7).
+      - package: oci://quay.io/rhdh/backstage-community-plugin-topology@sha256:8ffdbc13b12a6611a8716118e85de271a6c960ec7904469c8b9a3b7c60fed787
+        enabled: true
+      # Community Tekton (bs_1.54.9__4.0.5); the CI tab is the plugin's own NFS extension.
+      - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-community-plugin-tekton@sha256:9033d52f7077623149aa5ae88852b20bffcde919499e69020fdb52918b0f7685
+        enabled: true
+      # Community Argo CD backend (bs_1.54.9__1.7.2), paired with the Community frontend below (no Roadie mix).
+      - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-community-plugin-argocd-backend@sha256:806aab0651f47727628360f8fe0f4cbbaa7c881f950f421b33d7793c23e37040
+        enabled: true
+      # Community Argo CD frontend (bs_1.54.9__3.1.3); the Overview card and CD tab are the plugin's own NFS extensions.
+      - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-community-plugin-argocd@sha256:f41046026ff4c05993dd020afc40c03020b6b16ba8730a4f636a5f98a6b45aef
+        enabled: true

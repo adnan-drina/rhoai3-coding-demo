@@ -30,12 +30,12 @@ Repo decisions and pitfalls for the plugins of the portal in the `070-rhdh` comp
 | Decision | Where in Git | Official section |
 |---|---|---|
 | Plugins are installed only through Git: ConfigMap `dynamic-plugins-rhdh`, referenced by the `Backstage` CR. The Extensions UI stays at the product default | `rhdh-instance/dynamic-plugins-configmap.yaml`, `rhdh-instance/backstage.yaml` (`dynamicPluginsConfigMapName`) | [Install with the Operator][operator], [Extensions][extensions] |
-| The file includes the product defaults and enables each embedded package it needs with an explicit `disabled: false` | `rhdh-instance/dynamic-plugins-configmap.yaml` | [Enable plugins added in the image][embedded] |
+| The file includes the product defaults and enables each plugin it needs with an explicit `enabled: true`. RHDH 2.1 has no embedded wrappers: a plugin whose `ref://` name a 2.1 page documents uses it, every other one is an `oci://...@sha256` reference from the 2.1 plugin tables | `rhdh-instance/dynamic-plugins-configmap.yaml` | [Enable plugins added in the image][embedded] |
 | Tekton and both Argo CD halves are Community OCI packages, pinned by `@sha256` digest and never by tag | same file | [Community plugins][community] |
-| Telemetry to Red Hat is off: the Segment analytics provider is listed with `disabled: true` | same file | [Disable telemetry with the Operator][off-op] |
+| Telemetry to Red Hat is off: the Segment analytics provider is listed as `ref://backstage-community-plugin-analytics-provider-segment` with `enabled: false` | same file | [Disable telemetry with the Operator][off-op] |
 | The Kubernetes plugin reads one cluster with a ServiceAccount token and the mounted cluster CA; Tekton runs and Routes are custom resources | `rhdh-instance/app-config-configmap.yaml` (`kubernetes`) | [Enable the Tekton plugin][tekton], [View OpenShift routes][topo-routes], [View Tekton PipelineRuns][topo-tekton] |
 | The plugin identity `rhdh-kubernetes-reader` has its own read-only ClusterRole with named resources; it replaced `view` | `rhdh-instance/kubernetes-reader.yaml` | [Enable the Tekton plugin][tekton] |
-| Tekton mounts as the CI tab. Argo CD mounts a summary card on Overview and the CD tab | `rhdh-instance/dynamic-plugins-configmap.yaml` (`mountPoints`) | [Using mount points][pl-mounts], [Enable the Argo CD plugin][argocd] |
+| The CI tab (Tekton), the Argo CD Overview card and the CD tab are the plugins' own New Frontend System extensions: RHDH 2.1 removed `dynamicPlugins.frontend` (`mountPoints`, `translationResources`); overrides go under `app.extensions` in app-config | `rhdh-instance/dynamic-plugins-configmap.yaml` (no frontend block) | [Using mount points][pl-mounts], [Enable the Argo CD plugin][argocd] |
 | Argo CD uses the Community frontend with the Community backend and one instance with a reader token | `rhdh-instance/dynamic-plugins-configmap.yaml`, `rhdh-instance/app-config-configmap.yaml` (`argocd`) | [Install and configure Argo CD][argocd-ch] |
 | Entities link to cluster objects with `backstage.io/kubernetes-id`, `janus-idp.io/tekton` and `argocd/app-name` (Application `project-<name>`, created at enrollment) | `catalog/all.yaml`, `templates/*/skeleton/catalog-info.yaml` | [Kubernetes plugin annotations][topo-annot], [Enable the Tekton plugin][tekton] |
 | The Kubernetes token and the Argo CD reader token reach the portal through `rhdh-secrets`, written by the configure hook | `jobs/configure-rhdh.yaml` | none |
@@ -76,8 +76,8 @@ Done when the tab or card renders for `ai-developer` and `validate.sh` passes.
 - Telemetry is on by default, so removing the entry from Git turns telemetry back on. Read the ConfigMap, not a README, to know the state.
 - Adoption Insights, which has no entry in the ConfigMap: `gitops/stages/070-advanced-app-platform/070-rhdh/README.md` ("Not deployed", "Adoption Insights"; [Adoption Insights][adoption]).
 - At the linked product version (1.10), [Enable the Argo CD plugin][argocd] documents `argocd/app-selector` and `argocd/instance-name`. The repo's `argocd/app-name` is not documented there.
-- Keep both Argo CD halves Community: mixing with Roadie is "not recommended" ([Install and configure Argo CD][argocd-ch]). The Community package's own example, `ArgocdPage`, is not exported by this build (comment in the ConfigMap).
-- Tekton is an OCI package because its embedded wrapper was removed and support moved to Community ([Removed features][removed]). Do not switch it to a `./dynamic-plugins/dist` path.
+- Keep both Argo CD halves Community: mixing with Roadie is "not recommended" ([Install and configure Argo CD][argocd-ch]).
+- RHDH 2.1 removed every embedded wrapper: a `./dynamic-plugins/dist` path no longer resolves. Never add one.
 - A plugin that needs an environment variable fails the pod start until the variable exists ([Troubleshoot a pod startup failure][startup]). The variables come from Secrets `rhdh-secrets` and `rhdh-gitlab`.
 - Workloads must carry the `backstage.io/kubernetes-id` label as well as the entity annotation, or Topology shows nothing ([Kubernetes plugin annotations][topo-annot]).
 - The tabs of a new project appear only after enrollment has created its namespace and Application (`ocp-pipelines-cicd`).

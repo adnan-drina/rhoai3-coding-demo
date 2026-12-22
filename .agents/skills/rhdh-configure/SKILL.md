@@ -36,13 +36,13 @@ Repo decisions and pitfalls for the portal instance of the `070-rhdh` component.
 | The same hook patches the ConsoleLink and restarts the portal only when a value changed. The Application ignores `/data` of that Secret and the hook-owned ConsoleLink fields | `rhdh-instance/consolelink.yaml`, `gitops/applications/070-rhdh.yaml` (`ignoreDifferences`) | none |
 | The backend may read only the hosts in `backend.reading.allow` | `rhdh-instance/app-config-configmap.yaml` | [Application configuration][appconfig] |
 | The portal has its own title; the base URL comes from the hook | `rhdh-instance/app-config-configmap.yaml` (`app.title`, `app.baseUrl`) | [Title][title], [Base URL][baseurl] |
-| The global header restates the complete default `mountPoints` list and appends the demo's application launcher tiles after the comment `demo additions` | `rhdh-instance/app-config-configmap.yaml` (`dynamicPlugins.frontend`) | [Customize the global header][header], [Mount points][mounts] |
-| Developer Lightspeed is off: the `lightspeed` flavour is disabled, which also keeps the Operator from injecting its unconfigured sidecar | `rhdh-instance/backstage.yaml` (`spec.flavours`) | [Disable by using the Operator][ls-disable] |
+| The global header keeps its built-in items; the demo adds its application launcher links under `globalHeader.menuItems` (RHDH 2.1 removed the `mountPoints` wiring) | `rhdh-instance/app-config-configmap.yaml` (`globalHeader`) | [Customize the global header][header] |
+| The Intelligent Assistant (Developer Lightspeed before 2.1) is off: the `intelligent-assistant` flavour is disabled, which also keeps the Operator from injecting its unconfigured sidecar. 2.1 ignores the old `lightspeed` name | `rhdh-instance/backstage.yaml` (`spec.flavours`) | [Disable by using the Operator][ls-disable] |
 
 ## Procedure
 
 1. Edit the ConfigMap or the CR in Git. A new runtime value is a `${VAR}` reference plus a key that the hook writes in `jobs/configure-rhdh.yaml`; GitLab values arrive in Secret `rhdh-gitlab` from `070-gitlab`. Never add `stringData` or a real value to `rhdh-instance/rhdh-secrets.yaml`.
-2. Header change: copy the whole current `mountPoints` list and append to it; never send a partial list.
+2. Header change: add or change an entry in `globalHeader.menuItems` (or `globalHeader.components`); reorder or hide a built-in item under `app.extensions`.
 3. Validate statically, then deploy and validate (the cluster guard in the root `AGENTS.md` applies):
 
    ```bash
@@ -65,7 +65,7 @@ Done when `validate.sh` reports "Portal instance exists" and "Developer Hub reac
 
 ## Pitfalls
 
-- A custom header `mountPoints` list replaces the default composition; it does not merge (comment in the ConfigMap). Losing the `GlobalHeader` entry removes the whole top header. The linked guide says only to copy the default configuration and modify it.
+- Backstage replaces a whole array when the same key appears in two config files: an `app.extensions` list in a second app-config replaces the first one, it does not merge.
 - Two backends that start on an empty database both run the migrations, crash with `relation ... already exists`, and the portal stays 0/1. Keep the `maxSurge: 0` rollout. `strategy.type: Recreate` is no alternative: the Operator keeps its base `rollingUpdate` block and the Deployment becomes invalid.
 - Because the old pod stops first, every configuration or plugin change makes the portal briefly unavailable.
 - The Operator disables service-account token automount in the portal pod, so the usual in-pod CA path does not exist: the cluster CA comes from ConfigMap `kube-root-ca.crt` through `extraFiles`. Symptom and recovery: `docs/TROUBLESHOOTING.md#developer-hub-topologycikubernetes-tabs-show-problem-retrieving-kubernetes-objects`.

@@ -1,6 +1,6 @@
 # RHDH Backstage instance — references app-config, dynamic plugins, and secrets.
 # The operator creates the Route automatically (route.enabled defaults to true).
-# Ref: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_red_hat_developer_hub/index
+# Ref: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/configure-con_default_configurations_to_establish_a_deployment_foundation
 apiVersion: rhdh.redhat.com/v1alpha5
 kind: Backstage
 metadata:
@@ -10,11 +10,12 @@ metadata:
     argocd.argoproj.io/sync-wave: "18"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
-  # No LLM provider is configured for Developer Lightspeed: disable its flavour, which removes the chat UI and stops
-  # the Operator from injecting the unconfigured lightspeed-core sidecar (RHDH 1.10, "Disable Developer Lightspeed for
-  # RHDH by using the Operator").
+  # No LLM provider is configured for the Intelligent Assistant (Developer Lightspeed before 2.1): disable its
+  # flavour, which removes the chat UI and stops the Operator from injecting the unconfigured sidecar. RHDH 2.1 renamed
+  # the flavour and silently ignores `lightspeed` (RHDH 2.1, "Disable Developer Hub Intelligent Assistant by using the
+  # Operator").
   flavours:
-    - name: lightspeed
+    - name: intelligent-assistant
       enabled: false
   # Prevent the RHDH first-boot migration surge-race. The operator's default
   # Deployment uses RollingUpdate with maxSurge 25% — which rounds UP to 1 extra

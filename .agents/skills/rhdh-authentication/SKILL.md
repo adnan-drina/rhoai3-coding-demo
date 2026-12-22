@@ -26,7 +26,7 @@ Repo decisions and pitfalls for authentication and authorization of the portal i
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| Sign-in is OIDC against the Keycloak `platform` realm with client `rhdh`; the sign-in page offers only that provider | `070-rhdh/rhdh-instance/app-config-configmap.yaml` (`auth.providers.oidc`, `signInPage`) | [Enable authentication with RHBK][rhbk] |
+| Sign-in is OIDC against the Keycloak `platform` realm with client `rhdh`; the sign-in page offers only that provider. RHDH 2.1 ships no built-in auth provider, so `dynamic-plugins-rhdh` installs the GA OIDC provider plugin | `070-rhdh/rhdh-instance/app-config-configmap.yaml` (`auth.providers.oidc`, `signInPage`), `070-rhdh/rhdh-instance/dynamic-plugins-configmap.yaml` | [Enable authentication with RHBK][rhbk] |
 | Guest login is off (`auth.environment: production`) | same file | [Disable the Guest login][guest] |
 | The resolver matches the Keycloak username to the name of a `User` entity; it is a documented alternative to the default resolver | same file (`signIn.resolvers`) | [Enable authentication with RHBK][rhbk] |
 | Users are static `User` entities in Git, not imported from Keycloak: a recorded deviation | `070-rhdh/catalog/all.yaml` | [User provisioning][prov], [Import users and groups from RHBK][import] |

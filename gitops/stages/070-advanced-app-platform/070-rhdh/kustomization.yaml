@@ -2,10 +2,10 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 # Red Hat Developer Hub component.
-# RHDH 1.10 as the internal developer portal with OIDC auth via the
+# RHDH 2.1 as the internal developer portal with OIDC auth via the
 # identity component's platform RHBK (realm `platform`) and a software
 # catalog generated at deploy time.
-# Ref: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10
+# Ref: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1
 
 resources:
   - network-policy.yaml
