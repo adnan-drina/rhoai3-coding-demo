@@ -112,6 +112,17 @@ spec:
           - containerPort: 8000
             name: http
             protocol: TCP
+        # On the RHOAI 3.6 runtime a cold start on a fresh node runs FlashInfer FP4 GEMM autotuning after the weights
+        # load, past the platform default startup allowance (60 x 10 s), which killed vLLM mid-warmup on the fresh
+        # OpenShift 5.0 cluster (2026-12-22). Allow 30 minutes, as for Mistral.
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8000
+            scheme: HTTPS
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 180
         livenessProbe:
           httpGet:
             path: /health
