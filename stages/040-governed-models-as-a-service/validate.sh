@@ -188,10 +188,19 @@ ROUTE_READY='def route_ready($section; $controller): .metadata.generation as $g 
         and (.parentRef.sectionName == null or .parentRef.sectionName == $section))] as $m
       | ($m | length) > 0 and all($m[]; .conditions as $c
           | all("Accepted", "ResolvedRefs"; . as $t | any($c[]; .type == $t and .status == "True" and .observedGeneration == $g))));'
+# Names of the declared local models parked with Stop (serving.kserve.io/stop "true"): the controller removes their
+# route, so their listeners carry none and a subscription that grants only them cannot reconcile.
+stopped_local_models() {
+    read_json llminferenceservices.serving.kserve.io -n internal-models | jq -c --argjson d "$(desired_of LLMInferenceService)" \
+        '[.items[] | select(.metadata.annotations["serving.kserve.io/stop"] == "true") | .metadata.name
+          | select(. as $n | any($d[]; .metadata.name == $n))]'
+}
 gateway() {
-    local expected
+    local expected stopped
+    stopped=$(desired_of LLMInferenceService | jq -c --argjson s "$(stopped_local_models)" \
+        '[.[] | select(.metadata.name as $n | $s | index($n)) | .spec.router.gateway.refs[].sectionName] | unique - ["api"]')
     expected=$(desired_of Gateway | jq -c '.[0]')
-    jqd -e --argjson e "$expected" --argjson ns "$NAMESPACES" '
+    jqd -e --argjson e "$expected" --argjson ns "$NAMESPACES" --argjson stopped "$stopped" '
         cond_fresh("Accepted") and cond_fresh("Programmed") and .metadata.generation as $g
         | (.spec.listeners | map({key: .name, value: .}) | from_entries) as $l
         | ($l | keys) == ["api", "mistral-small4", "promoted-models", "qwen3-8"]
@@ -202,8 +211,9 @@ gateway() {
             and $li.port == 443 and $li.protocol == "HTTPS" and $li.tls.mode == "Terminate"
             and all("Accepted", "ResolvedRefs"; . as $t | any($st[$name].conditions[]?; .type == $t and .status == "True" and .observedGeneration == $g))
             # Each model listener carries exactly the route of its model; promoted-models carries the routes of the
-            # models promoted from the dashboard, none until the first promotion.
-            and (($st[$name].attachedRoutes // 0) | if $name == "api" then . >= 1 elif $name == "promoted-models" then . >= 0 else . == 1 end)
+            # models promoted from the dashboard, none until the first promotion; the listener of a stopped model carries none.
+            and (($st[$name].attachedRoutes // 0) | if $name == "api" then . >= 1 elif $name == "promoted-models" then . >= 0
+                elif ($stopped | index($name)) then . == 0 else . == 1 end)
             and all($ns | to_entries[]; .key as $n | .value.metadata.labels as $labels
                 | ($li.allowedRoutes.namespaces.from == "Selector" and ($li.allowedRoutes.namespaces.selector // {} | selects($labels // {})))
                   == (if $name == "api" then ($n == "external-models" or $n == "redhat-ai-gateway-infra" or $n == "internal-models")
@@ -276,7 +286,9 @@ local_models() {
         [[ "$result" == yes* ]] || { echo "$(jq -r '.metadata.name' <<<"$d"): $result"; return; }
         [[ "$result" == yes-parked ]] && parked+=" $(jq -r '.metadata.name' <<<"$d")"
     done < <(desired_of LLMInferenceService | jq -c '.[]')
-    read_json httproutes.gateway.networking.k8s.io -n internal-models | jq -e --argjson n "$(desired_of LLMInferenceService | jq length)" \
+    # A model parked with Stop has no route; one parked at zero replicas keeps it.
+    read_json httproutes.gateway.networking.k8s.io -n internal-models | jq -e \
+        --argjson n "$(( $(desired_of LLMInferenceService | jq length) - $(stopped_local_models | jq length) ))" \
         '[.items[] | select(any(.spec.parentRefs[]?; .name == "maas-default-gateway"))] | length == $n' >/dev/null ||
         { echo "inference route count differs from the declared local models"; return; }
     echo "yes${parked:+ (parked:$parked)}"
@@ -337,14 +349,22 @@ external_models() {
 }
 # References alone do not prove attachment: each declared subscription and auth policy must be Active and Ready.
 governance() {
-    local d resource
+    local d resource obj stopped parked=""
+    stopped=$(stopped_local_models)
     while IFS= read -r d; do
         resource=maassubscriptions; [[ $(jq -r '.kind' <<<"$d") == MaaSAuthPolicy ]] && resource=maasauthpolicies
-        read_json "$resource.maas.opendatahub.io" "$(jq -r '.metadata.name' <<<"$d")" -n "$(jq -r '.metadata.namespace' <<<"$d")" |
-            jqd -e '.metadata.deletionTimestamp == null and .status.phase == "Active" and ready_cond("Ready")' >/dev/null ||
-            { jq -r '"\(.kind) \(.metadata.name)"' <<<"$d"; return; }
+        obj=$(read_json "$resource.maas.opendatahub.io" "$(jq -r '.metadata.name' <<<"$d")" -n "$(jq -r '.metadata.namespace' <<<"$d")")
+        jqd -e '.metadata.deletionTimestamp == null and .status.phase == "Active" and ready_cond("Ready")' <<<"$obj" >/dev/null && continue
+        # A subscription that grants a model parked with Stop reports that reference unavailable (Degraded, or Failed
+        # when it grants nothing else). Accept it when every unavailable reference is a stopped local model.
+        jq -e --argjson s "$stopped" '.kind == "MaaSSubscription" and .metadata.deletionTimestamp == null
+            and (.spec.modelRefs | length) == ([.status.modelRefStatuses[]?] | length) and .spec.modelRefs as $refs
+            | [.status.modelRefStatuses[] | select(.ready != true) | .name] as $down | ($down | length) > 0
+            and all($down[]; . as $n | ($s | index($n)) and any($refs[]; .name == $n and .namespace == "internal-models"))' \
+            <<<"$obj" >/dev/null || { jq -r '"\(.kind) \(.metadata.name)"' <<<"$d"; return; }
+        parked+=" $(jq -r '.metadata.name' <<<"$d")"
     done < <(jq -c '.[] | select(.kind == "MaaSSubscription" or .kind == "MaaSAuthPolicy")' <<<"$DESIRED")
-    echo yes
+    echo "yes${parked:+ (parked model unavailable in:$parked)}"
 }
 # The two Studio discovery entries Stage 040 publishes for the Stage 060 MCP servers: each field holds the endpoint the
 # native server reports and has its private ownership journal (deferred while Stage 060 is not deployed).
