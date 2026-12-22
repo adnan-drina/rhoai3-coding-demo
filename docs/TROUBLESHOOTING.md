@@ -2022,6 +2022,33 @@ oc annotate applications.argoproj.io 060-mcp-context-integrations -n openshift-g
 ./stages/060-mcp-context-integrations/validate.sh
 ```
 
+## DSCInitialization not Ready: "COO requires ... permission" or "cert-manager is not available"
+
+**Affected stage:** Stage 010. The RHOAI monitoring stack in `redhat-ods-monitoring` is incomplete, so DSCI stays not Ready, and the KServe and AI Pipelines components can report not ready with the same message.
+
+**Symptom:** the DSCI `ProvisioningSucceeded` condition, or the DSC `KserveReady` or `AIPipelinesReady` condition, names a ServiceMonitor, Perses or PersesDashboard in `redhat-ods-monitoring` and says `COO requires create permission on <resource>.authorization.observability.openshift.io`. Or it names the OpenTelemetryCollector `data-science-collector` and says `mTLS is enabled with useCertManager but cert-manager is not available`.
+
+**Likely cause:** two fresh-install gaps between RHOAI 3.6 and its observability operators.
+
+- Cluster Observability Operator 1.5.7 admits a write only when the writer also holds the verb on a virtual resource. `010-rhoai-platform` grants it to the RHOAI service accounts in `redhat-ods-monitoring` (see that component's README). A controller that was refused before the grant existed backs off and may not retry for many minutes.
+- The OpenTelemetry operator checks its cert-manager access once at start, before RHOAI grants it. Stage 010 `deploy.sh` restarts the operator once when it sees this.
+
+**Diagnose:**
+
+```bash
+oc get dscinitialization default-dsci -o jsonpath='{.status.conditions[?(@.type=="ProvisioningSucceeded")].message}{"\n"}'
+oc get rolebinding -n redhat-ods-monitoring | grep rhoai-operator
+oc logs -n openshift-opentelemetry-operator deploy/opentelemetry-operator-controller-manager | grep -i cert-manager
+```
+
+**Recover:** sync `010-rhoai-platform` so the grants exist, then restart the controller that was refused. The OpenTelemetry operator Deployment belongs to OLM, which reverts a rollout restart, so delete its pods.
+
+```bash
+oc rollout restart deploy/odh-observability deploy/data-science-pipelines-operator-controller-manager -n redhat-ods-applications
+oc delete pod -n openshift-opentelemetry-operator -l app.kubernetes.io/name=opentelemetry-operator
+./stages/010-openshift-ai-platform-foundation/validate.sh
+```
+
 ## Model requests without a key return 200 (Kuadrant MissingDependency)
 
 **Affected stage:** Stage 040. Every MaaS model endpoint is served without authentication or rate limits.

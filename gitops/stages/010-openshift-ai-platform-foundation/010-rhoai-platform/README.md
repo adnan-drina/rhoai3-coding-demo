@@ -33,7 +33,7 @@ These singletons change together and have one owner, so they form one Applicatio
 | Kind | Name | Namespace | Wave | Purpose |
 |---|---|---|---|---|
 | Namespace | `redhat-ods-monitoring` | (cluster) | 1 | Monitoring namespace, created before the DSCI with `openshift.io/cluster-monitoring: "true"`. The operator also labels it `opendatahub.io/generated-namespace` |
-| Role, RoleBinding | `rhoai-coo-servicemonitor-bearertokenfile`; `rhoai-operator-coo-monitoringstack-editor`, `rhoai-operator-coo-servicemonitor-editor`, `rhoai-operator-coo-servicemonitor-bearertokenfile`, `rhoai-operator-persesdashboard-editor`, `rhoai-operator-persesdatasource-editor` | `redhat-ods-monitoring` | 2 | Bind the Cluster Observability Operator editor ClusterRoles to the service accounts of `redhat-ods-applications` and `redhat-ods-operator`, and grant `servicemonitors/bearertokenfile`, so COO 1.5.7 admits the RHOAI monitoring writes (see How) |
+| Role, RoleBinding | `rhoai-coo-unshipped-writes`; `rhoai-operator-coo-monitoringstack-editor`, `rhoai-operator-coo-servicemonitor-editor`, `rhoai-operator-coo-unshipped-writes`, `rhoai-operator-persesdashboard-editor`, `rhoai-operator-persesdatasource-editor` | `redhat-ods-monitoring` | 2 | Bind the Cluster Observability Operator editor ClusterRoles to the service accounts of `redhat-ods-applications` and `redhat-ods-operator`, and grant `perses` and `servicemonitors/bearertokenfile`, so COO 1.5.7 admits the RHOAI monitoring writes (see How) |
 | DSCInitialization | `default-dsci` | (cluster) | 2 | Applications namespace `redhat-ods-applications`; monitoring `Managed` in `redhat-ods-monitoring`; trusted CA bundle `Managed` |
 | DataScienceCluster | `default-dsc` | (cluster) | 3 | Every component in the state the demo uses (see How) |
 | Auth | `auth` | (cluster) | 4 | `adminGroups: [rhods-admins]`, `allowedGroups: [rhods-admins, rhoai-developers]` |
@@ -162,11 +162,11 @@ and the MaaS controller (PersesDashboards). COO ships editor ClusterRoles for tr
 `system:serviceaccounts:redhat-ods-operator` [7]. Groups, not named accounts, because 3.6 spreads these writes over
 module controllers that a release can add or rename. The MonitoringStack and ServiceMonitor roles are the
 cross-namespace variants, because the RHOAI monitoring stack scrapes other namespaces. They grant `create` and `update`
-on those two virtual resources, not `delete`. Two RHOAI ServiceMonitors (`data-science-collector-monitor` and
-`data-science-pipelines-operator-rhoai-service-monitor`) read `bearerTokenFile`, which COO checks against the separate
-subresource `servicemonitors/bearertokenfile` and grants in no shipped role. As COO's denial message directs, the Role
-`rhoai-coo-servicemonitor-bearertokenfile` grants `create` and `update` on it in `redhat-ods-monitoring` only, bound to
-the same two groups. This is a workaround recorded in `BACKLOG.md`: remove it when RHOAI grants the permission itself.
+on those two virtual resources, not `delete`. COO ships no role for two more virtual resources that RHOAI writes: `perses`
+(the Perses instance `data-science-perses`) and `servicemonitors/bearertokenfile` (the ServiceMonitors
+`data-science-collector-monitor` and `data-science-pipelines-operator-rhoai-service-monitor` read `bearerTokenFile`). As
+COO's denial message directs, the Role `rhoai-coo-unshipped-writes` grants them in `redhat-ods-monitoring` only, bound to
+the same two groups, with the verbs of the shipped editor roles. This is a workaround recorded in `BACKLOG.md`: remove it when RHOAI grants the permission itself.
 
 ## Validation
 

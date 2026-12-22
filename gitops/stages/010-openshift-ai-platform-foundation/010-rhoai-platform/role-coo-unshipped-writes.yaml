@@ -1,0 +1,51 @@
+# Cluster Observability Operator 1.5.7 admits a COO write only when the writer holds the verb on the matching virtual
+# resource in authorization.observability.openshift.io, and ships editor ClusterRoles for most of them (bound in the
+# rolebinding-*.yaml files here). It ships none for two that RHOAI 3.6 needs in redhat-ods-monitoring: perses, for the
+# Perses instance data-science-perses (odh-observability), and servicemonitors/bearertokenfile, for the ServiceMonitors
+# data-science-collector-monitor (odh-observability) and data-science-pipelines-operator-rhoai-service-monitor
+# (pipelines operator), which read spec.endpoints[].bearerTokenFile. COO's denial says an administrator grants these to
+# trusted writers with a Role in the object's namespace: this Role, bound to the RHOAI operator service accounts in
+# redhat-ods-monitoring only. Verbs follow the shipped editor roles: perses as persesdashboard-editor-role
+# (create, update, delete), bearertokenfile as the ServiceMonitor editors (create, update).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: rhoai-coo-unshipped-writes
+  namespace: redhat-ods-monitoring
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+rules:
+- apiGroups:
+  - authorization.observability.openshift.io
+  resources:
+  - perses
+  verbs:
+  - create
+  - update
+  - delete
+- apiGroups:
+  - authorization.observability.openshift.io
+  resources:
+  - servicemonitors/bearertokenfile
+  verbs:
+  - create
+  - update
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: rhoai-operator-coo-unshipped-writes
+  namespace: redhat-ods-monitoring
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: rhoai-coo-unshipped-writes
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: system:serviceaccounts:redhat-ods-applications
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: system:serviceaccounts:redhat-ods-operator

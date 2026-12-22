@@ -216,6 +216,30 @@ deploy_component 010-sandbox-storage
 deploy_component 010-console-observability
 deploy_component 010-mlflow
 
+# ── OpenTelemetry cert-manager detection ─────────────────────────────────────────────────────────────────────
+# The OpenTelemetry operator checks once, at start, whether it may manage cert-manager objects. RHOAI 3.6 grants that
+# (ClusterRoleBinding odh-observability-opentelemetry-cert-manager) only after both operators run, so on a fresh install
+# the operator keeps "not available" and its webhook refuses the RHOAI collector (mTLS with useCertManager): DSCI stays
+# not Ready. Restart it once when the grant exists and the running operator logged the miss. Delete the pods: OLM owns
+# the Deployment and reverts a rollout restart.
+otel_cert_manager() {
+  local ns=openshift-opentelemetry-operator sel=app.kubernetes.io/name=opentelemetry-operator
+  local crb=odh-observability-opentelemetry-cert-manager i
+  for i in $(seq 1 30); do
+    oc --request-timeout=10s get clusterrolebinding "$crb" >/dev/null 2>&1 && break
+    [[ $i -lt 30 ]] || { log_warn "RHOAI has not granted the OpenTelemetry operator cert-manager access yet; skipping"; return 0; }
+    sleep 10
+  done
+  oc --request-timeout=30s logs -n "$ns" deploy/opentelemetry-operator-controller-manager 2>/dev/null \
+    | grep -q 'Cert-Manager is not available to the operator' || return 0
+  log_warn "The OpenTelemetry operator started before RHOAI granted cert-manager access; restarting it once"
+  oc --request-timeout=30s delete pod -n "$ns" -l "$sel" >/dev/null
+  wait_until 300 "the OpenTelemetry operator to detect cert-manager" bash -c \
+    "oc --request-timeout=10s logs -n $ns deploy/opentelemetry-operator-controller-manager 2>/dev/null | grep -q 'Cert-Manager is available to the operator'"
+  log_success "The OpenTelemetry operator detects cert-manager"
+}
+otel_cert_manager
+
 # ── Step 5: Persona accounts and demo group membership ──────────────────────
 # The personas sign in through the environment's Keycloak realm `sso` (the OpenShift `rhbk` provider). A fresh
 # environment ships only `admin` there, so a missing persona account is created with its .env password
