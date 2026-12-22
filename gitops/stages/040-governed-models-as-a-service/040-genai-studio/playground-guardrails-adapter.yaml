@@ -1,37 +1,12 @@
 ---
 # Demo shim for the Gen AI playground guardrail toggles on RHOAI 3.5.2. The playground backend sends every check
 # with an inline guardrails.config, which the hardened 3.5 NeMo Guardrails server refuses by design (RHOAIENG-83465)
-# and the backend then counts as "not flagged". The backend finds the server through Service "nemoguardrails"
-# (named after the NemoGuardrails CR), so this file takes over that Service: its selector points at the adapter
-# below, which swaps the inline config for the server-side config_id and the judge model, and forwards the call,
-# with the user's bearer token, to the unmodified operator-managed pod through Service nemoguardrails-server.
-# kube-rbac-proxy in that pod still authorizes every call. The operator creates its Service only when absent
-# and never updates it, so the selector set here stays. The playground's own judge prompts are ignored: the
-# server-side prompts in playground-guardrails-template apply. Remove this file when the playground and server agree.
-apiVersion: v1
-kind: Service
-metadata:
-  name: nemoguardrails
-  namespace: demo-sandbox
-  labels:
-    app: nemoguardrails
-    component: nemoguardrails
-    app.kubernetes.io/component: playground-guardrails
-    app.kubernetes.io/managed-by: argocd
-  annotations:
-    # Same serving certificate Secret the operator's Service requests; the managed pod's kube-rbac-proxy mounts it too.
-    service.beta.openshift.io/serving-cert-secret-name: nemoguardrails-tls
-    argocd.argoproj.io/sync-wave: "20"
-spec:
-  selector:
-    app: nemoguardrails-playground-adapter
-    component: nemoguardrails
-  ports:
-    - name: nemoguardrails
-      port: 443
-      protocol: TCP
-      targetPort: 8443
----
+# and the backend then counts as "not flagged". On 3.5 this file took over Service "nemoguardrails" to route the
+# backend through the adapter below. The RHOAI 3.6 operator refuses a Service it does not own ("already exists and
+# is not owned by NemoGuardrails") and then deploys no guardrails pod, so the takeover was removed on 2026-12-22 and
+# the operator owns Service nemoguardrails again. The adapter stays until the 3.6 server's handling of an inline
+# config is checked (BACKLOG.md); remove this file when the playground and server agree.
+#
 # The operator-managed guardrails pod (kube-rbac-proxy on 8443), reached by the adapter only.
 apiVersion: v1
 kind: Service
