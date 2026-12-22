@@ -21,8 +21,3 @@ resources:
   - mistral-small4-119b-maas-modelref.yaml
   - promoted-models.yaml
   - monitoring
-
-# Qwen 3.8 checkpoint format. Default: RedHatAI/Qwen3.8-27B-NVFP4. Both NVFP4 and FP8 are
-# prepared; the final choice follows the next Hermes migration run. To serve FP8, enable:
-# components:
-#   - components/qwen38-fp8

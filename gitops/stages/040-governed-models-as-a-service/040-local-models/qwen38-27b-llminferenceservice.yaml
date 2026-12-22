@@ -5,7 +5,7 @@ metadata:
   namespace: internal-models
   labels:
     app.kubernetes.io/name: qwen3-8-27b
-    # Quantization of the served checkpoint; the qwen38-fp8 component sets fp8.
+    # Quantization of the served checkpoint.
     demo.rhoai.io/quantization: nvfp4
     app.kubernetes.io/component: local-llm
     inference.optimization/acceleratorName: RTX-PRO-6000
@@ -66,7 +66,7 @@ spec:
         # RedHatAI/Qwen3.8-27B-NVFP4 on one RTX PRO 6000 Blackwell (96 GB), text-only: NVFP4 MLP with FP8 attention on
         # the FlashInfer CUTLASS NVFP4 kernel. Batched tokens 16384 and async scheduling follow the 2026-10-13 study
         # profile; max-num-seqs 16 lets a Stage 050 request with 16 samples decode in one batch. These are settings on
-        # this cluster, not a Red Hat certification. FP8 is the prepared fallback (components/qwen38-fp8).
+        # this cluster, not a Red Hat certification.
         # No MTP speculative decoding: RHOAI 3.6 has not validated tool calling with speculative decoding or MTP and
         # says to disable them for tool-calling workloads ("Tool calling through Distributed Inference with llm-d");
         # OpenCode and Hermes call tools on this model.

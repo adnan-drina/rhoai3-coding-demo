@@ -8,7 +8,7 @@ metadata:
 description: >
   Use when changing or debugging the private models served as LLMInferenceService in
   internal-models: vLLM args, the scheduler, Gateway listener refs, delegated
-  replicas, the FP8 component, the promoted-models project, the serving alerts, or the
+  replicas, the promoted-models project, the serving alerts, or the
   Leader Worker Set Operator install.
 ---
 
@@ -20,7 +20,7 @@ argument is in `gitops/stages/040-governed-models-as-a-service/040-local-models/
 ## When to use
 
 - A change touches an `LLMInferenceService`, the `LLMInferenceServiceConfig` templates,
-  `components/qwen38-fp8/` or `monitoring/` in `gitops/stages/040-governed-models-as-a-service/040-local-models/`.
+  or `monitoring/` in `gitops/stages/040-governed-models-as-a-service/040-local-models/`.
 - A model is not Ready, does not roll out, or shows "Starting" in the console.
 - A serving alert fires or model metrics are empty.
 - Someone proposes a second replica, autoscaling, priority queuing, disaggregation, multi-node
@@ -40,7 +40,6 @@ argument is in `gitops/stages/040-governed-models-as-a-service/040-local-models/
 | Argo CD ignores `/spec/replicas` and the `modelregistry.opendatahub.io/*` labels on both models: people park and resume a model by its replica count, and the Stage 040 `deploy.sh` writes the registry labels | `ignoreDifferences` in `gitops/applications/040-local-models.yaml` | no product section (Argo CD); see `manage-resources`, `rhoai-model-registry` |
 | Kueue placement is the hardware-profile annotations plus the queue label | model manifests, `local-queue.yaml` | see `rhoai-kueue-workload-management` |
 | `opendatahub.io/genai-asset: "true"` lists both models as AI assets | model manifests | see `rhoai-gen-ai-playground` |
-| The FP8 checkpoint is a prepared Kustomize component, off by default | `components/qwen38-fp8/kustomization.yaml`, `kustomization.yaml` | no product section |
 | Serving health alerts are a repo `PrometheusRule` on vLLM metrics with demo thresholds, not an SLA. `rhoai-developers` and `rhods-admins` read them through `monitoring-rules-view` | `monitoring/prometheusrule-vllm-serving-health.yaml`, `monitoring/rolebinding-monitoring-rules-view.yaml` | [vLLM metrics][vllm], [Configure monitoring][monitorcfg] |
 | User workload monitoring is enabled by Stage 010. There is no Grafana: dashboards are on the product Observability page | `gitops/stages/010-openshift-ai-platform-foundation/010-observability-operators/cluster-monitoring/` | [Configure monitoring][monitorcfg], [Monitor llm-d deployments][monitor]; see `rhoai-observability` |
 | The Leader Worker Set Operator, the llm-d multi-node prerequisite, is not installed: every model is single-node. Install it before a model sets workers or parallelism; DSC condition `KserveLLMInferenceServiceWideEPDependencies` reports False without it, and nothing else depends on that | not in Git | [Enable distributed inference][enable], [Leader Worker Set Operator][lws] |
@@ -68,9 +67,7 @@ Paths without a directory are in `gitops/stages/040-governed-models-as-a-service
    oc get prometheusrule vllm-serving-health -n internal-models
    ```
 
-5. Serve FP8: enable `components/qwen38-fp8` in `kustomization.yaml`, publish the branch and run
-   the Stage 040 `deploy.sh`.
-6. Measure latency and throughput with `run-guidellm-load-test`; results go to
+5. Measure latency and throughput with `run-guidellm-load-test`; results go to
    `docs/OPERATIONS.md`, not into this file.
 
 ## Pitfalls

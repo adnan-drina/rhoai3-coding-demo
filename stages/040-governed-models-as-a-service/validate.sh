@@ -406,8 +406,8 @@ if [[ -n "$showback_application" ]]; then
     check "Optional showback Application Synced and Healthy" showback_source_state yes
     check "Showback catalog hourly limits match the MaaS subscriptions" showback_limits_state yes
 fi
-# Model registry records (deploy.sh writes them before the models deploy, then links each deployment): every checkpoint Git declares (Qwen, its prepared
-# format alternates, Mistral) registered once with its pinned version and artifact and the labels
+# Model registry records (deploy.sh writes them before the models deploy, then links each deployment): every
+# checkpoint Git declares (Qwen and Mistral) registered once with its pinned version and artifact and the labels
 # and properties of model-registry-metadata.json, and each deployed checkpoint linked to its record.
 registry_records() {
     local host models local_models targets entry name dir uri title rev meta model mid versions vid live
@@ -422,12 +422,7 @@ registry_records() {
         oc kustomize "$1" | ruby -ryaml -rjson -e 'puts JSON.generate(YAML.load_stream(STDIN.read).compact)' |
             jq -r '.[] | select(.kind == "LLMInferenceService") | "\(.metadata.name)=\(.spec.model.uri)"'
     }
-    targets=$( { declared "$local_models" | sed "s#\$#|$local_models#"
-        for component in "$local_models"/components/*/; do
-            work=$(mktemp -d); cp -R "$local_models" "$work/local-models"
-            printf '\ncomponents:\n  - components/%s\n' "$(basename "$component")" >>"$work/local-models/kustomization.yaml"
-            declared "$work/local-models" | sed "s#\$#|$local_models#"; rm -rf "$work"
-        done; } | sort -u)
+    targets=$(declared "$local_models" | sed "s#\$#|$local_models#" | sort -u)
     models=$(registry '/registered_models?pageSize=500') || { echo "registry listing failed"; return; }
     while IFS='|' read -r entry dir; do
         name=${entry%%=*} uri=${entry#*=}

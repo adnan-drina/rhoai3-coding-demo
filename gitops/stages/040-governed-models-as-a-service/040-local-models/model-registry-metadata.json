@@ -1,17 +1,12 @@
 {
   "Qwen3.8-27B-NVFP4": {
     "artifact": "registry.redhat.io/rhai/modelcar-redhatai-qwen3-8-27b-nvfp4",
-    "labels": ["shared", "production", "coding", "tool-calling"],
-    "properties": {
-      "model_type": "generative",
-      "provider": "Qwen",
-      "license": "apache-2.0",
-      "maas_model": "publishers/internal-models/models/qwen3-8-27b",
-      "owner_stage": "040"
-    }
-  },
-  "Qwen3.8-27B-FP8": {
-    "labels": ["onboarding-candidate", "coding", "tool-calling"],
+    "labels": [
+      "shared",
+      "production",
+      "coding",
+      "tool-calling"
+    ],
     "properties": {
       "model_type": "generative",
       "provider": "Qwen",
@@ -22,7 +17,12 @@
   },
   "Mistral-Small-4-119B-2603-NVFP4": {
     "artifact": "registry.redhat.io/rhai/modelcar-mistral-small-4-119b-2603-nvfp4",
-    "labels": ["dedicated", "production", "text-generation", "tool-calling"],
+    "labels": [
+      "dedicated",
+      "production",
+      "text-generation",
+      "tool-calling"
+    ],
     "properties": {
       "model_type": "generative",
       "provider": "Mistral AI",

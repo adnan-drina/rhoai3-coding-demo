@@ -63,13 +63,6 @@ own models.
 | LLMInferenceService (`serving.kserve.io/v1alpha2`) | `mistral-small4-119b` | `internal-models` | vLLM serving of `RedHatAI/Mistral-Small-4-119B-2603-NVFP4` at a pinned Hugging Face revision on the second RTX PRO 6000 (same profile and queue). Routes on Gateway `maas-default-gateway` listener `mistral-small4` only. Wave 16 |
 | MaaSModelRef | `mistral-small4-119b` | `internal-models` | Publishes the model to MaaS. Clients use the canonical id `publishers/internal-models/models/mistral-small4-119b` on `https://mistral-small4-maas.<apps-domain>/v1`. Wave 17 |
 
-### Optional Kustomize component `components/qwen38-fp8`
-
-Not rendered by default. When listed under `components:` in `kustomization.yaml`, it patches the same two objects:
-checkpoint `Qwen/Qwen3.8-27B-FP8` (pinned revision), label `demo.rhoai.io/quantization: fp8`, display name and
-description, and the container environment variable `VLLM_USE_DEEP_GEMM=0`. The model id `qwen3-8-27b`, GPU and serving
-arguments stay the same, so clients and subscriptions do not change.
-
 ### `monitoring/`: serving health
 
 | Kind | Name | Namespace | Purpose |
@@ -103,17 +96,17 @@ artifact. `model-registry-metadata.json` names each image repository under `arti
 **Runtime.** No image, `command` or `args` override. The OpenShift AI operator supplies the supported vLLM image, and the
 platform template `v3-6-0-kserve-config-llm-template` starts it: the launch script serves the model under its name and
 `publishers/internal-models/models/<name>`, adds the TLS arguments, the root path, access-log filtering and the shutdown
-timeout, then appends the `VLLM_ADDITIONAL_ARGS` environment variable of the `main` container [10]. The script evaluates
+timeout, then appends the `VLLM_ADDITIONAL_ARGS` environment variable of the `main` container [8]. The script evaluates
 the value, so JSON arguments are single-quoted. An OpenShift AI upgrade brings its new default arguments without a change
 here. Non-default arguments and their reasons:
 
 | Argument | Reason |
 |---|---|
 | `--max-model-len=262144`, `--kv-cache-dtype=fp8`, `--gpu-memory-utilization=0.75` | Full context window for coding agents; FP8 KV cache fits about six full-window requests on the 96 GB GPU (serving study at 0.90, `docs/OPERATIONS.md`, "Model serving study and default model (2026-10-13)"). 0.75 since RHOAI 3.6: its runtime autotunes FP4 kernels after allocating the KV cache, and the tuning ran out of GPU memory at 0.90 and at 0.85; at 0.75 the KV pool holds about 1.4M tokens, five full-window requests |
-| `--max-num-batched-tokens=16384`, `--async-scheduling` | The 2026-10-13 study profile. No MTP speculative decoding: RHOAI 3.6 has not validated tool calling with speculative decoding or MTP and says to disable them for tool-calling workloads [11]; the study's 776 ms first token and 302.6 output tokens/s were measured with MTP on the earlier revision |
+| `--max-num-batched-tokens=16384`, `--async-scheduling` | The 2026-10-13 study profile. No MTP speculative decoding: RHOAI 3.6 has not validated tool calling with speculative decoding or MTP and says to disable them for tool-calling workloads [9]; the study's 776 ms first token and 302.6 output tokens/s were measured with MTP on the earlier revision |
 | `--max-num-seqs=16` | A Stage 050 evaluation request with 16 samples decodes in one batch |
 | `--enable-prefix-caching`, `--mamba-cache-mode=align` | Prefix caching for the hybrid model; this runtime rejects mode `all` |
-| `--override-generation-config=...`, `--default-chat-template-kwargs={"enable_thinking":false}` | Qwen's recommended non-thinking sampling (temperature 0.7, top_p 0.8, top_k 20, presence_penalty 1.5) together with non-thinking mode [9]. Requests can override both |
+| `--override-generation-config=...`, `--default-chat-template-kwargs={"enable_thinking":false}` | Qwen's recommended non-thinking sampling (temperature 0.7, top_p 0.8, top_k 20, presence_penalty 1.5) together with non-thinking mode [7]. Requests can override both |
 | `--reasoning-parser=qwen3`, `--enable-auto-tool-choice`, `--tool-call-parser=qwen3_xml` | Tool calling for coding agents, through `VLLM_ADDITIONAL_ARGS` as the product docs show [1, chapter 9] |
 | `--language-model-only`, `--enable-force-include-usage` | Text-only serving; usage in every response so MaaS token metering works |
 
@@ -164,15 +157,9 @@ compatibility hostname) and `api` (the shared `/v1` hostname with body-based mod
   after it registers the checkpoint, and `inference-service-id` after it writes the registry's deployment record (the
   registry controller records only `serving.kserve.io` InferenceServices). Git only sets `modelregistry.opendatahub.io/name: demo-registry`.
 
-**Switching to FP8.** Add `components: [components/qwen38-fp8]` to `kustomization.yaml`, publish, and run
-`stages/040-governed-models-as-a-service/deploy.sh` [7]. The Application tracks the branch, so there is nothing to
-re-pin. The component sets `VLLM_USE_DEEP_GEMM=0` because vLLM's DeepGEMM warm-up has no FP8
-recipe for this GPU (sm120) and aborts startup. `stages/040-governed-models-as-a-service/deploy.sh` also registers every prepared component's
-checkpoint without deployment linkage, so the registry lists both builds.
-
 **Registry labels.** `model-registry-metadata.json` declares the labels and properties of each Qwen record, keyed by
-registered model name (`Qwen3.8-27B-NVFP4`: `shared`, `production`, `coding`, `tool-calling`; `Qwen3.8-27B-FP8`:
-`onboarding-candidate`, `coding`, `tool-calling`; `Mistral-Small-4-119B-2603-NVFP4`: `dedicated`, `production`,
+registered model name (`Qwen3.8-27B-NVFP4`: `shared`, `production`, `coding`, `tool-calling`;
+`Mistral-Small-4-119B-2603-NVFP4`: `dedicated`, `production`,
 `text-generation`, `tool-calling`). It is read by `deploy.sh` and `validate.sh`, not applied by Argo CD;
 edit it in Git and rerun `deploy.sh`, which makes the labels exactly the declared set.
 
@@ -206,8 +193,8 @@ oc get maasmodelref -n internal-models
 | Support status | The topology selector and Gateway discovery are Technology Preview; core MaaS governance is generally available, while external models and vLLM deployment on MaaS are Technology Preview [1][4] | Demo platform, not production | Aligned |
 | Runtime image | Platform-supplied vLLM runtime [1] | No image override | Aligned |
 | Model artifact | Validated models from the Red Hat catalog, served from their ModelCar | Red Hat ModelCars pinned by digest | Aligned |
-| Tool calling with speculative decoding | Not validated; disable speculative decoding or MTP for tool-calling workloads [11] | No speculative decoding on either model | Aligned |
-| vLLM arguments | Tool-calling flags through `VLLM_ADDITIONAL_ARGS`; a custom `args` list overrides the platform default [1, chapters 8-9] | No `command` or `args`; the serving choices in `VLLM_ADDITIONAL_ARGS` [10] | Aligned |
+| Tool calling with speculative decoding | Not validated; disable speculative decoding or MTP for tool-calling workloads [9] | No speculative decoding on either model | Aligned |
+| vLLM arguments | Tool-calling flags through `VLLM_ADDITIONAL_ARGS`; a custom `args` list overrides the platform default [1, chapters 8-9] | No `command` or `args`; the serving choices in `VLLM_ADDITIONAL_ARGS` [8] | Aligned |
 | Request routing | Default profile with queue, KV-cache, prefix-cache and no-hit-LRU scorers; inline config allowed [1, chapter 10] | `scheduler: {}`: the controller's default pool and picker configuration | Aligned |
 | Authentication | Enabled by default with Connectivity Link; annotation `security.opendatahub.io/enable-auth` [1, chapter 5] | Annotation set to `"true"` | Aligned |
 | MaaS publication | Publish with a `MaaSModelRef` in the model's namespace [2] | `MaaSModelRef` `qwen3-8-27b` in `internal-models` | Aligned |
@@ -217,7 +204,6 @@ oc get maasmodelref -n internal-models
 | Model artifact | Immutable model source | Pinned Hugging Face revision; no OCI modelcar available | Aligned |
 | GitOps delegation | `ignoreDifferences` JSON pointers with `RespectIgnoreDifferences` [6][5] | `replicas` and registry id labels only | Aligned |
 | Shared `/v1` routing | Every MaaS model on the shared hostname with body-based routing [2] | Mistral on its own listener (RHOAIENG-93709) | Deviation (product defect; revert when the gateway's Istio is fixed) |
-| Optional variant | Kustomize Components are switched on with `components:` [8] | `components/qwen38-fp8`, off by default | Aligned |
 
 ## References
 
@@ -227,8 +213,6 @@ oc get maasmodelref -n internal-models
 4. Release notes, "Technology Preview features", Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes
 5. Argo CD, "Sync Options" (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
 6. Argo CD, "Diffing Customization" (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/diffing/
-7. Repository: `docs/OPERATIONS.md`, "Model serving study and default model (2026-10-13)".
-8. Kustomize, "Kustomize Components" (upstream). https://kubectl.docs.kubernetes.io/guides/config_management/components/
-9. Qwen3.8-27B model card, "Best Practices" (upstream). https://huggingface.co/Qwen/Qwen3.8-27B
-10. Configure vLLM runtime arguments, Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/optimize-vllm_configuration
-11. Tool calling through Distributed Inference with llm-d, Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/optimize-tool_calling_through_llmd
+7. Qwen3.8-27B model card, "Best Practices" (upstream). https://huggingface.co/Qwen/Qwen3.8-27B
+8. Configure vLLM runtime arguments, Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/optimize-vllm_configuration
+9. Tool calling through Distributed Inference with llm-d, Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/optimize-tool_calling_through_llmd

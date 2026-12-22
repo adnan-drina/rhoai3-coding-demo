@@ -1030,9 +1030,9 @@ If the `argocd` CLI is unavailable, use the OpenShift GitOps UI or wait for auto
 
 ## Model serving study and default model (2026-10-13)
 
-**Decision.** The default private coding model is `qwen3-8-27b`: `RedHatAI/Qwen3.8-27B-NVFP4` (pinned `2889ddee`) on one NVIDIA RTX PRO 6000 Blackwell Server Edition (`g7e.2xlarge`, Stage 020 profile `gpu-rtxpro6000`, queue `lq-gpu-rtxpro6000`). The model id is format-neutral. `Qwen/Qwen3.8-27B-FP8` (pinned `017b9c7a`) is prepared as a one-line alternative; the final choice follows the next Hermes migration run, because the open question there is agent looping behaviour, which benchmarks do not measure. Qwen 3.6 is removed (its LLMInferenceService, MaaSModelRef, subscriptions and gateway listener); its registry entry remains as history.
+**Decision.** The default private coding model is `qwen3-8-27b`: `RedHatAI/Qwen3.8-27B-NVFP4` (pinned `2889ddee`) on one NVIDIA RTX PRO 6000 Blackwell Server Edition (`g7e.2xlarge`, Stage 020 profile `gpu-rtxpro6000`, queue `lq-gpu-rtxpro6000`). The model id is format-neutral. The FP8 build measured below was kept as a prepared alternative until 2026-12-22, when it was removed from the repository and its registry record archived; NVFP4 is the only Qwen build. Qwen 3.6 is removed (its LLMInferenceService, MaaSModelRef, subscriptions and gateway listener); its registry entry remains as history.
 
-**Identifying the deployed quantization.** The display name (`Qwen3.8 27B NVFP4`), the `openshift.io/description` (`Model id: qwen3-8-27b, quantization: NVFP4, context 262,144-token`, fixed configuration only) and the label `demo.rhoai.io/quantization` on the LLMInferenceService and MaaSModelRef; the FP8 component switches all three. `stages/040-governed-models-as-a-service/deploy.sh` registers the deployed checkpoint with deployment linkage and every prepared format component's checkpoint without it, so the registry shows `Qwen3.8-27B-NVFP4` and `Qwen3.8-27B-FP8`, each description stating its quantization.
+**Identifying the deployed quantization.** The display name (`Qwen3.8 27B NVFP4`), the `openshift.io/description` (`Model id: qwen3-8-27b, quantization: NVFP4, context 262,144-token`, fixed configuration only) and the label `demo.rhoai.io/quantization` on the LLMInferenceService and MaaSModelRef. `stages/040-governed-models-as-a-service/deploy.sh` registers the checkpoint as `Qwen3.8-27B-NVFP4`, its description stating the quantization, and links the deployment to it.
 
 **Method.** Same qualification pipeline (v11) for every arm: latency (8K-token prompt, 8 concurrent agents), throughput (64 requests), LiveCodeBench v6 and the python-tasks collection (MBPP, HumanEval). Serving args identical to production (MTP speculative decoding with 3 tokens, batched tokens 16384, async scheduling, FP8 KV cache, 262,144-token window). A long-context check hid a fact in a 26K/130K/248K-token prompt and asked for it. Cost per million output tokens is the On-Demand price divided by measured throughput. Single runs; LiveCodeBench varies about plus or minus 0.03 run to run.
 
@@ -1047,15 +1047,6 @@ If the `argocd` CLI is unavailable, use the OpenShift GitOps UI or wait for auto
 All three RTX PRO 6000 formats recalled the hidden fact at 248K prompt tokens (first token after 53-62 s). NVFP4 runs on vLLM's native FlashInfer CUTLASS NVFP4 kernel. INT4 W4A16 and MXFP4 were not carried onto Blackwell: INT4 runs weight-only with BF16 compute (NVFP4 has the same footprint with FP4 compute) and MXFP4 uses coarser scaling.
 
 **Instance and capacity findings (us-east-2, On-Demand, 2026-10-13).** Prices from the AWS pricing feed: `g6e.2xlarge` 2.242, `g7e.2xlarge` 3.363, `p4d.24xlarge` 21.96 (8 GPUs), `p5.4xlarge` 6.88 $/h. `g7e.2xlarge` launched within seconds in `us-east-2a`. `p5.4xlarge` (H100) returned `InsufficientInstanceCapacity` in all three zones for 25 minutes; the "try another zone" text in that error is generic and every zone named the other two. `p4d.24xlarge` (A100) launched in 2a and 2b but one A100 was slower than one L40S for this model and AWS sells it only as an 8-GPU node; the A100 MachineSets were removed. Spot is not available in this account: every Spot request was refused by an organization service control policy. `g6e.4xlarge` would not help: on `g6e.2xlarge` vLLM peaked at 1.1 CPU cores and 22.5 GB memory with no CPU throttling.
-
-**Switching to FP8.** Enable the component in `gitops/stages/040-governed-models-as-a-service/040-local-models/kustomization.yaml`:
-
-```yaml
-components:
-  - components/qwen38-fp8
-```
-
-It swaps the checkpoint and sets `VLLM_USE_DEEP_GEMM=0` (required on this GPU, see TROUBLESHOOTING). Publish, then run `stages/040-governed-models-as-a-service/deploy.sh` (the Application tracks the branch, so there is nothing to re-pin); the registry entry takes the checkpoint name (`Qwen3.8-27B-FP8`). Clients keep the same `qwen3-8-27b` id.
 
 **Study records.** `tmp/model-study/STUDY.md` (gitignored) holds the per-run log, `results.jsonl`, the ISVC generator and the long-context test.
 

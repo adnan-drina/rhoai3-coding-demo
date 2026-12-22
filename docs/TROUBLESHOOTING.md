@@ -3139,13 +3139,13 @@ The Stage 050 candidate `InferenceService` uses `deploymentStrategy: Recreate` a
 
 ## Qwen 3.8 FP8 Crashes At Startup On RTX PRO 6000 ("Unknown recipe")
 
-**Affected stage:** Stage 040 `qwen3-8-27b` with the `qwen38-fp8` component (or any FP8 block-scaled checkpoint) on an NVIDIA RTX PRO 6000 Blackwell node
+**Affected stage:** Stage 040, any FP8 block-scaled checkpoint (measured with `Qwen/Qwen3.8-27B-FP8`, no longer in the repository) on an NVIDIA RTX PRO 6000 Blackwell node
 
 **Symptom:** The vLLM container loads the weights, never becomes ready and exits after about four minutes. The log ends with `RuntimeError: Assertion error (.../external/deepgemm/.../layout.hpp:76): Unknown recipe` from `deep_gemm_warmup`, followed by `Engine core initialization failed`. The same log earlier says `Auto-disabled DeepGemm for model_type=qwen3_5_text on Blackwell`.
 
 **Likely cause:** vLLM 0.24.0+rhaiv.13 still runs the DeepGEMM kernel warm-up although it auto-disabled DeepGEMM for this model. DeepGEMM targets sm90/sm100 (H100, B200); the RTX PRO 6000 is sm120 and has no recipe. vLLM had already selected `CutlassFp8BlockScaledMMKernel`, which supports this GPU. NVFP4 is unaffected (FlashInfer CUTLASS NVFP4 path).
 
-**Recover:** Set `VLLM_USE_DEEP_GEMM=0` on the serving container. The `qwen38-fp8` component already does; add it to any other FP8 deployment on this GPU. Measured result with it: 966 ms TTFT, 249.8 tok/s.
+**Recover:** Set `VLLM_USE_DEEP_GEMM=0` on the serving container. Add it to any FP8 deployment on this GPU. Measured result with it: 966 ms TTFT, 249.8 tok/s.
 
 ## Application OutOfSync On Delegated ConfigMaps, Or Playground MCP Entries Vanish
 

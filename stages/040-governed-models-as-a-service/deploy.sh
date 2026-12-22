@@ -357,10 +357,8 @@ setup_database() {
 }
 
 # ── Model registry records: one registered model per checkpoint, one version per immutable revision ──────────
-# Each model's labels and properties come from model-registry-metadata.json beside its manifest: Qwen, its prepared
-# format alternates and Mistral.
-# Mode "records": register every checkpoint Git declares (deployed models and prepared alternates), no cluster object
-# needed. Mode "link": link each LLMInferenceService to its record once Argo CD has created it.
+# Each model's labels and properties come from model-registry-metadata.json beside its manifest: Qwen and Mistral.
+# Mode "records": register every checkpoint Git declares, no cluster object needed. Mode "link": link each LLMInferenceService to its record once Argo CD has created it.
 register_model_cards() {
     local mode=$1
 
@@ -494,7 +492,6 @@ register_model_cards() {
     # Deployed models: register the source Git declares and link the deployment to its record.
     local targets=("qwen3-8-27b|040-local-models|$LOCAL_MODELS" "mistral-small4-119b|040-local-models|$LOCAL_MODELS")
     local target app dir rendered
-    active=""
     for target in "${targets[@]}"; do
         IFS='|' read -r name app dir <<<"$target"
         rendered=$(oc kustomize "$dir" | yaml_stream_json)
@@ -502,7 +499,6 @@ register_model_cards() {
         if [[ "$mode" == records ]]; then
             registered=$(register "$uri" "$dir/model-registry-metadata.json")  # captured, so a failure stops the script (set -e)
             read -r title _ _ <<<"$registered"
-            active+=" $name=$uri"
             echo "PASS Registered pinned source before deployment: $name -> $title"
             continue
         fi
@@ -544,25 +540,6 @@ register_model_cards() {
         else
             echo "PASS Linked deployment to its registry record: $name -> $title"
         fi
-    done
-    [[ "$mode" == records ]] || return 0
-
-    # Prepared alternates: each format component registers its artifact (no deployment linkage), so the registry
-    # lists every build that can be switched on.
-    for component in "$LOCAL_MODELS"/components/*/; do
-        component=$(basename "$component")
-        alt_work=$(mktemp -d)
-        cp -R "$LOCAL_MODELS" "$alt_work/local-models"
-        printf '\ncomponents:\n  - components/%s\n' "$component" >>"$alt_work/local-models/kustomization.yaml"
-        alternates=$(oc kustomize "$alt_work/local-models" | yaml_stream_json |
-            jq -r '.[] | select(.kind == "LLMInferenceService") | "\(.metadata.name)=\(.spec.model.uri)"')
-        rm -rf "$alt_work"
-        for entry in $alternates; do
-            [[ "$active" == *" $entry"* ]] && continue
-            registered=$(register "${entry#*=}" "$LOCAL_MODELS/model-registry-metadata.json")
-            read -r title _ _ <<<"$registered"
-            echo "PASS Registered prepared alternate (component $component, not deployed): $title"
-        done
     done
 }
 

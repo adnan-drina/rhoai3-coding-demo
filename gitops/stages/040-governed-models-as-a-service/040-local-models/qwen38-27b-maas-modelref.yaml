@@ -5,7 +5,7 @@ metadata:
   namespace: internal-models
   labels:
     app.kubernetes.io/name: qwen3-8-27b
-    # Quantization of the served checkpoint; the qwen38-fp8 component sets fp8.
+    # Quantization of the served checkpoint.
     demo.rhoai.io/quantization: nvfp4
     app.kubernetes.io/component: maas-model-ref
     demo.rhoai.io/provider: local
