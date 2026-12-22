@@ -12,7 +12,8 @@ resources:
   - tenant-config.yaml
   - access
 
-# maas-controller labels its namespace app.kubernetes.io/part-of=modelsasservice; keep its value, not the demo label.
+# maas-controller labels its namespace and MaasTenantConfig default-tenant app.kubernetes.io/part-of=modelsasservice
+# and resets the label on every reconcile; keep its value, not the demo label, or the Application never syncs.
 replacements:
   - sourceValue: modelsasservice
     targets:
@@ -20,5 +21,11 @@ replacements:
           version: v1
           kind: Namespace
           name: models-as-a-service
+        fieldPaths:
+          - metadata.labels.app\.kubernetes\.io/part-of
+      - select:
+          group: maas.opendatahub.io
+          kind: MaasTenantConfig
+          name: default-tenant
         fieldPaths:
           - metadata.labels.app\.kubernetes\.io/part-of
