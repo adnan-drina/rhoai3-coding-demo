@@ -1,10 +1,10 @@
 {
   "source": "https://github.com/opendatahub-io/openshell",
-  "commit": "60dc47414de05264a3c4b045e284cb2d8cde5c5e",
+  "commit": "3b1c291d54a91ed1a7af5a9fc30fe3422261ce06",
   "files": {
     "deploy/rhoai/install.py": "fbc40071cfbbe7789ab78590dc25e793ab2344aa4bbfe9aa6738ed1ab6696b91",
     "deploy/rhoai/agent_telemetry.py": "7cdfe4f194f9f2019ab29a965f5248487549ca6d2c806a02a11e0d83e8fe2539",
-    "deploy/rhoai/config-examples/config.example-rhoai-3.6-postgresql-keycloak.json": "c3588b92b8b13752b1b1a9a4fc2c597c0b5c3e18c4022159e18c2409b25a5753"
+    "deploy/rhoai/config-examples/config.example-rhoai-3.6-postgresql-keycloak.json": "c51b4a23ab68f16ec46f5a6e05a04d2ed8335af6c2ea52487f5c9c45699ce2fe"
   },
   "config": "deploy/rhoai/config-examples/config.example-rhoai-3.6-postgresql-keycloak.json",
   "gatewayChart": "0.1.3",

@@ -158,7 +158,7 @@ helm list -n ai-agents
 3. Red Hat OpenShift AI 3.6, "OpenShell deployment topology". https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-openshell_deployment_topology
 4. Red Hat OpenShift AI 3.6, "Installing OpenShell". https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-openshell_installing-openshell
 5. Red Hat OpenShift AI 3.6, "Configure OpenShell user roles and client scopes in Keycloak". https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-configure_openshell_user_roles_and_client_scopes_in_keycloak
-6. opendatahub-io/openshell, RHOAI installer README at the pinned commit (upstream). https://github.com/opendatahub-io/openshell/blob/60dc47414de05264a3c4b045e284cb2d8cde5c5e/deploy/rhoai/README.md
+6. opendatahub-io/openshell, RHOAI installer README at the pinned commit (upstream). https://github.com/opendatahub-io/openshell/blob/3b1c291d54a91ed1a7af5a9fc30fe3422261ce06/deploy/rhoai/README.md
 7. OpenShell v0.1.3, "Gateway authentication" (client-credentials mode) (upstream). https://github.com/ai-openshell/openshell/blob/e1f3c82caa3ed3b65de22889ae7ef32a774878ef/docs/how-it-works/gateways/authentication.mdx
 8. Red Hat OpenShift AI Self-Managed 3.6, Install and configure MLflow, "RBAC model for MLflow API usage". https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-install_and_configure_mlflow
 9. OpenShift Container Platform 5.0, "Build inputs" (binary source). https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/develop-builds_define_build_inputs
