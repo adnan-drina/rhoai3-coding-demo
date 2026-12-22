@@ -33,7 +33,7 @@ These singletons change together and have one owner, so they form one Applicatio
 | Kind | Name | Namespace | Wave | Purpose |
 |---|---|---|---|---|
 | Namespace | `redhat-ods-monitoring` | (cluster) | 1 | Monitoring namespace, created before the DSCI with `openshift.io/cluster-monitoring: "true"`. The operator also labels it `opendatahub.io/generated-namespace` |
-| RoleBinding | `rhoai-operator-coo-monitoringstack-editor`, `rhoai-operator-coo-servicemonitor-editor`, `rhoai-operator-persesdashboard-editor`, `rhoai-operator-persesdatasource-editor` | `redhat-ods-monitoring` | 2 | Bind the Cluster Observability Operator editor ClusterRoles to the service accounts of `redhat-ods-applications` and `redhat-ods-operator`, so COO 1.5.7 admits the RHOAI monitoring writes (see How) |
+| Role, RoleBinding | `rhoai-coo-servicemonitor-bearertokenfile`; `rhoai-operator-coo-monitoringstack-editor`, `rhoai-operator-coo-servicemonitor-editor`, `rhoai-operator-coo-servicemonitor-bearertokenfile`, `rhoai-operator-persesdashboard-editor`, `rhoai-operator-persesdatasource-editor` | `redhat-ods-monitoring` | 2 | Bind the Cluster Observability Operator editor ClusterRoles to the service accounts of `redhat-ods-applications` and `redhat-ods-operator`, and grant `servicemonitors/bearertokenfile`, so COO 1.5.7 admits the RHOAI monitoring writes (see How) |
 | DSCInitialization | `default-dsci` | (cluster) | 2 | Applications namespace `redhat-ods-applications`; monitoring `Managed` in `redhat-ods-monitoring`; trusted CA bundle `Managed` |
 | DataScienceCluster | `default-dsc` | (cluster) | 3 | Every component in the state the demo uses (see How) |
 | Auth | `auth` | (cluster) | 4 | `adminGroups: [rhods-admins]`, `allowedGroups: [rhods-admins, rhoai-developers]` |
@@ -160,9 +160,13 @@ namespace. RHOAI 3.6.0 grants this to none of its controllers. On the fresh clus
 and the MaaS controller (PersesDashboards). COO ships editor ClusterRoles for trusted writers; four RoleBindings in
 `redhat-ods-monitoring` bind them to the groups `system:serviceaccounts:redhat-ods-applications` and
 `system:serviceaccounts:redhat-ods-operator` [7]. Groups, not named accounts, because 3.6 spreads these writes over
-module controllers that a release can add or rename. The MonitoringStack and ServiceMonitor roles are the cross-namespace variants, because the
-RHOAI monitoring stack scrapes other namespaces. They grant `create` and `update` on those two virtual resources, not
-`delete`. This is a workaround recorded in `BACKLOG.md`: remove it when RHOAI grants the permission itself.
+module controllers that a release can add or rename. The MonitoringStack and ServiceMonitor roles are the
+cross-namespace variants, because the RHOAI monitoring stack scrapes other namespaces. They grant `create` and `update`
+on those two virtual resources, not `delete`. Two RHOAI ServiceMonitors (`data-science-collector-monitor` and
+`data-science-pipelines-operator-rhoai-service-monitor`) read `bearerTokenFile`, which COO checks against the separate
+subresource `servicemonitors/bearertokenfile` and grants in no shipped role. As COO's denial message directs, the Role
+`rhoai-coo-servicemonitor-bearertokenfile` grants `create` and `update` on it in `redhat-ods-monitoring` only, bound to
+the same two groups. This is a workaround recorded in `BACKLOG.md`: remove it when RHOAI grants the permission itself.
 
 ## Validation
 
@@ -206,7 +210,7 @@ scripts/stage-apps.sh check-delegations
 | Usage data collection | The options table says `disableTracking: true` hides the Settings section and disables tracking [2]. "Hide the usage data collection section in the dashboard UI" describes the same flag as hiding the section only, and "Disable usage data collection by using the CLI" is a separate procedure on the ConfigMap `odh-segment-key-config` [5] | `disableTracking: false`, the default: the section stays visible and collection stays at the product default. Git holds no `odh-segment-key-config` | Aligned. The two sections disagree on what `true` does: to stop the collection, add the change from the CLI procedure [5] as a Stage 010 manifest and record it here, not the flag alone |
 | Dashboard options | Documented options and defaults [2] | Three non-default values (table above), one of them Developer Preview | Deviation (justified: demo features; `disableKueue: false` enables a Developer Preview UI) |
 | Ownership of shared CRs | The reference chart declares the DSC once, with every component [6] | One manifest per singleton; no hook Job patches them and no `ignoreDifferences`, checked by `scripts/stage-apps.sh check-delegations` | Aligned |
-| COO 1.5.7 write authorization | Bind trusted writers to the COO editor ClusterRoles (COO 1.5 advisory; applied to the RHOAI operator in [7]) | Four RoleBindings in `redhat-ods-monitoring` | Workaround (`BACKLOG.md`) |
+| COO 1.5.7 write authorization | Bind trusted writers to the COO editor ClusterRoles (COO 1.5 advisory; applied to the RHOAI operator in [7]) | Five RoleBindings and one Role in `redhat-ods-monitoring` | Workaround (`BACKLOG.md`) |
 
 ## References
 
