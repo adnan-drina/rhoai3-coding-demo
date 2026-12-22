@@ -99,12 +99,12 @@ only from the router and from the namespaces OpenShift AI generates. Pods of any
 NetworkPolicy of their own in `rhoai-model-registries`. The RHOAI 3.6 baseline declares none for the Stage 050
 qualification pipeline's step pods; whether they still need one is an open check in `BACKLOG.md`.
 
-**Agent catalog source.** The 3.5 docs describe custom sources only for the Model Catalog (`model-catalog-sources`
-ConfigMap) [3]. The Agent Catalog source schema is taken from the upstream model-registry source code at the commit named in
-the ConfigMap comment. The cards carry metadata and a README only; no image, template or credential. The stage scripts
-name the source and the two cards: `agent_catalog_preflight` in `deploy.sh` accepts only the reviewed source definition
-and the cards `opencode` and `hermes`, and `validate.sh` requires exactly one catalog entry of each. A change to a card
-therefore changes `agent-catalog-sources.yaml`, `deploy.sh` and `validate.sh` together.
+**Agent catalog source.** The Agents Catalog is Developer Preview, and the docs describe custom sources only for the
+Model Catalog (`model-catalog-sources` ConfigMap) [3]. The Agent Catalog source schema is taken from the upstream model-registry source code at the commit named in
+the ConfigMap comment. The cards carry a name, a purpose and a link to the stage that runs the agent; no image, template or credential.
+`agent_catalog_preflight` in `deploy.sh` adopts an existing ConfigMap only when it is ours or the installer's empty
+customer source, so a customer's own agent sources are never overwritten. `validate.sh` requires exactly one catalog
+entry for each card, `opencode` and `hermes`.
 
 **Monitoring.** Not configured here (see Why). `deploy.sh` checks that exactly one default StorageClass exists, because
 the Prometheus PVCs that `validate.sh` checks name no class and use it.

@@ -29,47 +29,30 @@ data:
         framework: opencode
         description: Coding agent for interactive software development.
         labels: [coding, opencode, governed-runtime]
-        repositoryUrl: https://github.com/adnan-drina/rhoai3-coding-demo/tree/a769444a10eb654e77af433943dc82ea5016ac57/stages/060-agent-runtime-and-agentops
+        repositoryUrl: https://github.com/adnan-drina/rhoai3-coding-demo/tree/main/stages/060-agent-runtime-and-agentops
         readme: |
-          # OpenCode in the governed runtime
+          # OpenCode
 
-          OpenCode 1.18.16 runs in a native OpenShell-managed Sandbox with
-          project state and authenticated owner access. Stage 060 controls
-          the runtime image, workspace membership and execution policy.
+          A coding agent for interactive software development. In this demo it
+          runs in an OpenShell sandbox that Stage 060 provisions, and it reaches
+          models only through Models-as-a-Service.
 
-          Use the Stage 060 authenticated OpenShell CLI and the approved
-          OpenCode template. Do not deploy this card's image directly with
-          the console's generic Sandbox wizard: that path does not establish
-          the gateway's supervisor and workspace-policy guarantees.
-
-          The image is built in the cluster and pinned by digest in that template.
-          HTTP and event-stream transport, restart and session persistence
-          were qualified under the reviewed PR4150 runtime. Model-backed
-          generation, task cancellation and selected-call MLflow traces
-          remain explicit acceptance gates. No provider key belongs in
-          this card, a template environment variable or an agent image.
-
-          See the repository's Stage 060 README for current status and the
-          implementation plan for the pinned development-build exception.
+          This card is discovery metadata, not a deployment template: start the
+          agent as the Stage 060 README describes. The Agents Catalog is a
+          Developer Preview feature of OpenShift AI.
       - name: hermes
         displayName: Hermes
         framework: hermes
         description: Agent for multi-step coding and task workflows.
         labels: [coding, hermes]
-        repositoryUrl: https://github.com/adnan-drina/rhoai3-coding-demo/tree/a769444a10eb654e77af433943dc82ea5016ac57/stages/060-agent-runtime-and-agentops
+        repositoryUrl: https://github.com/adnan-drina/rhoai3-coding-demo/tree/main/stages/130-ai-autonomous-migration
         readme: |
-          # Standalone Hermes integration
+          # Hermes
 
-          Hermes is required for full Stage 060 acceptance. The existing
-          migration workflow supplies task and independent verification
-          contracts; it is not evidence that standalone hosting works.
+          An agent for multi-step coding and task workflows. In this demo it
+          runs the Stage 130 autonomous migration inside a Dev Spaces workspace,
+          with models reached only through Models-as-a-Service.
 
-          A standalone image, persistent state, authenticated lifecycle,
-          bounded governed model/tool calls and selected-call MLflow
-          tracing must be qualified before enabling launch instructions.
-          This entry is discovery metadata, not an executable deployment
-          template or a claim that a runtime is ready.
-
-          Never place model keys, OpenShift tokens or SCM credentials in
-          catalog content. The runtime must mediate approved credentials
-          and retain the independent verifier outside agent write access.
+          This card is discovery metadata, not a deployment template: see the
+          Stage 130 README. The Agents Catalog is a Developer Preview feature
+          of OpenShift AI.

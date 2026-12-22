@@ -23,8 +23,9 @@ OpenShift monitoring
 Explore the Model Catalog and Agent Catalog, then open Model Registry to see how teams can organize model versions and artifact references. Agent Catalog discovers starter kits; it does not deploy or host agents. Stage 040 supplies the model deployments and registry records.
 
 Browse the Governed Coding Agents source for OpenCode and Hermes. Each card
-describes its runtime and links to the Stage 060 launch instructions. A catalog
-entry does not deploy an agent.
+names the agent's purpose and links to the stage that runs it (Stage 060 for
+OpenCode, Stage 130 for Hermes). A catalog entry does not deploy an agent, and
+the Agents Catalog is a Developer Preview feature.
 
 ## What This Stage Adds
 

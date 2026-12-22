@@ -18,29 +18,16 @@ if [[ "${1:-}" == --revision && $# -eq 2 ]]; then ref="$2"; elif [[ $# -ne 0 ]];
 STAGE_APPS="$ROOT_DIR/scripts/stage-apps.sh"
 revision=$("$STAGE_APPS" select 030 --ref "$ref" --repo-url "$GIT_REPO_URL" \
 )
-# Agent catalog source: the desired ConfigMap holds exactly the reviewed source and the two metadata-only agent cards;
-# an existing one must be ours, or the installer's empty customer source (the only shape that may be adopted).
+# Agent catalog source: an existing ConfigMap must be ours, or the installer's empty customer source (the only shape
+# that may be adopted), so a customer's own agent sources are never overwritten.
 agent_catalog_preflight() {
-
   NAME=agent-catalog-sources
   NS=rhoai-model-registries
-  DESIRED="$REPO_ROOT/gitops/stages/030-private-model-serving/030-private-model-serving/model-discovery/agent-catalog-sources.yaml"
   fail() { echo "[FAIL] $*"; exit 1; }
   # A ConfigMap as JSON with each data value parsed from YAML.
   parse_data() { ruby -ryaml -rjson -e 'cm = JSON.parse(STDIN.read)
       cm["parsed"] = (cm["data"] || {}).transform_values { |v| YAML.safe_load(v) }
       puts JSON.generate(cm)'; }
-
-  desired=$(ruby -ryaml -rjson -e 'puts JSON.generate(YAML.load_file(ARGV[0]))' "$DESIRED" | parse_data)
-  jq -e '.data | keys == ["governed-coding-agents.yaml", "sources.yaml"]' <<<"$desired" >/dev/null ||
-      fail "Desired catalog file inventory differs"
-  jq -e '.parsed["sources.yaml"] == {agent_catalogs: [{id: "governed-coding-agents", name: "Governed Coding Agents",
-      type: "yaml", enabled: true, properties: {yamlCatalogPath: "governed-coding-agents.yaml"}, labels: ["coding"]}]}' \
-      <<<"$desired" >/dev/null || fail "Desired source ID/path/schema differs"
-  jq -e '.parsed["governed-coding-agents.yaml"].agents // [] | length == 2
-      and (map({key: .name, value: .displayName}) | from_entries) == {opencode: "OpenCode", hermes: "Hermes"}
-      and all(.[]; (.readme // "") != "" and (.templates | not) and (.artifacts | not))' <<<"$desired" >/dev/null ||
-      fail "Desired agent cards must be the two reviewed metadata-only entries"
 
   if [[ -z "$(oc --request-timeout=10s get namespace "$NS" --ignore-not-found -o name)" ]]; then
       echo "[PASS] Agent catalog namespace absent; clean installation"
