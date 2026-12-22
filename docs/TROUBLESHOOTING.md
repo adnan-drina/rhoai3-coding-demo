@@ -2347,6 +2347,34 @@ Caveats: `--prune` never removes in-use images (a modelcar backing a running sch
 
 **Recover:** wire coverage into the build. For Quarkus: `io.quarkus:quarkus-jacoco` dependency (test scope) plus `<sonar.coverage.jacoco.xmlReportPaths>target/jacoco-report/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>` in the pom (coolstore fix: `7236899`). A plain jacoco-maven-plugin agent fights Quarkus class transformation — use the extension.
 
+## Usage Tab Shows "Loki query_range error: 404 ... secret usage-logs-all-secret attached doesn't exist"
+
+**Affected stage:** Stage 010 usage logs (Loki) and Stage 040 MaaS; the admin **Usage** tab under Observability
+
+**Likely cause:** The MaaS controller generates the Perses datasource `usage-logs-all` with a `client` block (Kubernetes
+auth and the LokiStack gateway CA); from it the Perses operator creates the Perses secret `usage-logs-all-secret`. Seen on
+the fresh OpenShift 5.0 cluster (2026-12-22): the controller applied the datasource while the Perses operator's
+conversion webhook failed certificate verification (`maas-controller` log: `conversion webhook for perses.dev/v1alpha2
+... x509: certificate signed by unknown authority`), the stored object had no `client`, and the controller did not
+repair it later. **My Usage** uses `usage-logs-multi-tenancy` and its own secret, so it can work while **Usage** fails.
+
+**Diagnose:**
+```bash
+oc exec -n redhat-ods-monitoring data-science-perses-0 -- \
+  curl -s http://localhost:8080/api/v1/projects/redhat-ods-monitoring/secrets | jq -r '.[].metadata.name'
+oc logs -n redhat-ods-applications deploy/maas-controller --since=24h | grep -i 'usage-logs\|conversion webhook'
+```
+`usage-logs-all-secret` missing from the list confirms it.
+
+**Recover:** Let the MaaS controller recreate the datasource (it owns it; nothing in Git declares it):
+```bash
+oc delete persesdatasource usage-logs-all -n redhat-ods-monitoring
+oc rollout restart deploy/maas-controller -n redhat-ods-applications
+```
+Rerun the first diagnose command until `usage-logs-all-secret` is listed, then reload the **Usage** tab. The restart
+can log a few `maas-gateway-auth` update conflicts in its first seconds; check that `oc get authpolicy -A` still
+reports Enforced.
+
 ## Usage Dashboard Shows Zeros Or Gaps (Limitador PodMonitor Churn)
 
 **Affected stage:** Stage 040 observability
