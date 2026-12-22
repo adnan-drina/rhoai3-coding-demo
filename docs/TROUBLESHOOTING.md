@@ -565,7 +565,7 @@ oc get maastenantconfig default-tenant -n models-as-a-service \
   -o jsonpath='{.spec.telemetry.enabled}{" "}{.spec.telemetry.logs.captureUser}{" "}{.spec.telemetry.metrics.captureModelUsage}{"\n"}'
 
 oc get dscinitialization default-dsci -o json | jq -r '.status.conditions[]
-  | select(.type == "LokiStackAvailable" or .type == "UsageLogsCollectorAvailable") | "\(.type) \(.status) \(.reason // "")"'
+  | select(.type == "UsageLogsCollectorAvailable") | "\(.type) \(.status) \(.reason // "")"'
 
 oc get lokistack -n redhat-ods-monitoring
 

@@ -210,8 +210,10 @@ pipelines ServiceMonitors read `bearerTokenFile`. The MonitoringStack sets no `n
 - DSCI phase and Ready condition.
 - The DSCI monitoring fields (`Managed`, namespace, replicas `1`, size `5Gi`, backend `pv`, ratio `0.1`).
 - `observabilityDashboard: true`.
-- MaaS usage logs: `usageLogs.storage.secretName` is `rhoai-usage-logs-s3`, the DSCI reports `LokiStackAvailable`
-  and `UsageLogsCollectorAvailable` True, and the Secret has the five Loki keys (presence only).
+- MaaS usage logs: `usageLogs.storage.secretName` is `rhoai-usage-logs-s3`, the DSCI reports
+  `UsageLogsCollectorAvailable` True, the LokiStack `data-science-usage-logs-lokistack` is Ready, and the Secret has the
+  five Loki keys (presence only). DSCI `LokiStackAvailable` is not checked: it tracks the cluster-logs feature, which the
+  demo does not enable, and reads False with reason `LokiNotRequired`.
 - The DSC status is current, with `DashboardReady`, `WorkbenchesReady` and `MLflowOperatorReady` True. The overall
   DSC `Ready` condition is a Stage 040 check (see How).
 - The `Auth` CR is Ready at the current generation.

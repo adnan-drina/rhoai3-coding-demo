@@ -134,15 +134,21 @@ validate_core() {
     && R="pass" || R="tracesBackend=${OBS_TRACES_BACKEND:-missing} sampleRatio=${OBS_TRACES_RATIO:-missing}"
   record "RHOAI observability traces configured" "$R"
 
-  # MaaS usage logs: the operator reports the LokiStack and the usage-log collector on the DSCI; the storage Secret
-  # carries the Loki Operator keys (presence only, never a value).
+  # MaaS usage logs: the DSCI reports the usage-log collector, and the LokiStack the operator generated for it
+  # (data-science-usage-logs-lokistack) reports Ready. DSCI LokiStackAvailable is not read: it tracks the separate
+  # cluster-logs feature (spec.monitoring.logs), which the demo does not enable, and stays False with LokiNotRequired.
+  # The storage Secret carries the Loki Operator keys (presence only, never a value).
   R=$(oc get dscinitialization default-dsci -o json --insecure-skip-tls-verify=true 2>/dev/null | jq -r '
     .spec.monitoring.usageLogs.storage.secretName as $s
-    | (.status.conditions // []) as $c
-    | [("LokiStackAvailable", "UsageLogsCollectorAvailable") as $t | ([$c[] | select(.type == $t)][0] // {})
-        | select(.status != "True") | "\($t)=\(.status // "missing") \(.reason // "")"] as $bad
+    | ([(.status.conditions // [])[] | select(.type == "UsageLogsCollectorAvailable")][0] // {}) as $c
     | if $s != "rhoai-usage-logs-s3" then "usageLogs secretName=\($s // "missing")"
-      elif ($bad | length) > 0 then ($bad | join("; ")) else "pass" end' || echo "DSCI unreadable")
+      elif $c.status != "True" then "UsageLogsCollectorAvailable=\($c.status // "missing") \($c.reason // "")"
+      else "pass" end' || echo "DSCI unreadable")
+  if [[ "$R" == pass ]]; then
+    LOKI_READY=$(oc get lokistack data-science-usage-logs-lokistack -n redhat-ods-monitoring --insecure-skip-tls-verify=true \
+      -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null || true)
+    [[ "$LOKI_READY" == True ]] || R="usage-logs LokiStack Ready=${LOKI_READY:-missing}"
+  fi
   if [[ "$R" == pass ]]; then
     oc get secret rhoai-usage-logs-s3 -n redhat-ods-monitoring -o json --insecure-skip-tls-verify=true 2>/dev/null |
       jq -e '(.data // {}) as $d | all("access_key_id", "access_key_secret", "bucketnames", "endpoint", "forcepathstyle";
