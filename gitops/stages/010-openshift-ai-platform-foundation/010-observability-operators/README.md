@@ -1,18 +1,17 @@
 # Observability operators and trace roles (`010-observability-operators`)
 
 This Application installs the three operators that the native OpenShift AI observability stack needs: the Cluster
-Observability Operator (COO), the Red Hat build of OpenTelemetry and the Tempo Operator. It also grants the two trace
-roles that make the RHOAI-generated Tempo tenant usable: write access for the RHOAI collector and read access for
-RHOAI administrators. [`010-rhoai-platform`](../010-rhoai-platform/README.md) (DSCI `spec.monitoring`) and
+Observability Operator (COO), the Red Hat build of OpenTelemetry and the Tempo Operator. It also grants read access to the
+RHOAI-generated Tempo tenant to RHOAI administrators; RHOAI 3.6 grants the collector's write access itself. [`010-rhoai-platform`](../010-rhoai-platform/README.md) (DSCI `spec.monitoring`) and
 [`010-console-observability`](../010-console-observability/README.md) (UIPlugin) consume these operators.
 
 | | |
 |---|---|
 | Argo CD Application | `010-observability-operators` ([manifest](../../../applications/010-observability-operators.yaml)) |
 | Deployed by | [`stages/010-openshift-ai-platform-foundation/deploy.sh`](../../../../stages/010-openshift-ai-platform-foundation/deploy.sh) (deploy-order 1) |
-| Validated by | [`validate.sh`](../../../../stages/010-openshift-ai-platform-foundation/validate.sh) (three CSVs `Succeeded`; `check_operator_policy --verify`); [`stages/010-openshift-ai-platform-foundation/validate.sh`](../../../../stages/010-openshift-ai-platform-foundation/validate.sh) (SubjectAccessReview for the writer role; trace written and read back) |
+| Validated by | [`validate.sh`](../../../../stages/010-openshift-ai-platform-foundation/validate.sh) (three CSVs `Succeeded`; `check_operator_policy --verify`); [`stages/010-openshift-ai-platform-foundation/validate.sh`](../../../../stages/010-openshift-ai-platform-foundation/validate.sh) (SubjectAccessReview for the collector's write access; trace written and read back) |
 | Sync | Automated, prune and self-heal; `CreateNamespace`, `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences`; Server-Side Diff via annotation |
-| Depends on | OpenShift GitOps bootstrap and the `redhat-operators` catalog. The writer binding names a service account the RHOAI operator creates later; a binding to a missing subject is valid |
+| Depends on | OpenShift GitOps bootstrap and the `redhat-operators` catalog |
 | Used by | `010-rhoai-platform` (monitoring stack), `010-console-observability` (UIPlugin CRD and Perses), any later stage that creates OpenTelemetry collectors or reads RHOAI traces |
 
 ## Why
@@ -22,11 +21,12 @@ Tempo Operator (trace backend) and the Red Hat build of OpenTelemetry (collector
 enabled [1]. RHOAI then generates the operands itself. These are OLM operators with independent lifecycles, but they
 form one prerequisite set, so they share one Application with one subfolder per operator.
 
-The trace roles are needed because the RHOAI-generated `TempoMonolithic` runs in `openshift` multitenancy mode with
+The reader role is needed because the RHOAI-generated `TempoMonolithic` runs in `openshift` multitenancy mode with
 tenant `redhat-ods-monitoring`. Tempo's gateway authorizes each request against a virtual resource: API group
 `tempo.grafana.com`, resource = tenant name, resource name `traces`. It uses `get` for reads [2] and `create` for writes
-("Configuring the write permissions for tenants" [6]; upstream shows the same [3]). The comment in
-`tempo-traces-writer-role.yaml` records that the RHOAI collector RBAC does not include the write grant.
+("Configuring the write permissions for tenants" [6]; upstream shows the same [3]). On RHOAI 3.6 the operator creates the write grant
+itself: ClusterRole `data-science-collector-tempo-trace-export`, owned by Monitoring `default-monitoring` and bound to
+the collector service account, so this component no longer declares a writer role.
 
 ## What
 
@@ -48,9 +48,7 @@ tenant `redhat-ods-monitoring`. Tempo's gateway authorizes each request against 
 
 | Kind | Name | Namespace | Wave | Purpose |
 |---|---|---|---|---|
-| ClusterRole | `rhoai-monitoring-traces-writer` | (cluster) | 0 | `create` on `tempo.grafana.com` / `redhat-ods-monitoring` / `traces` |
-| ClusterRoleBinding | `rhoai-monitoring-traces-writer` | (cluster) | 0 | Grants it to ServiceAccount `redhat-ods-monitoring/data-science-collector-collector` |
-| ClusterRole | `rhoai-monitoring-traces-reader` | (cluster) | 0 | `get` on the same tenant resource |
+| ClusterRole | `rhoai-monitoring-traces-reader` | (cluster) | 0 | `get` on `tempo.grafana.com` / `redhat-ods-monitoring` / `traces` |
 | ClusterRoleBinding | `rhoai-monitoring-traces-reader` | (cluster) | 0 | Grants it to Group `rhods-admins` only |
 
 There are no hooks.
@@ -93,7 +91,8 @@ then pushes a synthetic span through the collector and reads it back from Tempo 
 
 ```bash
 oc get csv -n openshift-cluster-observability-operator; oc get csv -n openshift-tempo-operator; oc get csv -n openshift-opentelemetry-operator
-oc get clusterrolebinding rhoai-monitoring-traces-writer rhoai-monitoring-traces-reader -o wide
+oc get clusterrolebinding rhoai-monitoring-traces-reader -o wide
+oc get clusterrole data-science-collector-tempo-trace-export -o wide
 ```
 
 ## Alignment with official guidance
@@ -105,7 +104,7 @@ oc get clusterrolebinding rhoai-monitoring-traces-writer rhoai-monitoring-traces
 | OpenTelemetry install | Namespace with the cluster-monitoring label, OperatorGroup with only `upgradeStrategy`, Subscription `opentelemetry-product` `stable` Automatic [5] | Same, except the OperatorGroup name is `opentelemetry-product` instead of `openshift-opentelemetry-operator` | Aligned (name only) |
 | Tempo install | Namespace with the cluster-monitoring label, OperatorGroup with no targets, `tempo-product` `stable` Automatic [6] | Same | Aligned |
 | Trace read RBAC | ClusterRole `get` on `tempo.grafana.com` tenant `traces` [2] | Reader role bound to `rhods-admins` | Aligned (narrower subject) |
-| Trace write RBAC | ClusterRole `create` on `tempo.grafana.com` tenant `traces`, bound to the collector service account ("Configuring the write permissions for tenants") [6]; upstream shows the same [3] | Writer role bound to the RHOAI collector service account | Aligned (the repository adds the documented role, because the generated RHOAI collector RBAC does not include it) |
+| Trace write RBAC | ClusterRole `create` on `tempo.grafana.com` tenant `traces`, bound to the collector service account ("Configuring the write permissions for tenants") [6]; upstream shows the same [3] | RHOAI 3.6 creates `data-science-collector-tempo-trace-export` for its collector | Aligned (product-owned; the repository's own writer role was removed as a duplicate) |
 | Version pinning | Rolling `stable` channel in the guides | Rolling channel with Automatic approval; the minor/minimum check runs at deploy and validate time only, so OLM may update unattended between runs (accepted for the demo) | Aligned |
 
 ## References
