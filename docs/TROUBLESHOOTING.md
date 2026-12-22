@@ -2767,6 +2767,20 @@ same card for verification and advance. Do not broaden its write set, mint a new
 budget, waive the assessment, or repeat the product edits.
 
 
+## Stage 070 provisioner hooks get 401 from the Keycloak Admin API
+
+**Affected stage:** Stage 070 on Red Hat build of Keycloak 26.6.8 or later. `job-configure-mta-platform-sso` (and the GitLab and Developer Hub hooks that use `stage070-*-provisioner`) fail with `curl: (22) ... 401`, although the client-credentials token is issued, carries the expected `realm-management` roles and its signature is valid. Keycloak logs no event for the rejection.
+
+**Likely cause:** From 26.6.8 the Admin REST API requires the token to carry the built-in `kc-admin-api` client scope and its audience (RHBK 26.6 Upgrading Guide, "Admin REST API now enforces an audience check"). Keycloak assigns that scope only to `admin-cli` and `security-admin-console`; `configure-scm-identity.py` (`070-identity`) assigns it to the three provisioner clients. They miss it when `070-identity` last ran before that change.
+
+**Diagnose:** decode a provisioner token without printing it and list its claim names; a token that works has `aud` containing `https://<keycloak-host>/admin/realms/platform` and `kc-admin-api` in `scope`.
+
+**Recover:** Sync `070-identity` so its hook assigns the scope, then sync the component whose hook failed:
+```bash
+scripts/stage-apps.sh sync 070 --app 070-identity --resync
+scripts/stage-apps.sh sync 070 --app 070-mta --resync
+```
+
 ## Stage 070 shared SSO refuses a user or SonarQube login
 
 The application `platform` realm retains existing subjects and delegates sign-in to the base `sso` realm. `Missing, disabled or ambiguous base identity` or `Existing application account is not linked to its base SSO identity` is a refusal to relink an account by name alone. Compare the base `sso` subject with the `base-sso` federated identity stored on the `platform` user before correcting the supported Keycloak link. Do not delete and recreate the application user, reset its password or broadly enable email-based account linking.

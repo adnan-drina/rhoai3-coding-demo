@@ -39,6 +39,12 @@ def configure(api, client_name, namespace, role_names, writer=write_secret):
     api('POST', 'users/' + user + '/role-mappings/clients/' + management, roles)
     # Service-account roles and client scope intersect in the issued access token.
     api('POST', 'clients/' + client + '/scope-mappings/clients/' + management, roles)
+    # RHBK 26.6.8 and later accept an Admin REST API token only with the built-in kc-admin-api scope and its
+    # audience; Keycloak assigns that scope to admin-cli and security-admin-console only (RHBK 26.6 Upgrading Guide, "Admin REST API now enforces an audience check").
+    admin_api = [row for row in api('GET', 'client-scopes') if row['name'] == 'kc-admin-api']
+    if len(admin_api) != 1:
+        raise ValueError('Realm has no built-in kc-admin-api client scope (RHBK 26.6.8 or later)')
+    api('PUT', 'clients/' + client + '/default-client-scopes/' + admin_api[0]['id'])
     secret = api('GET', 'clients/' + client + '/client-secret')['value']
     writer({'apiVersion': 'v1', 'kind': 'Secret', 'metadata': {
         'name': client_name, 'namespace': namespace}, 'type': 'Opaque',
