@@ -113,9 +113,9 @@ The stage is deployed as five Argo CD Applications that track `GIT_REPO_BRANCH` 
 ./stages/020-gpu-infrastructure-private-ai/validate.sh --functional
 ```
 
-Global hardware profiles require their named LocalQueue in each consuming project. This stage creates those queues in `demo-sandbox`; other projects need an explicit queue setup before selecting these profiles. See [Operations](../../docs/OPERATIONS.md#stage-020) for queue admission and GPU dashboard acceptance.
+Global hardware profiles require their named LocalQueue in each consuming project. This stage creates those queues in `demo-sandbox`; other projects need an explicit queue setup before selecting these profiles. With `disableKueue: false`, a project created from the OpenShift AI dashboard gets the Kueue label and a default LocalQueue from the dashboard itself, whatever the DataScienceCluster's `autoCreateQueues` says. See [Operations](../../docs/OPERATIONS.md#stage-020) for queue admission and GPU dashboard acceptance.
 
-Administrators open **Observe → Dashboards** and select **NVIDIA DCGM Exporter Dashboard** to inspect GPU temperature, power, clocks, utilization, framebuffer memory and tensor activity. Use the AI administrator account for cluster GPU metrics. Idle GPUs may correctly report zero utilization; this stage does not generate load just to populate charts.
+Administrators open **Observe → Dashboards** and select **NVIDIA DCGM Exporter Dashboard** to inspect GPU temperature, power, clocks, utilization, framebuffer memory and tensor activity. Use the AI administrator account for cluster GPU metrics. Idle GPUs may correctly report zero utilization; this stage does not generate load just to populate charts. In the OpenShift AI dashboard, the **GPUaaS Infrastructure** page (flag `gpuaas`, on by default in RHOAI 3.6) shows cluster GPU capacity, accelerator utilization and, on its **Cluster queue utilization** tab, how full each Kueue ClusterQueue is.
 
 ## References
 
