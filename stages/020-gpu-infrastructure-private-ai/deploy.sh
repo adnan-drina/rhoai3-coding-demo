@@ -94,8 +94,12 @@ gpu_quota_summary() {
   jq -r '."020-gpu-quotas"[] | "\(.target.name)=\(.patch | fromjson | .[2].value) GPU"' "$1" | paste -sd, - | sed 's/,/, /g'
 }
 # Nodes with an allocatable NVIDIA GPU (the device plugin advertises it once the driver runs).
+# Counts the GPU nodes the queue sizing counts: Ready and schedulable, so a node the driver upgrade has cordoned is
+# waited for instead of being sized as zero GPUs.
 gpu_node_count() {
-  oc --request-timeout=10s get nodes -o json | jq '[.items[] | select(((.status.allocatable["nvidia.com/gpu"] // "0") | tonumber) > 0
+  oc --request-timeout=10s get nodes -o json | jq '[.items[] | select((.spec.unschedulable | not)
+    and any(.status.conditions[]?; .type == "Ready" and .status == "True")
+    and ((.status.allocatable["nvidia.com/gpu"] // "0") | tonumber) > 0
     and (.metadata.labels["nvidia.com/gpu.product"] // "") != "")] | length'
 }
 
