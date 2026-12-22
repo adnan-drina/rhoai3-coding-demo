@@ -67,7 +67,7 @@ The operator, the instance and the workspace contract form one Application becau
 
 The namespaces `openshift-devspaces`, `wksp-ai-developer`, `wksp-ai-admin` and `wksp-kubeadmin` come from `070-namespaces`.
 
-Not in Git: the GitLab OAuth Secret `gitlab-oauth-config`, the CheCluster `gitServices` and real `allowedSources` URLs, and the workspace Git remotes (all written by `070-gitlab`); the MaaS key Secrets (written by the key Job); per-workspace PVCs and workspace service accounts (created by the DevWorkspace Operator). Two test scripts in this folder, `outcome-board-hooks.test.py` and `run-budgets-hooks.test.py`, are not rendered; Stage 130's `validate.sh` runs them.
+Not in Git: the GitLab OAuth Secret `gitlab-oauth-config`, the CheCluster `gitServices.gitlab` entry and real `allowedSources` URLs, and the workspace Git remotes (all written by `070-gitlab`); the MaaS key Secrets (written by the key Job); per-workspace PVCs and workspace service accounts (created by the DevWorkspace Operator). Two test scripts in this folder, `outcome-board-hooks.test.py` and `run-budgets-hooks.test.py`, are not rendered; Stage 130's `validate.sh` runs them.
 
 ## How
 
@@ -132,7 +132,8 @@ oc get devworkspace -n wksp-ai-developer
 | Default extensions | `DEFAULT_EXTENSIONS` lists local VSIX paths, which a postStart command may download [8] | Kilo Code 7.4.8 VSIX downloaded to `/tmp` at postStart | Aligned (no checksum on the download) |
 | Mounted credentials | `mount-to-devworkspace` Secrets restart running workspaces when applied unless annotated `mount-on-start` [6] | `migration-model-profiles` uses `mount-on-start`; `workspace-maas-credentials` and `devspace-ai-tools-init` do not | Gap: a credential or init-script change can restart running workspaces |
 | GitLab OAuth | Secret `gitlab-oauth-config` with the `oauth-scm-configuration` labels and annotations, keys `id`/`secret` [7]; app callback `/api/oauth/callback`, Confidential, scopes `api write_repository openid` [9] | Written by `070-gitlab` exactly so; CheCluster `gitServices.gitlab[].endpoint` also set | Aligned; the endpoint field is deprecated in favor of the annotation [3] |
-| Tooling image | Use the release's UDI | `udi-rhel9:3.29.1` digest under Dev Spaces 3.32 | Gap: image three minors behind the operator |
+| OAuth token refresh | `spec.gitServices.oauthTokenRefresh.enabled: true` keeps tokens of running workspaces valid; off by default [17] | Enabled in `checluster.yaml`, default period | Aligned |
+| Tooling image | Use the release's UDI | The coolstore workspaces use `udi-rhel9:3.32.1` by digest; the Stage 140 workspace image and the Hermes runtime image are still built on 3.29.1 | Aligned for the coolstore workspaces; the two built images are open in `BACKLOG.md` |
 | Least privilege | `get`/`list` on Secrets reveals them; workload creators inherit namespace SA rights [10] | Provisioner SA outside the workspace namespace; key reader by name; key and Sonar writers namespace-wide | Partly aligned (namespace-wide Secret writers remain) |
 | API egress | AdminNetworkPolicy `nodes` peer for host-network destinations [11] | `workspace-allow-kapi-egress` to control-plane nodes, TCP 6443 | Aligned |
 | Extension registry | `pluginRegistry.openVSXURL` names an alternative registry [15]. From 3.32 new installations default to the internal Open VSX registry (`spec.components.openVSXRegistry`), and the embedded plugin registry is removed in 3.34 [16] | `openVSXURL: https://open-vsx.org`, set explicitly | Not re-checked on 3.32: the explicit URL stays, the internal registry default is not used |
@@ -155,3 +156,4 @@ oc get devworkspace -n wksp-ai-developer
 14. Repair the Dev Workspace Operator after an upgrade (duplicate installation), Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/upgrade-proc_repairing_devworkspace_operator
 15. Configure the Open VSX registry URL, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/extend-proc_configuring_open_vsx_registry_url
 16. Deprecated features, Red Hat OpenShift Dev Spaces 3.31 release notes. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/whats_new-ref_deprecated_functionalities
+17. Refresh OAuth tokens automatically, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/integrate-proc_refreshing_oauth_tokens_automatically

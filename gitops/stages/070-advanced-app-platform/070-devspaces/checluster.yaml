@@ -22,6 +22,11 @@ spec:
     metrics:
       enable: true
   containerRegistry: {}
+  # GitLab OAuth tokens expire after two hours and demo workspaces stay running: the server refreshes them in the
+  # background (default period 600 s). The gitlab entry is written by 070-gitlab and merges beside this key.
+  gitServices:
+    oauthTokenRefresh:
+      enabled: true
   devEnvironments:
     startTimeoutSeconds: 1200
     secondsOfInactivityBeforeIdling: -1
