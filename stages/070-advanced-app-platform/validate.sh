@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Stage 070 validation (read-only, no inference): the component Applications and selected operators; GitLab, its
 # NooBaa storage and scoped integration Secrets; identity and Dev Spaces; SonarQube and internal-registry delivery;
-# MTA native Agents and Developer Lightspeed; the signing service and Developer Hub; and the corrected security
+# MTA native Agents and Developer Lightspeed; Developer Hub; and the corrected security
 # boundaries (no retained credential annotations, server-side diff, scoped identity clients, ingress policies).
 # --static checks only the repository: the stage renders, its components are disjoint, and the scripts parse.
 # Usage: stages/070-advanced-app-platform/validate.sh [--static | --revision <branch or tag>]
@@ -37,7 +37,7 @@ security_boundaries() {
   done
   # The developer platform estate, beyond the named sample: no Secret retains a client-apply annotation.
   for ns in $( { printf '%s\n' gitlab-system rhdh openshift-mta openshift-devspaces openshift-gitops app-platform-build sonarqube \
-      trusted-artifact-signer wksp-ai-developer wksp-ai-admin coolstore-dev
+      wksp-ai-developer wksp-ai-admin coolstore-dev
       oc --request-timeout=15s get namespaces -l rhoai3.redhat.com/pipeline-project=true -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}'; } | sort -u); do
     record "No retained Secret annotation in $ns" "$(oc --request-timeout=15s get secrets -n "$ns" -o json 2>/dev/null |
       jq -r --arg a "$LAST_APPLIED" 'if all(.items[]; .metadata.annotations // {} | has($a) | not) then "pass" else "annotation retained" end' || echo "unreadable")"
@@ -58,12 +58,12 @@ security_boundaries() {
   for ns in gitlab-system rhdh app-platform-build openshift-devspaces; do
     record "Idle bootstrap cannot write Secrets in $ns" "$(denied create secrets "$ns" "$sa")"
   done
-  for pair in rhdh/job-configure-rhdh openshift-mta/job-configure-mta-sso trusted-artifact-signer/configure-signing; do
+  for pair in rhdh/job-configure-rhdh openshift-mta/job-configure-mta-sso; do
     record "No master-realm Secret for ${pair#*/}" "$(denied get secret/keycloak-initial-admin keycloak "system:serviceaccount:${pair%%/*}:${pair#*/}")"
   done
   base="https://$(oc --request-timeout=15s get route keycloak -n keycloak -o jsonpath='{.spec.host}')"
   for row in rhdh/stage070-rhdh-provisioner/rhdh openshift-mta/stage070-mta-provisioner/mta-hub \
-      trusted-artifact-signer/stage070-signing-provisioner/trusted-artifact-signer gitlab-system/stage070-scm-provisioner/gitlab; do
+      gitlab-system/stage070-scm-provisioner/gitlab; do
     IFS=/ read -r ns secret target <<<"$row"
     token=$(oc --request-timeout=15s get secret "$secret" -n "$ns" -o json |
       jq -j '.data | "grant_type=client_credentials&client_id=\(.client_id | @base64d | @uri)&client_secret=\(.client_secret | @base64d | @uri)"' |
@@ -89,7 +89,7 @@ security_boundaries() {
   # The pipeline control token belongs to the platform-provisioner technical user, never the SonarQube admin.
   record "SonarQube control token belongs to the provisioner" "$(oc --request-timeout=15s get secret sonarqube-credentials -n app-platform-build \
     -o jsonpath='{.metadata.annotations.rhoai3\.io/control-token-owner}' | grep -qx platform-provisioner && echo pass || echo "other owner")"
-  for ns in gitlab-system sonarqube rhdh app-platform-build trusted-artifact-signer; do
+  for ns in gitlab-system sonarqube rhdh app-platform-build; do
     record "Ingress NetworkPolicy installed in $ns" "$(oc --request-timeout=15s get networkpolicy platform-ingress -n "$ns" -o json 2>/dev/null |
       jq -r 'if .spec.policyTypes == ["Ingress"] then "pass" else "policy differs" end' || echo missing)"
   done
@@ -103,8 +103,7 @@ for row in \
   'openshift-operators devspaces devspacesoperator.v3.32.' \
   'rhdh-operator rhdh rhdh-operator.v2.1.' \
   'openshift-mta mta-operator mta-operator.v8.3.' \
-  'openshift-operators openshift-pipelines-operator-rh openshift-pipelines-operator-rh.v1.25.' \
-  'openshift-operators rhtas-operator rhtas-operator.v1.5.'; do
+  'openshift-operators openshift-pipelines-operator-rh openshift-pipelines-operator-rh.v1.25.'; do
   read -r ns subscription csv <<< "$row"
   installed=$(oc get subscription "$subscription" -n "$ns" -o jsonpath='{.status.installedCSV}' 2>/dev/null || true)
   pattern="^${csv//./\\.}[0-9]+$"
@@ -194,10 +193,7 @@ check 'MTA MaaS origin is unambiguous' "printf '%s' '$MTA_MAAS_ORIGIN' | contain
 check 'MTA native Gateway uses MaaS origin' "test \"\$(oc get gateways.konveyor.io maas-qwen -n openshift-mta -o jsonpath='{.spec.endpoint}')\" = '$MTA_MAAS_ORIGIN' && echo EXACT_GATEWAY" 'EXACT_GATEWAY'
 check 'MTA Lightspeed uses versioned MaaS API base' "test \"\$(oc get tackle mta -n openshift-mta -o jsonpath='{.spec.kai_llm_baseurl}')\" = '$MTA_MAAS_ORIGIN/v1' && echo EXACT_PROXY" 'EXACT_PROXY'
 
-log_step 'Signing service and portal'
-check 'TAS service Ready' "oc get securesign platform -n trusted-artifact-signer -o jsonpath='{.status.conditions[?(@.type==\"Ready\")].status}'" 'True'
-KEYCLOAK_HOST=$(oc get route keycloak -n keycloak -o jsonpath='{.spec.host}' 2>/dev/null || true)
-check 'TAS uses existing platform realm' "oc get securesign platform -n trusted-artifact-signer -o jsonpath='{.spec.fulcio.config.oidcIssuers[0].issuer}'" "https://${KEYCLOAK_HOST}/realms/platform"
+log_step 'Developer Hub portal'
 check 'Portal instance exists' "oc get backstage developer-hub -n rhdh -o jsonpath='{.metadata.name}'" 'developer-hub'
 check 'Portal catalog bundle stamped' "oc get configmap catalog-runtime-rhdh -n rhdh -o jsonpath='{.metadata.annotations.rhoai3\\.redhat\\.com/catalog-bundle}' | contains -E '^[0-9a-f]{64}$' && echo STAMPED" 'STAMPED'
 check 'Portal catalog has no unresolved placeholders' "oc get configmap catalog-runtime-rhdh -n rhdh -o json | jq -r '.data[\"all.yaml\"] // \"\" | if . != \"\" and (contains(\"__RHOAI3_\") | not) and (contains(\"placeholder.example.com\") | not) then \"RESOLVED\" else \"UNRESOLVED\" end'" 'RESOLVED'
@@ -211,7 +207,7 @@ log_step 'Credential, identity and ingress correction checks (no inference)'
 security_boundaries
 
 # Models are deliberately stopped by the operator. A resource check is not
-# proof of inference, browser login, signed delivery or a migration run.
-echo "[WARN] Platform resource checks do not qualify browser login, inference, AI migration, signed delivery or restore."
+# proof of inference, browser login or a migration run.
+echo "[WARN] Platform resource checks do not qualify browser login, inference, AI migration or restore."
 VALIDATE_WARN=$((VALIDATE_WARN + 1))
 validation_summary

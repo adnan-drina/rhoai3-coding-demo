@@ -1,4 +1,4 @@
-# OpenShift Pipelines, Trusted Artifact Signer, the build namespace and GitLab project enrollment.
+# OpenShift Pipelines, the build namespace and GitLab project enrollment.
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -42,10 +42,3 @@ spec:
         duration: 5s
         factor: 2
         maxDuration: 3m
-  ignoreDifferences:
-  - group: rhtas.redhat.com
-    kind: Securesign
-    name: platform
-    namespace: trusted-artifact-signer
-    jsonPointers:
-    - "/spec/fulcio/config/oidcIssuers"

@@ -11,7 +11,6 @@ CLIENTS = (
     # The retained MTA setup assigns application roles to the two existing
     # personas, as well as configuring its client and realm client scopes.
     ('stage070-mta-provisioner', 'openshift-mta', ('manage-clients', 'manage-realm', 'view-realm', 'manage-users')),
-    ('stage070-signing-provisioner', 'trusted-artifact-signer', ('manage-clients',)),
 )
 
 

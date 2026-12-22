@@ -15,8 +15,6 @@ resources:
   # Per-persona MaaS key owners: one provisioner, key Secret and env mount per workspace namespace.
   - maas-keys/developer
   - maas-keys/admin
-  - migration-workspace-maas-egress-networkpolicy.yaml
-  - workspace-api-egress-adminnetworkpolicy.yaml
   - workspace-sonar-credentials.yaml
   - migration-run-resources-rbac.yaml
   - migration-workspace-name-policy.yaml

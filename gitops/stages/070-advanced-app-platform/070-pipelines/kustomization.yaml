@@ -5,8 +5,6 @@ resources:
 - operators/pipelines-subscription.yaml
 - operators/image-builder-scc.yaml
 - operators/tektonconfig.yaml
-- operators/rhtas-subscription.yaml
-- signing
 - build/persona-rbac.yaml
 - build/tektonconfig-rbac-param.yaml
 - build/task-provision-migration-run.yaml

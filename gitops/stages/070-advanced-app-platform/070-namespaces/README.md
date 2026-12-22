@@ -13,7 +13,7 @@ This Application owns every namespace Stage 070 uses, and nothing else. It deplo
 ## Why
 
 Sync waves order resources only inside one Application. Several components place objects in namespaces that another component uses:
-- `070-identity` writes provisioner Secrets into `gitlab-system`, `rhdh`, `openshift-mta` and `trusted-artifact-signer`.
+- `070-identity` writes provisioner Secrets into `gitlab-system`, `rhdh` and `openshift-mta`.
 - `070-devspaces` creates a service account in `app-platform-build`.
 - `070-gitlab` binds its integration hub into `rhdh`.
 
@@ -28,7 +28,6 @@ Every namespace carries `Prune=false,Delete=false`: removing it from Git never d
 | `openshift-devspaces` | `070-devspaces` | CheCluster (the Dev Spaces operator runs in `openshift-operators`) |
 | `wksp-ai-admin`, `wksp-ai-developer`, `wksp-kubeadmin` | `070-devspaces` | Persona workspace namespaces; labels `app.kubernetes.io/part-of: che.eclipse.org`, `app.kubernetes.io/component: workspaces-namespace`, annotation `che.eclipse.org/username` |
 | `app-platform-build` | `070-pipelines` | Build namespace, project enrollment, webhook dispatcher |
-| `trusted-artifact-signer` | `070-pipelines` | Trusted Artifact Signer instance |
 | `sonarqube` | `070-sonarqube` | SonarQube and its database |
 | `openshift-mta`, `openshift-vertical-pod-autoscaler` | `070-mta` | MTA operator and instance; VPA operator for the MTA controller sizing |
 | `coolstore-dev` | Coolstore enrollment | Labels `app.kubernetes.io/part-of: coolstore`, `rhoai3.redhat.com/pipeline-project: "true"`; workload comes from the GitLab delivery repository |
@@ -51,7 +50,7 @@ The `coolstore-dev` namespace is the only object the demo platform declares for 
 
 ```bash
 oc get namespaces app-platform-build coolstore-dev gitlab-system openshift-devspaces openshift-mta openshift-vertical-pod-autoscaler \
-  rhdh rhdh-operator sonarqube trusted-artifact-signer wksp-ai-admin wksp-ai-developer wksp-kubeadmin \
+  rhdh rhdh-operator sonarqube wksp-ai-admin wksp-ai-developer wksp-kubeadmin \
   -o custom-columns=NAME:.metadata.name,OWNER:.metadata.annotations.argocd\\.argoproj\\.io/tracking-id
 ```
 

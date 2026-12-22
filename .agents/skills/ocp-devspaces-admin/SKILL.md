@@ -18,7 +18,7 @@ Component `070-devspaces`: the operator, the CheCluster and the persona projects
 
 ## When to use
 
-- A change touches `subscription.yaml`, `wait-for-operator-webhook.yaml`, `checluster.yaml`, `workspaces.yaml`, `vscode-editor-configurations.yaml`, a workspace egress policy, the `wksp-*` namespaces in `070-namespaces`, or the `devspaces` entry of `OPERATOR_POLICY` in `scripts/lib.sh`.
+- A change touches `subscription.yaml`, `wait-for-operator-webhook.yaml`, `checluster.yaml`, `workspaces.yaml`, `vscode-editor-configurations.yaml`, a proposed workspace network policy, the `wksp-*` namespaces in `070-namespaces`, or the `devspaces` entry of `OPERATOR_POLICY` in `scripts/lib.sh`.
 - `070-devspaces` stalls before the CheCluster, or a Dev Spaces or Dev Workspace Operator update is reviewed.
 - Workspaces get no storage, are idled, cannot start from a URL, or lose GitLab OAuth.
 
@@ -34,11 +34,11 @@ Component `070-devspaces`: the operator, the CheCluster and the persona projects
 | Idling is off and the start timeout is raised: agent workers run unattended, and the tooling image and its bootstrap are slow to start | `checluster.yaml` (`secondsOfInactivityBeforeIdling`, `startTimeoutSeconds`) | [CheCluster fields][fields] |
 | Running workspaces per user, and CPU and memory per container, are capped | `checluster.yaml` (`maxNumberOfRunningWorkspacesPerUser`, `containerResourceCaps`) | [Multiple running workspaces][multi] |
 | `allowedSources.urls` is an `.invalid` placeholder in Git. The `070-gitlab` hub writes the GitLab group URLs, `gitServices` and the OAuth Secret `gitlab-oauth-config`. Argo CD ignores the URL list and the GitLab endpoint | `checluster.yaml`; `ignoreDifferences` in `gitops/applications/070-devspaces.yaml`; `gitops/stages/070-advanced-app-platform/070-gitlab/bootstrap-scm.py` | [Allowed URLs][allowed], [GitLab OAuth app][gitlabapp], [Apply the GitLab Secret][gitlabsecret] |
-| Extensions come from the registry named in `pluginRegistry.openVSXURL`. Server metrics are on | `checluster.yaml` | [Alternative registry][openvsx], [Server metrics][metrics] |
+| Extensions come from the public registry named in `pluginRegistry.openVSXURL`, not from the managed Open VSX registry, which starts empty. Server metrics are on | `checluster.yaml`; `BACKLOG.md` | [Alternative registry][openvsx], [Managed registry][managedovsx], [Server metrics][metrics] |
 | The three persona projects are pre-provisioned with the documented labels and the username annotation, which maps each project to its user. `autoProvision` stays on for other users | `gitops/stages/070-advanced-app-platform/070-namespaces/namespaces.yaml` | [Provision projects in advance][preprov] |
 | Editor settings are one ConfigMap `vscode-editor-configurations` per persona project | `vscode-editor-configurations.yaml` | [Apply IDE settings][editorcfg] |
 | Each persona user gets the ClusterRole `edit` in its project | `workspaces.yaml` | [Grant permissions][roles] |
-| Workspace egress is a NetworkPolicy in each persona project, plus an AdminNetworkPolicy for the API server, which runs on the host network and is out of reach of a namespaced policy | `migration-workspace-maas-egress-networkpolicy.yaml`, `workspace-api-egress-adminnetworkpolicy.yaml` | [Network policies][netpol] |
+| No egress policy selects workspace pods: they keep the default egress. Model access is governed by MaaS keys, not by the network. Do not add an egress policy unless the user asks | component `README.md` ("Workspace egress") | [Network policies][netpol] |
 
 ## Procedure
 
@@ -119,5 +119,6 @@ Component `070-devspaces`: the operator, the CheCluster and the persona projects
 [gitlabsecret]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/integrate-proc_applying_the_gitlab_authorized_application_secret
 [editorcfg]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/extend-proc_applying_editor_configurations
 [openvsx]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/extend-proc_configuring_open_vsx_registry_url
+[managedovsx]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/extend-proc_enabling_the_managed_open_vsx_registry
 [netpol]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/configure-con_network_policies
 [metrics]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/observe-proc_enabling_devspaces_metrics

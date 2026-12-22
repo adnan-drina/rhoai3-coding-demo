@@ -2019,15 +2019,6 @@ cited_products:
     docs_version: "26.4"
     pin:
       none: The Keycloak operator is not installed from a Git Subscription.
-  trusted_artifact_signer:
-    name: Red Hat Trusted Artifact Signer
-    docs_slug: red_hat_trusted_artifact_signer
-    docs_format: task_pages
-    docs_version: "1.5"
-    pin:
-      file: gitops/stages/070-advanced-app-platform/070-pipelines/operators/rhtas-subscription.yaml
-      field: spec.channel
-      pattern: 'stable-v(\d+\.\d+)'
   red_hat_ai:
     name: Red Hat AI
     docs_slug: red_hat_ai

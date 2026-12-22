@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Stage 070: the developer platform (identity clients, GitLab and its NooBaa storage, Dev Spaces, Pipelines and
-# Trusted Artifact Signer, SonarQube, Developer Hub, MTA 8.3 with its AI components) tracking
+# Stage 070: the developer platform (identity clients, GitLab and its NooBaa storage, Dev Spaces, Pipelines,
+# SonarQube, Developer Hub, MTA 8.3 with its AI components) tracking
 # GIT_REPO_BRANCH (default main). Read-only preconditions first; the components deploy sequentially (deploy-mode sequential). Credentials and
 # chart migrations are native sync hooks; models stay at their operator-selected scale and no model call is made.
 # STAGE070_RESYNC=true re-runs every component's hooks; STAGE070_SYNC_TIMEOUT sets the per-component wait (s).
@@ -72,7 +72,7 @@ fi
   --timeout "${STAGE070_SYNC_TIMEOUT:-3600}" ${STAGE070_RESYNC:+--resync}
 
 log_info "Argo CD installs identity clients, GitLab/NooBaa storage, Dev Spaces,"
-log_info "Pipelines/TAS, SonarQube, Developer Hub and MTA 8.3 with AI components."
+log_info "Pipelines, SonarQube, Developer Hub and MTA 8.3 with AI components."
 log_info "GitLab enrollment owns project listeners and build seeding; Tekton"
 log_info "promotes image digests into delivery Git, which Argo CD reconciles."
 log_info "Models remain at their operator-selected scale. No model call is made."

@@ -1,19 +1,19 @@
 # Platform identity (`070-identity`)
 
-This Application connects the Stage 070 developer services to the Keycloak service that already runs in the environment (`Keycloak/keycloak` in namespace `keycloak`, Red Hat build of Keycloak 26.4 operator). It declares the application realm `platform`, links that realm to the base `sso` realm that OpenShift already uses, registers the SonarQube SAML client in `sso`, and issues four realm-scoped service credentials that later components use to configure their own clients. It does not deploy a Keycloak server.
+This Application connects the Stage 070 developer services to the Keycloak service that already runs in the environment (`Keycloak/keycloak` in namespace `keycloak`, Red Hat build of Keycloak 26.4 operator). It declares the application realm `platform`, links that realm to the base `sso` realm that OpenShift already uses, registers the SonarQube SAML client in `sso`, and issues three realm-scoped service credentials that later components use to configure their own clients. It does not deploy a Keycloak server.
 
 | | |
 |---|---|
 | Argo CD Application | `070-identity` ([manifest](../../../applications/070-identity.yaml)) |
 | Deployed by | `stages/070-advanced-app-platform/deploy.sh` → `stage-apps.sh deploy 070` (deploy-order 2) |
 | Validated by | `stages/070-advanced-app-platform/validate.sh` (Keycloak, realm and security-boundary checks); `validate.sh --static` (renders, disjoint components, scripts parse; the former offline tests `tests/*.test.py` are in git history at `82092e01`) |
-| Sync | Automated, `prune: true`, `selfHeal: true`; `CreateNamespace`, `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences`, `ClientSideApplyMigration=false`; compare-option `ServerSideDiff=true`; `ignoreDifferences` on `/data` of the four provisioner Secrets |
-| Depends on | The environment's Keycloak `keycloak/keycloak` (Ready, with the `sso` realm), OpenShift `OAuth/cluster` with the OpenID provider `rhbk` pointing at `sso`, users `ai-admin` and `ai-developer` in `sso`; the target namespaces `gitlab-system`, `rhdh`, `openshift-mta` and `trusted-artifact-signer` (from `070-namespaces`) |
-| Used by | `070-gitlab` (OIDC client and integrations), `070-rhdh`, `070-mta` (platform SSO jobs), `070-pipelines` (TAS signing bootstrap), `070-sonarqube` (SAML client in `sso`) |
+| Sync | Automated, `prune: true`, `selfHeal: true`; `CreateNamespace`, `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences`, `ClientSideApplyMigration=false`; compare-option `ServerSideDiff=true`; `ignoreDifferences` on `/data` of the three provisioner Secrets |
+| Depends on | The environment's Keycloak `keycloak/keycloak` (Ready, with the `sso` realm), OpenShift `OAuth/cluster` with the OpenID provider `rhbk` pointing at `sso`, users `ai-admin` and `ai-developer` in `sso`; the target namespaces `gitlab-system`, `rhdh` and `openshift-mta` (from `070-namespaces`) |
+| Used by | `070-gitlab` (OIDC client and integrations), `070-rhdh`, `070-mta` (platform SSO jobs), `070-sonarqube` (SAML client in `sso`) |
 
 ## Why
 
-Developer Hub, GitLab, MTA and Trusted Artifact Signer already have OIDC clients and user subjects in the `platform` realm. Keeping that realm preserves those subjects, memberships and roles. The realm now brokers sign-in straight to the base `sso` realm through an OpenID Connect identity provider [2], and its browser flow redirects to that provider by default [2]. Users therefore sign in once with the same account they use for OpenShift. No second Keycloak deployment or password store is added.
+Developer Hub, GitLab and MTA already have OIDC clients and user subjects in the `platform` realm. Keeping that realm preserves those subjects, memberships and roles. The realm now brokers sign-in straight to the base `sso` realm through an OpenID Connect identity provider [2], and its browser flow redirects to that provider by default [2]. Users therefore sign in once with the same account they use for OpenShift. No second Keycloak deployment or password store is added.
 
 `KeycloakRealmImport` only creates a realm. It never updates or deletes an existing one [1]. So Git declares only the realm shell. A Sync-hook Job applies everything that depends on the cluster or must be idempotent (identity provider, links, clients) through the Keycloak Admin REST API.
 
@@ -45,7 +45,6 @@ Only this Job uses the master administration credential. Every other component g
 | Secret (placeholder) | `stage070-scm-provisioner` | `gitlab-system` | Filled by the hook; read by GitLab bootstrap and OIDC jobs |
 | Secret (placeholder) + Role/RoleBinding `stage070-platform-client-writer` | `stage070-rhdh-provisioner` | `rhdh` | Filled by the hook; read by the Developer Hub configuration job |
 | Secret (placeholder) + Role/RoleBinding `stage070-platform-client-writer` | `stage070-mta-provisioner` | `openshift-mta` | Filled by the hook; read by the MTA platform SSO job |
-| Secret (placeholder) + Role/RoleBinding `stage070-platform-client-writer` | `stage070-signing-provisioner` | `trusted-artifact-signer` | Filled by the hook; read by the TAS signing bootstrap |
 
 All placeholders are wave 0, carry `argocd.argoproj.io/sync-options: ServerSideApply=true` (kustomize patch), and have no `data` in Git. Each writer Role grants `get`/`patch` on one Secret name.
 
@@ -57,14 +56,13 @@ Not in Git: the base Keycloak, the `sso` realm and its users, the broker and SAM
 2. **Preconditions (refuse before writing).** The hook reads the `keycloak` Route and `OAuth/cluster`. It requires exactly one OpenID provider `rhbk` [7] whose issuer is `https://<keycloak-host>/realms/sso`. It reads at most 1000 users from each realm. Every non-service user in `platform`, plus `ai-admin` and `ai-developer`, must match exactly one enabled `sso` user. An existing `platform` user is accepted only when it already carries exactly one `base-sso` link to the same `sso` subject; otherwise the hook refuses. A username match alone never links an account. Existing `base-sso` providers, broker clients and the SonarQube client must carry the owner attribute `rhoai3.owner`, or the hook stops.
 3. **Base realm (`sso`).** It creates or updates the confidential client `stage070-platform-broker` with the authorization-code flow only: an exact broker callback, an exact post-logout callback, `fullScopeAllowed: false` and no service account. It also creates or updates the SAML client `sonarqube`, which signs responses and assertions with RSA-SHA256, uses persistent NameID and maps `login`, `name` and `email`. Before the SonarQube Route exists, the callback uses the default Route host `sonarqube-sonarqube.<apps-domain>`. Any other lookup failure stops the hook.
 4. **Application realm (`platform`).** It sets the OIDC provider `base-sso` with signature validation through JWKS, `trustEmail: false`, `syncMode: IMPORT` and the base realm's endpoints. It creates missing users with their `base-sso` links. It sets the browser-flow Identity Provider Redirector default to `base-sso` [2]. It does not create, change or remove any other identity provider of the realm.
-5. **Service clients.** `configure-scm-identity.py` creates or updates four `platform` clients with client credentials only (`standardFlowEnabled: false`, `directAccessGrantsEnabled: false`, `fullScopeAllowed: false`). It assigns these `realm-management` roles and matching scope mappings:
+5. **Service clients.** `configure-scm-identity.py` creates or updates three `platform` clients with client credentials only (`standardFlowEnabled: false`, `directAccessGrantsEnabled: false`, `fullScopeAllowed: false`). It assigns these `realm-management` roles and matching scope mappings:
 
    | Client | Roles |
    |---|---|
    | `stage070-scm-provisioner` | `manage-clients`, `view-users` |
    | `stage070-rhdh-provisioner` | `manage-clients` |
    | `stage070-mta-provisioner` | `manage-clients`, `manage-realm`, `view-realm`, `manage-users` |
-   | `stage070-signing-provisioner` | `manage-clients` |
 
    It refuses if a client has unexpected `realm-management` roles. It writes `client_id` and `client_secret` to the Secret of the same name through `secret_writer.py`. That helper creates or merge-patches the Secret and never leaves a `last-applied-configuration` copy.
 6. **Credentials.** The master token is minted inside the Job from `keycloak-initial-admin` and passed only to the child script's environment. When the freshly imported `platform` realm answers 403 (stale master composite cache after an offline realm import, upstream Keycloak #45966), the script verifies that `platform-realm` is this Application's completed import, clears the master realm cache once and logs in again (the Role grants `get` on that import only). Generated secrets exist only in Keycloak and in the Secrets above. `/data` is ignored, so Argo CD keeps the placeholder and never overwrites the generated values (`RespectIgnoreDifferences` [4]). Rotation of the SCM client was done by the former `rotate-credentials.py` (in git history at `82092e01`).
@@ -78,8 +76,8 @@ Rollback, refusals and recovery are in [OPERATIONS: shared base-platform SSO](..
 - `Reused Keycloak Ready` and `Platform realm imported` (`KeycloakRealmImport` condition `Done=True`).
 - `Stage 070 corrected security boundaries` runs `stages/070-advanced-app-platform/validate.sh`. For this component it checks the following:
   - `no_credential_annotation:gitlab-system/stage070-scm-provisioner` and `no_retained_secret_annotation:<ns>`.
-  - `no_master_secret:<ns>/<sa>`: the RHDH, MTA and signing job accounts cannot read `keycloak-initial-admin`.
-  - `scoped_client_can_read_its_platform_configuration:<secret>` and `scoped_client_cannot_administer:<secret>/{sso,master}` for the RHDH, MTA and signing provisioner clients.
+  - `no_master_secret:<ns>/<sa>`: the RHDH and MTA job accounts cannot read `keycloak-initial-admin`.
+  - `scoped_client_can_read_its_platform_configuration:<secret>` and `scoped_client_cannot_administer:<secret>/{sso,master}` for the RHDH and MTA provisioner clients.
 
 `validate.sh --static` checks renders, disjoint components and script syntax. The former offline tests (`sso-alignment.test.py`, `correction-package.test.py`, `stage070-upgrade.test.py`) that covered identity preservation and refusal cases are in git history at `82092e01`.
 
@@ -105,7 +103,7 @@ oc get secret stage070-mta-provisioner -n openshift-mta -o jsonpath='{.metadata.
 | Admin credential | The operator's `<cr>-initial-admin` Secret works for the Admin REST API; change default admin credentials before production [6] | Used only by this hook, readable only by its service account | Deviation (justified: the environment owns its Keycloak admin lifecycle; downstream jobs never get it) |
 | Hook ordering and cleanup | Order is phase, wave, kind, name; `BeforeHookCreation`/`HookSucceeded` delete policies [5] | RBAC and hook in wave 1, Job deleted on success | Aligned |
 | Secret ownership | Ignored fields are excluded from sync with `RespectIgnoreDifferences`; per-resource `ServerSideApply` annotation [4] | Placeholders server-side applied without `data`; `/data` ignored | Aligned |
-| Namespace creation | `CreateNamespace` creates only `spec.destination.namespace` [4] | Writes into `gitlab-system`, `rhdh`, `openshift-mta`, `trusted-artifact-signer`, which come from `070-namespaces`, deployed first | Aligned |
+| Namespace creation | `CreateNamespace` creates only `spec.destination.namespace` [4] | Writes into `gitlab-system`, `rhdh` and `openshift-mta`, which come from `070-namespaces`, deployed first | Aligned |
 
 ## References
 

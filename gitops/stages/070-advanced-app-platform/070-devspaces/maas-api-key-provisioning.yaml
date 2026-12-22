@@ -243,9 +243,8 @@ data:
           # connect timeout (~127 s), and this runs inside a 30-iteration
           # loop: measured 2026-09-11 on the v8 start, a workspace that
           # cannot reach the API server spent over an hour here before
-          # reaching M1. Workspace pods cannot reach it today (see BACKLOG:
-          # the AdminNetworkPolicy meant to allow it is not effective), so
-          # this path must fail fast, not hang.
+          # reaching M1. An unreachable API server must fail this path fast,
+          # not hang it.
           value="$(
             curl -fsS --connect-timeout 3 --max-time 8 --cacert "${kube_ca}" \
               -H "Authorization: Bearer $(cat "${kube_token_file}")" \
@@ -437,9 +436,9 @@ data:
     if [ "${AI_TOOL}" = "kilo" ]; then write_kilo_rules; fi
 
     # DWO envFrom workspace-maas-credentials injects MAAS_API_KEY and
-    # MAAS_API_BASE_URL. Workspace pods often cannot reach the kube API
-    # (BACKLOG AdminNetworkPolicy), so secret_value curl times out even
-    # when those values are already in the environment. Prefer env; derive
+    # MAAS_API_BASE_URL. Polling the Secret through the kube API is slower
+    # and can time out, even when those values are already in the
+    # environment. Prefer env; derive
     # the gateway origin from MAAS_API_BASE_URL; only then poll the Secret.
     if [ -z "${MAAS_BASE_URL:-}" ] && [ -n "${MAAS_API_BASE_URL:-}" ]; then
       MAAS_BASE_URL="$(printf '%s\n' "${MAAS_API_BASE_URL}" | sed -E 's#(https?://[^/]+).*#\1#')"

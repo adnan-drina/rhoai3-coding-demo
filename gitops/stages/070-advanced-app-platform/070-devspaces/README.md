@@ -51,8 +51,6 @@ The operator, the instance and the workspace contract form one Application becau
 | ConfigMap (generated) | `migration-model-profiles` | `wksp-ai-developer` | `model-profiles.json`, the one model runtime profile table; mounted read-only at `/etc/rhoai3/model-profiles` with `mount-on-start` |
 | ConfigMap (generated) | `stage070-secret-writer-<hash>` | `wksp-ai-developer` | `secret_writer.py`, the typed Secret writer |
 | Job (not a hook) | `provision-devspace-maas-api-keys[-admin]` | each persona namespace | Mints or keeps MaaS keys and writes `maas-devspace-api-keys` and `workspace-maas-credentials` (wave 18; `Force=true,Replace=true` recreate it on each sync [12]) |
-| NetworkPolicy | `migration-workspace-maas-egress` | `wksp-ai-developer`, `wksp-ai-admin` | Egress for workspace pods: DNS, Dev Spaces, MaaS/ingress, RHOAI, MTA, the OpenShift MCP server (`mcp-servers`, TCP 8080), same namespace, and TCP 80/443 (wave 20) |
-| AdminNetworkPolicy | `workspace-allow-kapi-egress` | cluster | Allows workspace namespaces to reach the API server on control-plane nodes, TCP 6443 (wave 19, priority 50) |
 
 ### Migration-run contract (Stage 130)
 
@@ -87,7 +85,9 @@ Not in Git: the GitLab OAuth Secret `gitlab-oauth-config`, the CheCluster `gitSe
 
 **MaaS credentials.** Each persona namespace has its own key Job and key owner (`maas-keys/base`, overlays `developer` and `admin`), so MaaS usage is attributed per persona; the Stage 040 `devspaces-coding-models` subscription lists both owners. The key Job reads the Gateway hostname, authenticates to the MaaS API with its own service-account token, and creates keys on the `devspaces-coding-models` subscription. An existing key is kept only if the API confirms the same owner and subscription and an `active` status; any other answer stops the Job without revoking anything. Keys go into `maas-devspace-api-keys` and into `workspace-maas-credentials`, an env-mounted Secret with `MAAS_API_KEY`, `MAAS_API_BASE_URL` and the canonical model ID [6]. `secret_writer.py` creates or merge-patches each Secret without a `last-applied-configuration` copy. `ai-admin` workspaces read the same Secrets across namespaces, so both personas share one key owner.
 
-**Workspace bootstrap.** `coolstore-inventory-service` runs `init-ai-tools.sh` from the ConfigMap at postStart, through the Kubernetes API. The AdminNetworkPolicy allows that API path; the namespaced policy cannot, because the API server runs on host network.
+**Workspace bootstrap.** `coolstore-inventory-service` runs `init-ai-tools.sh` from the ConfigMap at postStart, through the Kubernetes API.
+
+**Workspace egress.** No NetworkPolicy or AdminNetworkPolicy selects workspace pods, so they have the default egress of OpenShift: the API server, in-cluster services such as MaaS, MTA and the OpenShift MCP server, and the internet for Maven, Git and extension downloads [11]. Model access is governed by the MaaS key and subscription, not by the network.
 
 **Cross-component writes.** `070-gitlab`'s integration hub (wave 14 of that Application) writes the GitLab OAuth Secret with the labels and annotations the guide requires [7], patches the CheCluster `gitServices` and `allowedSources`, and patches the workspaces' `origin` remote. `070-pipelines` runs the migration-run provisioner and the project enrollment that mirror per-run and Sonar credentials into `wksp-ai-developer`.
 
@@ -136,8 +136,8 @@ oc get devworkspace -n wksp-ai-developer
 | OAuth token refresh | `spec.gitServices.oauthTokenRefresh.enabled: true` keeps tokens of running workspaces valid; off by default [17] | Enabled in `checluster.yaml`, default period | Aligned |
 | Tooling image | Use the release's UDI | The coolstore workspaces use `udi-rhel9:3.32.1` by digest; the Stage 140 workspace image and the Hermes runtime image are still built on 3.29.1 | Aligned for the coolstore workspaces; the two built images are open in `BACKLOG.md` |
 | Least privilege | `get`/`list` on Secrets reveals them; workload creators inherit namespace SA rights [10] | Provisioner SA outside the workspace namespace; key reader by name; key and Sonar writers namespace-wide | Partly aligned (namespace-wide Secret writers remain) |
-| API egress | AdminNetworkPolicy `nodes` peer for host-network destinations [11] | `workspace-allow-kapi-egress` to control-plane nodes, TCP 6443 | Aligned |
-| Extension registry | `pluginRegistry.openVSXURL` names an alternative registry [15]. From 3.32 new installations default to the internal Open VSX registry (`spec.components.openVSXRegistry`), and the embedded plugin registry is removed in 3.34 [16] | `openVSXURL: https://open-vsx.org`, set explicitly | Not re-checked on 3.32: the explicit URL stays, the internal registry default is not used |
+| Workspace egress | By default a pod is non-isolated for egress; it becomes isolated only when a NetworkPolicy with `Egress` selects it [11] | No egress policy in the workspace projects | Aligned (demo posture: model access is governed by MaaS keys, not by the network) |
+| Extension registry | A non-empty `pluginRegistry.openVSXURL` selects a public or standalone registry and takes effect on its own [15]. From 3.32 new installations default to the managed Open VSX registry (`spec.components.openVSXRegistry`); it starts empty and serves only the extensions an administrator publishes to it [19]. The deprecated embedded plugin registry is removed in 3.34 [16] | `openVSXURL: https://open-vsx.org`, set explicitly; the managed registry holds none of the extensions the workspaces resolve from a registry (see `BACKLOG.md`) | Aligned: the public registry is a documented 3.32 option; the repo does not use the deprecated embedded registry |
 
 ## References
 
@@ -151,7 +151,7 @@ oc get devworkspace -n wksp-ai-developer
 8. Pre-install extensions in every workspace, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/extend-proc_configuring_default_extensions
 9. Create a GitLab OAuth application for OpenShift Dev Spaces, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/integrate-proc_setting_up_the_gitlab_authorized_application
 10. Role Based Access Control Good Practices, Kubernetes (upstream). https://kubernetes.io/docs/concepts/security/rbac-good-practices/
-11. AdminNetworkPolicy, OpenShift Container Platform 5.0. https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/plan-nw_ovn_k_adminnetwork_policy
+11. Network Policies, "The two sorts of pod isolation", Kubernetes (upstream). https://kubernetes.io/docs/concepts/services-networking/network-policies/
 12. Sync Options (`Replace`, `Force`, `RespectIgnoreDifferences`), Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
 13. [Stage 070 README](../../../../stages/070-advanced-app-platform/README.md)
 14. Fix a duplicate Dev Workspace Operator after a cluster upgrade, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/upgrade-proc_repairing_devworkspace_operator
@@ -159,3 +159,4 @@ oc get devworkspace -n wksp-ai-developer
 16. Deprecated features, Red Hat OpenShift Dev Spaces 3.32 release notes. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/whats_new-ref_deprecated_functionalities
 17. Refresh OAuth tokens automatically, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/integrate-proc_refreshing_oauth_tokens_automatically
 18. Release notes, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/whats_new-ref_release_notes
+19. Enable the managed Open VSX registry, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/extend-proc_enabling_the_managed_open_vsx_registry

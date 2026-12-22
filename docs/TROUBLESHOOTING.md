@@ -1491,7 +1491,7 @@ oc get dw spring-petclinic-rest-legacy-v8 -n "$NS" -o jsonpath='{.status.phase}{
 
 **Likely cause:** Two first-start races, not a missing MaaS key.
 
-- `workspace-maas-credentials` already injects `MAAS_API_KEY` and `MAAS_API_BASE_URL`. dest-init still used to poll `maas-devspace-api-keys` through the kube API, and workspace pods often cannot reach it (BACKLOG AdminNetworkPolicy). An empty `MAAS_BASE_URL` then fail-closed.
+- `workspace-maas-credentials` already injects `MAAS_API_KEY` and `MAAS_API_BASE_URL`. dest-init still used to poll `maas-devspace-api-keys` through the kube API, which workspace pods could not reach while a workspace egress policy was in place (removed 2026-12-22). An empty `MAAS_BASE_URL` then fail-closed.
 - dest-init W1 mvn smoke uses a **fresh** tree under `/tmp/dest-init-mvn-smoke-*`, so a new PVC must download from Maven Central. A PEM `javax.net.ssl.trustStore` (OpenShift service-ca) or `update-ca-trust` rewriting `/etc/pki/java/cacerts` during the first seconds makes SunJSSE fail to construct `DefaultSSLContext`. A later start on the same PVC can succeed once the JKS is stable and `~/.m2` is populated.
 
 **Diagnose:**
@@ -3294,7 +3294,7 @@ OLM installs the head; operands and CRDs are kept. Then redeploy Stage 070.
 
 ## Stage 070 shared-namespace upgrades or MaaS discovery refuse
 
-Every Stage 070 operator uses Automatic approval on its versioned channel. Dev Spaces, Pipelines and TAS share `openshift-operators`; the Stage 070 deploy's `check_operator_policy` run refuses a foreign Manual Subscription there, because it would hold the namespace's updates. MaaS consumers select the unique listener with a `maas.` hostname, independent of the listener name; zero or multiple matches refuse. Historical analyzer nonzero exceptions remain limited to the measured 8.2.1 defect and do not waive MTA 8.3 failures.
+Every Stage 070 operator uses Automatic approval on its versioned channel. Dev Spaces and Pipelines share `openshift-operators`; the Stage 070 deploy's `check_operator_policy` run refuses a foreign Manual Subscription there, because it would hold the namespace's updates. MaaS consumers select the unique listener with a `maas.` hostname, independent of the listener name; zero or multiple matches refuse. Historical analyzer nonzero exceptions remain limited to the measured 8.2.1 defect and do not waive MTA 8.3 failures.
 
 ## MTA 8.3 Solution Server crashes or its agentic controller OOMKills
 

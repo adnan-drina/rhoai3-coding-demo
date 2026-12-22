@@ -40,7 +40,7 @@ Component: `gitops/stages/070-advanced-app-platform/070-pipelines/` (Application
 | `use` on `nested-container` comes only from ClusterRole `pipeline-userns-builder`, bound only to ServiceAccount `image-builder`. Only the image task runs as that account, and its step refuses to build outside a mapped user namespace | `operators/image-builder-scc.yaml`, `project-pipeline/rbac-image-build-scc.yaml`, `project-pipeline/task-build-image.yaml` | [Custom SCC and SA for runs][custom-scc] |
 | Git credentials reach the clone as a Secret workspace that holds a read-only deploy token (`gitlab-read-source`). Registry login uses the TaskRun's projected ServiceAccount token | `project-pipeline/task-git-clone.yaml`, `project-pipeline/task-build-image.yaml`, `gitlab/reconcile.py` (`bootstrap_project`) | [Secrets using workspaces][ws-secrets] |
 | The image task pushes only to its own project's path in the internal registry, tags with the full commit and returns the digest. There is no external registry fallback | `project-pipeline/task-build-image.yaml`, `project-pipeline/registry-policy.yaml` | None (repo policy) |
-| Tekton Chains signing is not wired into `app-push` (a known gap). A `Securesign` instance exists for later use | `signing/securesign.yaml`; `BACKLOG.md` | [Tekton Chains][chains], [Sign image and provenance][chains-sign] |
+| No image signing: the demo installs neither Trusted Artifact Signer nor Tekton Chains signing. What runs is the digest that passed the SonarQube gate | `project-pipeline/pipeline.yaml`; component `README.md` (alignment table) | [Tekton Chains][chains], [Sign image and provenance][chains-sign] |
 | Not used: Pipelines as Code, Tekton Hub and remote resolvers, Tekton Results, and `tkn` in automation. The durable evidence of a delivery is the digest in the delivery repository plus the Argo CD runtime Application. Scripts and runbooks use `oc` | `gitlab/reconcile.py`; `project-pipeline/task-promote.yaml` | None |
 
 ## Procedure
@@ -80,7 +80,6 @@ Component: `gitops/stages/070-advanced-app-platform/070-pipelines/` (Application
 - Enrollment stays pending until the reconciler validates the issue: `docs/TROUBLESHOOTING.md#stage-070-gitlab-project-enrollment-is-pending`.
 - An evicted TaskRun on a node that also holds model images is node disk pressure: `docs/TROUBLESHOOTING.md#pipeline-or-workspace-pods-evicted-for-ephemeral-storage`.
 - A quota on a build namespace: `gitops/stages/070-advanced-app-platform/070-pipelines/README.md` ("How", "Step resources and quotas"; [Quota alternatives][quota-alt]).
-- Enabling Chains also needs signing secrets ([cosign key pair][cosign]). `BACKLOG.md` holds the item.
 - Two PVC workspaces in one run work only with the `coschedule` setting that `ocp-pipelines-install-config` owns.
 
 ## Official documentation
@@ -91,7 +90,7 @@ Component: `gitops/stages/070-advanced-app-platform/070-pipelines/` (Application
 | Pipelines and triggers | [Assembling][assemble], [Running][run], [Adding triggers][triggers], [Creating webhooks][webhooks], [GitHub interceptor][gh-filter], [Resolvers][resolvers] |
 | Step resources | [Step compute resources][step], [Quota alternatives][quota-alt] |
 | Build security | [Non-root Buildah][nonroot], [Custom SCC and SA][custom-scc], [Secrets using workspaces][ws-secrets], [Secure connection with routes][el-tls] |
-| Signing | [Tekton Chains][chains], [Sign image and provenance][chains-sign], [Cosign key in TektonConfig][cosign] |
+| Signing (not used) | [Tekton Chains][chains], [Sign image and provenance][chains-sign] |
 | Diagnostics | [Must-gather][mustgather] |
 
 ## Related skills
@@ -116,4 +115,3 @@ Component: `gitops/stages/070-advanced-app-platform/070-pipelines/` (Application
 [el-tls]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.25/secure-op_providing_secure_connection_1
 [chains]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.25/secure-con_configure_tekton_chains_for_supply_chain_security
 [chains-sign]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.25/secure-op_using_tekton_chains_to_sign_and_verify_image_and_provenance
-[cosign]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.25/secure-op_chains_generating_cosign_secret

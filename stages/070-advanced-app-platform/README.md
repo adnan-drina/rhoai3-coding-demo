@@ -26,7 +26,6 @@ Stage 070: Developer Hub -> private GitLab project -> Dev Spaces workspace
 MTA Hub + native Agents (Gateway → MaaS)
         + Developer Lightspeed proxy (separate; Solution Server deferred)
                          -> governed MaaS access
-TAS: persistent signing services; signed delivery remains to be qualified
 ```
 
 - New in this stage: GitLab CE, developer workspaces, the portal, delivery tooling, SonarQube and MTA with its AI components.
@@ -45,13 +44,13 @@ Notice what a developer cannot do: register or delete catalog entities, or add a
 
 ## What This Stage Adds
 
-- **Shared platform sign-in.** OpenShift AI, Dev Spaces and Argo CD retain their native OpenShift login. Developer Hub, GitLab, MTA and TAS retain their application identities in the `platform` realm, which delegates directly to the existing base `sso` realm. SonarQube uses its supported SAML integration directly with that base realm. The retained application realm preserves existing subjects, memberships and roles; it does not introduce another SSO deployment or password store.
+- **Shared platform sign-in.** OpenShift AI, Dev Spaces and Argo CD retain their native OpenShift login. Developer Hub, GitLab and MTA retain their application identities in the `platform` realm, which delegates directly to the existing base `sso` realm. SonarQube uses its supported SAML integration directly with that base realm. The retained application realm preserves existing subjects, memberships and roles; it does not introduce another SSO deployment or password store.
 - **Private GitLab workflows.** Templates create private repositories and request platform enrollment of their immutable first commit. Project-bound webhooks trigger only that project's main-branch builds.
 - **Managed development.** Dev Spaces 3.32 uses one persistent volume per workspace, authenticated GitLab access, explicit source allowlists and retained migration worker identities. The MTA image contains verified 8.3 tools and editor extensions.
 - **Developer Hub 2.1.** Catalog, templates and TechDocs come from one pinned GitLab platform revision. Kubernetes, Topology, Tekton and Argo integrations make the project's delivery visible in the portal.
 - **GitOps delivery.** Pipelines 1.25 checks out an exact commit, builds/tests, enforces the SonarQube gate and pushes to the internal registry. Promotion writes the image digest into a platform-owned delivery repository and waits for Argo and the deployment to agree.
 - **Modernization with AI.** MTA 8.3 configures native Hub Agents through a Gateway and owner-bound MaaS subscription. The Developer Lightspeed proxy is separate; optional Solution Server is disabled pending its vendor dependency correction, with its database retained. OpenShift VPA sizes only the agentic controller memory without editing its operator-owned Deployment. Startup and inference are separate checks; [current qualification](../../BACKLOG.md#stage-070-live-qualification) records the controller startup recovery, deferred Solution Server defect and completed developer workflow. Models remain stopped until the operator authorizes validation.
-- **Persistent shared services.** GitLab CE 19.4.2 and SonarQube Community Build 26.9 use dedicated PostgreSQL services. TAS 1.5 retains signing roots and service data. GitLab object storage uses six scoped NooBaa claims.
+- **Persistent shared services.** GitLab CE 19.4.2 and SonarQube Community Build 26.9 use dedicated PostgreSQL services. GitLab object storage uses six scoped NooBaa claims.
 
 The reference [OpenShift Developer Days project](https://github.com/rhpds/ocp-dev-days-rdshw-gitops) informs the integration patterns. Product versions, credential boundaries and deployment checks are reviewed independently. Chart-based services are rendered during authoring into ordinary checked-in resources; deployment uses Kustomize, with no Helm runtime.
 
@@ -64,7 +63,7 @@ Each component is its own Argo CD Application with its own folder and README. `d
 | 1 | [`070-namespaces`](../../gitops/stages/070-advanced-app-platform/070-namespaces/README.md) | Every Stage 070 namespace (`Prune=false`) |
 | 2 | [`070-identity`](../../gitops/stages/070-advanced-app-platform/070-identity/README.md) | Platform Keycloak clients and scoped provisioner identities |
 | 3 | [`070-devspaces`](../../gitops/stages/070-advanced-app-platform/070-devspaces/README.md) | Dev Spaces, persona workspaces, workspace model access |
-| 4 | [`070-pipelines`](../../gitops/stages/070-advanced-app-platform/070-pipelines/README.md) | Pipelines, Trusted Artifact Signer, build namespace, project enrollment |
+| 4 | [`070-pipelines`](../../gitops/stages/070-advanced-app-platform/070-pipelines/README.md) | Pipelines, build namespace, project enrollment |
 | 5 | [`070-sonarqube`](../../gitops/stages/070-advanced-app-platform/070-sonarqube/README.md) | SonarQube and its database |
 | 6 | [`070-mta`](../../gitops/stages/070-advanced-app-platform/070-mta/README.md) | MTA with Hub Agents and the Developer Lightspeed proxy |
 | 7 | [`070-gitlab`](../../gitops/stages/070-advanced-app-platform/070-gitlab/README.md) | GitLab and the integration hub that wires it into the other components |
@@ -80,7 +79,7 @@ A webhook can request a build of its own project; it cannot provision one. A tem
 
 Developer coding happens in Dev Spaces workspaces, not in OpenShift AI workbenches. Workbenches are for notebook and data work (Stage 010). A workspace carries what a developer needs for delivery: governed model access through Models-as-a-Service, authenticated access to the private GitLab and the route into the project pipeline.
 
-A configured signing service is not signed delivery. Trusted Artifact Signer runs and has signed and verified a validation artifact, but the ordinary pipeline does not sign images yet. Say so when you show it.
+The pipeline does not sign images. What runs is the internal-registry digest that passed the SonarQube gate; image signing and signed promotion are not part of this demo.
 
 ## How Red Hat And Open Source Make It Work
 
@@ -88,17 +87,17 @@ Red Hat Developer Hub is the entry point. Its catalog and templates come from on
 
 OpenShift Pipelines builds and tests an exact commit, SonarQube gates it, and OpenShift GitOps deploys the digest that promotion records. Migration Toolkit for Applications adds analysis and AI-assisted fixes; its Hub Agents and its Developer Lightspeed proxy call the same governed models. The existing Red Hat build of Keycloak brokers sign-in for the applications that keep their own identities.
 
-Support status differs by part. In MTA 8.3 the Developer Lightspeed proxy and the optional Solution Server are Technology Preview and the native Hub Agents are Developer Preview; the Solution Server stays disabled. GitLab CE and SonarQube Community Build are upstream components outside Red Hat product support. Image signing with Trusted Artifact Signer is not yet part of the ordinary pipeline. Dev Spaces 3.32 and MTA 8.3 are in the OpenShift 5.0 catalog, but their documentation does not yet list OpenShift 5.0 as supported.
+Support status differs by part. In MTA 8.3 the Developer Lightspeed proxy and the optional Solution Server are Technology Preview and the native Hub Agents are Developer Preview; the Solution Server stays disabled. GitLab CE and SonarQube Community Build are upstream components outside Red Hat product support. Dev Spaces 3.32 and MTA 8.3 are in the OpenShift 5.0 catalog, but their documentation does not yet list OpenShift 5.0 as supported.
 
 ## Trust Boundaries
 
 Only the trusted base-identity bootstrap holds the existing master administration credential. Application configuration jobs use separate service identities restricted to the retained `platform` realm; MTA still needs realm-wide role/user administration there for its existing setup. This is narrower than master administration, not per-client or per-user isolation. Temporary GitLab integration bindings exist during a native full sync and are deleted by its success/failure cleanup hook. A control-plane interruption can still require operator cleanup.
 
-Ingress policies cover the five shared service namespaces and newly provisioned project namespaces. Same-namespace, OpenShift router and monitoring traffic is allowed; Sonar additionally accepts scanner traffic from approved workspace/build/project namespaces on port 9000. Egress is unchanged. These rules do not establish complete tenant isolation.
+Ingress policies cover the four shared service namespaces and newly provisioned project namespaces. Same-namespace, OpenShift router and monitoring traffic is allowed; Sonar additionally accepts scanner traffic from approved workspace/build/project namespaces on port 9000. Egress is unchanged, and no egress policy selects workspace pods: what a workspace may call on a model is governed by its MaaS key, not by the network. These rules do not establish complete tenant isolation.
 
 GitLab publisher, enrollment, catalog, clone and delivery identities have separate credentials. A webhook can request a build, not provision a project. Project delivery uses a restricted AppProject with no cluster or RBAC kinds. Platform-pinned project setup uses a separate AppProject; the enrollment coordinator can create namespaces and constrained Applications. Only the image-build Task receives the build SCC and registry push permission; the operator’s blanket pipeline-SA RBAC is disabled. Runtime workloads receive no API token. Migration workers retain their existing restricted identities and run-control contract; no existing migration run is reset or upgraded by this release.
 
-The ordinary delivery contract requires a passing quality gate and an exact internal image digest. A configured TAS service is not proof of signed delivery. A validation artifact was signed and attested through TAS and verified against its configured identity, issuer, digest and predicate type. Wrong identity/issuer and tampered content were refused. This does not qualify container-image signing in the ordinary pipeline or a blocking signed-promotion policy; those remain separate. GitLab CE and SonarQube Community Build are upstream components, separate from Red Hat product support.
+The ordinary delivery contract requires a passing quality gate and an exact internal image digest. Images are not signed, and promotion enforces no signature. GitLab CE and SonarQube Community Build are upstream components, separate from Red Hat product support.
 
 ## Red Hat Products Used
 
@@ -107,7 +106,6 @@ The ordinary delivery contract requires a passing quality gate and an exact inte
 | Red Hat Developer Hub | Catalog, TechDocs and project templates |
 | Red Hat OpenShift Dev Spaces | Managed IDE and workspace lifecycle |
 | Red Hat OpenShift Pipelines | Builds, tests and quality-gated delivery |
-| Red Hat Trusted Artifact Signer | Signing services and trust-root lifecycle |
 | Migration Toolkit for Applications | Analysis, Developer Lightspeed and migration services |
 | Red Hat build of Keycloak | Reused platform identity broker |
 | OpenShift / OpenShift Data Foundation | GitOps, registry, storage, RBAC and NooBaa |
@@ -116,7 +114,7 @@ The ordinary delivery contract requires a passing quality gate and an exact inte
 
 GitLab CE hosts the private source repositories and the platform-owned delivery repositories. SonarQube Community Build is the quality gate of every project pipeline. Both have their own version and support boundaries, separate from Red Hat product support.
 
-The Red Hat products of this stage build on upstream projects whose resource kinds appear in the manifests: Backstage (Developer Hub), Eclipse Che (Dev Spaces), Tekton (OpenShift Pipelines), Argo CD (OpenShift GitOps), Konveyor (Migration Toolkit for Applications) and Sigstore (Trusted Artifact Signer).
+The Red Hat products of this stage build on upstream projects whose resource kinds appear in the manifests: Backstage (Developer Hub), Eclipse Che (Dev Spaces), Tekton (OpenShift Pipelines), Argo CD (OpenShift GitOps) and Konveyor (Migration Toolkit for Applications).
 
 ## Deploy And Validate
 

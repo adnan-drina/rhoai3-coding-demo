@@ -61,9 +61,3 @@ spec:
     name: stage070-mta-provisioner
     jsonPointers:
     - "/data"
-  - group: ''
-    kind: Secret
-    namespace: trusted-artifact-signer
-    name: stage070-signing-provisioner
-    jsonPointers:
-    - "/data"
