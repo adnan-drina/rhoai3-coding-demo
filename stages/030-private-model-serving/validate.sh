@@ -123,7 +123,12 @@ catalog_component() {
     component=$(read_json aihubs.components.platform.opendatahub.io default-aihub)
     jq -e '.status.phase == "Ready" and (.metadata.generation | type) == "number"
         and .status.observedGeneration == .metadata.generation' <<<"$component" >/dev/null || { echo "component not Ready/current"; return; }
-    uid=$(jq -r '.metadata.uid' <<<"$component")
+    # RHOAI 3.6: the AI Hub component owns a Catalog (aihub.opendatahub.io), which owns the catalog Deployments.
+    uid=$(read_json catalogs.aihub.opendatahub.io -n "$REG_NS" | jq -r --arg hub "$(jq -r '.metadata.uid' <<<"$component")" '
+        [.items[] | select(any(.metadata.ownerReferences[]?; .uid == $hub and .controller)
+            and .status.observedGeneration == .metadata.generation
+            and any(.status.conditions[]?; .type == "Ready" and .status == "True"))] | if length == 1 then .[0].metadata.uid else "" end')
+    [[ -n "$uid" ]] || { echo "no current, Ready Catalog owned by the AI Hub component"; return; }
     read_json deployments -n "$REG_NS" | jq -e --arg uid "$uid" "[.items[] | select(any(.metadata.ownerReferences[]?; .uid == \$uid))]
         | (map(.metadata.name) | index(\"model-catalog\") and index(\"model-catalog-postgres\")) and all(.[]; $FRESH)" \
         >/dev/null && echo yes || echo no
