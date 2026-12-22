@@ -39,9 +39,10 @@ app=$(oc --request-timeout=15s get applications.argoproj.io "$APP" -n "$GITOPS_N
 jq -e '[.spec.source.kustomize.patches[]? | select(.target.kind == "OLSConfig")] | length > 0' <<<"$app" >/dev/null ||
     { log_error "$APP has no deploy-time OLSConfig patch; run stages/040-governed-models-as-a-service/deploy.sh first"; exit 1; }
 if [[ "$MODEL" == qwen ]]; then
-    replicas=$(oc --request-timeout=15s get llminferenceservice qwen3-8-27b -n internal-models -o jsonpath='{.spec.replicas}')
-    [[ "${replicas:-0}" -gt 0 ]] ||
-        { log_error "Qwen is parked (replicas ${replicas:-0}); resume it before selecting it for Lightspeed"; exit 1; }
+    qwen=$(oc --request-timeout=15s get llminferenceservice qwen3-8-27b -n internal-models -o json) ||
+        { log_error "Qwen LLMInferenceService not found"; exit 1; }
+    jq -e '(.spec.replicas // 1) > 0 and .metadata.annotations["serving.kserve.io/stop"] != "true"' <<<"$qwen" >/dev/null ||
+        { log_error "Qwen is parked (Stop or replicas 0); start it before selecting it for Lightspeed"; exit 1; }
 fi
 
 # ── Selection: the deploy-time patches, minus any earlier default selection, plus the new one for the fallback ──

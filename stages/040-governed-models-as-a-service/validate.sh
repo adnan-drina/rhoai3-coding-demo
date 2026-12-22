@@ -295,13 +295,18 @@ serving_templates() {
             and (.[0] | test("^registry\\.redhat\\.io/.+@sha256:[0-9a-f]{64}$")))' >/dev/null && echo yes || echo "NVIDIA accelerator template"
 }
 external_models() {
-    local api_host d kind ns name group obj sec route
+    local api_host d kind ns name group obj sec route stopped
     api_host=$(jq -r '.spec.listeners[] | select(.name == "api") | .hostname' <<<"$GATEWAY")
     while IFS= read -r d; do
         kind=$(jq -r '.kind' <<<"$d"); ns=$(jq -r '.metadata.namespace' <<<"$d"); name=$(jq -r '.metadata.name' <<<"$d")
         group=inference.opendatahub.io; [[ "$kind" == MaaSModelRef ]] && group=maas.opendatahub.io
         obj=$(read_json "$(tr '[:upper:]' '[:lower:]' <<<"$kind")s.$group" "$name" -n "$ns")
-        jq -e '.status.phase == "Ready"' <<<"$obj" >/dev/null || { echo "$kind $name not Ready"; return; }
+        # A local model parked with Stop (local_model accepts it) has a reference that is not runtime-ready.
+        stopped=false
+        [[ "$kind" == MaaSModelRef && "$ns" != external-models && $(read_json llminferenceservice \
+            "$(jq -r '.spec.modelRef.name' <<<"$d")" -n "$ns" | jq -r '.metadata.annotations["serving.kserve.io/stop"] // ""') == true ]] &&
+            stopped=true
+        [[ "$stopped" == true ]] || jq -e '.status.phase == "Ready"' <<<"$obj" >/dev/null || { echo "$kind $name not Ready"; return; }
         case "$kind" in
             ExternalProvider|ExternalModel)
                 jqd -e --argjson d "$d" 'cond_fresh("Ready") and (.spec | covers($d.spec))' <<<"$obj" >/dev/null ||
@@ -320,9 +325,9 @@ external_models() {
                     "$ROUTE_READY"' any(.metadata.ownerReferences[]?; .uid == $uid and .controller == true) and route_ready("api"; $c)' \
                     >/dev/null || { echo "$name route"; return; } ;;
             MaaSModelRef)
-                jqd -e --argjson d "$d" --arg ep "https://$api_host" --arg ns "$ns" 'cond_fresh("Ready") and cond_fresh("GovernanceAttached")
-                    and cond_fresh("RuntimeReady") and .spec.modelRef == $d.spec.modelRef and .spec.tenantRef == $d.spec.tenantRef
-                    and (.status.endpoint // "") != ""
+                jqd -e --argjson d "$d" --arg ep "https://$api_host" --arg ns "$ns" --argjson stopped "$stopped" '(if $stopped then true
+                    else cond_fresh("Ready") and cond_fresh("GovernanceAttached") and cond_fresh("RuntimeReady")
+                    and (.status.endpoint // "") != "" end) and .spec.modelRef == $d.spec.modelRef and .spec.tenantRef == $d.spec.tenantRef
                     and (if $ns == "external-models" then .status.endpoint == $ep
                          and (if $d.spec.endpointOverride then .spec.endpointOverride == $ep else (.spec.endpointOverride | not) end)
                          else true end)' <<<"$obj" >/dev/null || { echo "$name model reference"; return; } ;;
@@ -675,6 +680,11 @@ functional() {
     [[ "$SINGLE" != true || -n "${RHOAI_STAGE040_MODEL:-}" ]] || fail "Single-completion qualification requires an explicit model"
     [[ $(jq length <<<"$REFS") -ge 1 && $(jq length <<<"$REFS") -le 5 ]] || fail "Functional model count exceeds the reviewed bounded scope"
     SUBSCRIPTION="${RHOAI_STAGE040_SUBSCRIPTION:-personal-$WHO}"
+    # Only the models the persona's subscription approves; another team's model (Mistral is Marketing's) stays out.
+    REFS=$(jq -c --argjson desired "$DESIRED" --arg sub "$SUBSCRIPTION" '([$desired[] | select(.kind == "MaaSSubscription"
+        and .metadata.name == $sub) | .spec.modelRefs[] | "\(.namespace)/\(.name)"]) as $ok
+        | [.[] | select(("\(.metadata.namespace)/\(.metadata.name)") as $k | $ok | index($k))]' <<<"$REFS")
+    [[ $(jq length <<<"$REFS") -ge 1 ]] || fail "Subscription $SUBSCRIPTION approves none of the selected models"
     api GET "$BASE/v1/subscriptions" user | jq -e --arg s "$SUBSCRIPTION" 'type == "array" and any(.[]; .subscription_id_header == $s)' \
         >/dev/null || fail "Persona cannot discover the intended subscription"
 
@@ -698,7 +708,14 @@ functional() {
             revoked=$(api DELETE "$BASE/v1/api-keys/$(jq -rn --arg i "$KEY_ID" '$i | @uri')" user 2>/dev/null || echo '{}')
             if jq -e --arg i "$KEY_ID" '.id == $i and .status == "revoked"' <<<"$revoked" >/dev/null; then
                 evidence '.key_revoked = true'
-                if [[ -n "$REVOKE_URL" ]] && [[ $(http POST "$REVOKE_URL" key "$REVOKE_BODY") =~ ^40[13]$ ]]; then
+                # The generated gateway AuthPolicy caches key validation for 60 s (RHOAI 3.6), so a revoked key is
+                # denied within that window, not at once: retry for 90 s.
+                local denied=false deadline=$((SECONDS + 90))
+                while [[ -n "$REVOKE_URL" ]] && (( SECONDS < deadline )); do
+                    [[ $(http POST "$REVOKE_URL" key "$REVOKE_BODY") =~ ^40[13]$ ]] && { denied=true; break; }
+                    sleep 10
+                done
+                if [[ "$denied" == true ]]; then
                     evidence '.revoked_key_inference_denied = true'
                 elif [[ -n "$REVOKE_URL" ]]; then
                     echo "[FAIL] Revoked synthetic key inference was not denied"; FAILED=true
@@ -794,7 +811,7 @@ functional() {
         payload=$(jq -n --arg m "$model_id" --arg name "$name" --argjson ext "$external" '{model: $m,
             messages: [{role: "user", content: "Reply with exactly OK."}]}
             + (if $name == "gpt-6-luna" then {max_completion_tokens: 32, reasoning_effort: "none"} else {max_tokens: 8} end)
-            + (if $ext then {} else {chat_template_kwargs: {enable_thinking: false}} end)')
+            + (if $ext and ($name | startswith("nemotron") | not) then {} else {chat_template_kwargs: {enable_thinking: false}} end)')
         body=$(json_file <<<"$payload")
         [[ $(http POST "$url" none "$body") =~ ^40[13]$ ]] || { echo "[FAIL] Unauthenticated inference did not fail closed"; exit 1; }
         [[ $(http POST "$url" invalid "$body") =~ ^40[13]$ ]] || { echo "[FAIL] Invalid synthetic key did not fail closed"; exit 1; }
