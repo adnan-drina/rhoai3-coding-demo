@@ -12,7 +12,7 @@
 
 **Symptom:** after adding `spec.tracing` to a running `LLMInferenceService` with one replica, a new model pod stays `SchedulingGated` (Kueue) while the old pod keeps running.
 
-**Cause:** any change to the serving template rolls the Deployment with `maxSurge` 25% (one pod) and `maxUnavailable` 25% (zero pods): the new pod needs a second GPU while the old one holds the only one.
+**Cause:** a model without `rolloutStrategy` `maxSurge: 0` (both Stage 040 models in Git set it) rolls the Deployment with `maxSurge` 25% (one pod) and `maxUnavailable` 25% (zero pods): the new pod needs a second GPU while the old one holds the only one.
 
 **Recover:** set `replicas: 0`, apply the change, then set `replicas: 1`; or revert the change, after which the gated pod is removed and the old pod keeps serving. The same holds for any serving change on a one-GPU model (Stage 040 README, Serving tuning).
 
@@ -994,7 +994,7 @@ oc get secret evalhub-model-auth-maas -n evaluated-models
 oc get llminferenceservice -n internal-models
 ```
 
-**Recover:** Resume the model if it is parked: set it back to one replica: `oc patch llminferenceservice NAME -n internal-models --type merge -p '{"spec":{"replicas":1}}'`. Submit a bounded run from **Develop & train → Evaluations** (or the EvalHub REST API) with the `guidellm` provider and a benchmark bounded by `max_seconds` or `max_requests`, or run the qualification pipeline with only the latency and throughput steps. The parameters are in the Stage 050 README provider table.
+**Recover:** Start the model if it is parked: `oc annotate llminferenceservice NAME -n internal-models serving.kserve.io/stop-` (or **Start** in the dashboard). Submit a bounded run from **Develop & train → Evaluations** (or the EvalHub REST API) with the `guidellm` provider and a benchmark bounded by `max_seconds` or `max_requests`, or run the qualification pipeline with only the latency and throughput steps. The parameters are in the Stage 050 README provider table.
 
 **Related docs:** [Stage 050 README](../stages/050-model-evaluation/README.md), [operations: Stage 050 governed evaluations](OPERATIONS.md#stage-050-governed-evaluations-2026-10-09)
 
@@ -2351,12 +2351,12 @@ Caveats: `--prune` never removes in-use images (a modelcar backing a running sch
 
 **Affected stage:** Stage 010 usage logs (Loki) and Stage 040 MaaS; the admin **Usage** tab under Observability
 
-**Likely cause:** The MaaS controller generates the Perses datasource `usage-logs-all` with a `client` block (Kubernetes
-auth and the LokiStack gateway CA); from it the Perses operator creates the Perses secret `usage-logs-all-secret`. Seen on
-the fresh OpenShift 5.0 cluster (2026-12-22): the controller applied the datasource while the Perses operator's
-conversion webhook failed certificate verification (`maas-controller` log: `conversion webhook for perses.dev/v1alpha2
-... x509: certificate signed by unknown authority`), the stored object had no `client`, and the controller did not
-repair it later. **My Usage** uses `usage-logs-multi-tenancy` and its own secret, so it can work while **Usage** fails.
+**Likely cause:** The MaaS controller generates the Perses datasource `usage-logs-all`, and the Perses operator should
+create the Perses secret `usage-logs-all-secret` for it. Observed on the fresh OpenShift 5.0 cluster (2026-12-22), cause
+not proven: the controller applied the datasource while the Perses operator's conversion webhook failed certificate
+verification (`maas-controller` log: `conversion webhook for perses.dev/v1alpha2 ... x509: certificate signed by unknown
+authority`), and the secret was never created. The recreated datasource also reads back without the `client` block the
+controller applies, yet works, so the missing block alone does not explain the 404. **My Usage** uses `usage-logs-multi-tenancy` and its own secret, so it can work while **Usage** fails.
 
 **Diagnose:**
 ```bash
@@ -3152,7 +3152,7 @@ git show 73bff9de:gitops/stages/050-model-evaluation/050-model-qualification/pip
 
 **Symptom:** After a serving argument change syncs, the new `qwen3-8-27b-kserve-*` pod stays `SchedulingGated` or `Pending` while the old one keeps running. Deleting the old pod only brings it back.
 
-**Likely cause:** The workload Deployment rolls out with `maxSurge 25%` and `maxUnavailable 25%`. With one replica, `maxUnavailable` rounds down to 0, so the old ReplicaSet keeps its pod while the new pod waits for the node's only GPU. Deleting old pods makes the old ReplicaSet recreate them, and the two compete for the GPU.
+**Likely cause:** The model has no `rolloutStrategy` (Git sets `maxSurge: 0` and `maxUnavailable: 1` on both Stage 040 models; check the live object), so the workload Deployment rolls out with `maxSurge 25%` and `maxUnavailable 25%`. With one replica, `maxUnavailable` rounds down to 0, so the old ReplicaSet keeps its pod while the new pod waits for the node's only GPU. Deleting old pods makes the old ReplicaSet recreate them, and the two compete for the GPU.
 
 **Recover:** Restart through the replica count; Argo CD ignores `/spec/replicas` on this resource:
 

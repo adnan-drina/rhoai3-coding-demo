@@ -975,7 +975,7 @@ Rollback:
 
 1. Delete `LLMInferenceService/qwen3-8-27b-int4` and `MaaSModelRef/qwen3-8-27b-int4` in `models-as-a-service`.
 2. Remove only the `qwen3-8-27b-int4` entries from the developer `MaaSSubscription` and `MaaSAuthPolicy` objects. Do not change `qwen3-6-27b` quotas. Stages 050-080 client defaults point at `qwen3-8-27b-int4`; revert those defaults in the same rollback.
-An update of either single-replica model uses RollingUpdate `maxSurge: 25%`, which schedules a second pod first. With both GPUs occupied that pod stays pending. Delete the previous workload pod for the model being updated so its GPU is released. Do not add a third GPU node for a rollout.
+An update of either single-replica model replaces its pod in place (`rolloutStrategy` `maxSurge: 0`, `maxUnavailable: 1`), so it needs no free GPU; the model is down while the new pod loads. Do not add a third GPU node for a rollout.
 
 ## Cleanup Guidance
 

@@ -88,8 +88,8 @@ Paths without a directory are in `gitops/stages/050-model-evaluation/050-model-q
   copy of the template in Git:
   `gitops/stages/050-model-evaluation/050-model-qualification/README.md` ("How", "Runtime image").
 - Recreate is a choice of the `InferenceService` manifests only. The
-  Git-managed `LLMInferenceService` rolls out with `maxSurge` and can deadlock
-  on a full GPU queue (`docs/TROUBLESHOOTING.md#qwen-serving-change-never-finishes-rolling-out`).
+  Git-managed `LLMInferenceService` sets `rolloutStrategy` `maxSurge: 0` instead; without it, it
+  can deadlock on a full GPU queue (`docs/TROUBLESHOOTING.md#qwen-serving-change-never-finishes-rolling-out`).
 - The Start evaluation run form lists `InferenceService` objects only
   (`docs/TROUBLESHOOTING.md#start-evaluation-run-offers-no-model-to-choose`).
 - No Kueue Workload for a model means a missing queue label or an unmanaged

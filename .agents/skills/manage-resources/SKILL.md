@@ -68,7 +68,7 @@ To stop paying for an idle GPU node, park the models on it first, then scale its
 - **A hand-started sync can write Git's replicas back.** Check the replicas after any manual sync: `docs/OPERATIONS.md` ("Resuming GPU-Backed Stages After Shutdown").
 - **A model stays pending although a GPU is free**: its queue quota no longer matches the nodes. Re-run the Stage 020 `deploy.sh` (`docs/TROUBLESHOOTING.md#gpu-queue-quotas-do-not-match-the-gpu-nodes`).
 - **No GPU node after a restart**: read the GPU Machines (`oc get machines -n openshift-machine-api`); when zone `a` has no capacity, scale `gpu-rtxpro6000-a` to 0 and `gpu-rtxpro6000-b` or `-c` to 1. See `docs/TROUBLESHOOTING.md#gpu-nodes-do-not-appear`.
-- **A serving change on a running one-GPU model deadlocks**: the new pod waits for a second GPU. Set replicas to zero, apply the change, set one (`docs/TROUBLESHOOTING.md#qwen-serving-change-never-finishes-rolling-out`).
+- **A serving change on a running one-GPU model**: Git's `rolloutStrategy` (`maxSurge: 0`) replaces the pod in place, so the model is down while the new pod loads. If a new pod still waits for a second GPU, the live object lost that strategy (`docs/TROUBLESHOOTING.md#qwen-serving-change-never-finishes-rolling-out`).
 - **A parked Qwen makes OpenShift Lightspeed unready.** Switch its default model with `stages/040-governed-models-as-a-service/lightspeed/select-model.sh nemotron`, and back with `qwen` after the resume (`docs/TROUBLESHOOTING.md#lightspeed-api-unready-while-qwen-is-parked`).
 - A cluster stop and start breaks more than GPUs. `docs/OPERATIONS.md` ("Resuming GPU-Backed Stages After Shutdown") lists the other restarts; for a symptom, use `rhoai-troubleshoot`.
 

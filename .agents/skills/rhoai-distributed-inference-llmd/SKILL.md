@@ -83,9 +83,9 @@ Paths without a directory are in `gitops/stages/040-governed-models-as-a-service
   `v3-6-0-kserve-config-llm-template` in `redhat-ods-applications` (`oc get llminferenceserviceconfigs`). The guide
   says `VLLM_ADDITIONAL_ARGS` merges with the system defaults ([Configure vLLM args][vllm-args]) and that a custom
   `--disable-access-log-for-endpoints` list replaces the default filter ([Endpoint log filtering][log-filter]).
-- Any serving change on a one-GPU model rolls out with `maxSurge` and deadlocks on a full GPU
-  queue; adding `spec.tracing` to a running model is such a change. Restart through the replica
-  count (`docs/TROUBLESHOOTING.md#qwen-serving-change-never-finishes-rolling-out`,
+- Both models set `rolloutStrategy` `maxSurge: 0`, `maxUnavailable: 1`: a serving change (adding
+  `spec.tracing` is one) replaces the pod in place. Without it the rollout deadlocks on a full GPU
+  queue; then restart through the replica count (`docs/TROUBLESHOOTING.md#qwen-serving-change-never-finishes-rolling-out`,
   `docs/TROUBLESHOOTING.md#model-rollout-deadlocks-with-the-new-pod-schedulinggated`,
   `docs/TROUBLESHOOTING.md#enabling-tracing-on-a-running-single-gpu-llm-d-model-leaves-a-pod-schedulinggated`).
 - The console shows "Starting" with a Ready pod: check the Gateway preconditions, not the model

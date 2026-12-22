@@ -157,9 +157,8 @@ compatibility hostname) and `api` (the shared `/v1` hostname with body-based mod
 **Delegated fields.** `ignoreDifferences` with `RespectIgnoreDifferences=true` [6][5] hands two things to runtime owners:
 - `/spec/replicas`: Git says 1, and an operator may change it. Park a model with Stop (the `serving.kserve.io/stop`
   annotation, which Git does not set, so Argo CD leaves it alone); the Application accepts the `Suspended` health a
-  stopped model reports. Because the
-  rollout uses `maxSurge`, a serving change with both GPUs busy needs the old workload pod deleted first (comment in the
-  manifest).
+  stopped model reports. The
+  rollout strategy (`maxSurge: 0`) replaces the pod in place, so a serving change does not wait for a second GPU.
 - The `modelregistry.opendatahub.io/*` labels: `stages/040-governed-models-as-a-service/deploy.sh` stamps the model and version ids
   after it registers the checkpoint, and `inference-service-id` after it writes the registry's deployment record (the
   registry controller records only `serving.kserve.io` InferenceServices). Git only sets `modelregistry.opendatahub.io/name: demo-registry`.

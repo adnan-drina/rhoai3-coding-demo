@@ -66,7 +66,7 @@ MTA has three AI paths here, and all of them call a private model through MaaS: 
 - Keep the hook one sync wave after the Gateway. In the same wave Argo CD can apply the placeholder endpoint after the hook has patched it.
 - The Secret holds `OPENAI_API_KEY` and `MAAS_KEY_ID` only, the base URL is in the Tackle CR, and the hook is `configure-mta-ai`: `docs/TROUBLESHOOTING.md#red-hat-developer-lightspeed-for-mta-cannot-call-maas`. That runbook's names and commands were corrected from Git; whether `llm-proxy` needs a restart after a key change is not verified on a cluster.
 - The Solution Server image fails at start (a missing Python dependency, a vendor defect). Do not turn it on to reproduce the crash. Native Agents do not need it, and the validator reports it as deferred.
-- A failed chat while the model is scaled to zero is not a configuration fault. Check the model first.
+- A failed chat while the model is parked (stopped) is not a configuration fault. Check the model first.
 - Stage 140: when the extension reports no connection to the model, it loaded the sample provider file, or `OPENAI_API_KEY` is the literal `$(MAAS_API_KEY)` because the Secret `workspace-maas-credentials` is not mounted: `docs/TROUBLESHOOTING.md#mta-analysis-view-reports-failed-to-establish-connection-to-the-model`.
 
 ## Official documentation

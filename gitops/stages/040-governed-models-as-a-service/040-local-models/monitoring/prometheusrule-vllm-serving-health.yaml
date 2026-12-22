@@ -79,6 +79,6 @@ spec:
             summary: "No vLLM serving metrics in internal-models"
             description: >-
               No vLLM serving metrics have been scraped for 15m. Expected when
-              the demo model is intentionally parked (scaled to zero); if the
+              the demo model is intentionally parked (stopped); if the
               model should be up, check the LLMInferenceService and the GPU
               node.
