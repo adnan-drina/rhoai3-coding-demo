@@ -514,7 +514,7 @@ register_model_cards() {
         jq -e --arg u "$uri" --arg app "$app:" '.spec.model.uri == $u
             and (.metadata.annotations["argocd.argoproj.io/tracking-id"] // "" | startswith($app))' \
             <<<"$llmi" >/dev/null || fail "$name source or ownership differs"
-        parked=$(jq -r '.spec.replicas == 0' <<<"$llmi")
+        parked=$(jq -r '.spec.replicas == 0 or .metadata.annotations["serving.kserve.io/stop"] == "true"' <<<"$llmi")
         registered=$(register "$uri" "$dir/model-registry-metadata.json")  # idempotent: the records written before deployment
         read -r title model_id version_id <<<"$registered"
         existing=$(jq -r '.metadata.labels["modelregistry.opendatahub.io/registered-model-id"] // ""' <<<"$llmi")

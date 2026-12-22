@@ -37,7 +37,7 @@ argument is in `gitops/stages/040-governed-models-as-a-service/040-local-models/
 | No `command` or `args`: the platform template's launch script serves the model (names, TLS, root path, access-log filter) and appends `VLLM_ADDITIONAL_ARGS`, which holds every serving choice; JSON values are single-quoted because the script evaluates it. No speculative decoding: tool calling is not validated with it | model manifests; component README | [Configure vLLM args][vllm-args], [Configure tool calling][tools] |
 | Both models set `router.scheduler: {}`: the KServe controller creates the `InferencePool` and the endpoint picker from its default scheduler configuration (RHOAI 3.6 `kserve-config-llm-scheduler` and its default `EndpointPickerConfig` preset). Git holds no pool or picker config | model manifests | [Scheduler plugins][sched-plugins], [Scheduler upgrade][sched-upgrade] |
 | Two dashboard templates in `redhat-ods-applications` for single-node deployments; the Git models do not use them. The router template keeps an inline `EndpointPickerConfig` with the queue scorer and the max-score picker | `single-node-topology.yaml`, `single-node-router.yaml` | [Config labels][topo-labels], [Router configs][router-configs] |
-| Argo CD ignores `/spec/replicas` and the `modelregistry.opendatahub.io/*` labels on both models: people park and resume a model by its replica count, and the Stage 040 `deploy.sh` writes the registry labels | `ignoreDifferences` in `gitops/applications/040-local-models.yaml` | no product section (Argo CD); see `manage-resources`, `rhoai-model-registry` |
+| Argo CD ignores `/spec/replicas` and the `modelregistry.opendatahub.io/*` labels on both models: people may change the replica count, and the Stage 040 `deploy.sh` writes the registry labels. A model is parked with Stop (annotation `serving.kserve.io/stop`, not in Git); the Application accepts its `Suspended` health | `ignoreDifferences` in `gitops/applications/040-local-models.yaml` | no product section (Argo CD); see `manage-resources`, `rhoai-model-registry` |
 | Kueue placement is the hardware-profile annotations plus the queue label | model manifests, `local-queue.yaml` | see `rhoai-kueue-workload-management` |
 | `opendatahub.io/genai-asset: "true"` lists both models as AI assets | model manifests | see `rhoai-gen-ai-playground` |
 | Serving health alerts are a repo `PrometheusRule` on vLLM metrics with demo thresholds, not an SLA. `rhoai-developers` and `rhods-admins` read them through `monitoring-rules-view` | `monitoring/prometheusrule-vllm-serving-health.yaml`, `monitoring/rolebinding-monitoring-rules-view.yaml` | [vLLM metrics][vllm], [Configure monitoring][monitorcfg] |
@@ -90,7 +90,7 @@ Paths without a directory are in `gitops/stages/040-governed-models-as-a-service
   `docs/TROUBLESHOOTING.md#enabling-tracing-on-a-running-single-gpu-llm-d-model-leaves-a-pod-schedulinggated`).
 - The console shows "Starting" with a Ready pod: check the Gateway preconditions, not the model
   (`docs/TROUBLESHOOTING.md#model-shows-starting-in-the-rhoai-console-but-its-pod-is-ready`).
-- FP8 on this GPU needs the `VLLM_USE_DEEP_GEMM` setting of the component
+- An FP8 checkpoint on this GPU needs `VLLM_USE_DEEP_GEMM=0`
   (`docs/TROUBLESHOOTING.md#qwen-38-fp8-crashes-at-startup-on-rtx-pro-6000-unknown-recipe`).
 - `VLLMModelServingDown` while a model is parked:
   `gitops/stages/040-governed-models-as-a-service/040-local-models/README.md` ("What", monitoring table).

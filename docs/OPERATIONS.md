@@ -947,7 +947,7 @@ stages/020-gpu-infrastructure-private-ai/validate.sh
 
 When the GPU nodes are Ready and advertise their GPUs again, the Stage 020 checks pass. When the GPU nodes changed (a pool scaled, or a Machine replaced in another zone), the quota check fails: re-run `stages/020-gpu-infrastructure-private-ai/deploy.sh` to re-size the GPU queues. Then resume the models (one replica per served `LLMInferenceService` in `internal-models`) and run the Stage 040 `validate.sh`.
 
-Before a planned shutdown, park the models: set each served `LLMInferenceService` in `internal-models` to zero replicas, and keep the Stage 050 models stopped (`serving.kserve.io/stop: "true"` in Git). Stage 040 `validate.sh` reports a model at zero replicas as parked; a model left at one replica without a GPU fails as "model not Ready".
+Before a planned shutdown, park the models: stop each served `LLMInferenceService` in `internal-models` (**Stop** on the dashboard, or the annotation `serving.kserve.io/stop: "true"`), and keep the Stage 050 models stopped (`serving.kserve.io/stop: "true"` in Git). Stage 040 `validate.sh` reports a stopped model as parked; at zero replicas a model still reports Ready with no serving pod, so use Stop; a model left at one replica without a GPU fails as "model not Ready".
 
 A hand-started sync can write the replicas of Git back, one per model (observed on the cluster, not re-checked from Git). Check the replicas after any manual sync, and start a sync with `scripts/stage-apps.sh sync NNN --app NAME`, which carries the Application's sync options ([Troubleshooting](TROUBLESHOOTING.md#application-outofsync-on-delegated-configmaps-or-playground-mcp-entries-vanish)).
 

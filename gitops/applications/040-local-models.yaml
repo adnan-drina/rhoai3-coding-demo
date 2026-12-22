@@ -16,6 +16,9 @@ metadata:
     argocd.argoproj.io/manifest-generate-paths: "/gitops/stages/040-governed-models-as-a-service"
     argocd.argoproj.io/compare-options: ServerSideDiff=true
     demo.rhoai.io/deploy-order: '5'
+    # A model parked with the dashboard's Stop (annotation serving.kserve.io/stop) reports Suspended; validate.sh checks
+    # that it reports Stopped.
+    demo.rhoai.io/accepted-health: Suspended
 spec:
   project: rhoai-demo
   source:

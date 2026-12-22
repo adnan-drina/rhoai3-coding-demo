@@ -136,7 +136,9 @@ platform launch script with `VLLM_ADDITIONAL_ARGS`, hardware profile `gpu-rtxpro
 | `startupProbe` 360 x 10 s; 4-7 CPU, 48-56 GiB | Loading about 66 GB of weights takes about 10 minutes; host memory for a 70.8 GB checkpoint (30 GiB in use once loaded). The ModelCar replaces the Hugging Face download, which the RHOAI 3.6 storage initializer could not finish (OOMKilled at its 24Gi limit) |
 
 Qualification on this cluster is open in `BACKLOG.md`. On a cluster with one RTX PRO 6000 node, park it with
-`oc patch llminferenceservice mistral-small4-119b -n internal-models --type merge -p '{"spec":{"replicas":0}}'` (the LLMInferenceService CRD has no scale subresource, so `oc scale` fails).
+**Stop** on the dashboard's Deployments page, or `oc annotate llminferenceservice mistral-small4-119b -n internal-models
+serving.kserve.io/stop=true --overwrite`. The model then reports `Stopped` and the dashboard shows it stopped; at zero
+replicas instead, it would still report Ready with no serving pod. **Start**, or removing the annotation, resumes it.
 
 **Router.** Both models set `router.scheduler: {}`: the KServe controller of RHOAI 3.6 creates the `InferencePool` and
 the endpoint picker from its default scheduler configuration (`kserve-config-llm-scheduler` and its default
@@ -150,7 +152,9 @@ compatibility hostname) and `api` (the shared `/v1` hostname with body-based mod
 `security.opendatahub.io/enable-auth: "true"` keeps platform authentication on explicitly [1, chapter 5].
 
 **Delegated fields.** `ignoreDifferences` with `RespectIgnoreDifferences=true` [6][5] hands two things to runtime owners:
-- `/spec/replicas`: a model is parked at 0 to save GPU cost and resumed by an operator. Git says 1. Because the
+- `/spec/replicas`: Git says 1, and an operator may change it. Park a model with Stop (the `serving.kserve.io/stop`
+  annotation, which Git does not set, so Argo CD leaves it alone); the Application accepts the `Suspended` health a
+  stopped model reports. Because the
   rollout uses `maxSurge`, a serving change with both GPUs busy needs the old workload pod deleted first (comment in the
   manifest).
 - The `modelregistry.opendatahub.io/*` labels: `stages/040-governed-models-as-a-service/deploy.sh` stamps the model and version ids
@@ -171,7 +175,7 @@ edit it in Git and rerun `deploy.sh`, which makes the labels exactly the declare
 ## Validation
 
 `validate.sh --readiness` checks, for each model, that the live `LLMInferenceService` contains the rendered spec (except delegated
-`replicas`), that it is Ready unless parked (replicas 0 with the delegation in place), that its workloads are owned and
+`replicas`), that it is Ready unless parked (stopped and reporting `Stopped`, or replicas 0 with the delegation in place), that its workloads are owned and
 complete, that its single route attaches to exactly its listeners (`qwen3-8` and `api`, or `mistral-small4`) with the
 canonical `x-gateway-model-name` match on `/v1/chat/completions` on `api`, that the `MaaSModelRef` is Ready with its governance and runtime
 conditions current, and that both templates match Git and are owned by this Application. Inference, streaming and quota

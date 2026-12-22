@@ -7,8 +7,8 @@ metadata:
 disable-model-invocation: true
 description: >
   Use when parking or resuming the served models on the live cluster to free
-  or reclaim GPUs, or scaling the GPU MachineSets: LLMInferenceService replicas
-  in internal-models, the stopped Stage 050 InferenceServices and the Stage 020
+  or reclaim GPUs, or scaling the GPU MachineSets: the LLMInferenceService stop
+  annotation in internal-models, the stopped Stage 050 InferenceServices and the Stage 020
   GPU pools, for a shutdown, a restart or after the GPU nodes change.
 ---
 
@@ -20,7 +20,7 @@ The GPU nodes come from the Stage 020 MachineSets (`020-gpu-machinesets`). Git s
 
 | Object | Application | In Git | Changed with |
 |---|---|---|---|
-| `LLMInferenceService`s in `internal-models` | `040-local-models` | one replica; `/spec/replicas` is ignored | `oc patch` (below) |
+| `LLMInferenceService`s in `internal-models` | `040-local-models` | running, one replica; annotation `serving.kserve.io/stop` not in Git, `/spec/replicas` ignored | dashboard Stop and Start, or `oc annotate` (below) |
 | Stage 050 `InferenceService`s in `evaluated-models` | `050-model-qualification` | annotation `serving.kserve.io/stop`; not ignored | a commit on the tracked branch; Argo CD syncs it |
 | GPU MachineSets in `openshift-machine-api` | `020-gpu-machinesets` | `gpu-rtxpro6000-a` and `gpu-l40s-a` at one, `gpu-rtxpro6000-b` and `-c` at zero; `/spec/replicas` is ignored | `oc scale machineset NAME -n openshift-machine-api --replicas=N` |
 | GPU ClusterQueue quotas | `020-gpu-quotas` | `0`; a Kustomize patch on the live Application holds the sized values | `stages/020-gpu-infrastructure-private-ai/deploy.sh` (re-sizes from the GPU nodes) |
@@ -39,11 +39,13 @@ Model replicas and readiness: the read-only block under "Validation" in the `040
 
 ## Park
 
-Before a planned shutdown of the environment, or to free a GPU, set each served model to zero replicas:
+Before a planned shutdown of the environment, or to free a GPU, stop each served model: **Stop** on the dashboard's Deployments page, or
 
 ```bash
-oc patch llminferenceservice NAME -n internal-models --type merge -p '{"spec":{"replicas":0}}'
+oc annotate llminferenceservice NAME -n internal-models serving.kserve.io/stop=true --overwrite
 ```
+
+The model reports `Stopped` and the dashboard shows it stopped. Do not park at zero replicas: the model then still reports Ready with no serving pod.
 
 To stop paying for an idle GPU node, park the models on it first, then scale its MachineSet to 0 and re-run the Stage 020 `deploy.sh` so the queues follow. Keep the Stage 050 models stopped (`serving.kserve.io/stop: "true"` in Git). Why the models go first: `docs/OPERATIONS.md` ("Resuming GPU-Backed Stages After Shutdown").
 
@@ -51,7 +53,7 @@ To stop paying for an idle GPU node, park the models on it first, then scale its
 
 1. After the environment was stopped and started, check the Stage 020 components first: `scripts/stage-apps.sh status 020`, then `stages/020-gpu-infrastructure-private-ai/validate.sh`. When the GPU nodes are Ready again the checks pass.
 2. When the GPU nodes changed (a pool scaled, a Machine replaced in another zone), the quota check fails: run the plain Stage 020 `deploy.sh` to re-size the queues. It deploys the tracked branch and never touches a model.
-3. Start the models: the same `oc patch` with `"replicas":1`.
+3. Start the models: **Start** on the dashboard, or `oc annotate llminferenceservice NAME -n internal-models serving.kserve.io/stop-`.
 4. Validate:
 
    ```bash

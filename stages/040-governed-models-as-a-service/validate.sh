@@ -219,8 +219,8 @@ api_routes() {
     jq -e 'any(.items[]; any(.spec.parentRefs[]?; .name == "maas-default-gateway"))' "$WORK/api-routes.json" >/dev/null &&
         echo yes || echo "MaaS API route absent"
 }
-# One local model (desired object $1): spec as reviewed (replicas delegated when ignored), Ready unless parked, owned
-# workloads current (parked ones at zero), one owned route on exactly its listeners with the canonical model header.
+# One local model (desired object $1): spec as reviewed (replicas delegated when ignored), Ready unless parked (stopped
+# with serving.kserve.io/stop and reported Stopped, or at zero replicas), owned workloads current (parked ones at zero), one owned route on exactly its listeners with the canonical model header.
 local_model() {
     local d=$1 name app delegated obj replicas parked workloads ready routes route sections
     name=$(jq -r '.metadata.name' <<<"$d")
@@ -233,6 +233,12 @@ local_model() {
         and (.spec | covers(if $del then $d.spec | del(.replicas) else $d.spec end))
         and .spec.router.gateway.refs == $d.spec.router.gateway.refs' <<<"$obj" >/dev/null || { echo "model spec or listeners differ"; return; }
     replicas=$(jq '.spec.replicas // 1' <<<"$obj")
+    # Stopped (the dashboard's Stop): the controller removes the model's workloads and route and reports Stopped.
+    if jq -e '.metadata.annotations["serving.kserve.io/stop"] == "true"' <<<"$obj" >/dev/null; then
+        jq -e '[.status.conditions[]? | select(.type == "Ready")][0] | .status == "False" and .reason == "Stopped"' \
+            <<<"$obj" >/dev/null || { echo "stopped model not reported Stopped"; return; }
+        echo yes-parked; return
+    fi
     parked=false; [[ "$replicas" == 0 && "$delegated" == true ]] && parked=true
     [[ "$parked" == true ]] || jqd -e 'ready_cond("Ready")' <<<"$obj" >/dev/null || { echo "model not Ready"; return; }
     # Workloads owned (transitively) by the model.
