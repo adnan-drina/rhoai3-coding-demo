@@ -227,8 +227,9 @@ deploy_component 010-mlflow
 # The OpenTelemetry operator checks once, at start, whether it may manage cert-manager objects. RHOAI 3.6 grants that
 # (ClusterRoleBinding odh-observability-opentelemetry-cert-manager) only after both operators run, so on a fresh install
 # the operator keeps "not available" and its webhook refuses the RHOAI collector (mTLS with useCertManager): DSCI stays
-# not Ready. Restart it once when the grant exists and the running operator logged the miss. Delete the pods: OLM owns
-# the Deployment and reverts a rollout restart.
+# not Ready. 010-observability-operators now binds the same rules before the Subscription; until a fresh install shows
+# the operator detects cert-manager on its first start, restart it once when the running operator logged the miss.
+# Delete the pods: OLM owns the Deployment and reverts a rollout restart.
 otel_cert_manager() {
   local ns=openshift-opentelemetry-operator sel=app.kubernetes.io/name=opentelemetry-operator
   local crb=odh-observability-opentelemetry-cert-manager i

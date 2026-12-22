@@ -8,11 +8,7 @@ kind: Kustomization
 
 resources:
   - monitoring-namespace.yaml
-  - rolebinding-coo-monitoringstack-editor.yaml
-  - rolebinding-coo-servicemonitor-editor.yaml
-  - role-coo-unshipped-writes.yaml
-  - rolebinding-persesdashboard-editor.yaml
-  - rolebinding-persesdatasource-editor.yaml
+  - role-coo-writes.yaml
   - dsc-init.yaml
   - datasciencecluster.yaml
   - auth.yaml

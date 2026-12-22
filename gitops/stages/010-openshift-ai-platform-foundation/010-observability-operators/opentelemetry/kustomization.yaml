@@ -3,5 +3,6 @@ kind: Kustomization
 
 resources:
   - namespace.yaml
+  - cert-manager-access.yaml
   - operator-group.yaml
   - subscription.yaml

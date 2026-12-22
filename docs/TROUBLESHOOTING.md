@@ -2030,14 +2030,15 @@ oc annotate applications.argoproj.io 060-mcp-context-integrations -n openshift-g
 
 **Likely cause:** two fresh-install gaps between RHOAI 3.6 and its observability operators.
 
-- Cluster Observability Operator 1.5.7 admits a write only when the writer also holds the verb on a virtual resource. `010-rhoai-platform` grants it to the RHOAI service accounts in `redhat-ods-monitoring` (see that component's README). A controller that was refused before the grant existed backs off and may not retry for many minutes.
-- The OpenTelemetry operator checks its cert-manager access once at start, before RHOAI grants it. Stage 010 `deploy.sh` restarts the operator once when it sees this.
+- Cluster Observability Operator 1.5.7 admits a write only when the writer also holds the verb on a virtual resource. `010-rhoai-platform` grants it to the RHOAI service accounts in `redhat-ods-monitoring` with the Role `rhoai-coo-writes` (see that component's README). A controller that was refused before the grant existed backs off and may not retry for many minutes.
+- The OpenTelemetry operator checks its cert-manager access once at start, before RHOAI grants it. `010-observability-operators` binds that access before the operator's Subscription; Stage 010 `deploy.sh` still restarts the operator once if it logged the miss.
 
 **Diagnose:**
 
 ```bash
 oc get dscinitialization default-dsci -o jsonpath='{.status.conditions[?(@.type=="ProvisioningSucceeded")].message}{"\n"}'
-oc get rolebinding -n redhat-ods-monitoring | grep rhoai-operator
+oc get rolebinding rhoai-operator-coo-writes -n redhat-ods-monitoring
+oc get clusterrolebinding rhoai-demo-opentelemetry-cert-manager
 oc logs -n openshift-opentelemetry-operator deploy/opentelemetry-operator-controller-manager | grep -i cert-manager
 ```
 

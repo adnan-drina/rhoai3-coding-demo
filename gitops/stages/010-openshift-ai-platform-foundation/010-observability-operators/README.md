@@ -38,6 +38,7 @@ the collector service account, so this component no longer declares a writer rol
 | OperatorGroup | `cluster-observability-operator` | same | 0 | AllNamespaces (no `targetNamespaces`) [4] |
 | Subscription | `cluster-observability-operator` | same | 0 | Channel `stable`, `Automatic` |
 | Namespace | `openshift-opentelemetry-operator` | (cluster) | -1 | `openshift.io/cluster-monitoring: "true"` [5] |
+| ClusterRole, ClusterRoleBinding | `rhoai-demo-opentelemetry-cert-manager` | (cluster) | -1 | cert-manager `issuers`, `certificaterequests` and `certificates` for the operator's ServiceAccount, the rules RHOAI grants later (see How) |
 | OperatorGroup | `opentelemetry-product` | same | 0 | AllNamespaces |
 | Subscription | `opentelemetry-product` | same | 0 | Channel `stable`, `Automatic` [5] |
 | Namespace | `openshift-tempo-operator` | (cluster) | -1 | `openshift.io/cluster-monitoring: "true"` [6] |
@@ -73,7 +74,11 @@ Operator for the RHOAI-generated collector.
   `1.5.3`, OpenTelemetry `0.158.0-2` and Tempo `0.22.0-2`. A new minor version on the channel makes deployment fail
   closed until it is qualified. `docs/PLATFORM_BASELINE.md` maps OpenTelemetry 0.158 and Tempo 0.22 to product
   release 3.11.
-- **Waves.** Namespaces are in wave -1. OperatorGroups, Subscriptions and roles are in wave 0. RHOAI reads these
+- **OpenTelemetry cert-manager access.** The operator checks once, at start, whether it may manage cert-manager
+  objects; without it, its webhook refuses the RHOAI collector, which uses mTLS with `useCertManager`. RHOAI 3.6 grants
+  the access (`odh-observability-opentelemetry-cert-manager`) only after both operators run. The same rules, under our
+  own name, are bound in wave -1 so the operator starts with them. This is a workaround recorded in `BACKLOG.md`.
+- **Waves.** Namespaces and the cert-manager grant are in wave -1. OperatorGroups, Subscriptions and roles are in wave 0. RHOAI reads these
   operators only when the DSCI is reconciled. `010-rhoai-platform` retries until the CRDs exist.
 - **Trace RBAC scope.** The reader binding is limited to `rhods-admins`, not every authenticated user. The upstream
   query RBAC example binds `system:authenticated` [2]. Read and write are separate roles, so the collector cannot read
