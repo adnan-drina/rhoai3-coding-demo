@@ -1,8 +1,11 @@
 # Cluster Observability Operator 1.5.7 admits a write to its resources only when the writer also holds the verb on the
 # matching virtual resource in authorization.observability.openshift.io (ValidatingAdmissionPolicy
-# authorize-cr-writes.observability.openshift.io). RHOAI 3.6 does not grant it to its own operator, so the
-# DSCInitialization and KServe monitoring stopped at their first write. COO ships coo-servicemonitor-cross-namespace-editor for trusted writers;
-# this binds it to the RHOAI operator in its monitoring namespace. The cross-namespace variant covers a ServiceMonitor that selects other namespaces.
+# authorize-cr-writes.observability.openshift.io). RHOAI 3.6 grants it to none of its controllers: on the fresh
+# cluster odh-observability and the pipelines operator (ServiceMonitors), the KServe module and the MaaS controller
+# (PersesDashboards) were all refused in redhat-ods-monitoring. COO ships coo-servicemonitor-cross-namespace-editor
+# for trusted writers; this binds it, in the RHOAI monitoring namespace only, to the service accounts of the two RHOAI
+# operator namespaces, because 3.6 spreads these writes over module controllers. The cross-namespace variant covers a
+# ServiceMonitor that selects other namespaces.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -18,6 +21,9 @@ roleRef:
   kind: ClusterRole
   name: coo-servicemonitor-cross-namespace-editor
 subjects:
-- kind: ServiceAccount
-  name: redhat-ods-operator-controller-manager
-  namespace: redhat-ods-operator
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: system:serviceaccounts:redhat-ods-applications
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: system:serviceaccounts:redhat-ods-operator

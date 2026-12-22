@@ -33,7 +33,7 @@ These singletons change together and have one owner, so they form one Applicatio
 | Kind | Name | Namespace | Wave | Purpose |
 |---|---|---|---|---|
 | Namespace | `redhat-ods-monitoring` | (cluster) | 1 | Monitoring namespace, created before the DSCI with `openshift.io/cluster-monitoring: "true"`. The operator also labels it `opendatahub.io/generated-namespace` |
-| RoleBinding | `rhoai-operator-coo-monitoringstack-editor`, `rhoai-operator-coo-servicemonitor-editor`, `rhoai-operator-persesdashboard-editor`, `rhoai-operator-persesdatasource-editor` | `redhat-ods-monitoring` | 2 | Bind the Cluster Observability Operator editor ClusterRoles to the RHOAI operator ServiceAccount, so COO 1.5.7 admits its monitoring writes (see How) |
+| RoleBinding | `rhoai-operator-coo-monitoringstack-editor`, `rhoai-operator-coo-servicemonitor-editor`, `rhoai-operator-persesdashboard-editor`, `rhoai-operator-persesdatasource-editor` | `redhat-ods-monitoring` | 2 | Bind the Cluster Observability Operator editor ClusterRoles to the service accounts of `redhat-ods-applications` and `redhat-ods-operator`, so COO 1.5.7 admits the RHOAI monitoring writes (see How) |
 | DSCInitialization | `default-dsci` | (cluster) | 2 | Applications namespace `redhat-ods-applications`; monitoring `Managed` in `redhat-ods-monitoring`; trusted CA bundle `Managed` |
 | DataScienceCluster | `default-dsc` | (cluster) | 3 | Every component in the state the demo uses (see How) |
 | Auth | `auth` | (cluster) | 4 | `adminGroups: [rhods-admins]`, `allowedGroups: [rhods-admins, rhoai-developers]` |
@@ -155,10 +155,12 @@ holds the placeholder `apps.placeholder.example.com`. `stages/010-openshift-ai-p
 `authorize-cr-writes.observability.openshift.io`: a create, update or delete of a COO resource (MonitoringStack,
 ServiceMonitor, Perses, PersesDashboard, PersesDatasource and others) is admitted only when the writer also holds that
 verb on the same resource in the virtual API group `authorization.observability.openshift.io`, in the object's
-namespace. RHOAI 3.6.0 does not grant this to its own operator, so on the fresh cluster the DSCInitialization stopped at
-its first ServiceMonitor and KServe at its first PersesDashboard in `redhat-ods-monitoring`. COO ships editor
-ClusterRoles for trusted writers; four RoleBindings bind them to `redhat-ods-operator/redhat-ods-operator-controller-manager`
-in `redhat-ods-monitoring` [7]. The MonitoringStack and ServiceMonitor roles are the cross-namespace variants, because the
+namespace. RHOAI 3.6.0 grants this to none of its controllers. On the fresh cluster four of them were refused in
+`redhat-ods-monitoring`: `odh-observability` and the pipelines operator (ServiceMonitors), the KServe module controller
+and the MaaS controller (PersesDashboards). COO ships editor ClusterRoles for trusted writers; four RoleBindings in
+`redhat-ods-monitoring` bind them to the groups `system:serviceaccounts:redhat-ods-applications` and
+`system:serviceaccounts:redhat-ods-operator` [7]. Groups, not named accounts, because 3.6 spreads these writes over
+module controllers that a release can add or rename. The MonitoringStack and ServiceMonitor roles are the cross-namespace variants, because the
 RHOAI monitoring stack scrapes other namespaces. They grant `create` and `update` on those two virtual resources, not
 `delete`. This is a workaround recorded in `BACKLOG.md`: remove it when RHOAI grants the permission itself.
 

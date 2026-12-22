@@ -14,6 +14,8 @@ metadata:
 spec:
   plugins:
     - monitoring-plugin
+    # OpenShift 5.0 platform plugin (cluster update view).
+    - cluster-update-console-plugin
     - networking-console-plugin
     - monitoring-console-plugin
     - gitops-plugin
@@ -21,4 +23,6 @@ spec:
     - odf-client-console
     - kuadrant-console-plugin
     - lightspeed-console-plugin
+    # OpenShift Lightspeed 2.0 registers a second plugin for its agentic view.
+    - lightspeed-agentic-console-plugin
     - pipelines-console-plugin
