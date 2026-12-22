@@ -118,18 +118,19 @@ Every flag the demo uses is written in its final state, grouped by the stage tha
 
 | Stage | Flags |
 |---|---|
-| 010 | `connectionTest`, `disableKueue: false`, `observabilityDashboard`, `disableTracking: false`; `globalProjectPrompts` for the curated prompts in `010-mlflow` |
+| 010 | `disableKueue: false`, `observabilityDashboard`, `disableTracking: false`; `globalProjectPrompts` for the curated prompts in `010-mlflow` |
 | 030 | `disableModelCatalog: false`, `disableModelRegistry: false`, `agentsCatalog`, `toolCalling`, `mcpCatalog`, `mcpRegistry` |
-| 040 | `modelAsService`, `vLLMDeploymentOnMaaS`, `externalModels`, `llmdTemplates`, `genAiStudio`, `genAiTracing`, `guardrails`, `agentConfigManagement`, `promptManagement`, `aiAssetCustomEndpoints` |
+| 040 | `modelAsService`, `vLLMDeploymentOnMaaS`, `llmdTemplates`, `genAiStudio`, `genAiTracing`, `guardrails`, `agentConfigManagement`, `promptManagement`, `aiAssetCustomEndpoints` |
 | 050 | `disableLMEval: false` (the Evaluations view) |
 | 060 | `agentOps` |
 
-A flag without a value in this table is `true`. `autorag` and `automl` are `false`: both features are outside the demo
+The RHOAI 3.6 schema has no `connectionTest` field and rejects a change to the deprecated `externalModels`, `mlflow`,
+`disableFineTuning`, `disableHardwareProfiles`, `disableAcceleratorProfiles` and `maasAuthPolicies` flags, so Git sets none
+of them. A flag without a value in this table is `true`. `autorag` and `automl` are `false`: both features are outside the demo
 scope. Values that differ from the documented defaults [2]:
 
 | Field | Value | Default [2] | Reason |
 |---|---|---|---|
-| `connectionTest` | `true` | `false` (Technology Preview) | Lets users test S3 connections in the dashboard |
 | `disableKueue` | `false` | `true` (Developer Preview) | Shows Kueue-backed hardware profiles and queues from Stage 020 |
 | `agentsCatalog` | `true` | `false` | Shows the Stage 030 Agent Catalog |
 | `vLLMDeploymentOnMaaS` | `true` | `false` | Turns on a Stage 040 Models-as-a-Service deployment option |

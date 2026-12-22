@@ -13,7 +13,6 @@ spec:
   # Every flag the demo uses, in its final state. The Gen AI Studio custom-endpoint domain is this cluster's ingress
   # domain: Git holds a placeholder that the Stage 010 deploy replaces with a Kustomize patch on the Application.
   dashboardConfig:
-    connectionTest: true
     autorag: false
     automl: false
     disableKueue: false
@@ -31,7 +30,6 @@ spec:
     # Stage 040: Models-as-a-Service and Gen AI Studio.
     modelAsService: true
     vLLMDeploymentOnMaaS: true
-    externalModels: true
     llmdTemplates: true
     genAiStudio: true
     genAiTracing: true

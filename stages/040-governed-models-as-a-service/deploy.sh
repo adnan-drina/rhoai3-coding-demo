@@ -87,7 +87,7 @@ stage_preflight() {
         | .aigateway.managementState == "Managed" and .aigateway.modelsAsAService.managementState == "Managed"
           and .ogx.managementState == "Managed"' >/dev/null || fail "The Stage 010 DataScienceCluster must declare AI gateway, MaaS and OGX Managed"
     read_optional odhdashboardconfig odh-dashboard-config -n redhat-ods-applications | jq -e '.spec.dashboardConfig as $f
-        | all("genAiStudio", "genAiTracing", "modelAsService", "vLLMDeploymentOnMaaS", "externalModels", "llmdTemplates",
+        | all("genAiStudio", "genAiTracing", "modelAsService", "vLLMDeploymentOnMaaS", "llmdTemplates",
             "guardrails", "agentConfigManagement", "promptManagement"; $f[.] == true)' >/dev/null ||
         fail "The Stage 010 dashboard configuration must enable MaaS and Gen AI Studio"
     [[ -z "$(read_optional applications.argoproj.io 040-governed-models-as-a-service -n openshift-gitops)" ]] ||

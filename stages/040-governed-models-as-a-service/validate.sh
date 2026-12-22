@@ -198,7 +198,7 @@ components_and_flags() {
             jqd -e 'current and ready_cond("Ready") and .status.phase == "Ready"' >/dev/null || { echo "$key not Ready"; return; }
     done
     read_json odhdashboardconfig odh-dashboard-config -n redhat-ods-applications | jq -e '.spec.dashboardConfig as $f
-        | all("genAiStudio", "genAiTracing", "modelAsService", "vLLMDeploymentOnMaaS", "externalModels", "llmdTemplates",
+        | all("genAiStudio", "genAiTracing", "modelAsService", "vLLMDeploymentOnMaaS", "llmdTemplates",
             "guardrails", "agentConfigManagement", "promptManagement"; $f[.] == true)' >/dev/null && echo yes || echo "dashboard flags"
 }
 # Secret keys are present, decodable and not placeholders; values are inspected only inside jq.
