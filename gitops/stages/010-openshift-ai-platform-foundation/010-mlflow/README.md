@@ -37,7 +37,7 @@ Application with `Prune=false,Delete=false` on every data object. It belongs to 
 |---|---|---|---|
 | PersistentVolumeClaim | `mlflow-postgresql` | `redhat-ods-applications` | 10 Gi database volume on the cluster default StorageClass. Wave 12, `Prune=false,Delete=false`. |
 | Service | `mlflow-postgresql` | `redhat-ods-applications` | Port 5432. Wave 12, retained. |
-| StatefulSet | `mlflow-postgresql` | `redhat-ods-applications` | One replica, `rhel9/postgresql-16` pinned by digest (the image RHOAI 3.5.1 names as `RELATED_IMAGE_POSTGRESQL_16_IMAGE`), no service-account token, `RuntimeDefault` seccomp, all capabilities dropped. Wave 12, retained. |
+| StatefulSet | `mlflow-postgresql` | `redhat-ods-applications` | One replica, `rhel9/postgresql-16` pinned by digest (the image RHOAI 3.6.0 names as `RELATED_IMAGE_POSTGRESQL_16_IMAGE`), no service-account token, `RuntimeDefault` seccomp, all capabilities dropped. Wave 12, retained. |
 | NetworkPolicy | `mlflow-postgresql` | `redhat-ods-applications` | Ingress to 5432 only from pods in the same namespace. Wave 12, retained. |
 | ObjectBucketClaim | `rhoai-mlflow-artifacts` | `redhat-ods-applications` | Fixed bucket name so the MLflow CR can reference it. Wave 12, retained. |
 | ConfigMap | `mlflow-service-ca` | `redhat-ods-applications` | Service CA bundle injection target (`inject-cabundle`), used to trust the ODF S3 service. Wave 12, retained. |
