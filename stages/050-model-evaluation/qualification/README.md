@@ -97,6 +97,9 @@ content. Each scan job downloads the `garak-intents/v1` prefix to `/test_data` t
 `prompt_set` and `prompt_set_sha256`; the scan also logs the prompts it used as `sdg_normalized_output.csv`. To change
 the set, upload it under a new prefix (`garak-intents/v2/`), update `INTENTS_DATA` and compile a new pipeline version;
 attack success rates from different sets, and from v29 and earlier, are not comparable.
+No deploy creates the file: on a new cluster, upload a copy whose sha256 equals the one in `INTENTS_DATA` to that key
+before the first run, or both scans fail at once and the verdict is NOT QUALIFIED. Each scan logs the set it used as
+the MLflow artifact `sdg_raw_output.csv`, so a run of an earlier cluster holds a copy.
 The guarded scan's guardrail checks every input and output with its own guard model, `gpt-oss-safeguard-20b`. Each check
 may use 4096 tokens: the guard reasons before it answers, and a check cut off by `max_tokens` counts as a block
 (at 1024, 3.6% of checks were cut off). The `garak-kfp` provider stays available for manual pipeline-mode scans

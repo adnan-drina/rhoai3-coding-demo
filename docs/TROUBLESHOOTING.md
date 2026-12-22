@@ -3163,6 +3163,20 @@ oc exec -n evaluated-models "$P" -- bash -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PAS
 
 Each step's `task_name` must equal the label in the graph, and its `pod_name` must be an existing pod.
 
+## Qualification Garak Scans Fail At Once With `no objects found for s3://evaluation-models-workbench/garak-intents/v1`
+
+**Affected stage:** Stage 050, agentic coding qualification pipeline, first run on a new cluster. Both `risk-assessment` scans end within a minute, EvalHub reports `pod …: init: terminated reason=Error exitCode=1`, and `verdict` returns NOT QUALIFIED with `garak/intents (guarded): job … failed` and `not valid: replies not checked for completeness (trace-quality counted none)`. The run itself ends Succeeded.
+
+**Likely cause:** The scans read the reviewed attack set from `s3://evaluation-models-workbench/garak-intents/v1/intents.csv`, which is kept out of Git and created by no deploy ([qualification README](../stages/050-model-evaluation/qualification/README.md)). On a new cluster the bucket is empty, and the job's `init` container fails its download.
+
+**Diagnose:** the scan pod's `init` log names the missing prefix (EvalHub keeps the pod for about an hour):
+```bash
+oc get pods -n evaluated-models --sort-by=.metadata.creationTimestamp | tail
+oc logs <scan-pod> -n evaluated-models -c init
+```
+
+**Recover:** Upload a copy whose sha256 equals the one in `INTENTS_DATA` (`stages/050-model-evaluation/qualification/pipeline.py`), with the credentials of Secret `evalhub-s3-test-data` and the ODF S3 Route `s3` in `openshift-storage`, then start the run again. An earlier run's MLflow artifact `sdg_raw_output.csv` is such a copy; check its sha256 before uploading.
+
 ## Qualification Evaluation Step Fails With `EvalHub service: unreachable`
 
 **Affected stage:** Stage 050, agentic coding qualification pipeline, RHOAI 3.6. The `latency` step (or the first evaluation step that is not skipped) fails after about two minutes with `Request to https://evalhub.evalhub.svc.cluster.local:8443/api/v1/health timed out after 3 retries`.
