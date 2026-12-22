@@ -10,4 +10,8 @@ spec:
   channel: stable-v8.3
   source: redhat-operators
   sourceNamespace: openshift-marketplace
-  installPlanApproval: Automatic
+  # Held at 8.3.4: 8.3.5 runs ansible-core 2.20, under which its k8s template tasks leave variables unrendered and
+  # no AI component (KAI DB, LLM proxy, Kai API, agentic controller) deploys. approve-installplan.yaml approves only
+  # the CSV below. Return to Automatic once a fixed 8.3 build ships (BACKLOG).
+  installPlanApproval: Manual
+  startingCSV: mta-operator.v8.3.4
