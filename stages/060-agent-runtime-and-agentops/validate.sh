@@ -55,7 +55,13 @@ validate_console() {
   record "060-agent-console reconciled from this repository" "$(reconciled 060-agent-console)"
   record "Dashboard AgentOps enabled" "$(read_json odhdashboardconfig odh-dashboard-config -n redhat-ods-applications |
     yes_no '.spec.dashboardConfig.agentOps == true')"
-  can() { oc --request-timeout=10s auth can-i "$1" "$2" -n "$3" --as="$4" 2>/dev/null || true; }
+  # Impersonation does not add OpenShift Group memberships: pass the user's groups explicitly.
+  can() {
+    local g args=()
+    for g in $(read_json groups | jq -r --arg u "$4" '.items[] | select(any(.users[]?; . == $u)) | .metadata.name'); do
+      args+=(--as-group="$g"); done
+    oc --request-timeout=10s auth can-i "$1" "$2" -n "$3" --as="$4" --as-group=system:authenticated ${args[@]+"${args[@]}"} 2>/dev/null || true
+  }
   discovery() {
     local user=$1 ns=$2 resource verb
     for resource in sandboxes.agents.x-k8s.io services; do
