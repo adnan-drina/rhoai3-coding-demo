@@ -138,7 +138,7 @@ if [[ "$KIND" == migration ]]; then
   fi
 fi
 for app in "project-$NAME" "runtime-$NAME"; do
-  oc delete application "$app" -n "$GITOPS_NS" --ignore-not-found
+  oc delete applications.argoproj.io "$app" -n "$GITOPS_NS" --ignore-not-found
 done
 # Child Applications have no destructive finalizers. Remove their registered cross-namespace grants.
 oc delete rolebinding "$NAME.inputs" "$NAME.runs" -n "$BUILD_NS" --ignore-not-found

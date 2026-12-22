@@ -308,7 +308,7 @@ tag `source` = `candidate-guardrails`.
 By hand:
 
 ```bash
-oc get application 050-model-qualification -n openshift-gitops -o jsonpath='{.status.health.status}{"\n"}'
+oc get applications.argoproj.io 050-model-qualification -n openshift-gitops -o jsonpath='{.status.health.status}{"\n"}'
 oc get isvc,dspa,pipelineversion -n evaluated-models
 ```
 

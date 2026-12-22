@@ -75,7 +75,7 @@ Objects deliberately not in Git, created by [`stages/060-agent-runtime-and-agent
 
 ```bash
 oc get keycloakrealmimport openshell-realm -n keycloak -o jsonpath='{.status.conditions}'
-oc get application 060-openshell-identity -n openshift-gitops -o jsonpath='{.status.sync.status} {.status.health.status}'
+oc get applications.argoproj.io 060-openshell-identity -n openshift-gitops -o jsonpath='{.status.sync.status} {.status.health.status}'
 ```
 
 The first should show `Done=True` and `HasErrors=False`; the second `Synced Healthy`.

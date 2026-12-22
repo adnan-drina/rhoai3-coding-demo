@@ -80,7 +80,7 @@ Start with the failing stage's validation script:
 Then inspect Argo CD:
 
 ```bash
-oc get applications -n openshift-gitops \
+oc get applications.argoproj.io -n openshift-gitops \
   -o custom-columns='APP:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status'
 ```
 
@@ -88,7 +88,7 @@ For a specific app:
 
 ```bash
 APP=040-local-models   # scripts/stage-apps.sh names 040 lists the Stage 040 components
-oc get application "$APP" -n openshift-gitops -o json \
+oc get applications.argoproj.io "$APP" -n openshift-gitops -o json \
   | jq -r '.status.resources[]? | select(.status != "Synced" or .health.status != "Healthy") | [.kind,.namespace,.name,.status,.health.status,.message] | @tsv'
 ```
 
@@ -146,7 +146,7 @@ failure. Delete an old failed Job if you want the list clean:
 
 ```bash
 for APP in $(scripts/stage-apps.sh names 070); do
-  oc get application "$APP" -n openshift-gitops -o json \
+  oc get applications.argoproj.io "$APP" -n openshift-gitops -o json \
     | jq -r --arg app "$APP" '.status.resources[]? | select(.status != "Synced") | [$app,.kind,.namespace,.name,.status,.message] | @tsv'
 done
 ```
@@ -238,7 +238,7 @@ oc debug node/<gpu-node> -- chroot /host df -h /var  # watch used% growth
 **Diagnose:**
 
 ```bash
-oc get application <app> -n openshift-gitops   -o jsonpath='{.status.operationState.phase} {.status.operationState.startedAt} {.status.operationState.message}'
+oc get applications.argoproj.io <app> -n openshift-gitops   -o jsonpath='{.status.operationState.phase} {.status.operationState.startedAt} {.status.operationState.message}'
 # startedAt far in the past + Running = stuck operation
 ```
 
@@ -246,7 +246,7 @@ oc get application <app> -n openshift-gitops   -o jsonpath='{.status.operationSt
 
 ```bash
 # 1. Terminate the operation
-oc patch application <app> -n openshift-gitops --type=merge   -p '{"status":{"operationState":{"phase":"Terminating"}}}'
+oc patch applications.argoproj.io <app> -n openshift-gitops --type=merge   -p '{"status":{"operationState":{"phase":"Terminating"}}}'
 # 2. Remove the offending hook Job if it lingers
 oc delete job <hook-job> -n <ns> --ignore-not-found
 # 3. Start a clean sync that carries the Application's own syncOptions and prune (a bare operation.sync patch
@@ -281,14 +281,14 @@ Prevention: hook jobs must have bounded retries and fail fast; never let a wait-
 ```bash
 # Compare what git has against what Argo tracked
 kustomize build gitops/stages/<stage>/<application name> | grep <new-resource>
-oc get application <NNN-component> -n openshift-gitops -o json \
+oc get applications.argoproj.io <NNN-component> -n openshift-gitops -o json \
   | jq -r '.status.resources[] | "\(.kind) \(.namespace)/\(.name)"' | grep <new-resource>
 ```
 
 **Recover:**
 
 ```bash
-oc annotate application <NNN-component> -n openshift-gitops \
+oc annotate applications.argoproj.io <NNN-component> -n openshift-gitops \
   argocd.argoproj.io/refresh=hard --overwrite
 # Auto-sync does not refire for an already-seen revision; trigger it with the Application's own sync options
 # (a bare operation.sync patch drops them). <NNN> is the stage number:
@@ -406,7 +406,7 @@ oc get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications \
 ```bash
 oc get nodes -L nvidia.com/gpu.product -o custom-columns='NAME:.metadata.name,READY:.status.conditions[?(@.type=="Ready")].status,GPU:.status.allocatable.nvidia\.com/gpu,PRODUCT:.metadata.labels.nvidia\.com/gpu\.product'
 oc get clusterqueue cq-gpu-rtxpro6000 cq-gpu-reserved-demo -o yaml | grep -B2 -A1 'nvidia.com/gpu'
-oc get application 020-gpu-quotas -n openshift-gitops -o jsonpath='{.spec.source.kustomize.patches}{"\n"}'
+oc get applications.argoproj.io 020-gpu-quotas -n openshift-gitops -o jsonpath='{.spec.source.kustomize.patches}{"\n"}'
 ```
 
 **Recover:** Wait until the GPU nodes are Ready again, then re-size the queues:
@@ -1164,7 +1164,7 @@ oc exec deployment/backstage-developer-hub -n rhdh -c backstage-backend -- \
 oc logs deployment/backstage-developer-hub -n rhdh --tail=200 | grep -i catalog
 oc get configmap app-config-rhdh -n rhdh -o yaml
 oc get secret rhdh-secrets -n rhdh -o jsonpath='{.data.RHDH_CATALOG_URL}' | base64 -d; echo
-oc get application 070-rhdh -n openshift-gitops \
+oc get applications.argoproj.io 070-rhdh -n openshift-gitops \
   -o jsonpath='{.spec.source.repoURL}{" "}{.spec.source.targetRevision}{"\n"}'
 ```
 
@@ -1271,7 +1271,7 @@ oc get sa <name>-worker -n wksp-ai-developer
 **Diagnose:**
 
 ```bash
-oc get application 070-rhdh -n openshift-gitops -o json \
+oc get applications.argoproj.io 070-rhdh -n openshift-gitops -o json \
   | jq -r '.status.resources[]? | select(.status != "Synced") | [.kind,.namespace,.name,.status,.message] | @tsv'
 
 oc get backstage developer-hub -n rhdh -o yaml
@@ -2017,7 +2017,7 @@ oc annotate namespace coding-assistant \
   openshift.io/description="AI-assisted development with governed MaaS and MCP context" \
   --overwrite
 
-oc annotate application 060-mcp-context-integrations -n openshift-gitops \
+oc annotate applications.argoproj.io 060-mcp-context-integrations -n openshift-gitops \
   argocd.argoproj.io/refresh=hard --overwrite
 ./stages/060-mcp-context-integrations/validate.sh
 ```
@@ -2160,7 +2160,7 @@ oc get csv <that-csv> -n <ns>   # NotFound = orphaned subscription
 ```bash
 oc get ns <ns> -o jsonpath='{.metadata.labels}'   # label missing live
 git show HEAD:<path>/namespace.yaml                # label present in git
-oc get application <app> -n openshift-gitops -o json \
+oc get applications.argoproj.io <app> -n openshift-gitops -o json \
   | jq '.spec.ignoreDifferences[] | select(.kind=="Namespace")'
 ```
 
@@ -2271,7 +2271,7 @@ If git and the local render have the change while the live object does not — a
 **Recover:** hard refresh, then sync:
 
 ```bash
-oc annotate application <app> -n openshift-gitops \
+oc annotate applications.argoproj.io <app> -n openshift-gitops \
   argocd.argoproj.io/refresh=hard --overwrite
 ```
 
@@ -3131,7 +3131,7 @@ The Stage 050 candidate `InferenceService` uses `deploymentStrategy: Recreate` a
 - An explicit sync started by patching `operation.sync` (for example `{"operation":{"sync":{"revision":"<sha>"}}}`) does not carry the Application's `syncPolicy.syncOptions`, so `RespectIgnoreDifferences=true` is not applied: the sync writes Git's empty `data` over the delegated ConfigMap fields and the playground loses its MCP entries. Automatic syncs keep the option.
 - The Application lost its `argocd.argoproj.io/compare-options: ServerSideDiff=true` annotation (and the other annotations in its Git manifest) after `oc apply` of a JSON copy with bare metadata, so the delegated `data` fields show as a diff.
 
-**Recover:** Restore the annotations from the Application file in `gitops/applications/` (`oc annotate application ... --overwrite`, one key at a time) and hard-refresh. Republish both playground entries by re-running Stage 040 `deploy.sh`, which publishes them after its sync:
+**Recover:** Restore the annotations from the Application file in `gitops/applications/` (`oc annotate applications.argoproj.io ... --overwrite`, one key at a time) and hard-refresh. Republish both playground entries by re-running Stage 040 `deploy.sh`, which publishes them after its sync:
 
 ```bash
 ./stages/040-governed-models-as-a-service/deploy.sh

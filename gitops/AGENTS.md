@@ -28,6 +28,7 @@ Run `scripts/validate-stage-flow.sh` after every change here. It checks what a s
 - Do not set `ServerSideApply=true` or `Replace=true` in an Application's `syncOptions`. A single resource that needs one carries the `argocd.argoproj.io/sync-options` annotation and a comment with the reason.
 - Server-side diff is enabled by the Application annotation `argocd.argoproj.io/compare-options: ServerSideDiff=true`. An entry in `syncOptions` does not enable it.
 - Order operators before their CRs with sync waves, and rely on the retry and `SkipDryRunOnMissingResource` while a CRD installs.
+- In a script or a documented command, name an Argo CD Application as `applications.argoproj.io`. RHOAI 3.6 AI Pipelines installs the CRD `applications.app.k8s.io`, so a bare `oc get application` reads the wrong API and fails with NotFound.
 - Never `oc apply -k` a component that Argo CD manages. Deployment goes through the stage `deploy.sh` and `scripts/stage-apps.sh`; no script calls the `argocd` CLI.
 
 ## Changes that delete or re-key objects

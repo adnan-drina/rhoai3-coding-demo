@@ -161,7 +161,7 @@ check 'Coolstore pipeline installed' "oc get pipelines.tekton.dev app-push -n co
 check 'Coolstore initial-build receipt bound' "oc get configmap initial-build-receipt -n coolstore-dev -o jsonpath='{.data.source_commit}' | contains -E '^[0-9a-f]{40}$' && echo BOUND" 'BOUND'
 check 'Coolstore uses digest from internal registry' "oc get deployment coolstore-inventory-service -n coolstore-dev -o jsonpath='{.spec.template.spec.containers[0].image}' | contains -E '^image-registry.openshift-image-registry.svc:5000/coolstore-dev/coolstore-inventory-service@sha256:[0-9a-f]{64}$' && echo PINNED" 'PINNED'
 check 'Coolstore deployment ready' "oc get deployment coolstore-inventory-service -n coolstore-dev -o jsonpath='{.status.readyReplicas}'" '1'
-check 'Runtime is reconciled from delivery Git' "oc get application runtime-coolstore-inventory-service -n openshift-gitops -o jsonpath='{.spec.source.repoURL}'" "https://${GITLAB_HOST}/rhoai-delivery/"
+check 'Runtime is reconciled from delivery Git' "oc get applications.argoproj.io runtime-coolstore-inventory-service -n openshift-gitops -o jsonpath='{.spec.source.repoURL}'" "https://${GITLAB_HOST}/rhoai-delivery/"
 check 'Webhook listener ready' "oc get deployment el-gitlab -n coolstore-dev -o jsonpath='{.status.readyReplicas}'" '1'
 check 'Pipeline may push its own images' "oc auth can-i update imagestreams --subresource=layers -n coolstore-dev --as=system:serviceaccount:coolstore-dev:image-builder" 'yes'
 # A normal authorization denial exits 1; preserve its real 'no' output. API

@@ -178,7 +178,7 @@ There is no read-only validator for this component; `validate.sh` deliberately r
 workspace and its `ai-admin` membership. By hand:
 
 ```bash
-oc get application 060-openshell-runtime -n openshift-gitops \
+oc get applications.argoproj.io 060-openshell-runtime -n openshift-gitops \
   -o jsonpath='{.spec.source.targetRevision} {.status.sync.status} {.status.health.status}{"\n"}'
 oc get configmap openshell-runtime-ready -n openshell \
   -o jsonpath='{.data.controller-ready} {.data.source-revision}{"\n"}'

@@ -91,13 +91,13 @@ fi
 log_step "Coolstore demo reset"
 # Workspaces: hold 070-devspaces auto-sync while they are deleted, so Argo CD recreates them only afterwards.
 if [[ -n "$WORKSPACES" ]]; then
-  AUTOMATED=$(oc get application "$SEAT_APP" -n "$GITOPS_NS" -o json | jq -c '.spec.syncPolicy.automated // empty')
+  AUTOMATED=$(oc get applications.argoproj.io "$SEAT_APP" -n "$GITOPS_NS" -o json | jq -c '.spec.syncPolicy.automated // empty')
   restore_sync() {
-    [[ -z "$AUTOMATED" ]] || oc patch application "$SEAT_APP" -n "$GITOPS_NS" --type=merge \
+    [[ -z "$AUTOMATED" ]] || oc patch applications.argoproj.io "$SEAT_APP" -n "$GITOPS_NS" --type=merge \
       -p "{\"spec\":{\"syncPolicy\":{\"automated\":$AUTOMATED}}}" >/dev/null
   }
   trap 'restore_sync; lifecycle_cleanup' EXIT
-  [[ -z "$AUTOMATED" ]] || oc patch application "$SEAT_APP" -n "$GITOPS_NS" --type=json \
+  [[ -z "$AUTOMATED" ]] || oc patch applications.argoproj.io "$SEAT_APP" -n "$GITOPS_NS" --type=json \
     -p '[{"op":"remove","path":"/spec/syncPolicy/automated"}]' >/dev/null
   lifecycle_delete_workspaces "$WORKSPACES"
   restore_sync

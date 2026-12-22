@@ -300,7 +300,7 @@ validate_console_observability() {
   PLUGINS_FILE="$REPO_ROOT/gitops/stages/010-openshift-ai-platform-foundation/010-console-observability/console-plugins.yaml"
   read_json() { oc --request-timeout=10s get "$@" -o json; }
 
-  app=$(read_json application 010-console-observability -n openshift-gitops)
+  app=$(read_json applications.argoproj.io 010-console-observability -n openshift-gitops)
   uiplugin=$(read_json uiplugins.observability.openshift.io monitoring)
   declared=$(ruby -ryaml -rjson -e 'puts JSON.generate(YAML.load_file(ARGV[0])["spec"]["plugins"])' "$PLUGINS_FILE")
   installed=$(read_json consoleplugins.console.openshift.io | jq -c '[.items[].metadata.name]')

@@ -2,7 +2,7 @@
 name: rhdh-dynamic-plugins-configure
 metadata:
   author: rhoai3-coding-demo
-  version: 4.0.0
+  version: 4.0.1
   product: rhdh
   skill-group: "Developer Hub"
 description: >
@@ -65,7 +65,7 @@ Repo decisions and pitfalls for the plugins of the portal in the `070-rhdh` comp
 
    ```bash
    oc get deployment,pipelinerun -n <project>-dev -l backstage.io/kubernetes-id=<name>
-   oc get application project-<name> -n openshift-gitops
+   oc get applications.argoproj.io project-<name> -n openshift-gitops
    ```
 
 Done when the tab or card renders for `ai-developer` and `validate.sh` passes.

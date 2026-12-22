@@ -303,7 +303,7 @@ api_routes() {
 local_model() {
     local d=$1 name app delegated obj replicas parked workloads ready routes route sections
     name=$(jq -r '.metadata.name' <<<"$d")
-    app=$(read_json application 040-local-models -n openshift-gitops)
+    app=$(read_json applications.argoproj.io 040-local-models -n openshift-gitops)
     delegated=$(jq -r --arg n "$name" '(.spec.syncPolicy.syncOptions // [] | index("RespectIgnoreDifferences=true") != null)
         and any(.spec.ignoreDifferences[]?; .group == "serving.kserve.io" and .kind == "LLMInferenceService" and .name == $n
             and .namespace == "internal-models" and (.jsonPointers | index("/spec/replicas")))' <<<"$app")

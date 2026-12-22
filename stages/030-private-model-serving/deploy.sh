@@ -111,7 +111,7 @@ require_default_storage_class >/dev/null
 oc --request-timeout=10s get namespace redhat-ods-applications openshift-gitops >/dev/null
 echo "PASS Read-only foundation declarations and native storage prerequisites"
 agent_catalog_preflight
-if [[ -n "$(oc --request-timeout=10s get application 030-private-model-serving -n openshift-gitops --ignore-not-found -o jsonpath='{.metadata.uid}')" ]]; then
+if [[ -n "$(oc --request-timeout=10s get applications.argoproj.io 030-private-model-serving -n openshift-gitops --ignore-not-found -o jsonpath='{.metadata.uid}')" ]]; then
   # An existing discovery update must not start models deliberately parked at zero replicas.
   check_serving_prerequisites 030
 else

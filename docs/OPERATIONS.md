@@ -553,7 +553,7 @@ Warnings are acceptable only when the script clearly explains that the condition
 Check all Argo CD apps:
 
 ```bash
-oc get applications -n openshift-gitops \
+oc get applications.argoproj.io -n openshift-gitops \
   -o custom-columns='APP:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status'
 ```
 
@@ -564,15 +564,15 @@ Argo CD SSO administration uses the dedicated `rhoai-gitops-admins` OpenShift Gr
 Inspect an application, or every component Application of a stage:
 
 ```bash
-oc get application 040-local-models -n openshift-gitops -o yaml
-oc get applications -n openshift-gitops -l demo.rhoai.io/stage=040
+oc get applications.argoproj.io 040-local-models -n openshift-gitops -o yaml
+oc get applications.argoproj.io -n openshift-gitops -l demo.rhoai.io/stage=040
 scripts/stage-apps.sh status 040
 ```
 
 List resources managed by an application:
 
 ```bash
-oc get application 040-local-models -n openshift-gitops -o json \
+oc get applications.argoproj.io 040-local-models -n openshift-gitops -o json \
   | jq -r '.status.resources[]? | [.kind,.namespace,.name,.status,.health.status] | @tsv'
 ```
 
@@ -621,8 +621,8 @@ For Stage 110 assisted-development changes, patch Stage 070 (it owns Dev Spaces 
 
 ```bash
 # Patch the component that owns the change (070-devspaces for workspaces, 070-rhdh for the portal and templates).
-oc patch application 070-devspaces -n openshift-gitops --type=merge -p '{"spec":{"source":{"targetRevision":"<feature-branch>"}}}'
-oc annotate application 070-devspaces -n openshift-gitops argocd.argoproj.io/refresh=hard --overwrite
+oc patch applications.argoproj.io 070-devspaces -n openshift-gitops --type=merge -p '{"spec":{"source":{"targetRevision":"<feature-branch>"}}}'
+oc annotate applications.argoproj.io 070-devspaces -n openshift-gitops argocd.argoproj.io/refresh=hard --overwrite
 ```
 
 Rollback to the stable platform branch:
@@ -893,7 +893,7 @@ Useful checks:
 
 ```bash
 oc get configmap gitlab-import-seeds -n app-platform-build
-oc get application project-coolstore-inventory-service runtime-coolstore-inventory-service -n openshift-gitops
+oc get applications.argoproj.io project-coolstore-inventory-service runtime-coolstore-inventory-service -n openshift-gitops
 oc get pipelinerun -n coolstore-dev
 oc get deployment coolstore-inventory-service -n coolstore-dev -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
 oc get deployment,route -n coolstore-dev

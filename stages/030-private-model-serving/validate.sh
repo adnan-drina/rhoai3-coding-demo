@@ -18,7 +18,7 @@ read_json() { oc --request-timeout=20s get "$@" -o json; }
 COND='def cond($t): any(.status.conditions[]?; .type == $t and .status == "True");'
 
 reconciled() {
-    read_json application 030-private-model-serving -n openshift-gitops | jq -e --arg rev "${GIT_REPO_BRANCH:-main}" '
+    read_json applications.argoproj.io 030-private-model-serving -n openshift-gitops | jq -e --arg rev "${GIT_REPO_BRANCH:-main}" '
         .spec.source as $src | .status as $s | $src.targetRevision == $rev
         and $s.sync.status == "Synced" and $s.health.status == "Healthy"
         and $s.operationState.phase == "Succeeded" and $s.operationState.syncResult.source.path == $src.path' >/dev/null && echo yes || echo no

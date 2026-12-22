@@ -128,7 +128,7 @@ items, including exactly one `opencode` and one `hermes` card from `governed-cod
 By hand:
 
 ```bash
-oc get application 030-private-model-serving -n openshift-gitops \
+oc get applications.argoproj.io 030-private-model-serving -n openshift-gitops \
   -o jsonpath='{.status.sync.status} {.status.health.status} {.status.sync.revision}{"\n"}'
 oc get datasciencecluster.v3.datasciencecluster.opendatahub.io default-dsc \
   -o jsonpath='{.spec.components.kserve.managementState} {.spec.components.aiHub.managementState}{"\n"}'

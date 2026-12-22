@@ -19,9 +19,9 @@ set -euo pipefail
 # The mandatory wave-17 Sync hook verifies that transaction after its mirror
 # exists. Keep the last catalog during the transaction; publish nothing here.
 if [ "${SKIP_IF_CURRENT:-false}" = "true" ]; then
-  ACTIVE_OPERATION=$(oc get application 070-rhdh -n openshift-gitops \
+  ACTIVE_OPERATION=$(oc get applications.argoproj.io 070-rhdh -n openshift-gitops \
     -o jsonpath='{.operation}' 2>/dev/null || true)
-  ACTIVE_PHASE=$(oc get application 070-rhdh -n openshift-gitops \
+  ACTIVE_PHASE=$(oc get applications.argoproj.io 070-rhdh -n openshift-gitops \
     -o jsonpath='{.status.operationState.phase}' 2>/dev/null || true)
   if [ -n "$ACTIVE_OPERATION" ] && [[ "$ACTIVE_PHASE" = Running || "$ACTIVE_PHASE" = Terminating ]]; then
     echo 'Catalog refresh deferred to the active source-bound platform Sync hook; nothing published'
@@ -39,9 +39,9 @@ done
 RENDER="python3 ${BUNDLE}/jobs__catalog__render_catalog.py"
 BUNDLE_ID=$(${RENDER} digest --bundle "${BUNDLE}")
 
-APP_SYNC_REVISION=$(oc get application 070-rhdh -n openshift-gitops \
+APP_SYNC_REVISION=$(oc get applications.argoproj.io 070-rhdh -n openshift-gitops \
   -o jsonpath='{.status.operationState.syncResult.revision}' 2>/dev/null || true)
-[ -z "$APP_SYNC_REVISION" ] && APP_SYNC_REVISION=$(oc get application 070-rhdh -n openshift-gitops \
+[ -z "$APP_SYNC_REVISION" ] && APP_SYNC_REVISION=$(oc get applications.argoproj.io 070-rhdh -n openshift-gitops \
   -o jsonpath='{.status.sync.revision}' 2>/dev/null || true)
 # The private GitLab mirror must contain this exact bundle revision before
 # the portal publishes any template links. No stale GitHub reader fallback.
