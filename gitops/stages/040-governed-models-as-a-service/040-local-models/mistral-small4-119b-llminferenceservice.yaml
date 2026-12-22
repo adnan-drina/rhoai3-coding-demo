@@ -87,7 +87,8 @@ spec:
             name: http
             protocol: TCP
         # Reading ~66 GB of weights from the node's gp3 disk takes about 10 minutes; the platform default startup
-        # allowance (60 x 10 s) killed the first start seconds before the server opened. Allow 30 minutes.
+        # allowance (60 x 10 s) killed the first start seconds before the server opened. On RHOAI 3.6 the FlashInfer FP4
+        # autotune follows the load (about 16 minutes for Qwen). Allow 60 minutes, as for Qwen.
         startupProbe:
           httpGet:
             path: /health
@@ -95,7 +96,7 @@ spec:
             scheme: HTTPS
           periodSeconds: 10
           timeoutSeconds: 5
-          failureThreshold: 180
+          failureThreshold: 360
         livenessProbe:
           httpGet:
             path: /health

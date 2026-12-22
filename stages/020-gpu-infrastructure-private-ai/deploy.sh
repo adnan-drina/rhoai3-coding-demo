@@ -24,6 +24,8 @@ load_env >&2
 ref="${ref:-${GIT_REPO_BRANCH:-main}}"
 check_oc_logged_in >&2
 
+KUEUE_PODS_READY_TIMEOUT=3600
+
 # ── GPU queue sizing ──────────────────────────────────────────────────────────
 GPU_WAIT_SECONDS="${GPU_WAIT_SECONDS:-1800}"
 # Kustomize patches for 020-gpu-quotas: each GPU ClusterQueue gets the GPUs, whole CPUs and whole GiB of memory
@@ -135,6 +137,15 @@ log_info "GPU MachineSets derived from the worker MachineSets of their zones: $(
 "$STAGE_APPS" deploy 020 --revision "$revision" --repo-url "$GIT_REPO_URL" --kustomize-patches "$patches"
 echo 'Stage 020 components reconciled; native Automatic operator reconciliation is bounded below.'
 check_operator_policy "$ROOT_DIR/gitops/stages/020-gpu-infrastructure-private-ai" --wait 900
+# Gang scheduling: Kueue evicts a workload whose pods are not ready within the timeout ("Gang scheduling configuration",
+# OpenShift 5.0). The default, 30 minutes, is shorter than a cold Qwen start on a new GPU node (ModelCar pull 10-15
+# minutes, then vLLM's FlashInfer FP4 autotune about 16), so each attempt was evicted. OpenShift AI creates the Kueue CR
+# (Kueue Unmanaged), so the field is patched here rather than declared in Git.
+for _ in $(seq 1 60); do oc --request-timeout=10s get kueues.kueue.openshift.io cluster >/dev/null 2>&1 && break; sleep 10; done
+oc --request-timeout=10s get kueues.kueue.openshift.io cluster >/dev/null || { log_error "OpenShift AI has not created the Kueue CR"; exit 1; }
+oc --request-timeout=30s patch kueues.kueue.openshift.io cluster --type merge -p "$(jq -cn --argjson t "$KUEUE_PODS_READY_TIMEOUT" \
+  '{spec: {config: {gangScheduling: {policy: "ByWorkload", byWorkload: {admission: "Parallel", timeoutSeconds: $t}}}}}')" >/dev/null
+log_success "Kueue gang scheduling: workloads get ${KUEUE_PODS_READY_TIMEOUT}s to become ready"
 # The Machine API boots the GPU nodes; NFD, the driver, the device plugin and GPU Feature Discovery make them usable.
 deadline=$((SECONDS + GPU_WAIT_SECONDS))
 until [[ $(gpu_node_count) -gt 0 ]]; do

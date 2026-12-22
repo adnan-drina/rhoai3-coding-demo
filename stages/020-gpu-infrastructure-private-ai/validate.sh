@@ -225,6 +225,9 @@ for node in $(jq -r '.[].metadata.name' <<<"$gpu_nodes"); do
 done
 check "Kueue Unmanaged with autoCreateQueues=false" kueue_declared yes
 check "Native Kueue Available with fresh owned controller" kueue_ready yes
+check "Kueue gives workloads 3600 s to become ready (gang scheduling)" \
+  "oc get kueues.kueue.openshift.io cluster -o jsonpath='{.spec.config.gangScheduling.policy}/{.spec.config.gangScheduling.byWorkload.admission}/{.spec.config.gangScheduling.byWorkload.timeoutSeconds}'" \
+  'ByWorkload/Parallel/3600'
 check "Each GPU ResourceFlavor selects its GPU product and tolerates nvidia.com/gpu" flavors yes
 check "GPU ClusterQueue quotas match the GPUs of the Ready GPU nodes" quota_sized yes
 for suffix in cpu-default gpu-reserved-demo gpu-rtxpro6000; do
