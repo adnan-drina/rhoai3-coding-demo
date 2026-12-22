@@ -3131,9 +3131,9 @@ Each step's `task_name` must equal the label in the graph, and its `pod_name` mu
 
 ## Qualification `validate` Or `verdict` Step Times Out Calling The Model Registry
 
-**Affected stage:** Stage 050, agentic coding qualification pipeline, RHOAI 3.6 (not yet seen; the live retest is open in BACKLOG)
+**Affected stage:** Stage 050, agentic coding qualification pipeline (RHOAI 3.5 and 3.6). The `validate` step fails with `urllib.error.URLError: <urlopen error timed out>` after it prints the candidate and helper model URLs.
 
-**Likely cause:** The steps call the registry API in-cluster (`demo-registry.rhoai-model-registries.svc:8443`). On RHOAI 3.5 the operator's NetworkPolicy `demo-registry-https-route` admitted only the router and RHOAI-generated namespaces, so the repository added `demo-registry-qualification-pipeline` for the step pods of `evaluated-models`. That policy was removed with the RHOAI 3.6 baseline on the expectation that 3.6 admits the pipeline pods itself.
+**Likely cause:** The steps call the registry API in-cluster (`demo-registry.rhoai-model-registries.svc:8443`). On RHOAI 3.5 the operator's NetworkPolicy `demo-registry-https-route` admitted only the router and RHOAI-generated namespaces, and RHOAI 3.6 still does, so the repository adds `demo-registry-qualification-pipeline` for the step pods of `evaluated-models`. The policy is missing, or `050-model-qualification` has not synced it. (The RHOAI 3.6 baseline briefly removed it; the first 3.6 run on 2026-12-22 timed out and it was restored.)
 
 **Diagnose:**
 ```bash
@@ -3141,9 +3141,10 @@ oc get networkpolicy -n rhoai-model-registries
 oc get networkpolicy demo-registry-https-route -n rhoai-model-registries -o yaml
 ```
 
-**Recover:** If the operator's policy still admits only the router and generated namespaces, restore the NetworkPolicy document in `gitops/stages/050-model-evaluation/050-model-qualification/pipeline-server.yaml` from commit `73bff9de`, publish it and sync Stage 050:
+**Recover:** Sync `050-model-qualification` so the NetworkPolicy from `gitops/stages/050-model-evaluation/050-model-qualification/pipeline-server.yaml` exists, then start the run again:
 ```bash
-git show 73bff9de:gitops/stages/050-model-evaluation/050-model-qualification/pipeline-server.yaml
+scripts/stage-apps.sh sync 050 --app 050-model-qualification
+oc get networkpolicy demo-registry-qualification-pipeline -n rhoai-model-registries
 ```
 
 ## Qwen Serving Change Never Finishes Rolling Out

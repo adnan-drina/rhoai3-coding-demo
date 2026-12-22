@@ -96,8 +96,8 @@ the registry API lists every deployment.
 
 **Network access from another namespace.** The operator's NetworkPolicy `demo-registry-https-route` admits port 8443
 only from the router and from the namespaces OpenShift AI generates. Pods of any other namespace need a
-NetworkPolicy of their own in `rhoai-model-registries`. The RHOAI 3.6 baseline declares none for the Stage 050
-qualification pipeline's step pods; whether they still need one is an open check in `BACKLOG.md`.
+NetworkPolicy of their own in `rhoai-model-registries`. Stage 050 declares one, `demo-registry-qualification-pipeline`,
+for the qualification pipeline's step pods (`050-model-qualification`).
 
 **Agent catalog source.** The Agents Catalog is Developer Preview, and the docs describe custom sources only for the
 Model Catalog (`model-catalog-sources` ConfigMap) [3]. The Agent Catalog source schema is taken from the upstream model-registry source code at the commit named in

@@ -170,6 +170,7 @@ v42; it was removed as not a Red Hat pattern.
 | ConfigMap | `pipeline-tasks-service-ca` | `evaluated-models` | Wave 12. Injected service CA for pipeline task containers that call EvalHub. |
 | RoleBinding | `pipeline-runner-evalhub-access` | `evaluated-models` | Wave 15. `evalhub-evaluator` for `pipeline-runner-dspa`. |
 | RoleBinding | `pipeline-runner-demo-registry` | `rhoai-model-registries` | Wave 15. The operator-created `registry-user-demo-registry` Role (the one the dashboard's registry permissions bind) for `pipeline-runner-dspa`: the record step writes the verdict on the candidate's model version. |
+| NetworkPolicy | `demo-registry-qualification-pipeline` | `rhoai-model-registries` | Wave 15. Admits the qualification pipeline's step pods (`pipelines.kubeflow.org/v2_component: "true"` in `evaluated-models`) to the registry API on 8443. The operator's own `demo-registry-https-route` admits only the router and the namespaces OpenShift AI generates. |
 
 ### `pipeline/`
 
@@ -238,9 +239,10 @@ patch; the deploy fails when the template is missing or its image is not pinned 
 after an OpenShift AI update.
 
 **Registry access from the pipeline.** The `validate` and `verdict` steps call the model registry API in-cluster through the
-`pipeline-runner-demo-registry` binding. On RHOAI 3.5 an extra NetworkPolicy, `demo-registry-qualification-pipeline`,
-admitted the step pods to port 8443; it was removed for RHOAI 3.6, which is expected to admit them itself. A live retest
-is open in `BACKLOG.md`.
+`pipeline-runner-demo-registry` binding. The operator's NetworkPolicy `demo-registry-https-route` admits port 8443 only
+from the router and the namespaces OpenShift AI generates, on RHOAI 3.6 as on 3.5, so the additional NetworkPolicy
+`demo-registry-qualification-pipeline` admits the step pods of `evaluated-models`. Without it the `validate` step times
+out reading the model version.
 
 **Candidate authentication.** Jobs reach the candidate in two ways: the job ServiceAccount's own token with `get` on the
 InferenceService, and, for adapters that send their own `Authorization` header, Secret `garak-kfp-model-auth` with the
