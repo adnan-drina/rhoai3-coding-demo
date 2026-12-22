@@ -94,15 +94,15 @@ The build steps for people are in
 - `ocp-authentication-identity-providers`: Role, ServiceAccount and SCC grant rules.
 - `rhoai-model-deployment`: model images and how they are pulled.
 
-[operator]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/discover-cluster_image_registry_operator__default
-[setup]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-installation_registry_storage_config_generic
-[access]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/observe-registry_accessing_directly
-[expose]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-expose_the_registry_securely_con
-[imagestreams]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/discover-images_imagestream_use
-[is-k8s]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/deploy-images_managing_images_enabling_imagestreams_kube
-[buildconfigs]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_build_management
-[binary]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/develop-builds_define_build_inputs
-[strategies]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/develop-builds_strategy_s2i_build
-[output]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_build_management
-[basic-ops]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_build_management
-[securing]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_build_designing
+[operator]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/discover-cluster_image_registry_operator__default
+[setup]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/plan-installation_registry_storage_config_generic
+[access]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/observe-registry_accessing_directly
+[expose]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-expose_the_registry_securely_con
+[imagestreams]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/discover-images_imagestream_use
+[is-k8s]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/deploy-images_managing_images_enabling_imagestreams_kube
+[buildconfigs]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-security_build_management
+[binary]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/develop-builds_define_build_inputs
+[strategies]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/develop-builds_strategy_s2i_build
+[output]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-security_build_management
+[basic-ops]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-security_build_management
+[securing]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-security_build_designing

@@ -120,15 +120,15 @@ oc get kuadrant kuadrant -n kuadrant-system -o jsonpath='{.status.conditions[?(@
 
 ## References
 
-1. Govern LLM access with Models-as-a-Service, sections 1.2, 1.3 "Gateway requirements for Models-as-a-Service", 1.4 "Configure TLS for Models-as-a-Service", 1.15.1 (gateway AuthPolicy) and 1.18.2 (Kuadrant observability), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/govern_llm_access_with_models-as-a-service/index
-2. Install Connectivity Link on OpenShift Container Platform, Red Hat Connectivity Link 1.4. https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/install-con_rhcl_install_on_ocp_overview
-3. Configuring certificates, 3.1.2 "Replace the default ingress certificate", 3.3.2 "Add a service certificate", 3.3.3 "Add the service CA bundle to a config map", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-customize_certificates_add_service_serving
-4. Configuring Gateway API, 3.2.1, 3.4.4 "Configuring an internal load balancer for a gateway", 3.7.2 "Securing client connections with edge TLS termination", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-gateway_api_implementation_specifics
+1. Control model access within a cluster with MaaS: "Configure MaaS for deployment" (prerequisites, "Gateway requirements for Models-as-a-Service", "Configure TLS for Models-as-a-Service"), the gateway AuthPolicy, and "Enable Kuadrant observability for Models-as-a-Service" (in "Monitor MaaS usage by using the observability dashboard"), Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-header_rhoai_3_configure_and_manage_maas
+2. Install Connectivity Link on OpenShift Container Platform, Red Hat Connectivity Link 1.5. https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.5/install-rhcl_install_on_ocp_con
+3. Add a service certificate, OpenShift Container Platform 5.0. https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-customize_certificates_add_service_serving
+4. Gateway API implementation specifics ("Configuring an internal load balancer for a gateway", "Securing client connections with edge TLS termination"), OpenShift Container Platform 5.0. https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/networking-gateway_api_implementation_specifics
 5. Sync waves and hooks, "Hook lifecycle and cleanup", Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
 6. Sync options, "Server-Side Apply" and "Respect ignore differences configs", Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
 7. Network Policies (policies are additive), Kubernetes (upstream). https://kubernetes.io/docs/concepts/services-networking/network-policies/
 8. Kustomize, "Patches", Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/kustomize/
 9. Kubernetes Gateway API, "Automated deployment", Istio (upstream). https://istio.io/latest/docs/tasks/traffic-management/ingress/gateway-api/#automated-deployment
 10. Service controller annotations, `aws-load-balancer-connection-idle-timeout`, AWS cloud provider for Kubernetes (upstream). https://cloud-provider-aws.sigs.k8s.io/service_controller/
-11. Admin network policy, 2.1 "OVN-Kubernetes AdminNetworkPolicy" and 2.4 "Egress nodes and networks peer for AdminNetworkPolicy", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-nw_ovn_k_adminnetwork_policy
+11. AdminNetworkPolicy, OpenShift Container Platform 5.0. https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/plan-nw_ovn_k_adminnetwork_policy
 12. AdminNetworkPolicy API reference (rule order, `networks` peer), Kubernetes Network Policy API (upstream). https://network-policy-api.sigs.k8s.io/reference/spec/

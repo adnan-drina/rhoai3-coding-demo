@@ -150,9 +150,9 @@ oc get ds -n nvidia-gpu-operator
 
 ## References
 
-1. Enable NVIDIA GPUs, Working with accelerators, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/working_with_accelerators/enabling-nvidia-gpus_accelerators
+1. Enable NVIDIA GPUs, Set up hardware profiles and accelerators, Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-header_set_up_hardware_profiles_and_accelerators#enabling-nvidia-gpus
 2. Installing the NVIDIA GPU Operator on OpenShift, NVIDIA GPU Operator on Red Hat OpenShift (latest) (upstream). https://docs.nvidia.com/datacenter/cloud-native/openshift/latest/install-gpu-ocp.html
 3. Enabling the GPU Monitoring Dashboard, NVIDIA GPU Operator on Red Hat OpenShift (latest) (upstream). https://docs.nvidia.com/datacenter/cloud-native/openshift/latest/enable-gpu-monitoring-dashboard.html
-4. Accessing monitoring APIs by using the CLI, Accessing metrics, Monitoring stack for Red Hat OpenShift 4.22. https://docs.redhat.com/en/documentation/monitoring_stack_for_red_hat_openshift/4.22/get_started-accessing_monitoring_apis_by_using_the_cli
+4. Run your first metrics API query, Monitoring stack for Red Hat OpenShift 5.0. https://docs.redhat.com/en/documentation/monitoring_stack_for_red_hat_openshift/5.0/get_started-accessing_monitoring_apis_by_using_the_cli
 5. DCGM Exporter 4.9.0 release notes (upstream). https://github.com/NVIDIA/dcgm-exporter/releases/tag/4.9.0
 6. Known Issues, Driver Pods Fail on RHCOS 10 Nodes, NVIDIA GPU Operator on Red Hat OpenShift (latest) (upstream). https://docs.nvidia.com/datacenter/cloud-native/openshift/latest/known-issues.html

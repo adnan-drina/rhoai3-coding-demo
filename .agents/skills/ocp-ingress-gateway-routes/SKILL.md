@@ -96,14 +96,14 @@ In the table, `gateway/` means
 - `rhoai-distributed-inference-llmd`: the model services whose routes the listeners admit.
 - `rhoai-dsci-dsc-configuration`: platform certificates and trust bundles.
 
-[gw]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-gateway_api_implementation_specifics
-[gw-enable]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-enable_gateway_api_ingress_operator
-[gw-listeners]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-configuring_listener_routing_security
-[gw-address]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-understand_gateway_address_assignment
-[gw-edge]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-securing_client_connections_edge_tls
-[gw-status]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-querying_gateway_status_cli
-[route-edge]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-nw_ingress_creating_an_edge_route_with_a_custom_certificate
-[route-timeout]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-nw_configuring_route_timeouts
-[elb]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/optimize-nw_configuring_elb_timeouts_aws_classic
-[ingress-cert]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-customize_certificates_replace_default_router_2
-[anp]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-nw_ovn_k_adminnetwork_policy
+[gw]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/networking-gateway_api_implementation_specifics
+[gw-enable]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/networking-enable_gateway_api_ingress_operator
+[gw-listeners]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/networking-configuring_listener_routing_security
+[gw-address]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/networking-understand_gateway_address_assignment
+[gw-edge]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/networking-securing_client_connections_edge_tls
+[gw-status]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/networking-querying_gateway_status_cli
+[route-edge]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/networking-nw_ingress_creating_an_edge_route_with_a_custom_certificate
+[route-timeout]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/networking-nw_configuring_route_timeouts
+[elb]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/optimize-nw_configuring_elb_timeouts_aws_classic
+[ingress-cert]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-customize_certificates_replace_default_router_2
+[anp]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/plan-nw_ovn_k_adminnetwork_policy

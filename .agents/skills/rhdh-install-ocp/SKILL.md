@@ -55,7 +55,7 @@ Done when the installed CSV is in the channel's minor family and `Succeeded`, `v
 - Automatic approval means a new z-stream on `fast-2.1` installs without a Git change. Read its release notes when the validator reports a new CSV.
 - Argo CD ignores the OperatorGroup annotation `olm.providedAPIs` (`ignoreDifferences` in `gitops/applications/070-rhdh.yaml`); drift there is no reason to resync.
 - An operator upgrade does not move the digest-pinned OCI plugins. Re-pin them in their own change.
-- The OpenShift versions the 1.10 install prerequisite names, against the cluster's: `gitops/stages/070-advanced-app-platform/070-rhdh/README.md` ("Alignment with official guidance", "OpenShift version"; [Install the Operator][install-op]). Make no support claim for the combination without reading the Life Cycle page.
+- The OpenShift versions the 2.1 install prerequisite names, against the cluster's: `gitops/stages/070-advanced-app-platform/070-rhdh/README.md` ("Alignment with official guidance", "OpenShift version"; [Install the Operator][install-op]). Make no support claim for the combination without reading the Life Cycle page.
 - A healthy portal with `070-rhdh` OutOfSync is an instance matter: `rhdh-configure`.
 
 ## Official documentation
@@ -71,13 +71,13 @@ Done when the installed CSV is in the channel's minor family and `Succeeded`, `v
 
 `rhdh-configure` (the instance and its configuration), `rhdh-dynamic-plugins-configure` (plugin packages and their digests).
 
-[methods]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/installing_red_hat_developer_hub_on_openshift_container_platform/index#rhdh-installation-methods-on-ocp_installing-rhdh-on-ocp
-[install-op]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/installing_red_hat_developer_hub_on_openshift_container_platform/index#install-the-rhdh-operator_install-rhdh-on-ocp-with-the-operator
-[upgrade]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/upgrading_red_hat_developer_hub/index#upgrade-the-rhdh-operator_upgrade-rhdh
-[fixed]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/red_hat_developer_hub_release_notes/index#fixed-issues
-[known]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/red_hat_developer_hub_release_notes/index#known-issues
-[sec]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/red_hat_developer_hub_release_notes/index#fixed-security-issues
-[tp]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/red_hat_developer_hub_release_notes/index#technology-preview-features
-[dp]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/red_hat_developer_hub_release_notes/index#developer-preview-features
-[deprecated]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/red_hat_developer_hub_release_notes/index#deprecated-features
-[removed]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/red_hat_developer_hub_release_notes/index#removed-features
+[methods]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/install-con_rhdh_installation_methods_on_ocp
+[install-op]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/install-proc_install_the_operator_for_install
+[upgrade]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/upgrade-proc_upgrade_the_rhdh_operator
+[fixed]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/whats_new-fixed_issues
+[known]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/whats_new-known_issues
+[sec]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/whats_new-fixed_security_issues
+[tp]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/whats_new-technology_preview_features
+[dp]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/whats_new-developer_preview
+[deprecated]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/whats_new-deprecated_features
+[removed]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/whats_new-removed_features

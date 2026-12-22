@@ -77,10 +77,10 @@ The Application tracks `GIT_REPO_BRANCH` (default `main`); `deploy.sh` runs once
 
 ## References
 
-- [Installing OpenShift AI 3.5](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/installing_and_uninstalling_openshift_ai_self-managed/installing-and-deploying-openshift-ai_install)
-- [Enabling Model Registry and Model Catalog](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_model_registries/enabling-the-model-registry-component_managing-model-registries)
-- [Dashboard configuration](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_resources/customizing-the-dashboard)
-- [Developer Preview features](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/release_notes/developer-preview-features_relnotes)
+- [Installation and deployment of OpenShift AI 3.6](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-installing_and_deploying_openshift_ai)
+- [Enabling Model Registry and Model Catalog](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-set_up_model_registries#enabling-the-model-registry-component)
+- [Dashboard configuration](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-customizing_the_dashboard)
+- [Developer Preview features](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes)
 
 ## Next Stage
 

@@ -119,14 +119,14 @@ The `ClusterPolicy` fields and the console dashboard are documented by NVIDIA; t
 
 `rhoai-kueue-workload-management` (flavors, queues, their sizing and hardware profiles), `rhoai-observability` (OpenShift AI dashboards), `rhoai-troubleshoot` (live diagnosis).
 
-[nvidia]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_accelerators/index#enabling-nvidia-gpus_accelerators
-[accel]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_accelerators/index#enabling-accelerators_accelerators
-[accel-install]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#enabling-accelerators_install
-[timeslice]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_accelerators/index#about-gpu-time-slicing_accelerators
-[machines]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-machine_managing_compute_machines
-[scale]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/deploy-shared_machineset_manually_scaling
-[nfd]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/configure-psap_node_feature_discovery_operator__discover_and_label_hardware_features_on_nodes
-[dtk]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/configure-psap_driver_toolkit
-[kmm]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/configure-kmm_about_kmm_2
-[ocp-gpu]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-nvidia_gpu_enablement
-[placement]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/optimize-nodes_scheduler_node_selectors_pod
+[nvidia]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-header_set_up_hardware_profiles_and_accelerators#enabling-nvidia-gpus
+[accel]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-enabling_accelerators
+[accel-install]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-enabling_accelerators
+[timeslice]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-about_gpu_time_slicing
+[machines]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/plan-machine_managing_compute_machines
+[scale]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/deploy-shared_machineset_manually_scaling
+[nfd]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/configure-psap_node_feature_discovery_operator__discover_and_label_hardware_features_on_nodes
+[dtk]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/configure-psap_driver_toolkit
+[kmm]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/configure-kmm_about_kmm_2
+[ocp-gpu]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/plan-nvidia_gpu_enablement
+[placement]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/optimize-nodes_scheduler_node_selectors_pod

@@ -86,7 +86,7 @@ oc get secret evalhub-oci-registry -n evaluated-models -o jsonpath='{.type}{"\n"
 
 ## References
 
-1. Evaluating AI systems (2.19 Export evaluation results to an OCI registry), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/evaluating_ai_systems/index
-2. Exposing the registry (Expose a default registry manually), OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-expose_the_registry_securely_con
+1. Track and export evaluation jobs ("Export evaluation results to an OCI registry"), Red Hat OpenShift AI Self-Managed 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-header_tracking_and_exporting_evaluation_jobs
+2. Expose the registry securely (Expose a default registry manually), OpenShift Container Platform 5.0. https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-expose_the_registry_securely_con
 3. Sync phases and waves, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
 4. Diff strategies (Server-Side Diff), Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/diff-strategies/

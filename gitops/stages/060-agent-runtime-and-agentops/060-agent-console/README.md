@@ -78,6 +78,6 @@ Expect `true` and `yes`. The validator does not prove that a running agent appea
 
 ## References
 
-1. Red Hat OpenShift AI Self-Managed 3.5, Release notes, "Developer Preview features" (View running agent deployments in the dashboard). https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/release_notes/developer-preview-features_relnotes
-2. Red Hat OpenShift AI Self-Managed 3.5, Managing resources, "Customizing the dashboard" (dashboard configuration options). https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_resources/customizing-the-dashboard
-3. OpenShift Container Platform 4.22, Authentication and authorization, "Using RBAC to define and apply permissions". https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_rbac_overview
+1. Red Hat OpenShift AI 3.6, Release notes, "Developer Preview features" (View running agent deployments in the dashboard). https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes
+2. Red Hat OpenShift AI 3.6, "Customize the dashboard configuration" (dashboard configuration options). https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-customizing_the_dashboard
+3. OpenShift Container Platform 5.0, "RBAC overview". https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-security_rbac_overview

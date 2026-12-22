@@ -138,6 +138,6 @@ oc get maasmodelref -n external-models
 
 ## References
 
-1. Govern LLM access with Models-as-a-Service, "Deploy and manage Models-as-a-Service" (section "Configure external models for Models-as-a-Service"), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/govern_llm_access_with_models-as-a-service/deploy-and-manage-models-as-a-service
-2. Release notes, "Technology Preview features", Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/release_notes/technology-preview-features_relnotes
+1. Route inference traffic to external model providers, Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-route_inference_traffic_to_external_model_providers
+2. Release notes, "Technology Preview features", Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes
 3. NVIDIA, Nemotron 3 Ultra 550B A55B on build.nvidia.com (upstream). https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b

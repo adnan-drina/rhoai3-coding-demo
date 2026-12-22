@@ -97,5 +97,5 @@ oc get noobaa noobaa -n openshift-storage -o jsonpath='{.status.phase}{"\n"}'; o
 
 ## References
 
-1. Deploying OpenShift Data Foundation using Amazon Web Services, Chapter 3: Deploy standalone Multicloud Object Gateway. Red Hat OpenShift Data Foundation 4.22. https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html-single/deploying_openshift_data_foundation_using_amazon_web_services/index
-2. Managing hybrid and multicloud resources, Chapter 12: Object Bucket Claim. Red Hat OpenShift Data Foundation 4.22. https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html/managing_hybrid_and_multicloud_resources/object-bucket-claim
+1. Deploying OpenShift Data Foundation using Amazon Web Services, Chapter 4: Deploying standalone Multicloud Object Gateway. Red Hat OpenShift Data Foundation 5.0. https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/5.0/html-single/deploying_openshift_data_foundation_using_amazon_web_services/index
+2. Managing hybrid and multicloud resources, Chapter 13: Object Bucket Claim. Red Hat OpenShift Data Foundation 5.0. https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/5.0/html/managing_hybrid_and_multicloud_resources/object-bucket-claim

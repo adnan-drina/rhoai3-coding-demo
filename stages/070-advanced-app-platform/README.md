@@ -6,7 +6,7 @@ This stage turns the governed AI platform into a developer platform: a portal, p
 
 Private models help protect source code, but developers also need a reliable route from an approved project to a tested application. This stage connects self-service, private source control, managed workspaces, modernization and delivery. Platform teams own the shared services and credentials; developers work in their own repositories and project namespaces.
 
-[Red Hat Developer Hub](https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10) provides the software catalog and templates. [OpenShift Dev Spaces](https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31) provides the workspace. OpenShift Pipelines and Argo CD carry an approved change through quality checks into a deployment reconciled from Git.
+[Red Hat Developer Hub](https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1) provides the software catalog and templates. [OpenShift Dev Spaces](https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32) provides the workspace. OpenShift Pipelines and Argo CD carry an approved change through quality checks into a deployment reconciled from Git.
 
 ## Architecture
 
@@ -41,7 +41,7 @@ In the catalog, open the **Coolstore Inventory Service** component. Its page bri
 
 **Self-service** offers two templates: **New Quarkus app**, used in Stage 120, and **Migrate with MTA**, used in Stage 140. Each creates a private GitLab repository and asks the platform to enroll it; enrollment gives the project its namespace, pipeline and Argo CD application. The application launcher in the header links to SonarQube, Dev Spaces and GitLab.
 
-Notice what a developer cannot do: register or delete catalog entities, or add a template. Entities and templates come only from the reviewed platform catalog. For general navigation of the portal, see [Navigate Red Hat Developer Hub on your first day](https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/navigate_red_hat_developer_hub_on_your_first_day/index#overview-of-the-onboarding-workflow_purpose-and-structure-of-rhdh).
+Notice what a developer cannot do: register or delete catalog entities, or add a template. Entities and templates come only from the reviewed platform catalog. For general navigation of the portal, see [Navigate RHDH on your first day](https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/get_started-con_navigate_rhdh_on_your_first_day).
 
 ## What This Stage Adds
 
@@ -136,9 +136,9 @@ Source: [Stage 070 component folders](../../gitops/stages/070-advanced-app-platf
 
 ## References
 
-- [Dev Spaces 3.31 administration](https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31)
-- [RHDH 1.10 Tekton configuration](https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html/configuring_dynamic_plugins/enable-the-tekton-plugin_configuring-dynamic-plugins)
-- [Pipelines 1.24 security](https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/secure-control_pipeline_access_and_security)
+- [Dev Spaces 3.32 administration](https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32)
+- [RHDH 2.1 Tekton configuration](https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/integrate-proc_enable_the_tekton_plugin)
+- [Pipelines 1.25 security](https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.25/secure-control_pipeline_access_and_security)
 - [MTA 8.3 documentation](https://docs.redhat.com/en/documentation/migration_toolkit_for_applications/8.3)
 - [GitLab OpenShift deployment guidance](https://docs.gitlab.com/charts/installation/cloud/openshift/)
 - [Keycloak identity brokering](https://docs.redhat.com/en/documentation/red_hat_build_of_keycloak/26.4/html/server_administration_guide/identity_broker)

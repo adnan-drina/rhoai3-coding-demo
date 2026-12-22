@@ -45,7 +45,7 @@ relative to `gitops/stages/010-openshift-ai-platform-foundation/`.
 | The documentation version of every OpenShift AI link follows the channel's minor | `products.rhoai.docs_version` in `.agents/references/red-hat-doc-map.yaml` | n/a (repo convention) |
 | Node sizing is a project rule. It is stricter than the documented requirement and is not a Red Hat one | `require_node_sizing` in `scripts/lib.sh`; `docs/OPERATIONS.md` ("Provisioning contract") | [Platform requirements][platform-req] |
 | The supported-configurations article is the source for the supported OpenShift range and architecture. The install guide lists a narrower range | `docs/OPERATIONS.md` ("Provisioning contract") | [Supported configurations][supcfg], [Supported accelerators][accel] |
-| Removal is a delete of the Argo CD Applications in reverse deploy order. The operator's own uninstall has not been exercised in this repo | `docs/OPERATIONS.md` ("Cleanup Guidance") | [Uninstall OpenShift AI Self-Managed][uninstall] |
+| Removal is a delete of the Argo CD Applications in reverse deploy order. The operator's own uninstall has not been exercised in this repo | `docs/OPERATIONS.md` ("Cleanup Guidance") | [Uninstall Red Hat OpenShift AI][uninstall] |
 
 ## Procedure
 
@@ -120,7 +120,7 @@ oc get csv,installplan -n redhat-ods-operator
 | Operator install, components, channels, life cycle | [Install the Operator by using the CLI][op-cli], [Install and manage components][comp], [Update channels][channels], [life cycle][lifecycle] |
 | Support status and removals | [Technology Preview][tp], [Developer Preview][dp], [Support removals][removals], [Known issues][known], [API tiers][tiers] |
 | Install troubleshooting | [Troubleshooting reference: Installation][troubleshoot], [Reinstalling fails][reinstall] |
-| Removal and backup | [Uninstall OpenShift AI Self-Managed][uninstall], [Back up storage data][backup] |
+| Removal and backup | [Uninstall Red Hat OpenShift AI][uninstall], [Back up storage data][backup] |
 
 ## Related skills
 
@@ -128,19 +128,19 @@ oc get csv,installplan -n redhat-ods-operator
 `rhoai-observability`, `rhoai-troubleshoot`, `ocp-gitops-operator`,
 `manage-resources`, `project-red-hat-doc-skill-authoring`.
 
-[channels]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#understanding-update-channels_install
-[platform-req]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#platform_requirements
-[comp-req]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#component_requirements
-[op-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#installing-openshift-ai-operator-using-cli_operator-install
-[comp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#installing-and-managing-openshift-ai-components_component-install
-[troubleshoot]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#troubleshooting-common-installation-problems_install
-[reinstall]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#reinstalling_openshift_ai_fails_with_an_error
-[uninstall]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#uninstalling-openshift-ai-self-managed_uninstalling-openshift-ai-self-managed
-[backup]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#backing-up-storage-data_data-mgmt
-[tp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/release_notes/index#technology-preview-features_relnotes
-[dp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/release_notes/index#developer-preview-features_relnotes
-[removals]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/release_notes/index#support-removals_relnotes
-[known]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/release_notes/index#known-issues_relnotes
+[channels]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-understanding_update_channels
+[platform-req]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-requirements_for_openshift_ai_self_managed#requirements-for-openshift-ai-self-managed
+[comp-req]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-component_requirements_for_openshift_ai_self_managed
+[op-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-installing_the_openshift_ai_operator#installing-the-openshift-ai-operator
+[comp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-installing_and_managing_openshift_ai_components#installing-and-managing-openshift-ai-components
+[troubleshoot]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-troubleshooting_common_installation_problems
+[reinstall]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-troubleshooting_common_installation_problems
+[uninstall]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-uninstalling_openshift_ai_self_managed
+[backup]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-backing_up_data
+[tp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes
+[dp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes
+[removals]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes
+[known]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes
 [supcfg]: https://access.redhat.com/articles/rhoai-supported-configs-3.x
 [accel]: https://docs.redhat.com/en/documentation/red_hat_ai/3/html-single/supported_product_and_hardware_configurations/index#rhoai-supported-ai-accelerators_supported-configurations
 [lifecycle]: https://access.redhat.com/support/policy/updates/rhoai-sm/lifecycle

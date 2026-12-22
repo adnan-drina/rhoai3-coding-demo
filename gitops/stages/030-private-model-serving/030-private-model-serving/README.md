@@ -150,16 +150,16 @@ oc get datasciencecluster.v3.datasciencecluster.opendatahub.io default-dsc \
 
 ## References
 
-1. Managing model registries, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_model_registries/index
-2. Enable the model registry component, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_model_registries/enabling-the-model-registry-component_managing-model-registries
-3. Manage and govern model catalog sources, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/manage_and_govern_model_catalog_sources/index
-4. Customizing the dashboard (dashboard feature configuration options), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_resources/customizing-the-dashboard
-5. Release notes, Developer Preview features, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/release_notes/developer-preview-features_relnotes
-6. Installing and deploying OpenShift AI (installing components by using the CLI), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/installing_and_uninstalling_openshift_ai_self-managed/installing-and-deploying-openshift-ai_install
-7. Configuring your model-serving platform, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/configuring_your_model-serving_platform/index
-8. Storing and recording data for core platform monitoring, Monitoring stack for Red Hat OpenShift 4.22. https://docs.redhat.com/en/documentation/monitoring_stack_for_red_hat_openshift/4.22/configure-monitoring_store_and_record_data_for_core_platform_monitoring
-9. Storing and recording data for user workload monitoring, Monitoring stack for Red Hat OpenShift 4.22. https://docs.redhat.com/en/documentation/monitoring_stack_for_red_hat_openshift/4.22/configure-monitoring_store_and_record_data_for_user_workload_monitoring
-10. Preparing to configure the user workload monitoring stack (enabling monitoring for user-defined projects), Monitoring stack for Red Hat OpenShift 4.22. https://docs.redhat.com/en/documentation/monitoring_stack_for_red_hat_openshift/4.22/configure-monitoring_prepare_to_configure_user_workload_monitoring_stack
+1. Manage model registries and model catalog sources, Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-manage_model_registries_and_model_catalog_sources
+2. Set up model registries, "Enable the model registry component", Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-set_up_model_registries#enabling-the-model-registry-component
+3. Manage model catalog sources, Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-manage_model_catalog_sources
+4. Customize the dashboard configuration (dashboard feature configuration options), Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-customizing_the_dashboard
+5. Release notes, Developer Preview features, Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes
+6. Installation and deployment of OpenShift AI (installing components by using the CLI), Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-installing_and_deploying_openshift_ai
+7. Set up your model serving platform, Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/deploy-set_up_your_model_serving_platform
+8. Store and record data for the core platform monitoring stack, Monitoring stack for Red Hat OpenShift 5.0. https://docs.redhat.com/en/documentation/monitoring_stack_for_red_hat_openshift/5.0/configure-monitoring_store_and_record_data_for_core_platform_monitoring
+9. Store and record data for the user workload monitoring stack, Monitoring stack for Red Hat OpenShift 5.0. https://docs.redhat.com/en/documentation/monitoring_stack_for_red_hat_openshift/5.0/configure-monitoring_store_and_record_data_for_user_workload_monitoring
+10. Prepare to configure the user workload monitoring stack (enable monitoring for user-defined projects), Monitoring stack for Red Hat OpenShift 5.0. https://docs.redhat.com/en/documentation/monitoring_stack_for_red_hat_openshift/5.0/configure-monitoring_prepare_to_configure_user_workload_monitoring_stack
 11. Sync phases and waves, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
 12. Sync options, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
 13. Diff strategies (Server-Side Diff), Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/diff-strategies/

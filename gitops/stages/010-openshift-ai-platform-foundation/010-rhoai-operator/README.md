@@ -80,8 +80,8 @@ oc get csv -n redhat-ods-operator -l operators.coreos.com/rhods-operator.redhat-
 
 ## References
 
-1. Installing and deploying OpenShift AI, Install the Red Hat OpenShift AI Operator by using the CLI. Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/installing_and_uninstalling_openshift_ai_self-managed/installing-and-deploying-openshift-ai_install#installing-openshift-ai-operator-using-cli_operator-install
-2. Understanding update channels. Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/installing_and_uninstalling_openshift_ai_self-managed/understanding-update-channels_install
+1. Install the Red Hat OpenShift AI Operator (by using the CLI). Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-installing_the_openshift_ai_operator#installing-the-openshift-ai-operator
+2. Update channels. Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-understanding_update_channels
 3. opendatahub-operator README, Usage: Configuration and Installation (`DISABLE_DSC_CONFIG`) (upstream). https://github.com/opendatahub-io/opendatahub-operator
 4. Red Hat OpenShift AI API tiers (Customer Portal article, login required; the URL carries no version). https://access.redhat.com/articles/7047935
 5. red-hat-data-services/odh-gitops, branch `rhoai-3.6`, `charts/rhai-on-openshift-chart/templates/operator/operator.yaml` (the chart the RHOAI 3.6 observability guide installs with Helm or OpenShift GitOps). https://github.com/red-hat-data-services/odh-gitops/blob/rhoai-3.6/charts/rhai-on-openshift-chart/templates/operator/operator.yaml

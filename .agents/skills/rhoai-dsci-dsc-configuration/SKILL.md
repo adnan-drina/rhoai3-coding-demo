@@ -109,7 +109,7 @@ Paths that do not start with `gitops/`, `scripts/` or `docs/` are relative to
 | Components and `managementState` | [Install and manage components][comp], [by using the CLI][comp-cli], [View installed components][view] |
 | Namespaces and architecture | [Configure custom namespaces][custom-ns], [Architecture][arch] |
 | Kueue | [Install the distributed workloads components][dw] |
-| Certificates | [Work with certificates][cert-chapter], [Understanding certificates][cert-understand], [Custom CA bundle][cert-custom], [Self-signed certificates with components][cert-selfsigned] |
+| Certificates | [Configure certificate trust][cert-chapter], [Understanding certificates][cert-understand], [Custom CA bundle][cert-custom], [Self-signed certificates with components][cert-selfsigned] |
 | Operator log and audit records | [View logs and audit records][logs], [Configure the operator logger][logger], [View audit records][audit] |
 | Dashboard configuration | [Customize the dashboard][dash-custom], [Dashboard configuration options][dash-options], [Usage data collection notice][usage] |
 
@@ -119,19 +119,19 @@ Paths that do not start with `gitops/`, `scripts/` or `docs/` are relative to
 `rhoai-users-groups-access`, `rhoai-kueue-workload-management`,
 `ocp-gitops-operator`, `review-gitops-change`, `gitops-move-applications`.
 
-[comp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#installing-and-managing-openshift-ai-components_component-install
-[comp-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#installing-openshift-ai-components-using-cli_component-install
-[view]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#viewing-installed-components_component-install
-[custom-ns]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#configuring-custom-namespaces
-[arch]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#architecture-of-openshift-ai-self-managed_install
-[dw]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#installing-the-distributed-workloads-components_install
-[cert-chapter]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#working-with-certificates_certs
-[cert-understand]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#understanding-certificates_certs
-[cert-custom]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#adding-certificates-to-a-custom-ca-bundle_certs
-[cert-selfsigned]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/installing_and_uninstalling_openshift_ai_self-managed/index#using_self_signed_certificates_with_openshift_ai_components
-[logs]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#viewing-logs-and-audit-records_managing-rhoai
-[logger]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#configuring-the-operator-logger_managing-rhoai
-[audit]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#viewing-audit-records_managing-rhoai
-[dash-custom]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_resources/index#customizing-the-dashboard
-[dash-options]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_resources/index#ref-dashboard-configuration-options_dashboard
-[usage]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_resources/index#usage-data-collection-notice-for-openshift-ai
+[comp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-installing_and_managing_openshift_ai_components#installing-and-managing-openshift-ai-components
+[comp-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-installing_openshift_ai_components_using_cli#installing-openshift-ai-components-by-using-cli
+[view]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-viewing_installed_components
+[custom-ns]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-configuring_custom_namespaces
+[arch]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-rhoai_3_install_and_deploy_openshift_ai_in_connected_environments
+[dw]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-installing_the_distributed_workloads_components
+[cert-chapter]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/secure-configure_certificate_trust
+[cert-understand]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/secure-configure_certificate_trust
+[cert-custom]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/secure-configure_certificate_trust#adding-certificates-to-a-custom-ca-bundle
+[cert-selfsigned]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/secure-configure_certificates_for_components
+[logs]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-observe_and_audit_the_platform
+[logger]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-observe_and_audit_the_platform
+[audit]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-observe_and_audit_the_platform
+[dash-custom]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-customizing_the_dashboard
+[dash-options]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-dashboard_configuration_reference#ref-dashboard-configuration-options
+[usage]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-managing_collection_of_usage_data#usage-data-collection-notice-for-openshift-ai

@@ -137,7 +137,7 @@ The authenticated control plane and native sandbox controller are available. A w
 ## References
 
 - [Red Hat: kernel-level agent security](https://www.redhat.com/en/blog/beyond-container-boundaries-kernel-level-agent-security-red-hat-openshift-ai-35)
-- [RHOAI 3.5 Developer Preview features](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/release_notes/developer-preview-features_relnotes)
+- [RHOAI 3.6 Developer Preview features](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes)
 - [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell)
 - [OpenCode server](https://opencode.ai/docs/server/)
 - [Hermes agent API](https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server)

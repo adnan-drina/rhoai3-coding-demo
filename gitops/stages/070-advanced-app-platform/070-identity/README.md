@@ -115,6 +115,6 @@ oc get secret stage070-mta-provisioner -n openshift-mta -o jsonpath='{.metadata.
 4. Sync options (`CreateNamespace`, `RespectIgnoreDifferences`, per-resource `ServerSideApply`), Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
 5. Sync phases and waves, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
 6. Operator guide, 2.1.4 "Accessing the Admin Console", Red Hat build of Keycloak 26.4. https://docs.redhat.com/en/documentation/red_hat_build_of_keycloak/26.4/html/operator_guide/basic-deployment-
-7. Configuring identity providers, 7.9 "Configuring an OpenID Connect identity provider", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-identity_provider_add
+7. Add an identity provider to your cluster, OpenShift Container Platform 5.0. https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-identity_provider_add
 
 Repository: [Stage 070 README](../../../../stages/070-advanced-app-platform/README.md), [OPERATIONS: identity component](../../../../docs/OPERATIONS.md#stage-070--identity-identity-component), [OPERATIONS: shared base-platform SSO](../../../../docs/OPERATIONS.md#shared-base-platform-sso).

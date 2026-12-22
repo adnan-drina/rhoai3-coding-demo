@@ -31,7 +31,7 @@ connections in
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| A project is a Namespace in Git with the label `opendatahub.io/dashboard: "true"` and a display-name annotation, declared by the stage that owns it. Procedure step 4 lists them | for example `gitops/stages/010-openshift-ai-platform-foundation/010-access/namespace-demo-sandbox.yaml` | [Use projects][projects] |
+| A project is a Namespace in Git with the label `opendatahub.io/dashboard: "true"` and a display-name annotation, declared by the stage that owns it. Procedure step 4 lists them | for example `gitops/stages/010-openshift-ai-platform-foundation/010-access/namespace-demo-sandbox.yaml` | [Manage your data science projects][projects] |
 | Access is a Git RoleBinding to a group. In `demo-sandbox` `rhoai-developers` get `edit` (Contributor) and `rhods-admins` get `admin`; `evaluated-models` binds administrators only. Developers cannot change bindings, so an access change goes through Git | `gitops/stages/010-openshift-ai-platform-foundation/010-access/`, `gitops/stages/050-model-evaluation/050-model-qualification/access.yaml` | [Manage access][access], [Default project roles][roles] |
 | No workbench (`Notebook`), workbench image, workbench role, workbench route or cluster storage is in Git. Users create project workbenches in the dashboard from the pre-installed images | not in Git | [Create a workbench][wb-create] |
 | Coding is in Dev Spaces, not in workbenches: `stages/070-advanced-app-platform/README.md` ("What To Notice And Why It Matters"). The basic workbench is in no stage flow: `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/README.md` ("How") | `gitops/stages/070-advanced-app-platform/070-devspaces/`, `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml` (`workbenches`) | [Access your workbench IDE][ide] |
@@ -44,7 +44,7 @@ connections in
 
 1. New project: in the component of the stage that owns it, add the Namespace (dashboard label, display name), RoleBindings like those of `010-access`, and a LocalQueue for each profile it will use (`rhoai-kueue-workload-management`). Copy the Namespace's `Prune=false,Delete=false` sync option from a neighbour when the project will hold buckets or Secrets that must survive. Do not create a project in the dashboard for anything a stage depends on.
 2. New connection: copy a Secret skeleton and the hook Job that fills it from `010-sandbox-storage`. The bucket side is `odf-object-bucket-claims`.
-3. Workbench help: the shared project is `demo-sandbox` (display name "AI Coding Sandbox"). Lifecycle, connections and storage are product practice: [Use project workbenches][workbenches], [Use connections][conn], [Configure cluster storage][storage].
+3. Workbench help: the shared project is `demo-sandbox` (display name "AI Coding Sandbox"). Lifecycle, connections and storage are product practice: [Manage and troubleshoot workbenches][workbenches], [Manage project connections][conn], [Configure cluster storage][storage].
 4. Validate, after the cluster guard in root `AGENTS.md`:
 
    ```bash
@@ -73,9 +73,9 @@ connections in
 
 | Topic | Section |
 |---|---|
-| Projects and access | [Use projects][projects], [Manage access][access], [Default project roles][roles] |
-| Workbenches | [Use project workbenches][workbenches], [Create a workbench][wb-create], [Kueue scheduling status][kueue], [Access your workbench IDE][ide] |
-| Connections | [Use connections][conn], [Connections API][api], [S3 connection through the API][api-s3], [Annotations by workload type][annot] |
+| Projects and access | [Manage your data science projects][projects], [Manage access][access], [Default project roles][roles] |
+| Workbenches | [Manage and troubleshoot workbenches][workbenches], [Create a workbench][wb-create], [Kueue scheduling status][kueue], [Access your workbench IDE][ide] |
+| Connections | [Manage project connections][conn], [Connections API][api], [S3 connection through the API][api-s3], [Annotations by workload type][annot] |
 | Cluster storage | [Configure cluster storage][storage] |
 | Basic workbench troubleshooting | [does not start][tstart], [Jupyter 404][t404] |
 | MaaS from a notebook | [Test MaaS models in a notebook][maasnb] |
@@ -84,18 +84,18 @@ connections in
 
 `rhoai-kueue-workload-management` (queues and hardware profiles), `rhoai-users-groups-access` (groups and membership), `odf-object-bucket-claims` (buckets behind the connections), `ocp-devspaces-user-guide` (developer workspaces), `rhoai-maas-governance` (model access), `rhoai-dsci-dsc-configuration` (the DSC and the dashboard configuration).
 
-[projects]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#using-projects_projects
-[access]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#managing-access-to-projects_projects
-[roles]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#default_project_roles
-[workbenches]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#using-project-workbenches_projects
-[wb-create]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#creating-a-project-workbench_projects
-[kueue]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#kueue-workbench-scheduling-status_projects
-[conn]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#using-connections_projects
-[api]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#using-connections-api_projects
-[api-s3]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#creating-s3-compatible-connection-type-api_projects
-[annot]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#using_connection_annotations_based_on_workload_type
-[storage]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_on_projects/index#configuring-cluster-storage_projects
-[ide]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_in_your_data_science_ide/index#accessing-your-workbench-ide_ide
-[tstart]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_resources/index#a_users_workbench_does_not_start
-[t404]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_resources/index#a_user_receives_a_404_page_not_found_error_when_logging_in_to_jupyter
-[maasnb]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/govern_llm_access_with_models-as-a-service/index#test-maas-models-in-notebook_maas-user
+[projects]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-managing_your_data_science_projects#managing-your-data-science-projects
+[access]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_access_to_data_science_projects#managing-access-to-data-science-projects
+[roles]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_access_to_data_science_projects
+[workbenches]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-manage_and_troubleshoot_workbenches#manage-and-troubleshoot-workbenches
+[wb-create]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-create_a_workbench#creating-a-workbench-select-ide
+[kueue]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-manage_and_troubleshoot_workbenches#kueue-workbench-scheduling-status
+[conn]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-manage_project_connections
+[api]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/reference-find_configuration_and_api_details#using-connections-api
+[api-s3]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/reference-find_configuration_and_api_details#using-connections-api
+[annot]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/reference-find_configuration_and_api_details
+[storage]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-configuring_cluster_storage#configuring-cluster-storage
+[ide]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-create_a_workbench
+[tstart]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_basic_workbenches
+[t404]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_basic_workbenches
+[maasnb]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-test_maas_models_in_notebook

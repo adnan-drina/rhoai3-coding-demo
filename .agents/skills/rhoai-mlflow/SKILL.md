@@ -84,15 +84,15 @@ Every object is explained in `gitops/stages/010-openshift-ai-platform-foundation
 `rhoai-evaluation`, `rhoai-ai-pipelines`, `rhoai-gen-ai-playground`, `rhoai-dsci-dsc-configuration`,
 `odf-object-bucket-claims`.
 
-[about]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_mlflow/index#about-mlflow_mlflow
-[enable]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_mlflow/index#enabling-mlflow-component_mlflow
-[install]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_mlflow/index#installing-mlflow_mlflow
-[params]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_mlflow/index#mlflow-configuration-parameters_mlflow
-[storage]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_mlflow/index#mlflow-storage-database-compatibility_mlflow
-[roles]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_mlflow/index#reference-aggregate-cluster-roles_mlflow
-[globalroles]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_mlflow/index#cluster_roles_for_global_prompt_registry_namespaces
-[rbac]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_mlflow/index#rbac-model-api-usage_mlflow
-[sdk]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_mlflow/index#installing-and-authenticating-mlflow-sdk_mlflow
-[sdkpods]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_mlflow/index#configuring-mlflow-sdk-environment-variables-for-pods_mlflow
-[sdktrouble]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_mlflow/index#troubleshooting-mlflow-sdk_mlflow
-[versions]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_mlflow/index#mlflow-version-compatibility_mlflow
+[about]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-experiment_tracking_with_mlflow
+[enable]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-install_and_configure_mlflow
+[install]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-install_and_configure_mlflow
+[params]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-install_and_configure_mlflow
+[storage]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-install_and_configure_mlflow
+[roles]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-install_and_configure_mlflow
+[globalroles]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-install_and_configure_mlflow
+[rbac]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-install_and_configure_mlflow
+[sdk]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-using_the_mlflow_sdk
+[sdkpods]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-using_the_mlflow_sdk
+[sdktrouble]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-using_the_mlflow_sdk
+[versions]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-using_the_mlflow_sdk

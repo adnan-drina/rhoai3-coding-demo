@@ -29,13 +29,13 @@ Repo decisions and pitfalls for the portal instance of the `070-rhdh` component.
 |---|---|---|
 | All configuration goes through the `Backstage` CR `developer-hub`: one app-config ConfigMap, one dynamic-plugins ConfigMap, extra files and extra environment | `rhdh-instance/backstage.yaml` (`spec.application`) | [Custom resource][cr], [Extra files and environment][extra] |
 | Extra files (RBAC policy file, generated catalog, cluster CA) are mounted into the backend container only | `rhdh-instance/backstage.yaml` (`extraFiles`) | [Mount to specific containers][mount] |
-| The cluster CA is added to Node's trust store with `NODE_EXTRA_CA_CERTS`; the portal does not switch TLS verification off | `rhdh-instance/backstage.yaml` (`extraEnvs`) | [NODE_EXTRA_CA_CERTS][ca] |
+| The cluster CA is added to Node's trust store with `NODE_EXTRA_CA_CERTS`; the portal does not switch TLS verification off | `rhdh-instance/backstage.yaml` (`extraEnvs`) | [NODE_EXTRA_CA_CERTS][ca] (not re-checked at 2.1) |
 | `spec.deployment.patch` sets a rollout that removes the old pod before it starts the new one, and adds the init container `wait-for-sso` (reason: `rhdh-authentication`) | `rhdh-instance/backstage.yaml` | [Deployment with the Operator][deploy] |
 | One replica on the Operator-managed local PostgreSQL: a recorded deviation from the production guidance | `rhdh-instance/backstage.yaml` (no replica count, no database override); component README (alignment table) | [Sizing][sizing], [External PostgreSQL][pg] |
 | Cluster-specific values are `${VAR}` references. The Sync hook `job-configure-rhdh` writes them into Secret `rhdh-secrets` by merge patch; Git holds placeholders under `data` only | `rhdh-instance/rhdh-secrets.yaml`, `jobs/configure-rhdh.yaml` | [Secrets][secrets] |
 | The same hook patches the ConsoleLink and restarts the portal only when a value changed. The Application ignores `/data` of that Secret and the hook-owned ConsoleLink fields | `rhdh-instance/consolelink.yaml`, `gitops/applications/070-rhdh.yaml` (`ignoreDifferences`) | none |
 | The backend may read only the hosts in `backend.reading.allow` | `rhdh-instance/app-config-configmap.yaml` | [Application configuration][appconfig] |
-| The portal has its own title; the base URL comes from the hook | `rhdh-instance/app-config-configmap.yaml` (`app.title`, `app.baseUrl`) | [Title][title], [Base URL][baseurl] |
+| The portal has its own title; the base URL comes from the hook | `rhdh-instance/app-config-configmap.yaml` (`app.title`, `app.baseUrl`) | [Title][title], [Default configurations (base URLs)][baseurl] |
 | The global header keeps its built-in items; the demo adds its application launcher links under `globalHeader.menuItems` (RHDH 2.1 removed the `mountPoints` wiring) | `rhdh-instance/app-config-configmap.yaml` (`globalHeader`) | [Customize the global header][header] |
 | The Intelligent Assistant (Developer Lightspeed before 2.1) is off: the `intelligent-assistant` flavour is disabled, which also keeps the Operator from injecting its unconfigured sidecar. 2.1 ignores the old `lightspeed` name | `rhdh-instance/backstage.yaml` (`spec.flavours`) | [Disable by using the Operator][ls-disable] |
 
@@ -79,32 +79,32 @@ Done when `validate.sh` reports "Portal instance exists" and "Developer Hub reac
 |---|---|
 | Configuration files | [Application configuration][appconfig], [Secrets][secrets], [Custom resource][cr] |
 | Container injection | [Extra files and environment][extra], [Mount to specific containers][mount], [Deployment with the Operator][deploy] |
-| Trust | [NODE_EXTRA_CA_CERTS][ca] |
+| Trust | [NODE_EXTRA_CA_CERTS][ca] (not re-checked at 2.1) |
 | Database and sizing | [External PostgreSQL][pg], [Sizing][sizing] |
-| Appearance | [Title][title], [Base URL][baseurl], [Customize the global header][header], [Mount points][mounts] |
-| Overview and first instance | [Key features][features], [System architecture][arch], [Production checklist][gs-checklist] |
-| Troubleshooting | [Configuration issues][ts] |
+| Appearance | [Title][title], [Default configurations (base URLs)][baseurl], [Customize the global header][header], [Mount points][mounts] |
+| Overview and first instance | [Evaluate RHDH capabilities][features], [System architecture][arch], [Production checklist][gs-checklist] |
+| Troubleshooting | [Configuration issues][ts] (not re-checked at 2.1) |
 | Developer Lightspeed (off) | [Disable by using the Operator][ls-disable] |
 
 ## Related skills
 
 `rhdh-install-ocp` (operator and upgrades), `rhdh-authentication` (sign-in and RBAC), `rhdh-develop` (catalog, templates, GitLab, TechDocs), `rhdh-dynamic-plugins-configure` (plugins).
 
-[appconfig]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_red_hat_developer_hub/index#application-configuration-file_understanding-rhdh-configuration-files
-[secrets]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_red_hat_developer_hub/index#rhdh-secrets_understanding-rhdh-configuration-files
-[cr]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_red_hat_developer_hub/index#custom-resource_understanding-rhdh-configuration-files
-[extra]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_red_hat_developer_hub/index#inject-extra-files-and-environment-variables-into-containers_configuring-rhdh
-[mount]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_red_hat_developer_hub/index#mount-secrets-and-pvcs-to-specific-containers_configuring-rhdh
-[deploy]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_red_hat_developer_hub/index#configure-rhdh-deployment-when-using-the-operator_configuring-rhdh
+[appconfig]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/configure-con_default_configurations_to_establish_a_deployment_foundation
+[secrets]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/configure-proc_provision_your_custom_configuration_2
+[cr]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/configure-proc_use_the_rhdh_operator_to_run_rhdh_with_your_custom_configuration
+[extra]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/configure-proc_inject_extra_files_and_environment_variables_into_containers
+[mount]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/configure-proc_inject_extra_files_and_environment_variables_into_containers
+[deploy]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/configure-ref_configure_rhdh_deployment_when_using_the_operator
 [ca]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_red_hat_developer_hub/index#configure-trust-for-corporate-certificate-authority-with-node-extra-ca-certs_configuring-rhdh
-[pg]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_red_hat_developer_hub/index#configure-external-postgresql-databases_configuring-rhdh
+[pg]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/migrate-proc_configure_an_external_postgresql_instance_using_the_operator
 [ts]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_red_hat_developer_hub/index#troubleshoot-rhdh-configuration-issues_configuring-rhdh
-[sizing]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/about_red_hat_developer_hub/index#sizing-requirements-for-rhdh_about-rhdh
-[features]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/about_red_hat_developer_hub/index#key-features
-[arch]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/about_red_hat_developer_hub/index#system-architecture-for-deployment-planning_about-rhdh
-[gs-checklist]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/setting_up_and_configuring_your_first_red_hat_developer_hub_instance/index#checklist-to-run-your-first-rhdh-instance-in-production_setting-up-and-configuring-your-first-red-hat-developer-hub-instance
-[title]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/customizing_red_hat_developer_hub/index#customize-your-rhdh-title_customizing-rhdh
-[baseurl]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/customizing_red_hat_developer_hub/index#customize-your-rhdh-base-url_customizing-rhdh
-[header]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/customizing_red_hat_developer_hub/index#customize-your-rhdh-global-header_configure-the-global-header-in-rhdh
-[mounts]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/customizing_red_hat_developer_hub/index#mount-points-for-dynamic-plugin-integration_configure-the-global-header-in-rhdh
-[ls-disable]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/interacting_with_red_hat_developer_lightspeed_for_red_hat_developer_hub/index#disable-by-using-the-operator_configure-to-initialize-the-ai-assistant
+[sizing]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/plan-con_sizing_requirements_for_cluster_resource_provisioning
+[features]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/discover-con_evaluate_rhdh_capabilities
+[arch]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/discover-con_system_architecture_for_deployment_strategy_planning
+[gs-checklist]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/get_started-con_checklist_for_initial_configuration_planning
+[title]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/configure-proc_customize_the_display_title
+[baseurl]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/configure-con_default_configurations_to_establish_a_deployment_foundation
+[header]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/configure-proc_customize_your_rhdh_global_header
+[mounts]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/configure-mount_points_for_dynamic_plugin_integration
+[ls-disable]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/integrate-proc_disable_by_using_the_operator

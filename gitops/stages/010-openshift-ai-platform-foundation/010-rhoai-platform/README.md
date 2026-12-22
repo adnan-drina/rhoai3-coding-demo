@@ -225,10 +225,10 @@ scripts/stage-apps.sh check-delegations
 
 ## References
 
-1. Installing and deploying OpenShift AI, Install and manage Red Hat OpenShift AI components by using the CLI. Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/installing_and_uninstalling_openshift_ai_self-managed/installing-and-deploying-openshift-ai_install#installing-openshift-ai-components-using-cli_component-install
+1. Install and manage Red Hat OpenShift AI components by using the CLI. Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-installing_openshift_ai_components_using_cli#installing-openshift-ai-components-by-using-cli
 2. Dashboard configuration options. Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-dashboard_configuration_reference
-3. Manage observability (Enable the observability stack; Enable the observability dashboards). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-observability_managing-rhoai
-4. Manage users and groups (Select admin and user groups). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-users-and-groups
-5. Managing resources, Managing the collection of usage data (Disable usage data collection by using the CLI; Hide the usage data collection section in the dashboard UI). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_resources/managing-collection-of-usage-data
+3. Manage platform observability (Enable the observability stack; Enable the observability dashboards). Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-manage_platform_observability
+4. Set up user access and identity (Select admin and user groups). Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-set_up_user_access_and_identity
+5. Manage the collection of usage data (Disable usage data collection by using the CLI; Hide the usage data collection section in the dashboard UI). Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-managing_collection_of_usage_data#managing-collection-of-usage-data
 6. rhai-on-openshift-chart, branch `rhoai-3.6` (Red Hat GitOps reference). red-hat-data-services/odh-gitops. https://github.com/red-hat-data-services/odh-gitops/tree/rhoai-3.6/charts/rhai-on-openshift-chart
 7. Let the RHOAI operator write its own Perses dashboards, pull request 35 (Red Hat demo platform GitOps). rhpds/openclaw-on-openshift-gitops. https://github.com/rhpds/openclaw-on-openshift-gitops/pull/35

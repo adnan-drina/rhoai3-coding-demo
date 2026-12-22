@@ -80,20 +80,20 @@ Done when `validate.sh` reports "Developer Hub sign-in redirects to the platform
 
 `rhdh-configure` (the CR, the Secret and the hook), `rhdh-develop` (catalog entities and templates), `rhdh-dynamic-plugins-configure` (the plugins the policy governs), `ocp-authentication-identity-providers` (Keycloak and OpenShift OAuth).
 
-[authn]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authentication_in_red_hat_developer_hub/index#authentication
-[prov]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authentication_in_red_hat_developer_hub/index#user-provisioning
-[guest]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authentication_in_red_hat_developer_hub/index#disable-the-guest-login_enable-or-disable-authentication-with-the-guest-user
-[share]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authentication_in_red_hat_developer_hub/index#share-a-secret-with-rhbk_share-a-secret-with-your-identity-provider
-[import]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authentication_in_red_hat_developer_hub/index#import-users-and-groups-from-rhbk_import-users-and-groups-from-your-identity-provider
-[rhbk]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authentication_in_red_hat_developer_hub/index#enable-authentication-with-rhbk_enable-authentication-with-your-identity-provider
-[loginfail]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authentication_in_red_hat_developer_hub/index#troubleshoot-login-failed-errors_troubleshoot-authentication-issues
-[enable]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authorization_in_red_hat_developer_hub/index#enable-and-give-access-to-the-role-based-access-control-rbac-feature_authorization-in-rhdh
-[source]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authorization_in_red_hat_developer_hub/index#determine-permission-policy-and-role-configuration-source_authorization-in-rhdh
-[files-op]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authorization_in_red_hat_developer_hub/index#define-authorizations-in-external-files-by-using-the-operator_manage-authorizations-by-using-external-files
-[perms]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authorization_in_red_hat_developer_hub/index#permission-policies-reference_authorization-in-rhdh
-[perm-catalog]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authorization_in_red_hat_developer_hub/index#catalog-permissions_permission-policies-reference
-[perm-scaffolder]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authorization_in_red_hat_developer_hub/index#scaffolder-permissions_permission-policies-reference
-[perm-k8s]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authorization_in_red_hat_developer_hub/index#kubernetes-permissions_permission-policies-reference
-[perm-topology]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authorization_in_red_hat_developer_hub/index#topology-permissions_permission-policies-reference
-[perm-tekton]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authorization_in_red_hat_developer_hub/index#tekton-permissions_permission-policies-reference
-[perm-argocd]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authorization_in_red_hat_developer_hub/index#argocd-permissions_permission-policies-reference
+[authn]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/secure-con_configure_authentication_providers_to_verify_user_identities
+[prov]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/secure-con_import_users_and_groups_to_synchronize_enterprise_directory_data
+[guest]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/secure-con_configure_guest_access_to_securely_test_non_production_environments_2
+[share]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/get_started-proc_share_a_secret_with_rhbk
+[import]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/get_started-proc_import_users_and_groups_from_rhbk
+[rhbk]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/get_started-proc_enable_authentication_with_rhbk
+[loginfail]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/troubleshoot-con_troubleshoot_authentication_issues
+[enable]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/secure-proc_enable_and_give_access_to_the_role_based_access_control_rbac_feature
+[source]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/secure-proc_determine_permission_policy_and_role_configuration_source
+[files-op]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/secure-con_define_policies_in_external_files_to_provision_permissions_during_cluster_deployment
+[perms]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/reference-con_permission_policies
+[perm-catalog]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/reference-con_permission_policies
+[perm-scaffolder]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/reference-con_permission_policies
+[perm-k8s]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/reference-con_permission_policies
+[perm-topology]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/reference-con_permission_policies
+[perm-tekton]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/reference-con_permission_policies
+[perm-argocd]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/reference-con_permission_policies

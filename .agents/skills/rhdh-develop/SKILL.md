@@ -81,21 +81,21 @@ Done when the stamped revision is the merged commit and the entity or template s
 | Software templates | [Create a component from a template][create-tpl], [Import an existing Software Template][import-tpl], [Create a basic template][tpl-create], [Share templates][share-tpl] |
 | GitLab | [Share secrets with GitLab][gl-share], [Catalog provider errors][ratelimit] |
 | TechDocs | [Configure TechDocs][td-configure], [Add documentation][td-add], [Enable documentation for an existing entity][td-existing] |
-| Using the portal (the repo's walkthrough is the Demo section of `stages/070-advanced-app-platform/README.md`) | [Onboarding workflow][onboarding] |
+| Using the portal (the repo's walkthrough is the Demo section of `stages/070-advanced-app-platform/README.md`) | [Navigate RHDH on your first day][onboarding] |
 
 ## Related skills
 
 `rhdh-configure` (the instance and its Secret), `rhdh-authentication` (who may read, run and register), `rhdh-dynamic-plugins-configure` (GitLab modules, entity annotations and tabs), `ocp-pipelines-cicd` (enrollment and project pipelines).
 
-[catalog]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/streamline_software_development_and_management_in_red_hat_developer_hub/index#centralize-your-software-components-in-the-rhdh-catalog_streamline-software-development-and-management-in-rhdh
-[register]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/streamline_software_development_and_management_in_red_hat_developer_hub/index#register-components-manually-in-your-rhdh-instance_centralize-your-software-components-in-the-rhdh-catalog
-[create-tpl]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/streamline_software_development_and_management_in_red_hat_developer_hub/index#create-a-software-component-using-software-templates_import-and-use-an-existing-software-template-for-faster-development
-[import-tpl]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/streamline_software_development_and_management_in_red_hat_developer_hub/index#import-an-existing-software-template_import-and-use-an-existing-software-template-for-faster-development
-[tpl-create]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/customizing_red_hat_developer_hub/index#create-a-basic-software-template_standardize-project-development-with-software-templates
-[share-tpl]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/customizing_red_hat_developer_hub/index#share-software-templates-with-your-organization_standardize-project-development-with-software-templates
-[gl-share]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authentication_in_red_hat_developer_hub/index#share-secrets-with-gitlab_share-a-secret-with-your-identity-provider
-[ratelimit]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authentication_in_red_hat_developer_hub/index#troubleshoot-catalog-provider-errors_troubleshoot-authentication-issues
-[td-configure]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/techdocs_for_red_hat_developer_hub/index#configure-techdocs_techdocs-for-rhdh
-[td-add]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/manage_and_consume_technical_documentation_within_red_hat_developer_hub/index#add-documentation-to-techdocs-for-your-project_manage-and-consume-technical-documentation-within-rhdh
-[td-existing]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/manage_and_consume_technical_documentation_within_red_hat_developer_hub/index#enable-documentation-for-an-existing-entity_add-documentation-to-techdocs-for-your-project
-[onboarding]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/navigate_red_hat_developer_hub_on_your_first_day/index#overview-of-the-onboarding-workflow_purpose-and-structure-of-rhdh
+[catalog]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/develop-con_register_and_update_software_components_to_maintain_a_unified_service_inventory
+[register]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/develop-con_register_new_software_components
+[create-tpl]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/develop-con_standardized_project_generation_with_software_templates
+[import-tpl]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/get_started-con_import_and_use_an_existing_software_template_for_faster_development
+[tpl-create]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/develop-proc_create_a_basic_software_template
+[share-tpl]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/develop-proc_publish_template_definitions_to_the_catalog
+[gl-share]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/secure-con_share_credentials_with_your_identity_provider_to_secure_communications#share-secrets-with-gitlab
+[ratelimit]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/troubleshoot-con_troubleshoot_authentication_issues
+[td-configure]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/develop-con_configure_techdocs_storage_and_cicd_pipelines
+[td-add]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/develop-proc_create_standalone_documentation_in_techdocs
+[td-existing]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/develop-proc_enable_documentation_for_an_existing_entity
+[onboarding]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/get_started-con_navigate_rhdh_on_your_first_day

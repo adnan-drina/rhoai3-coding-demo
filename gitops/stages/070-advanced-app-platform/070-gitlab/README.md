@@ -126,19 +126,19 @@ oc get configmap gitlab-gitlab-chart-info -n gitlab-system -o jsonpath='{.data}'
 2. GitLab Operator (upstream). https://docs.gitlab.com/operator/
 3. Configure the GitLab chart with an external object storage (upstream). https://docs.gitlab.com/charts/advanced/external-object-storage/
 4. GitLab chart version mappings (upstream). https://docs.gitlab.com/charts/installation/version_mappings/
-5. Managing hybrid and multicloud resources, "Object Bucket Claim", Red Hat OpenShift Data Foundation 4.22. https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html/managing_hybrid_and_multicloud_resources/object-bucket-claim
+5. Managing hybrid and multicloud resources, "Object Bucket Claim", Red Hat OpenShift Data Foundation 5.0. https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/5.0/html/managing_hybrid_and_multicloud_resources/object-bucket-claim
 6. Use OpenID Connect as an authentication provider (upstream). https://docs.gitlab.com/administration/auth/oidc/
 7. GitLab Operator, Security context constraints (upstream). https://docs.gitlab.com/operator/security_context_constraints/
-8. Authentication and authorization, "Managing security context constraints", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-control_pod_privileges_with_security_context_constraints_con
+8. Control pod privileges with security context constraints, OpenShift Container Platform 5.0. https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-control_pod_privileges_with_security_context_constraints_con
 9. Sync phases and waves, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
 10. Configure the GitLab chart with an external database (upstream). https://docs.gitlab.com/charts/advanced/external-db/
 11. GitLab installation requirements, PostgreSQL and Redis/Valkey (upstream). https://docs.gitlab.com/install/requirements/
 12. Configure the GitLab chart with an external Redis (upstream). https://docs.gitlab.com/charts/advanced/external-redis/
 13. Backing up a GitLab installation (chart, upstream). https://docs.gitlab.com/charts/backup-restore/backup/
-14. Setting up the GitLab authorized application, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/integrate-proc_setting_up_the_gitlab_authorized_application
-15. Applying the GitLab-authorized application Secret, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/integrate-proc_applying_the_gitlab_authorized_application_secret
+14. Create a GitLab OAuth application for OpenShift Dev Spaces, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/integrate-proc_setting_up_the_gitlab_authorized_application
+15. Connect OpenShift Dev Spaces to your GitLab OAuth application, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/integrate-proc_applying_the_gitlab_authorized_application_secret
 16. User management, local users and admin account, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/operator-manual/user-management/
-17. Access control and user management, chapter 4 "Managing local users in Argo CD", Red Hat OpenShift GitOps 1.21. https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/secure-gitops_argocd_rbac
-18. Network security, "Network policy", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-nw_networkpolicy_about
+17. Managing local users in Argo CD, Red Hat OpenShift GitOps 1.23. https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.23/secure-managing_local_users_in_argo_cd
+18. About network policy, OpenShift Container Platform 5.0. https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/plan-nw_networkpolicy_about
 
 Repository: [Stage 070 README](../../../../stages/070-advanced-app-platform/README.md) · [Operations: GitLab release](../../../../docs/OPERATIONS.md#stage-070-gitlab-release) · [Troubleshooting: enrollment pending](../../../../docs/TROUBLESHOOTING.md#stage-070-gitlab-project-enrollment-is-pending)

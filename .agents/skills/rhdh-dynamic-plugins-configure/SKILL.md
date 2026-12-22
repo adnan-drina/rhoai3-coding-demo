@@ -35,7 +35,7 @@ Repo decisions and pitfalls for the plugins of the portal in the `070-rhdh` comp
 | Telemetry to Red Hat is off: the Segment analytics provider is listed as `ref://backstage-community-plugin-analytics-provider-segment` with `enabled: false` | same file | [Disable telemetry with the Operator][off-op] |
 | The Kubernetes plugin reads one cluster with a ServiceAccount token and the mounted cluster CA; Tekton runs and Routes are custom resources | `rhdh-instance/app-config-configmap.yaml` (`kubernetes`) | [Enable the Tekton plugin][tekton], [View OpenShift routes][topo-routes], [View Tekton PipelineRuns][topo-tekton] |
 | The plugin identity `rhdh-kubernetes-reader` has its own read-only ClusterRole with named resources; it replaced `view` | `rhdh-instance/kubernetes-reader.yaml` | [Enable the Tekton plugin][tekton] |
-| The CI tab (Tekton), the Argo CD Overview card and the CD tab are the plugins' own New Frontend System extensions: RHDH 2.1 removed `dynamicPlugins.frontend` (`mountPoints`, `translationResources`); overrides go under `app.extensions` in app-config | `rhdh-instance/dynamic-plugins-configmap.yaml` (no frontend block) | [Using mount points][pl-mounts], [Enable the Argo CD plugin][argocd] |
+| The CI tab (Tekton), the Argo CD Overview card and the CD tab are the plugins' own New Frontend System extensions: RHDH 2.1 removed `dynamicPlugins.frontend` (`mountPoints`, `translationResources`); overrides go under `app.extensions` in app-config | `rhdh-instance/dynamic-plugins-configmap.yaml` (no frontend block) | [Extension-based front-end plugins][pl-mounts], [Enable the Argo CD plugin][argocd] |
 | Argo CD uses the Community frontend with the Community backend and one instance with a reader token | `rhdh-instance/dynamic-plugins-configmap.yaml`, `rhdh-instance/app-config-configmap.yaml` (`argocd`) | [Install and configure Argo CD][argocd-ch] |
 | Entities link to cluster objects with `backstage.io/kubernetes-id`, `janus-idp.io/tekton` and `argocd/app-name` (Application `project-<name>`, created at enrollment) | `catalog/all.yaml`, `templates/*/skeleton/catalog-info.yaml` | [Kubernetes plugin annotations][topo-annot], [Enable the Tekton plugin][tekton] |
 | The Kubernetes token and the Argo CD reader token reach the portal through `rhdh-secrets`, written by the configure hook | `jobs/configure-rhdh.yaml` | none |
@@ -74,8 +74,8 @@ Done when the tab or card renders for `ai-developer` and `validate.sh` passes.
 
 - `caFile` in the cluster entry alone does not work: the portal's `global-agent` drops the Kubernetes plugin's own agent and, with it, the CA. The cluster CA must be in Node's trust store through `NODE_EXTRA_CA_CERTS` (`rhdh-instance/backstage.yaml`); never set `NODE_TLS_REJECT_UNAUTHORIZED=0`. Diagnosis: `docs/TROUBLESHOOTING.md#developer-hub-topologycikubernetes-tabs-show-problem-retrieving-kubernetes-objects`.
 - Telemetry is on by default, so removing the entry from Git turns telemetry back on. Read the ConfigMap, not a README, to know the state.
-- Adoption Insights, which has no entry in the ConfigMap: `gitops/stages/070-advanced-app-platform/070-rhdh/README.md` ("Not deployed", "Adoption Insights"; [Adoption Insights][adoption]).
-- At the linked product version (1.10), [Enable the Argo CD plugin][argocd] documents `argocd/app-selector` and `argocd/instance-name`. The repo's `argocd/app-name` is not documented there.
+- Adoption Insights, which has no entry in the ConfigMap: `gitops/stages/070-advanced-app-platform/070-rhdh/README.md` ("Not deployed", "Adoption Insights"; [Set up the Adoption Insights plugin][adoption]).
+- At the linked product version (2.1), [Enable the Argo CD plugin][argocd] documents `argocd/app-selector` and `argocd/instance-name`. The repo's `argocd/app-name` is not documented there.
 - Keep both Argo CD halves Community: mixing with Roadie is "not recommended" ([Install and configure Argo CD][argocd-ch]).
 - RHDH 2.1 removed every embedded wrapper: a `./dynamic-plugins/dist` path no longer resolves. Never add one.
 - A plugin that needs an environment variable fails the pod start until the variable exists ([Troubleshoot a pod startup failure][startup]). The variables come from Secrets `rhdh-secrets` and `rhdh-gitlab`.
@@ -88,37 +88,37 @@ Done when the tab or card renders for `ai-developer` and `validate.sh` passes.
 
 | Topic | Section |
 |---|---|
-| Install and wire | [Install with the Operator][operator], [Enable plugins added in the image][embedded], [Extensions][extensions], [Using mount points][pl-mounts], [Troubleshoot a pod startup failure][startup] |
+| Install and wire | [Install with the Operator][operator], [Enable plugins added in the image][embedded], [Extensions][extensions], [Extension-based front-end plugins][pl-mounts], [Troubleshoot a pod startup failure][startup] |
 | Plugin tiers | [GA][ga], [Technology Preview][tp], [Community][community], [Deprecated][pl-deprecated] |
 | Argo CD | [Install and configure Argo CD][argocd-ch], [Enable the Argo CD plugin][argocd], [Use the Argo CD plugin][use-argocd] |
 | Tekton | [Enable the Tekton plugin][tekton], [Use the Tekton plugin][use-tekton] |
 | Topology and Kubernetes | [Kubernetes plugin annotations][topo-annot], [View OpenShift routes][topo-routes], [View Tekton PipelineRuns][topo-tekton], [Use the Topology plugin][use-topology] |
-| Telemetry | [Disable telemetry with the Operator][off-op], [Adoption Insights][adoption] |
+| Telemetry | [Disable telemetry with the Operator][off-op], [Set up the Adoption Insights plugin][adoption] |
 | Release notes | [Known issues][known], [Removed features][removed] |
 
 ## Related skills
 
 `rhdh-configure` (CA trust, Secret and hook), `rhdh-authentication` (plugin permissions), `rhdh-develop` (entities and skeleton annotations), `rhdh-install-ocp` (upgrades), `ocp-pipelines-cicd` (enrollment and project pipelines), `ocp-gitops-operator` (the Argo CD instance).
 
-[operator]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/installing_and_viewing_plugins_in_red_hat_developer_hub/index#install-dynamic-plugins-with-the-rhdh-operator_install-dynamic-plugins-in-rhdh
-[embedded]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/installing_and_viewing_plugins_in_red_hat_developer_hub/index#enable-plugins-added-in-the-rhdh-container-image_plugins-in-rhdh
-[extensions]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/installing_and_viewing_plugins_in_red_hat_developer_hub/index#extensions-in-rhdh_plugins-in-rhdh
-[pl-mounts]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/installing_and_viewing_plugins_in_red_hat_developer_hub/index#using-mount-points_front-end-plugin-wiring
-[startup]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/installing_and_viewing_plugins_in_red_hat_developer_hub/index#troubleshoot-a-pod-startup-failure-after-enabling-a-plugin_plugins-in-rhdh
-[ga]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/dynamic_plugins_reference/index#ga-plugins_dynamic-plugins-reference
-[tp]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/dynamic_plugins_reference/index#technology-preview-plugins_dynamic-plugins-reference
-[community]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/dynamic_plugins_reference/index#community-supported-plugins_dynamic-plugins-reference
-[pl-deprecated]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/dynamic_plugins_reference/index#deprecated-plugins_dynamic-plugins-reference
-[argocd-ch]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_dynamic_plugins/index#install-and-configure-argo-cd_configuring-dynamic-plugins
-[argocd]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_dynamic_plugins/index#enable-the-argo-cd-plugin_install-and-configure-argo-cd
-[tekton]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_dynamic_plugins/index#enable-the-tekton-plugin_configuring-dynamic-plugins
-[topo-routes]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_dynamic_plugins/index#view-openshift-routes_configure-the-topology-plugin
-[topo-tekton]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_dynamic_plugins/index#view-tekton-pipelineruns_configure-the-topology-plugin
-[topo-annot]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_dynamic_plugins/index#add-entity-annotations-and-labels-for-the-kubernetes-plugin_manage-labels-and-annotations-for-topology-plugins
-[use-argocd]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/using_dynamic_plugins_in_red_hat_developer_hub/index#use-the-argo-cd-plugin_using-dynamic-plugins-in-rhdh
-[use-tekton]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/using_dynamic_plugins_in_red_hat_developer_hub/index#use-the-tekton-plugin_using-dynamic-plugins-in-rhdh
-[use-topology]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/using_dynamic_plugins_in_red_hat_developer_hub/index#use-the-topology-plugin_using-dynamic-plugins-in-rhdh
-[off-op]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/telemetry_data_collection_and_analysis/index#disable-telemetry-data-collection-using-the-operator_disable-telemetry-data-collection-in-rhdh
-[adoption]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/adoption_insights_in_red_hat_developer_hub/index#adoption-insights-overview_adoption-insights-in-rhdh
-[known]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/red_hat_developer_hub_release_notes/index#known-issues
-[removed]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/red_hat_developer_hub_release_notes/index#removed-features
+[operator]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/extend-con_install_with_operator
+[embedded]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/extend-proc_enable_plugins_added_in_the_rhdh_container_image
+[extensions]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/extend-con_browse_and_manage_available_plugins_using_the_extensions_ui
+[pl-mounts]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/extend-con_configure_core_front_end_wiring_for_navigation_and_ui_components
+[startup]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/troubleshoot-proc_troubleshoot_a_pod_startup_failure_after_enabling_a_plugin
+[ga]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/reference-ref_ga_plugins
+[tp]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/reference-ref_technology_preview_plugins
+[community]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/reference-ref_community_supported_plugins
+[pl-deprecated]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/extend-dynamic_plugin_reference
+[argocd-ch]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/integrate-con_track_deployment_history_and_rollouts_with_argo_cd
+[argocd]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/integrate-con_track_deployment_history_and_rollouts_with_argo_cd
+[tekton]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/integrate-proc_enable_the_tekton_plugin
+[topo-routes]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/integrate-con_visualize_kubernetes_workloads_and_pod_health_with_topology
+[topo-tekton]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/integrate-con_visualize_kubernetes_workloads_and_pod_health_with_topology
+[topo-annot]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/integrate-con_visualize_kubernetes_workloads_and_pod_health_with_topology
+[use-argocd]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/integrate-con_track_deployment_history_and_rollouts_with_argo_cd
+[use-tekton]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/integrate-proc_use_the_tekton_plugin
+[use-topology]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/integrate-con_visualize_kubernetes_workloads_and_pod_health_with_topology#enable-users-to-use-the-topology-plugin
+[off-op]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/observe-con_disable_telemetry_collection
+[adoption]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/administer-con_set_up_the_adoption_insights_plugin
+[known]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/whats_new-known_issues
+[removed]: https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/whats_new-removed_features

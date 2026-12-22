@@ -102,7 +102,7 @@ edit `stages/050-model-evaluation/qualification/pipeline.py` or write a new pipe
 | Kubernetes storage | [Kubernetes API][k8sapi], [Kubernetes-native manifests][k8scompile] |
 | SDK | [Install the SDK][sdk-install], [REST API and SDK][rest] |
 | Versions and caching | [Pipeline versions][versions], [Control caching][caching] |
-| Runs, executions, logs | [Manage pipeline runs][runs], [Task executions][executions], [Pipeline logs][logs], [Data storage][storage] |
+| Runs, executions, logs | [Manage pipeline runs][runs], [Task executions][executions], [Pipeline logs][logs], [Data storage][storage] (not re-checked at 3.6) |
 | MLflow | [MLflow tracking for pipeline runs][mlflow], [Enable MLflow][mlflow-enable], [SDK access from tasks][mlflow-sdk] |
 | Troubleshooting | [DSPA component errors][dspa-ts] |
 
@@ -110,20 +110,20 @@ edit `stages/050-model-evaluation/qualification/pipeline.py` or write a new pipe
 
 `rhoai-evaluation`, `rhoai-mlflow`, `rhoai-dsci-dsc-configuration`, `odf-object-bucket-claims`, `ocp-pipelines-cicd`.
 
-[manage]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#managing-ai-pipelines_ai-pipelines
-[server]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#configuring-a-pipeline-server_ai-pipelines
-[define]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#defining-a-pipeline_ai-pipelines
-[k8sapi]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#defining-a-pipeline-by-using-the-kubernetes-api_ai-pipelines
-[k8scompile]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#compiling-kubernetes-native-manifests-with-kfp-sdk_ai-pipelines
-[sdk-install]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#installing-kfp-sdk_ai-pipelines
-[rest]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#pipelines-sdk-overview_ai-pipelines
-[versions]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#overview-of-pipeline-versions_ai-pipelines
-[caching]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#controlling-caching-in-pipelines_ai-pipelines
-[runs]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#managing-pipeline-runs_ai-pipelines
-[executions]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#viewing-pipeline-task-executions_ai-pipelines
-[logs]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#working-with-pipeline-logs_ai-pipelines
+[manage]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-pipeline_based_ml_workflows
+[server]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-configuring_pipeline_servers#configuring-pipeline-servers
+[define]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-define_a_deployable_pipeline_structure
+[k8sapi]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-define_a_deployable_pipeline_structure
+[k8scompile]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-define_a_deployable_pipeline_structure
+[sdk-install]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-using_pipelines_rest_api_kfp_sdk#installing-kfp-sdk
+[rest]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-using_pipelines_rest_api_kfp_sdk#using-pipelines-rest-api-kfp-sdk
+[versions]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-managing_pipelines_and_versions#managing-pipelines-and-versions
+[caching]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-configuring_pipeline_caching#configuring-pipeline-caching
+[runs]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-managing_active_pipeline_runs#overview-of-pipeline-runs
+[executions]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-managing_active_pipeline_runs
+[logs]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-troubleshoot_pipeline_execution_issues
 [storage]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#storing-data-with-pipelines_ai-pipelines
-[mlflow]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#mlflow-pipeline-integration-overview_ai-pipelines
-[mlflow-enable]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#enabling-mlflow-for-pipeline-runs_ai-pipelines
-[mlflow-sdk]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#direct-sdk-access-from-pipeline-tasks_ai-pipelines
-[dspa-ts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index#troubleshooting-dspa-component-errors_ai-pipelines
+[mlflow]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-tracking_pipeline_experiments_with_mlflow#tracking-pipeline-experiments-with-mlflow
+[mlflow-enable]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-tracking_pipeline_experiments_with_mlflow#enabling-mlflow-for-pipeline-runs
+[mlflow-sdk]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-tracking_pipeline_experiments_with_mlflow
+[dspa-ts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-troubleshoot_pipeline_execution_issues

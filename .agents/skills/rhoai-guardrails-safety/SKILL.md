@@ -105,13 +105,13 @@ candidate's in `gitops/stages/050-model-evaluation/050-model-qualification/READM
 
 `rhoai-gen-ai-playground`, `rhoai-evaluation`, `rhoai-maas-governance`.
 
-[nemo]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/enabling_ai_safety_with_guardrails/index#enabling-ai-safety-with-nemo-guardrails_nemo-guardrails
-[basic]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/enabling_ai_safety_with_guardrails/index#configuring-nemo-guardrails-basic-deployment_nemo-guardrails
-[withllm]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/enabling_ai_safety_with_guardrails/index#deploying-the-nemo-guardrails-service-with-an-llm_nemo-guardrails
-[selfcheckrails]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/enabling_ai_safety_with_guardrails/index#adding-llm-self-check-guardrails_nemo-guardrails
-[selfcheck]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/enabling_ai_safety_with_guardrails/index#using-a-separate-model-for-self-check-guardrails_nemo-guardrails
-[checkonly]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/enabling_ai_safety_with_guardrails/index#checking-content-against-guardrails-without-generating-responses_nemo-guardrails
-[crref]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/enabling_ai_safety_with_guardrails/index#nemo-guardrails-custom-resource-configuration-reference_nemo-guardrails
-[otel]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/enabling_ai_safety_with_guardrails/index#configuring-observability-for-nemo-guardrails-with-opentelemetry_nemo-guardrails
-[migrate]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/enabling_ai_safety_with_guardrails/index#migrating-from-fms-to-nemo-guardrails_migrating-from-fms-to-nemo-guardrails
-[pg]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/experimenting_with_models_in_the_gen_ai_playground/index#configure-guardrails-in-the-playground_rhoai-user
+[nemo]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/secure-header_rhoai_3_ensure_ai_safety_with_guardrails
+[basic]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/secure-deploying_the_nemo_guardrails_service_with_an_llm
+[withllm]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/secure-deploying_the_nemo_guardrails_service_with_an_llm#deploying-the-nemo-guardrails-service-with-an-llm
+[selfcheckrails]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/secure-configuring_custom_nemo_guardrails#configuring-custom-nemo-guardrails_configuring-custom-nemo-guardrails
+[selfcheck]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/secure-configuring_model_based_nemo_guardrails#configuring-model-based-nemo-guardrails_configuring-model-based-nemo-guardrails
+[checkonly]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/secure-checking_content_against_guardrails_without_generating_responses
+[crref]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/secure-deploying_the_nemo_guardrails_service_with_an_llm
+[otel]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/secure-nemo_guardrails_performance_monitoring#nemo-guardrails-performance-monitoring_nemo-guardrails-performance-monitoring
+[migrate]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/secure-migrating_from_fms_to_nemo_guardrails#migrating-from-fms-to-nemo-guardrails_migrating-from-fms-to-nemo-guardrails
+[pg]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-evaluate_playground_safety#evaluate-playground-safety

@@ -117,5 +117,5 @@ oc get maassubscription personal-ai-developer -n models-as-a-service -o jsonpath
 
 ## References
 
-1. Govern LLM access with Models-as-a-Service, "Deploy and manage Models-as-a-Service" (sections on subscriptions, authorization policies and API keys), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/govern_llm_access_with_models-as-a-service/deploy-and-manage-models-as-a-service
-2. Release notes, "Technology Preview features", Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/release_notes/technology-preview-features_relnotes
+1. Control model access within a cluster with MaaS ("Manage MaaS subscriptions and access", "Manage MaaS authorization policies", "Manage API keys"), Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-header_rhoai_3_configure_and_manage_maas
+2. Release notes, "Technology Preview features", Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes

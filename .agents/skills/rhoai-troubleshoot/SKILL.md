@@ -102,4 +102,4 @@ Every other product section is linked from the product skill of the area.
 | `project-documentation-authoring` | Writing the new troubleshooting entry |
 | `hermes-kanban` | Stage 130 runtime and Kanban diagnosis |
 
-[relnotes]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/release_notes/index
+[relnotes]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes

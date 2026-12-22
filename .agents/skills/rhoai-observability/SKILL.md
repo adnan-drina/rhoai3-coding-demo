@@ -41,7 +41,7 @@ Paths that do not start with `gitops/`, `scripts/` or `docs/` are relative to
 | `observabilityDashboard` is written with its default value so that `validate.sh` can check it | `010-rhoai-platform/odhdashboardconfig.yaml` | [Enable the observability dashboards][enable-dash] |
 | The repo adds the trace tenant RBAC: a writer role for the generated collector service account, a reader role for the admin group only | `010-observability-operators/trace-roles/` | [View traces in external tracing platforms][traces], [Tempo tenant permissions][tempoperms] |
 | The scrape label is set only on monitors that the demo owns. No operator-managed workload is relabelled | `git grep -n 'monitoring.opendatahub.io/scrape' -- gitops/stages` | [Collect metrics from user workloads][user-workloads] |
-| The operator generates the operands in `redhat-ods-monitoring` (`MonitoringStack`, `TempoMonolithic`, `OpenTelemetryCollector`, `PersesDatasource`). They are not in Git | `gitops/AGENTS.md` ("Operator-owned state") | [Manage observability][chapter] |
+| The operator generates the operands in `redhat-ods-monitoring` (`MonitoringStack`, `TempoMonolithic`, `OpenTelemetryCollector`, `PersesDatasource`). They are not in Git | `gitops/AGENTS.md` ("Operator-owned state") | [Manage platform observability][chapter] |
 
 ## Procedure
 
@@ -89,7 +89,7 @@ Paths that do not start with `gitops/`, `scripts/` or `docs/` are relative to
 
 | Topic | Section |
 |---|---|
-| Chapter | [Manage observability][chapter] |
+| Chapter | [Manage platform observability][chapter] |
 | Enable | [Enable the observability stack][enable], [Enable the observability dashboards][enable-dash] |
 | Dashboards | [Observe platform and model metrics][dashboards], [Dashboards overview][dash-overview], [Metrics beyond the built-in dashboards][beyond] |
 | User workloads | [Collect metrics from user workloads][user-workloads] |
@@ -103,14 +103,14 @@ Paths that do not start with `gitops/`, `scripts/` or `docs/` are relative to
 `rhoai-users-groups-access`, `rhoai-model-deployment`, `rhoai-evaluation`,
 `ocp-observability`.
 
-[chapter]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#managing-observability_managing-rhoai
-[enable]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#enabling-the-observability-stack_managing-rhoai
-[dashboards]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#observability-dashboards_managing-rhoai
-[dash-overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#observability-dashboards-overview_observability-dashboards
-[enable-dash]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#enable-observability-dashboards_observability-dashboards
-[beyond]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#accessing-metrics-beyond-built-in-dashboards_observability-dashboards
-[user-workloads]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#collecting-metrics-from-user-workloads_managing-rhoai
-[traces]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#viewing-traces-in-external-tracing-platforms_managing-rhoai
+[chapter]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-manage_platform_observability
+[enable]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-enabling_the_observability_stack_and_metrics#enabling-the-observability-stack
+[dashboards]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-observability_dashboards#observability-dashboards_observability-dashboards
+[dash-overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-observability_dashboards
+[enable-dash]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-observability_dashboards
+[beyond]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-observability_dashboards
+[user-workloads]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-enabling_the_observability_stack_and_metrics
+[traces]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-extending_platform_observability
 [tempoperms]: https://docs.redhat.com/en/documentation/red_hat_openshift_distributed_tracing_platform/3.11/install-distr_tracing_tempo_configuring_permissions_tenants
-[alerts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#accessing-built-in-alerts_managing-rhoai
-[tp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/release_notes/index#technology-preview-features_relnotes
+[alerts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-extending_platform_observability
+[tp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes

@@ -104,20 +104,20 @@ Paths are relative to `gitops/stages/020-gpu-infrastructure-private-ai/` unless 
 
 `rhoai-nvidia-gpu-accelerators` (GPU Operator, GPU node labels and taint), `rhoai-dsci-dsc-configuration` (the DSC and its components), `rhoai-project-workflows` (projects and their queues), `rhoai-model-deployment` (model servers that name a profile).
 
-[ocp-kueue]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/optimize-kueue_overview
-[kueue]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#overview-of-managing-workloads-with-kueue_kueue
-[kueue-flow]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#kueue-workflow_kueue
-[kueue-config]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#configuring-workload-management-with-kueue_kueue
-[kueue-dash]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#enabling-kueue-in-the-dashboard_kueue
-[kueue-outside]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#managing-queues-outside-the-operator_kueue
-[kueue-ts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#troubleshooting-common-problems-with-Kueue_kueue
-[kueue-webhook]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#a_user_receives_a_failed_to_call_webhook_error_message_for_kueue
-[kueue-lq-missing]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#a_user_receives_a_local_queue_provided_does_not_exist_error_message
-[kueue-imgpull]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#the_pod_provisioned_by_kueue_is_terminated_before_the_image_is_pulled
-[kueue-migrate]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#migrating-to-the-rhbok-operator_kueue
-[relnotes-removed]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/release_notes/index#support-removals_relnotes
-[hwp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_accelerators/index#working-with-hardware-profiles_accelerators
-[hwp-create]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_accelerators/index#creating-a-hardware-profile_accelerators
-[rec-runtime]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_accelerators/index#configuring-a-recommended-accelerator-for-serving-runtimes_accelerators
-[timeslice]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_accelerators/index#about-gpu-time-slicing_accelerators
-[placement]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/optimize-nodes_scheduler_node_selectors_pod
+[ocp-kueue]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/optimize-kueue_overview
+[kueue]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_workloads_with_kueue
+[kueue-flow]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_workloads_with_kueue
+[kueue-config]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_workloads_with_kueue#configuring-workload-management-with-kueue
+[kueue-dash]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_workloads_with_kueue#enabling-kueue-in-the-dashboard
+[kueue-outside]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_workloads_with_kueue#managing-queues-outside-the-operator
+[kueue-ts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_workloads_with_kueue#troubleshooting-common-problems-with-Kueue
+[kueue-webhook]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_workloads_with_kueue#troubleshooting-common-problems-with-Kueue
+[kueue-lq-missing]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_workloads_with_kueue#troubleshooting-common-problems-with-Kueue
+[kueue-imgpull]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_workloads_with_kueue#troubleshooting-common-problems-with-Kueue
+[kueue-migrate]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_workloads_with_kueue#migrating-to-the-rhbok-operator
+[relnotes-removed]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes
+[hwp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-header_set_up_hardware_profiles_and_accelerators#working-with-hardware-profiles
+[hwp-create]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-header_set_up_hardware_profiles_and_accelerators#working-with-hardware-profiles
+[rec-runtime]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-header_set_up_hardware_profiles_and_accelerators
+[timeslice]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-about_gpu_time_slicing
+[placement]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/optimize-nodes_scheduler_node_selectors_pod

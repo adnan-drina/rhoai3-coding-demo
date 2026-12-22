@@ -2,10 +2,10 @@
 # Shared tooling foundation is the overlay image, not a parent destfile.
 # Copy these fields into each stage destfile; do not parent a community stack.
 #
-# Product: Red Hat OpenShift Dev Spaces 3.31, Devfile in OpenShift Dev Spaces
+# Product: Red Hat OpenShift Dev Spaces 3.32, Devfile in OpenShift Dev Spaces
 # (fields used here: schemaVersion 2.2.2, mountSources, memoryRequest/cpuRequest,
 # workingDir ${PROJECT_SOURCE}):
-# https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-con_devfile_introduction
+# https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/develop-con_devfile_introduction
 schemaVersion: 2.2.2
 metadata:
   name: rhoai3-quarkus-workspace

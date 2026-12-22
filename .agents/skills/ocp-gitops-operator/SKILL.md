@@ -32,15 +32,15 @@ the bootstrap for people.
 
 | Decision | Path in Git | Official section |
 |---|---|---|
-| The base Subscription holds a placeholder channel; overlay `operator` patches the real one. Approval is `Automatic` | `gitops/bootstrap/base/subscription.yaml`, `gitops/bootstrap/overlays/operator/patch-channel.yaml` | [Installing the GitOps Operator using CLI][install-cli] |
-| The channel is written three times and changes in one commit: the patch, `OPERATOR_POLICY["openshift-gitops-operator"]` (channel and lowest accepted version) and the doc map product `openshift_gitops` | `scripts/lib.sh`, `.agents/references/red-hat-doc-map.yaml` | [Installing Red Hat OpenShift GitOps][install] |
+| The base Subscription holds a placeholder channel; overlay `operator` patches the real one. Approval is `Automatic` | `gitops/bootstrap/base/subscription.yaml`, `gitops/bootstrap/overlays/operator/patch-channel.yaml` | [Install the GitOps Operator using CLI][install-cli] |
+| The channel is written three times and changes in one commit: the patch, `OPERATOR_POLICY["openshift-gitops-operator"]` (channel and lowest accepted version) and the doc map product `openshift_gitops` | `scripts/lib.sh`, `.agents/references/red-hat-doc-map.yaml` | [Install Red Hat OpenShift GitOps][install] |
 | Bootstrap has two phases: overlay `operator`, wait for the CSV, then overlay `demo`, which needs the Argo CD CRDs. No Application owns `gitops/bootstrap/` | `stages/010-openshift-ai-platform-foundation/deploy.sh`, `gitops/bootstrap/overlays/demo/kustomization.yaml` | [Installing OLM Operators using GitOps][olm] |
 | The operator's default `openshift-gitops` instance is configured in place; there is no second instance. The product default tracking method is `label`, so the CR sets `spec.resourceTrackingMethod` | `gitops/bootstrap/overlays/demo/argocd-instance.yaml` | [Annotation-based resource tracking][tracking] |
 | Application controller memory is above the operator default; the values and the reason are in the file | same file, `spec.controller.resources` | [Argo CD CR properties][cr-props] |
 | Custom health checks for PersistentVolumeClaim, OLM Subscription and MLflow are Lua in `spec.resourceHealthChecks` (the operator writes them to `argocd-cm`) | same file | [Argo CD CR properties][cr-props] |
 | Login is Dex with OpenShift OAuth. `spec.rbac.policy` maps OpenShift groups to roles: the cluster admin groups and `rhoai-gitops-admins` to `role:admin`, `rhods-admins` to `role:app-admin` (applications and logs, no settings). The default policy stays empty | same file, `gitops/bootstrap/overlays/demo/argocd-admin-group.yaml` | [SSO using Dex][dex], [Argo CD RBAC][rbac] |
 | Local account `rhdh` (API key, read-only role) serves the Developer Hub Argo CD plugin; the operator renews its token | same file, `spec.localUsers`; `stages/070-advanced-app-platform/credentials/README.md` | [Local users][local-users] |
-| Component Applications use AppProject `rhoai-demo`; Applications of scaffolded projects use `platform-projects` and `runtime-projects`. The roles in `spec.rbac.policy` name all three | `gitops/bootstrap/overlays/demo/argocd-project.yaml`, `gitops/stages/070-advanced-app-platform/070-pipelines/gitlab/platform-projects.yaml`, `gitops/stages/070-advanced-app-platform/070-pipelines/gitlab/runtime-projects.yaml` | [Setting up an Argo CD instance][instance] |
+| Component Applications use AppProject `rhoai-demo`; Applications of scaffolded projects use `platform-projects` and `runtime-projects`. The roles in `spec.rbac.policy` name all three | `gitops/bootstrap/overlays/demo/argocd-project.yaml`, `gitops/stages/070-advanced-app-platform/070-pipelines/gitlab/platform-projects.yaml`, `gitops/stages/070-advanced-app-platform/070-pipelines/gitlab/runtime-projects.yaml` | [Set up an Argo CD instance][instance] |
 
 ## Procedure
 
@@ -84,8 +84,8 @@ the bootstrap for people.
 
 | Topic | Section |
 |---|---|
-| Install | [Installing Red Hat OpenShift GitOps][install], [Using the CLI][install-cli], [Installing OLM Operators using GitOps][olm] |
-| Instance | [Setting up an Argo CD instance][instance], [Argo CD CR properties][cr-props], [Annotation-based tracking][tracking] |
+| Install | [Install Red Hat OpenShift GitOps][install], [Using the CLI][install-cli], [Installing OLM Operators using GitOps][olm] |
+| Instance | [Set up an Argo CD instance][instance], [Argo CD CR properties][cr-props], [Annotation-based tracking][tracking] |
 | Access | [Configuring Argo CD RBAC][rbac], [SSO using Dex][dex], [Local users][local-users] |
 
 ## Related skills
@@ -97,12 +97,12 @@ the bootstrap for people.
   policy maps.
 - `rhdh-authentication`: the Developer Hub side of the `rhdh` account.
 
-[install]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/install-con_installing_openshift_gitops
-[install-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/install-installing_gitops_operator_using_cli
-[instance]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/configure-con_setting_up_argocd_instance
-[cr-props]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/reference-gitops_argo_cd_properties
-[tracking]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/configure-con_enabling_annotation_based_resource_tracking_in_argo_cd
-[rbac]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/secure-con_configuring_argo_cd_rbac
-[dex]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/secure-con_configuring_sso_on_argo_cd_using_dex
-[local-users]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/secure-con_managing_local_users_in_argo_cd
-[olm]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21/deploy-gitops_installing_olm_operators_using_gitops
+[install]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.23/install-installing_openshift_gitops
+[install-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.23/install-installing_gitops_operator_using_cli
+[instance]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.23/configure-setting_up_argocd_instance
+[cr-props]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.23/reference-gitops_argo_cd_properties
+[tracking]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.23/configure-con_enabling_annotation_based_resource_tracking_in_argo_cd
+[rbac]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.23/secure-configuring_argo_cd_rbac
+[dex]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.23/secure-configuring_sso_on_argo_cd_using_dex
+[local-users]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.23/secure-managing_local_users_in_argo_cd
+[olm]: https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.23/deploy-gitops_installing_olm_operators_using_gitops

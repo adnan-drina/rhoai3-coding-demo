@@ -80,5 +80,5 @@ The monitoring `UIPlugin` in the same component belongs to `ocp-observability`.
   dashboard.
 - `rhdh-configure`, `mta-install`: the products behind two of the menu links.
 
-[plugins]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/extend-develop_dynamic_plugins_con
-[customize]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/extend-customize_the_web_console_con
+[plugins]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/extend-develop_dynamic_plugins_con
+[customize]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/extend-customize_the_web_console_con

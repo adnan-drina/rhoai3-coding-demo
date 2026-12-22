@@ -91,7 +91,7 @@ Paths that do not start with `gitops/` or `stages/` are relative to
 |---|---|
 | User types and roles | [Set up user access and identity][overview], [Platform user types][user-types], [Custom roles][custom-roles] |
 | View and add users | [View users][view-users], [Add users to user groups][add-users] |
-| Select groups | [Select admin and user groups][select], [the same screen in Managing resources][select-mr] |
+| Select groups | [Select admin and user groups][select], [the same section in Set up user access and identity][select-mr] |
 | Remove access and clean up | [Remove user access][remove], [Stop workbenches of other users][stop-wb], [Revoke workbench access][revoke], [Back up storage][backup], [Clean up after deleting users][cleanup] |
 | `Auth` resource and `groupsConfig` | [Dashboard configuration options][dash-options] |
 
@@ -100,16 +100,16 @@ Paths that do not start with `gitops/` or `stages/` are relative to
 `rhoai-dsci-dsc-configuration`, `rhoai-observability`,
 `rhoai-project-workflows`, `ocp-authentication-identity-providers`.
 
-[overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#overview-of-user-types-and-permissions_managing-rhoai
-[user-types]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#platform_user_types
-[custom-roles]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#custom_roles_for_project_resources
-[view-users]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#viewing-data-science-users_managing-rhoai
-[add-users]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#adding-users-to-user-groups_managing-rhoai
-[select]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#selecting-admin-and-user-groups_managing-rhoai
-[select-mr]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_resources/index#selecting-admin-and-user-groups_resource-mgmt
-[remove]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#about-deleting-users-and-resources_managing-rhoai
-[stop-wb]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#stopping-basic-workbenches-owned-by-other-users_managing-rhoai
-[revoke]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#revoking-user-access-to-basic-workbenches_managing-rhoai
-[backup]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#backing-up-storage-data_managing-rhoai
-[cleanup]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#cleaning-up-after-deleting-users_managing-rhoai
-[dash-options]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_resources/index#ref-dashboard-configuration-options_dashboard
+[overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-set_up_user_access_and_identity
+[user-types]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-set_up_user_access_and_identity
+[custom-roles]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-set_up_user_access_and_identity
+[view-users]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-set_up_user_access_and_identity
+[add-users]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-set_up_user_access_and_identity#adding-users-to-user-groups
+[select]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-set_up_user_access_and_identity
+[select-mr]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-set_up_user_access_and_identity
+[remove]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-set_up_user_access_and_identity
+[stop-wb]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-set_up_user_access_and_identity
+[revoke]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-set_up_user_access_and_identity
+[backup]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-backing_up_data
+[cleanup]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-set_up_user_access_and_identity
+[dash-options]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-dashboard_configuration_reference#ref-dashboard-configuration-options

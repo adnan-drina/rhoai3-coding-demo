@@ -92,5 +92,5 @@ oc get configs.maas.opendatahub.io default -o jsonpath='{.spec.usageMetricsDashb
 
 ## References
 
-1. Govern LLM access with Models-as-a-Service, sections 1.2, 1.6 "MaaS configuration" and 1.18.3 "Enable telemetry for Models-as-a-Service", Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/govern_llm_access_with_models-as-a-service/index
+1. Control model access within a cluster with MaaS: "Configure MaaS for deployment" (prerequisites), "Enable MaaS" ("MaaS configuration") and "Enable telemetry for Models-as-a-Service" (in "Monitor MaaS usage by using the observability dashboard"), Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-header_rhoai_3_configure_and_manage_maas
 2. Sync options, "Server-Side Apply", "No Prune Resources", "No Resource Deletion", Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/

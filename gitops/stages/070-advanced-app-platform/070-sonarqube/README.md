@@ -107,7 +107,7 @@ oc get job -n sonarqube   # completed hooks are deleted; a remaining Job means a
 2. Setting up SAML authentication with Keycloak, SonarQube Community Build (upstream). https://docs.sonarsource.com/sonarqube-community-build/instance-administration/authentication/saml/how-to-set-up-keycloak
 3. Server host requirements, SonarQube Community Build (upstream). https://docs.sonarsource.com/sonarqube-community-build/server-installation/server-host-requirements
 4. Installing the database, SonarQube Community Build (upstream). https://docs.sonarsource.com/sonarqube-community-build/server-installation/installing-the-database
-5. Network policy, 3.1.1.1 "Policy additivity", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-nw_networkpolicy_about
+5. About network policy, "Policy additivity", OpenShift Container Platform 5.0. https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/plan-nw_networkpolicy_about
 6. Sync phases and waves, hook deletion policies, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
 7. Managing your tokens, SonarQube Community Build (upstream). https://docs.sonarsource.com/sonarqube-community-build/user-guide/managing-tokens/
 

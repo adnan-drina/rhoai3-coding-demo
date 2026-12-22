@@ -91,16 +91,16 @@ What runs inside a workspace: the standing DevWorkspaces of `070-devspaces` and 
 
 `ocp-devspaces-admin` (operator, CheCluster, persona projects), `mta-vscode` (MTA extensions and migration workspaces), `rhdh-develop` (templates and the catalog), `rhoai-maas-governance` (MaaS keys and subscriptions).
 
-[devfile]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-con_devfile_introduction
-[components]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-con_customizing_workspace_components
-[devfileerr]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/troubleshoot-ref_troubleshooting_devfile_issues
-[fromurl]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/get_started-proc_starting_a_workspace_from_a_git_repository_url
-[existing]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-ref_url_parameter_for_the_existing_workspace_name
-[secrets]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-proc_mounting_secrets
-[configmaps]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-proc_mounting_configmaps
-[defext]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/extend-proc_configuring_default_extensions
-[ai]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-con_using_ai_assistants_in_workspaces
-[pvc]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-con_requesting_persistent_storage_for_workspaces
-[logs]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/troubleshoot-proc_viewing_workspace_logs_in_cli_2
-[debug]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/troubleshoot-proc_debugging_a_workspace
-[startup]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/troubleshoot-ref_troubleshooting_workspace_startup_failures
+[devfile]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/develop-con_devfile_introduction
+[components]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/develop-con_customizing_workspace_components
+[devfileerr]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/troubleshoot-ref_troubleshooting_devfile_issues
+[fromurl]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/get_started-proc_starting_a_workspace_from_a_git_repository_url
+[existing]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/develop-ref_url_parameter_for_the_existing_workspace_name
+[secrets]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/develop-proc_mounting_secrets
+[configmaps]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/develop-proc_mounting_configmaps
+[defext]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/extend-proc_configuring_default_extensions
+[ai]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/develop-con_using_ai_assistants_in_workspaces
+[pvc]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/develop-con_requesting_persistent_storage_for_workspaces
+[logs]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/troubleshoot-proc_viewing_workspace_logs_in_cli_2
+[debug]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/troubleshoot-proc_debugging_a_workspace
+[startup]: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/troubleshoot-ref_troubleshooting_workspace_startup_failures

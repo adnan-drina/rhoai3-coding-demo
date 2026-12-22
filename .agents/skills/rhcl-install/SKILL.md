@@ -91,10 +91,10 @@ New minor:
 
 `rhcl-configure` (policies on the MaaS Gateway and its runbooks), `rhoai-maas-governance` (MaaS, Authorino TLS, usage dashboards), `ocp-ingress-gateway-routes` (the Gateway), `ocp-observability` (user workload monitoring).
 
-[install-cli]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/install-proc_install_on_openshift_cli_cio
-[configs]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/upgrade-con_supported_configs_2
-[update-console]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/upgrade-con_update_rhcl_with_web_console
-[update-proc]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/upgrade-proc_update_rhcl_with_web_console
-[relnotes]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/whats_new-ref_relnotes_about
-[known]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/whats_new-ref_relnotes_known_issues
-[obs]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/observe-proc_enable_obs_monitor
+[install-cli]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.5/install-proc_install_on_openshift_cli_cio
+[configs]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.5/upgrade-con_supported_configs_2
+[update-console]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.5/upgrade-con_update_rhcl_with_web_console
+[update-proc]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.5/upgrade-proc_update_rhcl_with_web_console
+[relnotes]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.5/whats_new-ref_relnotes_about
+[known]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.5/whats_new-ref_relnotes_known_issues
+[obs]: https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.5/observe-proc_enable_obs_monitor

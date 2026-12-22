@@ -109,10 +109,10 @@ In the table, `obs/` means
 - `rhoai-maas-governance`: the showback data behind the MaaS dashboards.
 - `ocp-authentication-identity-providers`: groups and SubjectAccessReview checks.
 
-[overview]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/observe-observability_monitoring_stack
-[core-storage]: https://docs.redhat.com/en/documentation/monitoring_stack_for_red_hat_openshift/4.22/configure-monitoring_store_and_record_data_for_core_platform_monitoring
-[uwm-prep]: https://docs.redhat.com/en/documentation/monitoring_stack_for_red_hat_openshift/4.22/configure-monitoring_prepare_to_configure_user_workload_monitoring_stack
-[uwm-storage]: https://docs.redhat.com/en/documentation/monitoring_stack_for_red_hat_openshift/4.22/configure-monitoring_store_and_record_data_for_user_workload_monitoring
+[overview]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/observe-observability_monitoring_stack
+[core-storage]: https://docs.redhat.com/en/documentation/monitoring_stack_for_red_hat_openshift/5.0/configure-monitoring_store_and_record_data_for_core_platform_monitoring
+[uwm-prep]: https://docs.redhat.com/en/documentation/monitoring_stack_for_red_hat_openshift/5.0/configure-monitoring_prepare_to_configure_user_workload_monitoring_stack
+[uwm-storage]: https://docs.redhat.com/en/documentation/monitoring_stack_for_red_hat_openshift/5.0/configure-monitoring_store_and_record_data_for_user_workload_monitoring
 [coo-install]: https://docs.redhat.com/en/documentation/red_hat_openshift_cluster_observability_operator/1-latest/install-installing_the_cluster_observability_operator
 [coo-ui]: https://docs.redhat.com/en/documentation/red_hat_openshift_cluster_observability_operator/1-latest/extend-monitoring_ui_plugin
 [perses]: https://docs.redhat.com/en/documentation/red_hat_openshift_cluster_observability_operator/1-latest/extend-perses_dashboard

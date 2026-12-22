@@ -72,12 +72,12 @@ Component: `gitops/stages/070-advanced-app-platform/070-pipelines/` (Application
 
 `ocp-pipelines-cicd` (pipelines, triggers and build security), `ocp-gitops-operator`.
 
-[install-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/install-op_installing_pipelines_operator_using_the_cli
-[tektonconfig]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/configure-customize_tektonconfig_settings
-[rbac]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/configure-disable_automatic_rbac_resource_creation
-[rbac-flags]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/configure-rbac_and_trusted_ca_flags
-[pruner]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/configure-default_pruner_configuration
-[relnotes]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/whats_new-review_the_latest_changes__1_24_
-[matrix]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/whats_new-review_the_latest_changes__1_24_
-[deprecated]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/whats_new-review_the_latest_changes__1_24_
-[removed]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/whats_new-review_the_latest_changes__1_24_
+[install-cli]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.25/install-op_installing_pipelines_operator_using_the_cli
+[tektonconfig]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.25/configure-customize_tektonconfig_settings
+[rbac]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.25/configure-disable_automatic_rbac_resource_creation
+[rbac-flags]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.25/configure-rbac_and_trusted_ca_flags
+[pruner]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.25/configure-default_pruner_configuration
+[relnotes]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.25/whats_new-review_the_latest_changes__1_25_
+[matrix]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.25/whats_new-review_version_compatibility_and_support_matrix
+[deprecated]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.25/whats_new-review_the_latest_changes__1_25_
+[removed]: https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.25/whats_new-review_the_latest_changes__1_25_

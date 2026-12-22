@@ -141,21 +141,21 @@ oc get devworkspace -n wksp-ai-developer
 
 ## References
 
-1. Deploy using GitOps and Argo CD, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/install-proc_deploying_devspaces_using_gitops
-2. Red Hat OpenShift Dev Spaces 3.31 documentation. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31
-3. CheCluster custom resource fields, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/configure-ref_checluster_custom_resource_fields
-4. Provision projects in advance, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/configure-proc_provisioning_projects_in_advance
-5. Apply editor configurations, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/extend-proc_applying_editor_configurations
-6. Mount Secrets, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-proc_mounting_secrets
-7. Connect OpenShift Dev Spaces to your GitLab OAuth application, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/integrate-proc_applying_the_gitlab_authorized_application_secret
-8. Configure default extensions, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/extend-proc_configuring_default_extensions
-9. Set up the GitLab authorized application, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/integrate-proc_setting_up_the_gitlab_authorized_application
+1. Deploy using GitOps and Argo CD, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/install-proc_deploying_devspaces_using_gitops
+2. Red Hat OpenShift Dev Spaces 3.32 documentation. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32
+3. CheCluster Custom Resource fields reference, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/configure-ref_checluster_custom_resource_fields
+4. Provision projects in advance, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/configure-proc_provisioning_projects_in_advance
+5. Apply IDE settings to all workspaces, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/extend-proc_applying_editor_configurations
+6. Mount Secrets, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/develop-proc_mounting_secrets
+7. Connect OpenShift Dev Spaces to your GitLab OAuth application, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/integrate-proc_applying_the_gitlab_authorized_application_secret
+8. Pre-install extensions in every workspace, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/extend-proc_configuring_default_extensions
+9. Create a GitLab OAuth application for OpenShift Dev Spaces, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/integrate-proc_setting_up_the_gitlab_authorized_application
 10. Role Based Access Control Good Practices, Kubernetes (upstream). https://kubernetes.io/docs/concepts/security/rbac-good-practices/
-11. Admin network policy, 2.4 "Egress nodes and networks peer for AdminNetworkPolicy", OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-nw_ovn_k_adminnetwork_policy
+11. AdminNetworkPolicy, OpenShift Container Platform 5.0. https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/plan-nw_ovn_k_adminnetwork_policy
 12. Sync Options (`Replace`, `Force`, `RespectIgnoreDifferences`), Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
 13. [Stage 070 README](../../../../stages/070-advanced-app-platform/README.md)
-14. Repair the Dev Workspace Operator after an upgrade (duplicate installation), Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/upgrade-proc_repairing_devworkspace_operator
-15. Configure the Open VSX registry URL, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/extend-proc_configuring_open_vsx_registry_url
-16. Deprecated features, Red Hat OpenShift Dev Spaces 3.31 release notes. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/whats_new-ref_deprecated_functionalities
+14. Fix a duplicate Dev Workspace Operator after a cluster upgrade, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/upgrade-proc_repairing_devworkspace_operator
+15. Use an alternative extension registry, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/extend-proc_configuring_open_vsx_registry_url
+16. Deprecated features, Red Hat OpenShift Dev Spaces 3.32 release notes. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/whats_new-ref_deprecated_functionalities
 17. Refresh OAuth tokens automatically, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/integrate-proc_refreshing_oauth_tokens_automatically
 18. Release notes, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/whats_new-ref_release_notes

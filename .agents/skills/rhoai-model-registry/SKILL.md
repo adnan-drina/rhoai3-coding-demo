@@ -117,15 +117,15 @@ Paths that start with `model-discovery/` are in `gitops/stages/030-private-model
 `rhoai-distributed-inference-llmd`, `rhoai-evaluation`,
 `rhoai-dsci-dsc-configuration`, `rhoai-users-groups-access`.
 
-[overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_model_registries/index#overview-of-model-registries_managing-model-registries
-[enable]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_model_registries/index#enabling-the-model-registry-component_managing-model-registries
-[create]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_model_registries/index#creating-a-model-registry_managing-model-registries
-[perms]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_model_registries/index#managing-model-registry-permissions_managing-model-registries
-[delete]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_model_registries/index#deleting-a-model-registry_managing-model-registries
-[register]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_model_registries/index#registering-a-model_model-registry
-[version]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_model_registries/index#registering-a-model-version_model-registry
-[view]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_model_registries/index#viewing-registered-models_model-registry
-[editmodel]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_model_registries/index#editing-model-metadata-in-a-model-registry_model-registry
-[editversion]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_model_registries/index#editing-model-version-metadata-in-a-model-registry_model-registry
-[deploy]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_model_registries/index#deploying-a-model-version-from-a-model-registry_model-registry
-[archive]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_model_registries/index#archiving-a-model_model-registry
+[overview]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-manage_model_registries_and_model_catalog_sources
+[enable]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-set_up_model_registries#enabling-the-model-registry-component
+[create]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-set_up_model_registries
+[perms]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-manage_model_registries
+[delete]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-manage_model_registries
+[register]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-register_models
+[version]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-register_models
+[view]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-view_and_update_model_registry_assets
+[editmodel]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-view_and_update_model_registry_assets
+[editversion]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-view_and_update_model_registry_assets
+[deploy]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-deploy_model_versions
+[archive]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-archive_and_restore_models

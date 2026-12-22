@@ -115,9 +115,9 @@ oc get secret -n demo-sandbox -l opendatahub.io/dashboard=true -o custom-columns
 
 ## References
 
-1. Working on projects, Use connections (Using the connections API; Creating an Amazon S3-compatible connection type using the connections API). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/working_on_projects/using-connections_projects
-2. Managing resources, Manage connection types. Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_resources/managing-connection-types
-3. Working with data in an S3-compatible object store. Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_data_in_an_s3-compatible_object_store/index
-4. Managing hybrid and multicloud resources, Chapter 12: Object Bucket Claim. Red Hat OpenShift Data Foundation 4.22. https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html/managing_hybrid_and_multicloud_resources/object-bucket-claim
+1. Manage project connections (Using the connections API; Creating an Amazon S3-compatible connection type using the connections API). Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-manage_project_connections
+2. Manage connection types. Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-managing_connection_types
+3. Connect to S3-compatible storage. Red Hat OpenShift AI Self-Managed 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-connecting_to_s3_compatible_storage
+4. Managing hybrid and multicloud resources, Chapter 13: Object Bucket Claim. Red Hat OpenShift Data Foundation 5.0. https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/5.0/html/managing_hybrid_and_multicloud_resources/object-bucket-claim
 5. Sync Phases and Waves, Hook lifecycle and cleanup (upstream). Argo CD. https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
 6. Sync Options: Respect Ignore Difference Configs, No Prune Resources, No Resource Deletion, Server-Side Apply, Client-Side Apply Migration (upstream). Argo CD. https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/

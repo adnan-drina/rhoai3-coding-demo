@@ -219,8 +219,8 @@ took a median 17.8 s through the guardrail, p90 25.7 s and at most 29.3 s, about
 the two self-checks take most of the time. The guarded scan is therefore close to the limit whatever the cap; a request
 past 30 s is an unanswered attempt, which the verdict counts against its 2% budget.
 
-**MLflow runs (from v39).** EvalHub logs each job's results to MLflow ("Evaluating AI systems", [2.2 EvalHub
-architecture overview](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/evaluating_ai_systems/evaluating-llms-with-evalhub_evaluate)),
+**MLflow runs (from v39).** EvalHub logs each job's results to MLflow ("Evaluate AI system quality", [EvalHub
+architecture overview](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-header_overview_of_evaluating_ai_systems#evalhub-architecture-overview)),
 but in three unlinked places: the job run (`<job name>`, tag `evaluation_job_id`) with only `evaluation-card.json`,
 opened when the job ends and left RUNNING; one benchmark run per benchmark from the adapter (`<job id>_<n>`, metrics,
 parameters, Garak's scan artifacts, no parent), none for GuideLLM; and the pipeline server's step run (`latency`,
@@ -234,7 +234,7 @@ benchmark `primary_score_metric`, `lower_is_better`, `weight`, the generation se
 `evaluation`); it is closed FINISHED (FAILED for a failed job, KILLED for a cancelled one) at the job's last update.
 So latency and throughput, which have no benchmark run, are in MLflow at all. Each benchmark run gets `primary_score`,
 `threshold`, `pass` and the same parameters, because **Develop & train > Evaluations > Compare**
-([3.3 Evaluation run comparison](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/evaluating_ai_systems/evalhub-use-the-dashboard-to-evaluate-your-system_evaluate))
+([Evaluation run comparison](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-evalhub_evaluation_run_comparison))
 opens the benchmark runs a job's results name (`results.benchmarks[].mlflow_run_id`, `eval-hub-ui` 3.5.3), never the
 job run: a GuideLLM benchmark names none, so compare latency and throughput by selecting their job runs in MLflow's
 own runs list instead. `trace-quality` links each traced evaluation's traces to its job run (`traces/link-to-run`, 100

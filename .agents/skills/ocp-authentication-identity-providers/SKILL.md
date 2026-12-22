@@ -104,12 +104,12 @@ base-platform SSO").
 - `ocp-pipelines-cicd`: the `nested-container` grant of the build Task.
 - `ocp-image-registry-and-mirroring`: pull Roles per ImageStream.
 
-[tokens]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-oauth_list_tokens
-[oauth-clients]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-oauth_register_additional_client
-[idp-about]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-identity_provider_overview
-[oidc]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-identity_provider_oidc_about
-[rbac]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_rbac_overview
-[default-sccs]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_context_constraints_about
-[scc-rbac]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_context_constraints_rbac
-[psa]: https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_context_constraints_psa_about
+[tokens]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-oauth_list_tokens
+[oauth-clients]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-oauth_register_additional_client
+[idp-about]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-identity_provider_overview
+[oidc]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-identity_provider_oidc_about
+[rbac]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-security_rbac_overview
+[default-sccs]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-security_context_constraints_about
+[scc-rbac]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-security_context_constraints_rbac
+[psa]: https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-security_context_constraints_psa_about
 [kc-broker]: https://docs.redhat.com/en/documentation/red_hat_build_of_keycloak/26.4/html-single/server_administration_guide/index#identity_broker

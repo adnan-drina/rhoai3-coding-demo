@@ -77,7 +77,7 @@
 # not. mount-on-start=true keeps a newly written secret from restarting a
 # workspace that is already running.
 # Ref: https://github.com/devfile/devworkspace-operator/blob/v0.43.0/pkg/cache/cache.go#L43
-# Ref: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-proc_mounting_secrets
+# Ref: https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/develop-proc_mounting_secrets
 #
 # TARGETING IS EXACT. mount-to-devworkspace-include carries the workspace name
 # and nothing else. The suffix form "<run>,<run>-*" that this replaces also

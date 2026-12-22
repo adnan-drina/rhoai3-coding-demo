@@ -89,8 +89,8 @@ oc get group rhods-admins rhoai-developers
 
 ## References
 
-1. Working on projects, Manage access to projects (Default project roles). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/working_on_projects/managing-access-to-projects_projects
-2. Authentication and authorization, Using RBAC to define and apply permissions (Default cluster roles). OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/secure-security_rbac_overview
-3. Manage users and groups (Add users to OpenShift AI user groups; Select admin and user groups). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-users-and-groups
+1. Manage access to projects (Default project roles). Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_access_to_data_science_projects#managing-access-to-data-science-projects
+2. RBAC overview, OpenShift Container Platform 5.0. https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/secure-security_rbac_overview
+3. Set up user access and identity (Add users to OpenShift AI user groups; Select admin and user groups). Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-set_up_user_access_and_identity
 4. Sync Options, Respect Ignore Difference Configs (upstream). Argo CD. https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/
-5. Working on projects, Use connections (Using the connections API). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/working_on_projects/using-connections_projects
+5. Manage project connections (Using the connections API). Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-manage_project_connections

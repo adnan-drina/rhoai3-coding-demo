@@ -89,5 +89,5 @@ oc get kueues.kueue.openshift.io cluster -o jsonpath='{range .status.conditions[
 
 ## References
 
-1. Managing workloads with Kueue, Managing OpenShift AI, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-workloads-with-kueue
-2. Red Hat build of Kueue, AI workloads, OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/optimize-kueue_overview
+1. Manage workloads at scale (Kueue), Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_workloads_with_kueue
+2. Red Hat build of Kueue overview, OpenShift Container Platform 5.0. https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/optimize-kueue_overview

@@ -121,11 +121,11 @@ Administrators open **Observe → Dashboards** and select **NVIDIA DCGM Exporter
 
 | Source | Role |
 |--------|------|
-| [RHOAI 3.5 - Working with accelerators](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_accelerators/index) | NVIDIA GPU enablement and hardware profiles |
-| [RHOAI 3.5 - Managing workloads with Kueue](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-workloads-with-kueue) | Kueue integration posture |
-| [RHOAI 3.5 - Managing distributed workloads](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-distributed-workloads_managing-rhoai) | ResourceFlavor, ClusterQueue, LocalQueue concepts |
-| [OCP 4.22 - Managing compute machines with the Machine API](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/plan-machine_managing_compute_machines) | GPU MachineSets on AWS |
-| [OCP 4.22 - Node Feature Discovery](https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/configure-psap_node_feature_discovery_operator__discover_and_label_hardware_features_on_nodes) | NFD Operator and hardware feature labels |
+| [RHOAI 3.6 - Set up hardware profiles and accelerators](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-header_set_up_hardware_profiles_and_accelerators) | NVIDIA GPU enablement and hardware profiles |
+| [RHOAI 3.6 - Manage workloads at scale](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_workloads_with_kueue) | Kueue integration posture |
+| [RHOAI 3.6 - Manage distributed workloads](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_distributed_workloads) | ResourceFlavor, ClusterQueue, LocalQueue concepts |
+| [OCP 5.0 - Compute machine management](https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/plan-machine_managing_compute_machines) | GPU MachineSets on AWS |
+| [OCP 5.0 - Node Feature Discovery](https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/configure-psap_node_feature_discovery_operator__discover_and_label_hardware_features_on_nodes) | NFD Operator and hardware feature labels |
 
 ## Next Stage
 

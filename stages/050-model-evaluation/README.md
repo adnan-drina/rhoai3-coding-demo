@@ -70,7 +70,7 @@ The model catalog's **Safety and security insights** tab is an Eval Hub dashboar
 - **One evaluation project.** Every evaluation, from the qualification pipeline, the REST API, the CLI or the dashboard, runs in the **Evaluated Models** EvalHub tenant with its MaaS key, Kueue queue and MLflow experiments. The project is admin-only (`rhods-admins`): onboarding a model is a platform decision, and developers consume promoted models through MaaS.
 - **A combined quality and usage view** reuses Stage 040 showback without moving gateway or monitoring ownership into Stage 050.
 
-EvalHub and MLflow are generally available in OpenShift AI 3.5. The evaluation dashboard, MaaS observability and GenAI Studio tracing retain their feature-specific Technology Preview boundaries.
+EvalHub and MLflow are generally available. Routing evaluation jobs through Kueue is Technology Preview in OpenShift AI 3.6 ([Discover evaluation options and run evaluations](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-header_discovering_evaluation_options_and_running_evaluations)). The evaluation dashboard, MaaS observability and GenAI Studio tracing retain their feature-specific Technology Preview boundaries.
 
 ## What To Notice And Why It Matters
 
@@ -112,11 +112,11 @@ Use the [operations guide](../../docs/OPERATIONS.md) for deployment and validati
 ## References
 
 - [What did AI cost you this quarter?](https://developers.redhat.com/articles/2026/09/18/what-did-ai-cost-you-this-quarter) — business context for attributed usage and service improvement.
-- [Evaluating LLMs with EvalHub](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/evaluating_ai_systems/evaluating-llms-with-evalhub_evaluate)
-- [Working with AI pipelines](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_ai_pipelines/index)
-- [Working with MLflow](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/working_with_mlflow/index)
-- [MaaS observability and internal showback](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/govern_llm_access_with_models-as-a-service/deploy-and-manage-models-as-a-service)
-- [Feature-specific Technology Preview boundaries](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/release_notes/technology-preview-features_relnotes)
+- [EvalHub evaluation orchestration service](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-header_overview_of_evaluating_ai_systems#evalhub-overview)
+- [Standardize and automate ML workflows with pipelines](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-pipeline_based_ml_workflows)
+- [Track machine learning experiments with MLflow](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-experiment_tracking_with_mlflow)
+- [MaaS observability and internal showback](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-maas_observability)
+- [Feature-specific Technology Preview boundaries](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes)
 - [ConfigIQ public project](https://github.com/redhat-performance/configiq) — future inference-sizing and GPU/cost comparisons.
 
 ## Next Stage

@@ -106,13 +106,13 @@ oc get configmap -n redhat-ods-applications -l trustyai.opendatahub.io/evalhub-p
 | Custom collections | ConfigMap with type/name labels, id in `spec.collections`; pass criteria and weights [1] | Four collections | Aligned |
 | ConfigMap namespace | Guide says "Operator namespace" in the introduction and "EvalHub custom resource namespace" in the procedure [1] | Operator namespace `redhat-ods-applications`, where the built-in provider ConfigMaps live | Aligned (doc is inconsistent; behaviour verified on the cluster) |
 | Image provenance | Red Hat registry images or a documented exception | `inspect-coding` and `lighteval-coding` use `quay.io/evalhub` community images pinned by digest | Deviation (justified: the operator's own built-in `inspect` and `lighteval` providers use `quay.io/evalhub/community-*:v0.5.4` on 3.5.3) |
-| Kueue for evaluation jobs | Route evaluation jobs through Kueue [1][2] | Tenant uses `lq-cpu-default` (in `050-model-qualification`) | Aligned |
+| Kueue for evaluation jobs | Route evaluation jobs through Kueue [1][2]; EvalHub Kueue integration is Technology Preview in 3.6 | Tenant uses `lq-cpu-default` (in `050-model-qualification`) | Aligned (Technology Preview) |
 | Reproducible inputs | Pinned versions | Adapter images pinned by digest; the datasets are fetched by name at run time | Partial (dataset revision not pinned) |
 | Argo CD | Server-Side Diff by annotation [4] | Annotation present | Aligned |
 
 ## References
 
-1. Evaluating AI systems (2.8 Route evaluation jobs through Kueue, 2.22 Add a custom provider by using a ConfigMap, 2.23 Add a collection by using a ConfigMap), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/evaluating_ai_systems/index
-2. Manage workloads with Kueue, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-workloads-with-kueue
+1. Evaluate AI system quality (Route evaluation jobs through Kueue, Add a custom provider by using a ConfigMap, Add a collection by using a ConfigMap), Red Hat OpenShift AI Self-Managed 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-header_rhoai_3_evaluate_ai_system_quality
+2. Manage workloads at scale (Kueue), Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/administer-managing_workloads_with_kueue
 3. Sync phases and waves, Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/
 4. Diff strategies (Server-Side Diff), Argo CD (upstream). https://argo-cd.readthedocs.io/en/stable/user-guide/diff-strategies/

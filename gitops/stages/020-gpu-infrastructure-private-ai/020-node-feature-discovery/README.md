@@ -88,5 +88,5 @@ oc get nodes -L feature.node.kubernetes.io/pci-10de.present
 
 ## References
 
-1. Enable NVIDIA GPUs, Working with accelerators, Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/working_with_accelerators/enabling-nvidia-gpus_accelerators
-2. Node Feature Discovery Operator, Specialized hardware and driver enablement, OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/configure-psap_node_feature_discovery_operator__discover_and_label_hardware_features_on_nodes
+1. Enable NVIDIA GPUs, Set up hardware profiles and accelerators, Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-header_set_up_hardware_profiles_and_accelerators#enabling-nvidia-gpus
+2. About the Node Feature Discovery Operator, OpenShift Container Platform 5.0. https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/configure-psap_node_feature_discovery_operator__discover_and_label_hardware_features_on_nodes

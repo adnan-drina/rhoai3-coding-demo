@@ -109,7 +109,7 @@ oc get clusterrole data-science-collector-tempo-trace-export -o wide
 
 ## References
 
-1. Manage observability, Enable the observability stack (prerequisites). Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/managing_openshift_ai/managing-observability_managing-rhoai
+1. Manage platform observability, Enable the observability stack (prerequisites). Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-manage_platform_observability
 2. Configuring distributed tracing, Configuring query RBAC. Red Hat OpenShift distributed tracing platform 3.11. https://docs.redhat.com/en/documentation/red_hat_openshift_distributed_tracing_platform/3.11/secure-distr_tracing_tempo_config_query_rbac
 3. Tempo Operator, Multitenancy: RBAC for writing data (upstream). Grafana Tempo documentation. https://grafana.com/docs/tempo/latest/setup/operator/multitenancy/
 4. Installing Red Hat OpenShift Cluster Observability Operator, Installing the Cluster Observability Operator in the web console. Cluster Observability Operator 1-latest (no 1.5-specific page is published). https://docs.redhat.com/en/documentation/red_hat_openshift_cluster_observability_operator/1-latest/install-installing_the_cluster_observability_operator

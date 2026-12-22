@@ -88,9 +88,9 @@ oc get subscription leader-worker-set -n openshift-lws-operator -o jsonpath='{.s
 
 ## References
 
-1. Govern LLM access with Models-as-a-Service, sections 1.2 "Platform and Operator prerequisites for Models-as-a-Service" and 1.18.2 (Kuadrant observability), Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/govern_llm_access_with_models-as-a-service/index
-2. Install Connectivity Link on OpenShift Container Platform, sections 1.1.1, 1.2 and 1.3, Red Hat Connectivity Link 1.4. https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/install-con_rhcl_install_on_ocp_overview
-3. Deploy models using Distributed Inference with llm-d, section 1.1 "Enable Distributed Inference with llm-d", Red Hat OpenShift AI Self-Managed 3.5. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/deploy_models_using_distributed_inference_with_llm-d/index
-4. AI workloads, "Leader Worker Set Operator" (3.3.1 "Installing the Leader Worker Set Operator"), OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/optimize-lws_about
-5. Ingress and load balancing, "Configuring Gateway API" (3.2.1), OpenShift Container Platform 4.22. https://docs.redhat.com/en/documentation/openshift_container_platform/4.22/networking-gateway_api_implementation_specifics
-6. Release notes for Connectivity Link 1.4, "Red Hat Connectivity Link 1.4.4 bug fix and security update" (requires channel `stable-1.4`). https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.4/whats_new-con_rhcl_release_notes
+1. Control model access within a cluster with MaaS, "Platform and Operator prerequisites for Models-as-a-Service" (in "Configure MaaS for deployment") and "Enable Kuadrant observability for Models-as-a-Service" (in "Monitor MaaS usage by using the observability dashboard"), Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-header_rhoai_3_configure_and_manage_maas
+2. Install Connectivity Link on OpenShift Container Platform, Red Hat Connectivity Link 1.5. https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.5/install-rhcl_install_on_ocp_con
+3. Model serving platforms, "Enable Distributed Inference with llm-d", Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/deploy-model_serving_platforms
+4. About the Leader Worker Set Operator, OpenShift Container Platform 5.0. https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/optimize-lws_about
+5. Gateway API implementation specifics, OpenShift Container Platform 5.0. https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/networking-gateway_api_implementation_specifics
+6. Red Hat Connectivity Link 1.5 release notes, "Connectivity Link 1.5.1 bug fixes and security update" (channel `stable-1.5`). https://docs.redhat.com/en/documentation/red_hat_connectivity_link/1.5/whats_new-connectivity_link_1_5_1_bug_fixes_and_security_update

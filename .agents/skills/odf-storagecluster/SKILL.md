@@ -82,12 +82,12 @@ The deployment mode is decided in `gitops/AGENTS.md`, "Bootstrap and storage": s
 
 `odf-object-bucket-claims` (claims, generated credentials, S3 connections), `ocp-gitops-operator`.
 
-[aws-mcg]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html-single/deploying_openshift_data_foundation_using_amazon_web_services/index#deploy-standalone-multicloud-object-gateway
-[aws-mcg-create]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html-single/deploying_openshift_data_foundation_using_amazon_web_services/index#creating-standalone-multicloud-object-gateway_rhodf
-[aws-install]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html-single/deploying_openshift_data_foundation_using_amazon_web_services/index#installing-openshift-data-foundation-operator-using-the-operator-hub_rhodf
-[plan]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html-single/planning_your_deployment/index
-[arch]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html-single/red_hat_openshift_data_foundation_architecture/index
-[update]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html-single/updating_openshift_data_foundation/index
-[monitor]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html-single/monitoring_openshift_data_foundation/index
-[mustgather]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html-single/troubleshooting_openshift_data_foundation/index#downloading-log-files-and-diagnostic-information_rhodf
-[relnotes]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/4.22/html/4.22_release_notes/index
+[aws-mcg]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/5.0/html-single/deploying_openshift_data_foundation_using_amazon_web_services/index#deploy-standalone-multicloud-object-gateway
+[aws-mcg-create]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/5.0/html-single/deploying_openshift_data_foundation_using_amazon_web_services/index#deploy-standalone-multicloud-object-gateway
+[aws-install]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/5.0/html-single/deploying_openshift_data_foundation_using_amazon_web_services/index#deploy-standalone-multicloud-object-gateway
+[plan]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/5.0/html-single/planning_your_deployment/index
+[arch]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/5.0/html-single/red_hat_openshift_data_foundation_architecture/index
+[update]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/5.0/html-single/updating_openshift_data_foundation/index
+[monitor]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/5.0/html-single/monitoring_openshift_data_foundation/index
+[mustgather]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/5.0/html-single/troubleshooting_openshift_data_foundation/index#downloading-log-files-and-diagnostic-information_rhodf
+[relnotes]: https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation/5.0/html/5.0_release_notes/index

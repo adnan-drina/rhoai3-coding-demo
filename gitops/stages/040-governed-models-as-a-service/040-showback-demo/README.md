@@ -61,8 +61,8 @@ Rollback is a revert of this component's source. Revoke team keys through MaaS a
 
 ## References
 
-1. [OpenShift AI 3.5: Govern LLM access with Models-as-a-Service](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html/govern_llm_access_with_models-as-a-service/deploy-and-manage-models-as-a-service)
-2. [OpenShift AI 3.5: Deploy models using distributed inference with llm-d](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/deploy_models_using_distributed_inference_with_llm-d/index)
-3. [OpenShift AI 3.5: Managing OpenShift AI, observability dashboards](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/managing_openshift_ai/index#observability-dashboards_managing-rhoai)
-4. [Red Hat OpenShift GitOps 1.21 documentation](https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.21)
-5. [OpenShift AI 3.5: Working with MLflow](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.5/html-single/working_with_mlflow/index); upstream [MLflow OpenTelemetry ingestion](https://mlflow.org/docs/latest/genai/tracing/opentelemetry/ingest/)
+1. [OpenShift AI 3.6: Control model access within a cluster with MaaS](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-header_rhoai_3_configure_and_manage_maas)
+2. [OpenShift AI 3.6: Deploy models by using Distributed Inference with llm-d](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/deploy-deploying_models_using_distributed_inference)
+3. [OpenShift AI 3.6: Observe platform and model metrics, observability dashboards](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-observability_dashboards#observability-dashboards_observability-dashboards)
+4. [Red Hat OpenShift GitOps 1.23 documentation](https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.23)
+5. [OpenShift AI 3.6: Track machine learning experiments with MLflow](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-experiment_tracking_with_mlflow); upstream [MLflow OpenTelemetry ingestion](https://mlflow.org/docs/latest/genai/tracing/opentelemetry/ingest/)
