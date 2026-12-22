@@ -17,7 +17,7 @@ metadata:
     openshift.io/display-name: Qwen3.8 27B NVFP4 (candidate)
     # Dashboard Stop/Start control. Runs on an RTX PRO 6000 (a second one while production qwen3-8-27b also
     # runs); set to "true" to hand the GPU back.
-    serving.kserve.io/stop: "true"
+    serving.kserve.io/stop: "false"
     serving.kserve.io/deploymentMode: RawDeployment
     security.opendatahub.io/enable-auth: "true"
     opendatahub.io/hardware-profile-name: gpu-rtxpro6000
