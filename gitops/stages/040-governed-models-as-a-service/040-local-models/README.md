@@ -116,7 +116,10 @@ download and load. A 60-minute startup probe (360 x 10 s) replaces the platform 
 GPU node pulls the ModelCar image (10-15 minutes) before the load and compile, and the default killed vLLM mid-warmup. Kueue's gang-scheduling timeout, set by the Stage 020 deploy, is 60
 minutes to match; its 30-minute default evicted every cold Qwen start on a new GPU node. `rolloutStrategy` sets `maxSurge: 0` and `maxUnavailable: 1` on both models: each replica needs one GPU from a
 queue sized to the GPU nodes, so the default rolling update (one surge pod) waited for a second GPU and never finished.
-A spec change now replaces the pod in place, with a short outage. Resources: 2-4 CPU, 16-24 GiB memory, one GPU, and a 2 GiB in-memory `/dev/shm`.
+A spec change now replaces the pod in place, with a short outage. The price: with one replica and
+`maxUnavailable: 1` the workload Deployment counts as available with no ready pod, so the model reports Ready (and the
+dashboard shows Ready) while its pod is still starting or crash-looping. Check the pod, or run `validate.sh`, which
+checks the workloads. Resources: 2-4 CPU, 16-24 GiB memory, one GPU, and a 2 GiB in-memory `/dev/shm`.
 
 **Scheduling.** The hardware profile `gpu-rtxpro6000` (Stage 020) is a queue-type profile that names `lq-gpu-rtxpro6000`;
 the Kueue resource flavor places the pod on the RTX PRO 6000 node. The `kueue.x-k8s.io/queue-name` label on the model and

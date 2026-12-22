@@ -226,6 +226,7 @@ A workaround entry says what the workaround does, why it is needed, which files 
 
 ## Known limitations
 
+- Local models report Ready while their only pod is still starting or crash-looping (2026-12-22): the in-place rollout (`maxSurge: 0`, `maxUnavailable: 1`) makes the one-replica Deployment count as available with no ready pod. Kept by decision: the product default (surge one pod) needs a free GPU for every rollout, and both RTX PRO 6000s serve a model. The Stage 040 `validate.sh` checks the pods. Revisit if a spare GPU is kept or the controller reports Ready from ready pods.
 - [ ] GPUaaS dashboard metric names need live confirmation. Stage 020 warns rather than fails when DCGM or Kueue names differ.
 - [ ] Full llm-d autoscaling and disaggregated prefill/decode are not implemented. The demo serves one model per GPU (one RTX PRO 6000 by default), and the installed `LLMInferenceService` `v1alpha1` CRD does not expose `spec.scaling`.
 - [ ] Single-endpoint body-based multi-model routing (agentgateway / GAIE) is not implemented.
