@@ -2465,7 +2465,7 @@ Stuck pre-fix Jobs (pull policy Always baked into their pods) must be deleted fo
 
 A Bound `sonardb-data` claim can retain its defaulted storage class in an old client-side apply annotation. The source names no class, so the claim keeps the default class it was bound with. For a migration failure, compare the UID and entire live spec first; the standard `oc apply set-last-applied` operation may repair only the stale apply metadata. Never delete the claim, clear its binding, or edit its storage class to force a sync.
 
-A successful native operation with overall Progressing health can mean OLM is still installing a newer patch. Inspect the Subscription and its InstallPlan; do not weaken the Healthy requirement or approve an arbitrary CSV. Every Stage 070 operator, MTA included, uses Automatic approval on its versioned channel.
+A successful native operation with overall Progressing health can mean OLM is still installing a newer patch. Inspect the Subscription and its InstallPlan; do not weaken the Healthy requirement or approve an arbitrary CSV. Every Stage 070 operator uses Automatic approval on its versioned channel, except MTA, which is held at `mta-operator.v8.3.4` with Manual approval and an allowlist hook (`BACKLOG.md`, "MTA held at 8.3.4"); a newer MTA InstallPlan waiting for approval is that hold working.
 
 The operator rotation tool uses GitLab’s `application_name`/`callback_url` response fields and Argo’s `rhdh:apiKey` token subject. It validates replacement identity, authority and expiry before storing the new credential. Keep its failed report and investigate a refusal; do not repeat the rotation blindly or remove its exact-source/Healthy guard.
 
@@ -3340,7 +3340,7 @@ OLM installs the head; operands and CRDs are kept. Then redeploy Stage 070.
 
 ## Stage 070 shared-namespace upgrades or MaaS discovery refuse
 
-Every Stage 070 operator uses Automatic approval on its versioned channel. Dev Spaces and Pipelines share `openshift-operators`; the Stage 070 deploy's `check_operator_policy` run refuses a foreign Manual Subscription there, because it would hold the namespace's updates. MaaS consumers select the unique listener with a `maas.` hostname, independent of the listener name; zero or multiple matches refuse. Historical analyzer nonzero exceptions remain limited to the measured 8.2.1 defect and do not waive MTA 8.3 failures.
+Every Stage 070 operator except MTA (held at 8.3.4, `BACKLOG.md`) uses Automatic approval on its versioned channel. Dev Spaces and Pipelines share `openshift-operators`; the Stage 070 deploy's `check_operator_policy` run refuses a foreign Manual Subscription there, because it would hold the namespace's updates. MaaS consumers select the unique listener with a `maas.` hostname, independent of the listener name; zero or multiple matches refuse. Historical analyzer nonzero exceptions remain limited to the measured 8.2.1 defect and do not waive MTA 8.3 failures.
 
 ## MTA 8.3 Solution Server crashes or its agentic controller OOMKills
 
