@@ -76,6 +76,11 @@ spec:
             if obj.status.installedCSV ~= nil and obj.status.installedCSV == obj.status.currentCSV and obj.status.state == "AtLatestKnown" then
               return {status = "Healthy", message = "Current native CSV resolved; stage validator checks Succeeded/version"}
             end
+            -- A Manual Subscription held at its Git startingCSV: a newer plan waiting for approval is the pin working.
+            if obj.spec ~= nil and obj.spec.installPlanApproval == "Manual" and obj.spec.startingCSV ~= nil
+                and obj.status.installedCSV == obj.spec.startingCSV then
+              return {status = "Healthy", message = "Held at the pinned startingCSV; newer InstallPlans stay unapproved"}
+            end
           end
           return hs
     # Native MLflow health requires availability, current operator reconciliation and a successful migration. The
