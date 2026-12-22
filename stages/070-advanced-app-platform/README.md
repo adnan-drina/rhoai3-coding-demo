@@ -88,7 +88,7 @@ Red Hat Developer Hub is the entry point. Its catalog and templates come from on
 
 OpenShift Pipelines builds and tests an exact commit, SonarQube gates it, and OpenShift GitOps deploys the digest that promotion records. Migration Toolkit for Applications adds analysis and AI-assisted fixes; its Hub Agents and its Developer Lightspeed proxy call the same governed models. The existing Red Hat build of Keycloak brokers sign-in for the applications that keep their own identities.
 
-Support status differs by part. In MTA 8.3 the Developer Lightspeed proxy and the optional Solution Server are Technology Preview and the native Hub Agents are Developer Preview; the Solution Server stays disabled. GitLab CE and SonarQube Community Build are upstream components outside Red Hat product support. Image signing with Trusted Artifact Signer is not yet part of the ordinary pipeline.
+Support status differs by part. In MTA 8.3 the Developer Lightspeed proxy and the optional Solution Server are Technology Preview and the native Hub Agents are Developer Preview; the Solution Server stays disabled. GitLab CE and SonarQube Community Build are upstream components outside Red Hat product support. Image signing with Trusted Artifact Signer is not yet part of the ordinary pipeline. Dev Spaces 3.32 and MTA 8.3 are in the OpenShift 5.0 catalog, but their documentation does not yet list OpenShift 5.0 as supported.
 
 ## Trust Boundaries
 

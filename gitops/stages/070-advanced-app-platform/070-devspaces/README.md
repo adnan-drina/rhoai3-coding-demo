@@ -119,6 +119,7 @@ oc get devworkspace -n wksp-ai-developer
 | Topic | Official guidance | This repository | Status |
 |---|---|---|---|
 | GitOps installation | Subscription, CheCluster v2 and Kustomization in Git, reconciled by Argo CD [1] | Same | Aligned |
+| Supported OpenShift versions | Dev Spaces 3.32 lists OpenShift 4.16 to 4.22 [18] | Installed from the OpenShift 5.0 catalog | Not in the documented support range; check again with each Dev Spaces release |
 | Subscription namespace | Subscription in `openshift-operators` (AllNamespaces); "Do not place the Subscription in the `openshift-devspaces` namespace" [1] | Same | Aligned |
 | Channel and approval | `stable`, `Automatic` in the example [1] | Same; the operator policy check holds the qualified minimum | Aligned |
 | PVC strategy | Default `per-user`; `per-workspace` gives one PVC per workspace [3] | `per-workspace`, 20 Gi, default StorageClass | Deviation (justified: concurrent factory workspaces) |
@@ -157,3 +158,4 @@ oc get devworkspace -n wksp-ai-developer
 15. Configure the Open VSX registry URL, Red Hat OpenShift Dev Spaces 3.31. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/extend-proc_configuring_open_vsx_registry_url
 16. Deprecated features, Red Hat OpenShift Dev Spaces 3.31 release notes. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/whats_new-ref_deprecated_functionalities
 17. Refresh OAuth tokens automatically, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/integrate-proc_refreshing_oauth_tokens_automatically
+18. Release notes, Red Hat OpenShift Dev Spaces 3.32. https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/whats_new-ref_release_notes

@@ -97,7 +97,7 @@ oc get deployment,vpa -n openshift-mta
 
 | Topic | Official guidance | This repository | Status |
 |---|---|---|---|
-| Install method and platform | MTA Operator and a `Tackle` instance; OpenShift 4.21–4.22 [1] | Operator Subscription plus `Tackle mta` on OpenShift 4.22 | Aligned |
+| Install method and platform | MTA Operator and a `Tackle` instance; OpenShift 4.21–4.22 [1] | Operator Subscription plus `Tackle mta`, installed from the OpenShift 5.0 catalog | Install method aligned; OpenShift 5.0 is not in the documented support range, check again with each MTA release |
 | Version selection | The install guide gives no channel or approval guidance [1] | `stable-v8.3`, Automatic | Aligned (no guidance to deviate from; the minor channel is a project choice) |
 | Persistent volumes | Hub database 10Gi RWO; bucket and cache RWX only with `rwx_supported`; `kai-db` 5Gi RWO [1] | `rwx_supported: "false"`; RWO volumes on the default StorageClass (Hub bucket 100Gi RWO observed) | Aligned |
 | Authentication | `feature_auth_required` default true; `idp_primary` makes MTA redirect to the IdP (chapter 11) [1] | Both true | Aligned |
