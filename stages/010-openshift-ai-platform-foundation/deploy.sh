@@ -132,12 +132,13 @@ esac
 check_operator_policy "$ROOT_DIR/gitops/stages/010-openshift-ai-platform-foundation"
 check_operator_policy "$ROOT_DIR/gitops/bootstrap/overlays/operator"
 # Read-only preflight runs before the first bootstrap/Application write.
-# The model registry namespace belongs to Stage 030; never let a foundation component take it back.
+# The model registry namespace belongs to Stage 030; never let a foundation component take it back. On RHOAI 3.6 the
+# operator creates it (DataScienceCluster aiHub.instancesNamespace) before Stage 030 runs, untracked; Stage 030 adopts it.
 registry_ns=$(oc --request-timeout=10s get namespace rhoai-model-registries --ignore-not-found -o json)
 if [[ -n "$registry_ns" ]] && ! jq -e \
-    '.metadata.annotations["argocd.argoproj.io/tracking-id"] // "" | startswith("030-private-model-serving:")' \
+    '.metadata.annotations["argocd.argoproj.io/tracking-id"] // "" | . == "" or startswith("030-private-model-serving:")' \
     <<<"$registry_ns" >/dev/null; then
-  echo "ERROR: Registry namespace exists but is not owned by Stage 030" >&2
+  echo "ERROR: Registry namespace is tracked by an Argo CD component other than Stage 030" >&2
   exit 1
 fi
 

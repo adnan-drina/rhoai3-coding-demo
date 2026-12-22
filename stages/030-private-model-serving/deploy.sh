@@ -72,12 +72,13 @@ read_optional "datasciencecluster.v3.datasciencecluster.opendatahub.io" default-
 read_optional odhdashboardconfig odh-dashboard-config -n redhat-ods-applications | jq -e '.spec.dashboardConfig
   | .agentsCatalog == true and .disableModelCatalog == false and .disableModelRegistry == false and .toolCalling == true
     and .mcpCatalog == true and .mcpRegistry == true' >/dev/null || fail "The Stage 010 dashboard configuration must enable the catalogs and registry"
-# Existing Application identity and rendered objects (an existing registry namespace must also be tracked).
+# Existing Application identity and rendered objects. The registry namespace is either untracked (the RHOAI 3.6 operator
+# creates it from the DataScienceCluster aiHub.instancesNamespace; this stage adopts it) or already this stage's.
 "$STAGE_APPS" preflight 030 --repo-url "$GIT_REPO_URL"
 registry_ns=$(read_optional namespace "$REG_NS")
 if [[ -n "$registry_ns" ]]; then
-  jq -e '(.metadata.annotations["argocd.argoproj.io/tracking-id"] // "" | startswith("030-private-model-serving:"))
-    and .metadata.deletionTimestamp == null' <<<"$registry_ns" >/dev/null || fail "Registry namespace is not owned by Stage 030"
+  jq -e '(.metadata.annotations["argocd.argoproj.io/tracking-id"] // "" | . == "" or startswith("030-private-model-serving:"))
+    and .metadata.deletionTimestamp == null' <<<"$registry_ns" >/dev/null || fail "Registry namespace is tracked by another component or being deleted"
 fi
 # Existing deployments keep their native registry database; a partial leftover forbids a clean recreation.
 registry_crd=$(read_optional customresourcedefinition modelregistries.modelregistry.opendatahub.io)
