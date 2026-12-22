@@ -117,7 +117,9 @@ Non-default arguments and their reasons:
 Probes use HTTPS `/health` with a 600 s liveness delay and up to 10 minutes of readiness failures, for the model
 download and load. A 30-minute startup probe (180 x 10 s) replaces the platform default of 10 minutes: on the RHOAI 3.6
 runtime a cold start on a new node runs FlashInfer FP4 autotuning after the weights load, and the default killed vLLM
-mid-warmup. Resources: 2-4 CPU, 16-24 GiB memory, one GPU, and a 2 GiB in-memory `/dev/shm`.
+mid-warmup. `rolloutStrategy` sets `maxSurge: 0` and `maxUnavailable: 1` on both models: each replica needs one GPU from a
+queue sized to the GPU nodes, so the default rolling update (one surge pod) waited for a second GPU and never finished.
+A spec change now replaces the pod in place, with a short outage. Resources: 2-4 CPU, 16-24 GiB memory, one GPU, and a 2 GiB in-memory `/dev/shm`.
 
 **Scheduling.** The hardware profile `gpu-rtxpro6000` (Stage 020) is a queue-type profile that names `lq-gpu-rtxpro6000`;
 the Kueue resource flavor places the pod on the RTX PRO 6000 node. The `kueue.x-k8s.io/queue-name` label on the model and

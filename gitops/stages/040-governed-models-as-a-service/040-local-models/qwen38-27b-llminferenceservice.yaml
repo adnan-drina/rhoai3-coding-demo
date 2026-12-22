@@ -40,6 +40,11 @@ spec:
     uri: hf://RedHatAI/Qwen3.8-27B-NVFP4:2889ddeeda282f17fc9e159a42125e535159a5e5
   # Default coding model. Argo ignores replicas; scale with oc.
   replicas: 1
+  # One GPU per replica and a GPU queue sized to the nodes: the default rolling update (25% surge rounds up to one
+  # extra pod) waits for a second GPU and never finishes. Replace the pod in place instead (a short outage).
+  rolloutStrategy:
+    maxSurge: 0
+    maxUnavailable: 1
   router:
     gateway:
       refs:
