@@ -3129,6 +3129,23 @@ oc exec -n evaluated-models "$P" -- bash -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PAS
 
 Each step's `task_name` must equal the label in the graph, and its `pod_name` must be an existing pod.
 
+## Qualification Evaluation Step Fails With `EvalHub service: unreachable`
+
+**Affected stage:** Stage 050, agentic coding qualification pipeline, RHOAI 3.6. The `latency` step (or the first evaluation step that is not skipped) fails after about two minutes with `Request to https://evalhub.evalhub.svc.cluster.local:8443/api/v1/health timed out after 3 retries`.
+
+**Likely cause:** From RHOAI 3.6 the EvalHub operator owns a NetworkPolicy (`trustyai-np-*` in `evalhub`) that admits the API on 8443 only from the router, the dashboard, the operator, evaluation-job pods and the EvalHub MCP server. The repository's `evalhub-qualification-pipeline` admits the pipeline step pods of `evaluated-models`; it is missing or not synced.
+
+**Diagnose:**
+```bash
+oc get networkpolicy -n evalhub
+oc get networkpolicy evalhub-qualification-pipeline -n evalhub
+```
+
+**Recover:** Sync `050-model-qualification`, then start the run again:
+```bash
+scripts/stage-apps.sh sync 050 --app 050-model-qualification
+```
+
 ## Qualification `validate` Or `verdict` Step Times Out Calling The Model Registry
 
 **Affected stage:** Stage 050, agentic coding qualification pipeline (RHOAI 3.5 and 3.6). The `validate` step fails with `urllib.error.URLError: <urlopen error timed out>` after it prints the candidate and helper model URLs.

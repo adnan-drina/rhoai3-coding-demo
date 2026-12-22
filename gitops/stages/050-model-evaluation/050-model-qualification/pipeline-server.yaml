@@ -253,6 +253,7 @@ subjects:
 # The validate and verdict steps call the registry API in-cluster (demo-registry.rhoai-model-registries.svc:8443).
 # The operator's NetworkPolicy demo-registry-https-route admits port 8443 only from the router and from the
 # namespaces OpenShift AI generates (RHOAI 3.5 and 3.6), so this one admits the step pods of evaluated-models.
+# BACKLOG.md "Workarounds still required": additional NetworkPolicies for the qualification pipeline.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -269,6 +270,39 @@ spec:
       app: demo-registry
       app.kubernetes.io/name: demo-registry
       component: model-registry
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: evaluated-models
+          podSelector:
+            matchLabels:
+              pipelines.kubeflow.org/v2_component: "true"
+      ports:
+        - port: 8443
+          protocol: TCP
+---
+# The pipeline steps submit and read evaluations through the EvalHub API in-cluster (evalhub.evalhub.svc:8443). From
+# RHOAI 3.6 the EvalHub operator's NetworkPolicy admits port 8443 only from the router, the dashboard, the operator,
+# evaluation-job pods and the EvalHub MCP server, so this one admits the step pods of evaluated-models.
+# BACKLOG.md "Workarounds still required": additional NetworkPolicies for the qualification pipeline.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: evalhub-qualification-pipeline
+  namespace: evalhub
+  labels:
+    app.kubernetes.io/name: pipeline-server
+    app.kubernetes.io/component: pipelines
+  annotations:
+    argocd.argoproj.io/sync-wave: "15"
+spec:
+  podSelector:
+    matchLabels:
+      app: eval-hub
+      component: api
+      instance: evalhub
   policyTypes: [Ingress]
   ingress:
     - from:
