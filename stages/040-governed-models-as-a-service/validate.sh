@@ -428,7 +428,7 @@ check "MaaS API and external routes attached to the api listener only" api_route
 check "Local models: reviewed spec, workloads, single owned route on their listeners (parked compute is not inference)" local_models yes
 check "Pinned NVIDIA accelerator serving template of the installed release" serving_templates yes
 check "External providers, models and MaaS model references Ready with credentials and API endpoint" external_models yes
-check "Declared MaaS subscriptions and auth policies Active and Ready (quota enforcement is functional acceptance)" governance yes
+check "Declared MaaS subscriptions and auth policies Active and Ready, or unavailable only for a stopped model (quota enforcement is functional acceptance)" governance yes
 showback_application=$(oc --request-timeout="$TIMEOUT" get applications.argoproj.io 040-showback-demo \
     -n openshift-gitops --ignore-not-found -o name) || {
         log_error "Cannot determine whether the optional showback Application is installed"; exit 1;

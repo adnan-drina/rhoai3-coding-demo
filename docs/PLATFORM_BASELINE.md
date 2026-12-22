@@ -31,8 +31,9 @@ version. The exception is a product Red Hat publishes only unversioned (the map 
 
 ## Lifecycle policy
 
-- Operators follow the Subscription channel set in Git, with `Automatic` approval and no `startingCSV`. The
-  operator policy check (`check_operator_policy` in `scripts/lib.sh`) holds the minimum installed versions.
+- Operators follow the Subscription channel set in Git, with `Automatic` approval and no `startingCSV`. One exception
+  while it lasts: MTA is held at `mta-operator.v8.3.4` (Manual approval, `startingCSV`, an allowlist hook; `BACKLOG.md`
+  "MTA held at 8.3.4"). The operator policy check (`check_operator_policy` in `scripts/lib.sh`) holds the minimum installed versions.
 - ODF follows the OpenShift minor version (`stable-5.0` on OpenShift 5.0), as the ODF update guidance requires.
 - The baseline pins product documentation and operator lifecycle policy only. It does not pin generated operand
   images, copied CSV content or operator-created Deployments. If an operand is incompatible with the installed

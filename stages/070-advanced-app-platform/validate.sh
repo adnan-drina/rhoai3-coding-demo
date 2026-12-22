@@ -98,15 +98,16 @@ security_boundaries() {
 log_step 'Stage 070 GitOps and selected operators'
 check_stage_applications 070
 # Every Subscription is Automatic on its reviewed channel: OLM keeps the operator on that channel's head. The check is
-# the reviewed minor family and a Succeeded CSV, never one exact z-stream.
+# the reviewed minor family and a Succeeded CSV, never one exact z-stream. Exception: MTA is held at its Git startingCSV
+# (BACKLOG.md "MTA held at 8.3.4"), so its row names that exact CSV (a row without a trailing dot matches exactly).
 for row in \
   'openshift-operators devspaces devspacesoperator.v3.32.' \
   'rhdh-operator rhdh rhdh-operator.v2.1.' \
-  'openshift-mta mta-operator mta-operator.v8.3.' \
+  'openshift-mta mta-operator mta-operator.v8.3.4' \
   'openshift-operators openshift-pipelines-operator-rh openshift-pipelines-operator-rh.v1.25.'; do
   read -r ns subscription csv <<< "$row"
   installed=$(oc get subscription "$subscription" -n "$ns" -o jsonpath='{.status.installedCSV}' 2>/dev/null || true)
-  pattern="^${csv//./\\.}[0-9]+$"
+  pattern="^${csv//./\\.}[0-9]+$"; [[ "$csv" == *. ]] || pattern="^${csv//./\\.}$"
   check "$subscription stays on selected minor" "printf '%s' '$installed' | contains -E '$pattern' && echo SELECTED" 'SELECTED'
   if [[ -n "$installed" ]]; then
     check "$installed succeeded" "oc get csv '$installed' -n '$ns' -o jsonpath='{.status.phase}'" 'Succeeded'
