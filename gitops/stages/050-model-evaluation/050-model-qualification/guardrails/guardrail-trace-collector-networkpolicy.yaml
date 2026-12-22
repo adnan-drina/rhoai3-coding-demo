@@ -1,0 +1,37 @@
+# Lets guardrail-trace-collector forward the guardrail's spans to the RHOAI 3.6 platform collector, so they join the
+# guard and candidate vLLM llm_request spans in one Tempo trace. The operator-owned NetworkPolicy
+# data-science-collector-monitoring-ingress admits OTLP only from model-server pods; NetworkPolicies add up, so this
+# one opens OTLP gRPC (4317) on the same collector pods to the guardrail collector pods alone and leaves the operator's
+# policy untouched. Security-sensitive (NetworkPolicy): one port, one pod set.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: guardrail-trace-collector-otlp-ingress
+  namespace: redhat-ods-monitoring
+  labels:
+    app.kubernetes.io/name: guardrail-trace-collector
+    app.kubernetes.io/component: guardrails
+  annotations:
+    argocd.argoproj.io/sync-wave: "12"
+spec:
+  # The data-science-collector pods, selected as the operator's policy selects them.
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: opentelemetry-collector
+      app.kubernetes.io/instance: redhat-ods-monitoring.data-science-collector
+      app.kubernetes.io/managed-by: opentelemetry-operator
+      app.kubernetes.io/part-of: opentelemetry
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        # The OpenTelemetry operator labels a collector's pods <namespace>.<name>.
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: evaluated-models
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/component: opentelemetry-collector
+              app.kubernetes.io/instance: evaluated-models.guardrail-trace-collector
+      ports:
+        - protocol: TCP
+          port: 4317

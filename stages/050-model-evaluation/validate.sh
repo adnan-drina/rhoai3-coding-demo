@@ -109,7 +109,7 @@ check "Model servers trace to the platform collector without detailed traces" mo
 # Guardrail traces (Guardrails guide 1.2.8): the OTEL endpoint on the CR starts the server instrumented, and the
 # config.yaml tracing block (written by the provision-evalhub-model-auth hook) adds rail spans with the messages,
 # through the OpenTelemetryWithInput adapter so blocked attacks keep the caller's message.
-# guardrail-trace-collector forwards them to MLflow experiment models-onboarding.
+# guardrail-trace-collector forwards them to the platform Tempo and to MLflow experiment models-onboarding.
 guardrail_tracing() {
   read_json nemoguardrails candidate-guardrails -n "$TENANT" | jq -e \
     '[.spec.env[]? | select(.name == "OTEL_EXPORTER_OTLP_ENDPOINT") | .value]
@@ -127,6 +127,22 @@ guardrail_tracing() {
     echo yes || echo "candidate-guardrails-config has no config.py registering OpenTelemetryWithInput"
 }
 check "Guardrail traces rails and messages to Tempo and MLflow models-onboarding" guardrail_tracing yes
+# The Tempo leg: guardrail-trace-collector exports over TLS to the platform collector's headless Service (its
+# certificate names only that Service), and our NetworkPolicy beside the operator's admits its pods on 4317 only.
+guardrail_platform_export() {
+  read_json opentelemetrycollector guardrail-trace-collector -n "$TENANT" | jq -e '.spec.config as $c
+    | $c.exporters["otlp_grpc/platform"].endpoint == "data-science-collector-collector-headless.redhat-ods-monitoring.svc:4317"
+      and $c.exporters["otlp_grpc/platform"].tls.ca_file == "/var/run/secrets/kubernetes.io/serviceaccount/service-ca.crt"
+      and ($c.service.pipelines["traces/platform"].exporters // [] | index("otlp_grpc/platform") != null)' >/dev/null ||
+    { echo "guardrail-trace-collector has no TLS export to the platform collector"; return; }
+  read_json networkpolicy guardrail-trace-collector-otlp-ingress -n redhat-ods-monitoring | jq -e '
+    .spec.podSelector.matchLabels["app.kubernetes.io/instance"] == "redhat-ods-monitoring.data-science-collector"
+    and [.spec.ingress[]?.ports[]? | "\(.protocol)/\(.port)"] == ["TCP/4317"]
+    and [.spec.ingress[]?.from[]? | .namespaceSelector.matchLabels["kubernetes.io/metadata.name"]] == ["evaluated-models"]
+    and [.spec.ingress[]?.from[]? | .podSelector.matchLabels["app.kubernetes.io/instance"]] == ["evaluated-models.guardrail-trace-collector"]' \
+    >/dev/null && echo yes || echo "NetworkPolicy guardrail-trace-collector-otlp-ingress missing or wider than TCP 4317 from the guardrail collector"
+}
+check "Guardrail collector forwards to the platform collector through its own NetworkPolicy" guardrail_platform_export yes
 # Models dashboard: evaluated-models-vllm-dashboard is the only source of kserve_vllm:* in the tenant. A second job for
 # the same pod (the platform adding the prefix itself, or a candidate moved to LLMInferenceService) would make the
 # dashboard's sum-by-model queries count every request twice; remove the ServiceMonitor when this fails (BACKLOG).
@@ -242,33 +258,11 @@ if ! allowed "$TRACE_SA" "$TRACE_GROUPS" mlflow.kubeflow.org experiments update 
 elif allowed "$TRACE_SA" "$TRACE_GROUPS" mlflow.kubeflow.org experiments update "$TENANT" another-experiment; then R="may write other experiments"
 else R=pass; fi
 record "Guardrail trace collector may write traces to models-onboarding only" "$R"
-PROXY_SA=system:serviceaccount:$TENANT:model-trace-proxy
-if ! allowed "$PROXY_SA" "$TRACE_GROUPS" mlflow.kubeflow.org experiments update "$TENANT" models-onboarding; then R=denied
-elif allowed "$PROXY_SA" "$TRACE_GROUPS" mlflow.kubeflow.org experiments update "$TENANT" another-experiment; then R="may write other experiments"
-else R=pass; fi
-record "Model trace proxy may write traces to models-onboarding only" "$R"
 # The pipeline's trace-quality step adds feedback and tags to traces (update on their experiment). The pipeline
 # server's own Role pipeline-runner-dspa (DSPA operator) grants update on every experiment in the project.
 RUNNER_SA=system:serviceaccount:$TENANT:pipeline-runner-dspa
 allowed "$RUNNER_SA" "$TRACE_GROUPS" mlflow.kubeflow.org experiments update "$TENANT" models-onboarding && R=pass || R=denied
 record "Pipeline runner may attach trace quality feedback in models-onboarding" "$R"
-# The pipeline's traced steps (EVALUATIONS ports in pipeline.py) reach the candidate through model-trace-proxy.
-trace_proxy() {
-  read_json deployment model-trace-proxy -n "$TENANT" | jq -e '(.status.availableReplicas // 0) >= 1 and
-    .status.observedGeneration == .metadata.generation' >/dev/null || { echo "model-trace-proxy not available"; return; }
-  read_json service model-trace-proxy -n "$TENANT" | jq -e '[.spec.ports[].port] == [9001, 9002, 9003]' >/dev/null ||
-    { echo "model-trace-proxy Service does not expose 9001-9003"; return; }
-  local port out
-  for port in 9001 9002 9003; do
-    out=$(oc --request-timeout=20s exec -n "$TENANT" deploy/model-trace-proxy -c proxy -- python3 -c "
-import json, ssl, sys, urllib.request
-ctx = ssl.create_default_context(cafile='/var/run/secrets/kubernetes.io/serviceaccount/service-ca.crt')
-print(json.load(urllib.request.urlopen('https://model-trace-proxy.$TENANT.svc:$port/_trace/context', context=ctx, timeout=10))['evaluation'])" 2>/dev/null) ||
-      { echo "model-trace-proxy port $port does not answer over its service certificate"; return; }
-  done
-  echo yes
-}
-check "Model trace proxy serves the traced steps over the service certificate" trace_proxy yes
 admin_access() {
   local g=rhods-admins,system:authenticated
   all_allowed ai-admin "$g" trustyai.opendatahub.io evaluations "$TENANT" create get && all_allowed ai-admin "$g" trustyai.opendatahub.io providers "$TENANT" get &&

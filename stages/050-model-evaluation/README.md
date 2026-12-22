@@ -88,7 +88,7 @@ MaaS, Red Hat Connectivity Link, Prometheus and Perses provide the existing aggr
 
 ## Trust Boundaries
 
-Evaluation uses existing OpenShift identities, project permissions and governed model access. Approved external models still process requests outside the cluster. Records, artifacts and identity-bearing usage exports require appropriate access and retention controls. Session traces can contain prompts, code and tool outputs: agree the content, redaction and storage policy before opting in. Credentials remain outside Git; showback is internal evidence, not billing-grade metering.
+Evaluation uses existing OpenShift identities, project permissions and governed model access. Approved external models still process requests outside the cluster. Records, artifacts and identity-bearing usage exports require appropriate access and retention controls. Session traces can contain prompts, code and tool outputs: agree the content, redaction and storage policy before opting in. Each evaluation job's EvalHub evaluation card records what was tested and the result; only the guarded risk scan keeps its prompts and answers, in the candidate guardrail's traces. One NetworkPolicy of this stage opens the platform trace collector's OTLP port 4317 in `redhat-ods-monitoring` to the guardrail trace collector's pods, beside the policy OpenShift AI manages there. Credentials remain outside Git; showback is internal evidence, not billing-grade metering.
 
 ## Red Hat Products Used
 

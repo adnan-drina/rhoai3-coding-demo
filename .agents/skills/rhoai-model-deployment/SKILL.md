@@ -101,8 +101,8 @@ Paths without a directory are in `gitops/stages/050-model-evaluation/050-model-q
   the dashboard values. `stages/050-model-evaluation/validate.sh` fails on it;
   the open item is in `BACKLOG.md`.
 - Do not route the vLLM traces to a project collector or to MLflow: vLLM spans
-  carry no prompts. Prompt and answer traces of an evaluation come from
-  `model-trace-proxy.yaml`.
+  carry no prompts. An evaluation job's evidence is its EvalHub evaluation
+  card; only the guarded scan has prompt and answer traces, from the guardrail.
 - Changing the serving arguments restarts the predictors. Change them while
   the models are idle.
 

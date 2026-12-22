@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - candidate-guardrails.yaml
   - guardrail-trace-collector.yaml
+  - guardrail-trace-collector-networkpolicy.yaml
