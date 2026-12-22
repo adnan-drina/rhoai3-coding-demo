@@ -85,6 +85,10 @@ reports `ready`.
 - **`ClusterPolicy` fields.** The spec is the operator's default example with these intentional choices:
   - `operator.use_ocp_driver_toolkit: true` and `driver.enabled: true`: the driver is built with the OpenShift
     Driver Toolkit, so its DaemonSet is named per RHCOS version [2]. `validate.sh` relies on that name.
+  - `driver.version: "595.112.07"` (with `repository` and `image`): NVIDIA's documented workaround for the known
+    issue "Driver Pods Fail on RHCOS 10 Nodes" [6]. A fresh OpenShift 5.0 cluster runs RHCOS 10, where the default
+    driver of GPU Operator 26.7.3 (595.91.07) does not load; the pin makes the operator deploy the
+    `595.112.07-rhel10` image. A workaround recorded in `BACKLOG.md`.
   - `daemonsets.tolerations` tolerates `nvidia.com/gpu:NoSchedule`, the taint NVIDIA documents for dedicated GPU
     nodes and the taint the `020-gpu-machinesets` MachineSets set, so the operands run on the GPU nodes.
   - `dcgmExporter.serviceMonitor.enabled: true`: DCGM metrics reach platform monitoring and the console dashboard.
@@ -141,6 +145,7 @@ oc get ds -n nvidia-gpu-operator
 | Approval | NVIDIA CLI example uses Manual approval (upstream) [2] | Automatic within channel `v26.7`, release family checked by `check_operator_policy` | Deviation (justified: repository operator policy; channel pins the major release) |
 | `ClusterPolicy` content | Create from defaults; an empty spec fails (upstream) [2] | Default example with the `nvidia.com/gpu` taint toleration | Aligned |
 | Driver build | Driver Toolkit DaemonSet `nvidia-driver-daemonset-<RHCOS-version>` (upstream) [2] | `use_ocp_driver_toolkit: true` | Aligned |
+| Driver version | Operator default; on RHCOS 10 set `driver.version: 595.112.07` (upstream known issue) [6] | `595.112.07` pinned | Workaround (`BACKLOG.md`) |
 | OpenShift AI dashboard refresh | After installing, delete `migration-gpu-status` ConfigMap and restart `rhods-dashboard` [1] | Not done by GitOps; the ConfigMap does not exist on this cluster | Gap (the one-time step is not documented in the stage runbook) |
 | GPU verification | Node reports `nvidia.com/gpu` capacity; run a CUDA vectorAdd test [1][2] | `validate.sh` checks allocatable `nvidia.com/gpu` with a product label on every GPU node and the operator's CUDA validator | Aligned |
 | Console dashboard | ConfigMap in `openshift-config-managed` labelled `console.openshift.io/dashboard=true` (upstream) [3] | Same, with pinned local JSON | Aligned |
@@ -153,3 +158,4 @@ oc get ds -n nvidia-gpu-operator
 3. Enabling the GPU Monitoring Dashboard, NVIDIA GPU Operator on Red Hat OpenShift (latest) (upstream). https://docs.nvidia.com/datacenter/cloud-native/openshift/latest/enable-gpu-monitoring-dashboard.html
 4. Accessing monitoring APIs by using the CLI, Accessing metrics, Monitoring stack for Red Hat OpenShift 4.22. https://docs.redhat.com/en/documentation/monitoring_stack_for_red_hat_openshift/4.22/get_started-accessing_monitoring_apis_by_using_the_cli
 5. DCGM Exporter 4.9.0 release notes (upstream). https://github.com/NVIDIA/dcgm-exporter/releases/tag/4.9.0
+6. Known Issues, Driver Pods Fail on RHCOS 10 Nodes, NVIDIA GPU Operator on Red Hat OpenShift (latest) (upstream). https://docs.nvidia.com/datacenter/cloud-native/openshift/latest/known-issues.html

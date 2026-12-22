@@ -23,6 +23,12 @@ spec:
     mode: kubevirt
   driver:
     enabled: true
+    # NVIDIA known issue "Driver Pods Fail on RHCOS 10 Nodes" (GPU Operator 26.7 on OpenShift): the default driver
+    # 595.91.07 does not load on the RHCOS 10 nodes of a fresh OpenShift 5.0 cluster. The documented workaround pins
+    # 595.112.07; the operator then deploys the 595.112.07-rhel10 image there. Remove when the CSV default works on RHCOS 10.
+    repository: nvcr.io/nvidia
+    image: driver
+    version: "595.112.07"
     useNvidiaDriverCRD: false
     kernelModuleType: auto
     upgradePolicy:
