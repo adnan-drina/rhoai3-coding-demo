@@ -562,7 +562,12 @@ registry_records() {
     models=$(registry '/registered_models?pageSize=500') || { echo "registry listing failed"; return; }
     while IFS='|' read -r entry dir; do
         name=${entry%%=*} uri=${entry#*=}
-        title=${uri##*/}; title=${title%%:*}; rev=${uri##*:}
+        case "$uri" in
+            oci://*) rev=${uri##*@sha256:}  # a ModelCar: the metadata entry whose artifact is its repository names it
+                title=$(jq -r --arg r "${uri#oci://}" '($r | split("@")[0]) as $a
+                    | [to_entries[] | select(.value.artifact == $a) | .key][0] // ""' "$dir/model-registry-metadata.json") ;;
+            *) title=${uri##*/}; title=${title%%:*}; rev=${uri##*:} ;;
+        esac
         meta=$(jq -c -e --arg t "$title" '.[$t]' "$dir/model-registry-metadata.json") || { echo "$title metadata missing"; return; }
         model=$(jq -c --arg t "$title" '[.items[] | select(.name == $t)]' <<<"$models")
         [[ $(jq length <<<"$model") == 1 ]] || { echo "$title not registered exactly once"; return; }

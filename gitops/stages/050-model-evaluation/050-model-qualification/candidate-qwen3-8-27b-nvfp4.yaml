@@ -35,13 +35,15 @@ spec:
       runtime: vllm-cuda-runtime
       modelFormat:
         name: vLLM
-      storageUri: hf://RedHatAI/Qwen3.8-27B-NVFP4:2889ddeeda282f17fc9e159a42125e535159a5e5
+      # The production artifact: Red Hat's ModelCar for RedHatAI/Qwen3.8-27B-NVFP4, tag 3.0 pinned by digest.
+      storageUri: oci://registry.redhat.io/rhai/modelcar-redhatai-qwen3-8-27b-nvfp4@sha256:c09b520ed9c043706e8d5d3a7f925d954aa4b806a6b3e21a8cec3c76fd7bc3a5
       env:
         - name: PYTORCH_ALLOC_CONF
           value: expandable_segments:True
         - name: OTEL_SERVICE_NAME
           value: qwen3-8-27b-nvfp4
-      # Production arguments (040-local-models/qwen38-27b-llminferenceservice.yaml) without its TLS flags.
+      # Production arguments (VLLM_ADDITIONAL_ARGS of 040-local-models/qwen38-27b-llminferenceservice.yaml); the
+      # ServingRuntime supplies TLS and the served name.
       args:
         - --enable-force-include-usage
         - --disable-uvicorn-access-log
@@ -49,12 +51,11 @@ spec:
         - --mamba-cache-mode=align
         - --max-model-len=262144
         - --kv-cache-dtype=fp8
-        - --gpu-memory-utilization=0.90
+        - --gpu-memory-utilization=0.85
         - --language-model-only
         - --max-num-batched-tokens=16384
         - --max-num-seqs=16
         - --async-scheduling
-        - --speculative-config={"method":"mtp","num_speculative_tokens":3}
         - --override-generation-config={"temperature":0.7,"top_p":0.8,"top_k":20,"min_p":0.0,"presence_penalty":1.5,"repetition_penalty":1.0}
         - --default-chat-template-kwargs={"enable_thinking":false}
         - --reasoning-parser=qwen3

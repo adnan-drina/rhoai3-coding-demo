@@ -31,13 +31,11 @@ metadata:
 spec:
   model:
     name: qwen3-8-27b
-    # Pinned revision. KServe storage-initializer form is
-    # hf://owner/model[:revision]. No official OCI modelcar is listed for
-    # this checkpoint in the Red Hat validated-model matrix (reviewed
-    # 2026-09-22), so the documented Hugging Face URI is the artifact source.
-    # This model is not a Red Hat validated model on RHOAI 3.5. A successful
-    # local load is compatibility with the installed runtime, not validation.
-    uri: hf://RedHatAI/Qwen3.8-27B-NVFP4:2889ddeeda282f17fc9e159a42125e535159a5e5
+    # Red Hat's model image (ModelCar) for RedHatAI/Qwen3.8-27B-NVFP4, from the Red Hat Validated Models catalog
+    # (validated on RHOAI 3.5.0 and vLLM 0.24.0), tag 3.0 pinned by digest. The image is mounted, so no storage
+    # initializer downloads the weights. The catalog notes updated quantization scales against the earlier Hugging Face
+    # revision 2889ddee that the 2026-10-13 serving study and the Stage 050 qualification measured.
+    uri: oci://registry.redhat.io/rhai/modelcar-redhatai-qwen3-8-27b-nvfp4@sha256:c09b520ed9c043706e8d5d3a7f925d954aa4b806a6b3e21a8cec3c76fd7bc3a5
   # Default coding model. Argo ignores replicas; scale with oc.
   replicas: 1
   # One GPU per replica and a GPU queue sized to the nodes: the default rolling update (25% surge rounds up to one
@@ -60,60 +58,44 @@ spec:
   template:
     containers:
       - name: main
-        # No image override: the RHOAI operator supplies the supported vLLM
-        # runtime. Do not substitute a nightly image.
-        command:
-          - python
-          - -m
-          - vllm.entrypoints.openai.api_server
-        # RedHatAI/Qwen3.8-27B-NVFP4 on one RTX PRO 6000 Blackwell (96 GB), text-only.
-        # Checkpoint: compressed-tensors mixed precision, NVFP4 MLP with FP8
-        # attention; vLLM runs it on the native FlashInfer CUTLASS NVFP4 kernel.
-        # The MTP head is kept, so MTP speculative decoding runs per the card
-        # (3 tokens). Batched tokens 16384 and async scheduling match the
-        # measured study profile: 776 ms TTFT at 8k prompts x8, 302.6 tok/s,
-        # 6.37 concurrent full-262144-token requests in the KV pool, and a
-        # needle recalled at 248K prompt tokens. max-num-seqs is 16 so a
-        # Stage 050 evaluation request with 16 samples decodes in one batch.
-        # These are measurements on this cluster, not a Red Hat certification.
-        # FP8 is the measured fallback; on this GPU (sm120) it needs
-        # VLLM_USE_DEEP_GEMM=0 (TROUBLESHOOTING).
-        # Hybrid prefix caching uses mamba-cache-mode=align because this
-        # runtime rejects mode "all".
-        # Use Qwen 3.8's recommended non-thinking sampling and mode together.
-        # Ref: https://huggingface.co/Qwen/Qwen3.8-27B#best-practices
-        # Hermes also pins these values per run; requests override defaults.
-        # Thinking clients must explicitly select both mode and its sampling.
-        # gpu-memory-utilization 0.85 (0.90 on RHOAI 3.5): the 3.6 runtime runs
-        # FlashInfer FP4 GEMM autotuning at 16384 tokens after the KV cache is
-        # allocated, and at 0.90 the engine died with CUDA OOM (5.8 MB free of
-        # 102 GB, 2026-12-22). The KV pool still holds about 1.5M tokens.
+        # No image, command or args override: the RHOAI operator supplies the supported vLLM runtime, and the platform
+        # template's launch script (v3-6-0-kserve-config-llm-template) serves the model as qwen3-8-27b and
+        # publishers/internal-models/models/qwen3-8-27b with TLS, the root path, access-log filtering and the shutdown
+        # timeout, then appends VLLM_ADDITIONAL_ARGS ("Configure vLLM runtime arguments"). The script evaluates the
+        # value, so JSON arguments are single-quoted.
+        # RedHatAI/Qwen3.8-27B-NVFP4 on one RTX PRO 6000 Blackwell (96 GB), text-only: NVFP4 MLP with FP8 attention on
+        # the FlashInfer CUTLASS NVFP4 kernel. Batched tokens 16384 and async scheduling follow the 2026-10-13 study
+        # profile; max-num-seqs 16 lets a Stage 050 request with 16 samples decode in one batch. These are settings on
+        # this cluster, not a Red Hat certification. FP8 is the prepared fallback (components/qwen38-fp8).
+        # No MTP speculative decoding: RHOAI 3.6 has not validated tool calling with speculative decoding or MTP and
+        # says to disable them for tool-calling workloads ("Tool calling through Distributed Inference with llm-d");
+        # OpenCode and Hermes call tools on this model.
+        # Hybrid prefix caching uses mamba-cache-mode=align because this runtime rejects mode "all".
+        # Qwen 3.8's recommended non-thinking sampling and mode together
+        # (https://huggingface.co/Qwen/Qwen3.8-27B#best-practices); requests override both.
+        # gpu-memory-utilization 0.85 (0.90 on RHOAI 3.5): the 3.6 runtime autotunes FlashInfer FP4 GEMM kernels after
+        # allocating the KV cache, and at 0.90 the engine died with CUDA OOM (2026-12-22). The KV pool still holds about
+        # 1.5M tokens.
         env:
           - name: PYTORCH_ALLOC_CONF
             value: expandable_segments:True
-        args:
-          - "--served-model-name={{.Name}}"
-          - --model=/mnt/models
-          - --enable-ssl-refresh
-          - --ssl-certfile=/var/run/kserve/tls/tls.crt
-          - --ssl-keyfile=/var/run/kserve/tls/tls.key
-          - --enable-force-include-usage
-          - --disable-uvicorn-access-log
-          - --enable-prefix-caching
-          - --mamba-cache-mode=align
-          - --max-model-len=262144
-          - --kv-cache-dtype=fp8
-          - --gpu-memory-utilization=0.85
-          - --language-model-only
-          - --max-num-batched-tokens=16384
-          - --max-num-seqs=16
-          - --async-scheduling
-          - '--speculative-config={"method":"mtp","num_speculative_tokens":3}'
-          - --override-generation-config={"temperature":0.7,"top_p":0.8,"top_k":20,"min_p":0.0,"presence_penalty":1.5,"repetition_penalty":1.0}
-          - --default-chat-template-kwargs={"enable_thinking":false}
-          - --reasoning-parser=qwen3
-          - --enable-auto-tool-choice
-          - --tool-call-parser=qwen3_xml
+          - name: VLLM_ADDITIONAL_ARGS
+            value: >-
+              --enable-force-include-usage
+              --enable-prefix-caching
+              --mamba-cache-mode=align
+              --max-model-len=262144
+              --kv-cache-dtype=fp8
+              --gpu-memory-utilization=0.85
+              --language-model-only
+              --max-num-batched-tokens=16384
+              --max-num-seqs=16
+              --async-scheduling
+              --override-generation-config='{"temperature":0.7,"top_p":0.8,"top_k":20,"min_p":0.0,"presence_penalty":1.5,"repetition_penalty":1.0}'
+              --default-chat-template-kwargs='{"enable_thinking":false}'
+              --reasoning-parser=qwen3
+              --enable-auto-tool-choice
+              --tool-call-parser=qwen3_xml
         ports:
           - containerPort: 8000
             name: http

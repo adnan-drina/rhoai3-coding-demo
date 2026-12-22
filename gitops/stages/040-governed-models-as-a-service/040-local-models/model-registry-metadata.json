@@ -1,5 +1,6 @@
 {
   "Qwen3.8-27B-NVFP4": {
+    "artifact": "registry.redhat.io/rhai/modelcar-redhatai-qwen3-8-27b-nvfp4",
     "labels": ["shared", "production", "coding", "tool-calling"],
     "properties": {
       "model_type": "generative",
@@ -20,6 +21,7 @@
     }
   },
   "Mistral-Small-4-119B-2603-NVFP4": {
+    "artifact": "registry.redhat.io/rhai/modelcar-mistral-small-4-119b-2603-nvfp4",
     "labels": ["dedicated", "production", "text-generation", "tool-calling"],
     "properties": {
       "model_type": "generative",

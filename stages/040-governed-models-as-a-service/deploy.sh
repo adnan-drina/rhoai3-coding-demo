@@ -403,10 +403,22 @@ register_model_cards() {
     # declares for that checkpoint (keyed by registered model name); prints "<title> <model id> <version id>".
     register() {
         local uri=$1 meta_file=$2 meta title revision quant model version artifacts current desired
-        title=${uri##*/}
-        title=${title%%:*}
-        revision=${uri##*:}
-        [[ ${#revision} == 40 ]] || fail "model source must be immutable"
+        # A Hugging Face source names its checkpoint and pins a commit; a Red Hat ModelCar pins a digest, and the
+        # metadata entry whose "artifact" is its image repository names the checkpoint.
+        case "$uri" in
+            hf://*)
+                title=${uri##*/}
+                title=${title%%:*}
+                revision=${uri##*:}
+                [[ ${#revision} == 40 ]] || fail "model source must be a pinned commit" ;;
+            oci://*@sha256:*)
+                revision=${uri##*@sha256:}
+                [[ ${#revision} == 64 ]] || fail "model source must be a pinned digest"
+                title=$(jq -r -e --arg r "${uri#oci://}" '($r | split("@")[0]) as $a
+                    | [to_entries[] | select(.value.artifact == $a) | .key] | if length == 1 then .[0] else empty end' "$meta_file") ||
+                    fail "no single entry in $meta_file names the image ${uri%%@*}" ;;
+            *) fail "model source must be immutable" ;;
+        esac
         case "$(tr '[:lower:]' '[:upper:]' <<<"$title")" in
             *-NVFP4) quant="NVFP4 (FP4 weights, FP8 attention)" ;;
             *-FP8) quant="FP8 block-128" ;;
@@ -418,7 +430,7 @@ register_model_cards() {
         [[ $(jq length <<<"$model") -le 1 ]] || fail "ambiguous registered model name"
         if [[ $(jq length <<<"$model") == 0 ]]; then
             local location=${uri#*://}
-            model=$(api /registered_models "$(jq -n --arg t "$title" --arg q "$quant" --arg l "${location%%:*}" '{name: $t,
+            model=$(api /registered_models "$(jq -n --arg t "$title" --arg q "$quant" --arg l "${location%%[@:]*}" '{name: $t,
                 owner: "rhoai3-coding-demo", description: ("Quantization: \($q). Pinned model artifact used by the project (\($l)). "
                 + "Runtime and GPU compatibility are qualified separately; this is not a Red Hat validated-model claim.")}')")
         else

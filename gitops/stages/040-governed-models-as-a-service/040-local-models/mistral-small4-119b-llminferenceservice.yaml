@@ -29,9 +29,10 @@ metadata:
 spec:
   model:
     name: mistral-small4-119b
-    # Pinned revision (hf://owner/model[:revision]). Not a Red Hat validated model on RHOAI 3.5; a successful
-    # local load is compatibility with the installed runtime, not validation.
-    uri: hf://RedHatAI/Mistral-Small-4-119B-2603-NVFP4:a7b11eb3bdf01f38077f6704e96cc1d9b83a4cfc
+    # Red Hat's model image (ModelCar) for RedHatAI/Mistral-Small-4-119B-2603-NVFP4, from the Red Hat Validated Models
+    # catalog (validated on RHOAI 3.4 and vLLM 0.18.0), tag 3.0 pinned by digest. The image is mounted, so no storage
+    # initializer downloads the 70.8 GB checkpoint (the download was OOMKilled on RHOAI 3.6, BACKLOG).
+    uri: oci://registry.redhat.io/rhai/modelcar-mistral-small-4-119b-2603-nvfp4@sha256:87db9bb4f062418733995c517747db170e95566da186127c908166f62b42bacd
   # Second private model (the showback demo's dedicated Marketing offer). Argo ignores replicas; scale with oc
   # (0 on a cluster with one GPU worker).
   replicas: 1
@@ -55,40 +56,32 @@ spec:
   template:
     containers:
       - name: main
-        # No image override: the RHOAI operator supplies the supported vLLM
-        # runtime. Do not substitute a nightly image.
-        command:
-          - python
-          - -m
-          - vllm.entrypoints.openai.api_server
+        # No image, command or args override: the platform template's launch script serves the model (name and
+        # publishers/internal-models/models/mistral-small4-119b, TLS, root path, access-log filtering, shutdown timeout)
+        # and appends VLLM_ADDITIONAL_ARGS, as for Qwen.
         # RedHatAI/Mistral-Small-4-119B-2603-NVFP4 on one RTX PRO 6000 Blackwell (96 GB), text-only.
         # Mistral-format checkpoint (params.json, tekken.json); vLLM detects the format itself.
         # Tool calling and reasoning parsers follow the model card's vLLM command. The chat template
         # defaults to reasoning_effort "none" (non-thinking, as Qwen); clients ask for "high" per request.
         # Context 262144 as Qwen: at 16384 this GPU held an 868,592-token KV pool (2026-10-27), about
         # three full-window requests. max-num-seqs 16 and batched tokens 16384 match Qwen.
+        # gpu-memory-utilization 0.85, as Qwen: the 3.6 runtime's FP4 GEMM autotune needs headroom after the KV cache.
         # These are settings on this cluster, not a Red Hat certification.
         env:
           - name: PYTORCH_ALLOC_CONF
             value: expandable_segments:True
-        args:
-          - "--served-model-name={{.Name}}"
-          - --model=/mnt/models
-          - --enable-ssl-refresh
-          - --ssl-certfile=/var/run/kserve/tls/tls.crt
-          - --ssl-keyfile=/var/run/kserve/tls/tls.key
-          - --enable-force-include-usage
-          - --disable-uvicorn-access-log
-          - --enable-prefix-caching
-          - --max-model-len=262144
-          # 0.85, as Qwen: the 3.6 runtime's FP4 GEMM autotune needs headroom after the KV cache.
-          - --gpu-memory-utilization=0.85
-          - --language-model-only
-          - --max-num-batched-tokens=16384
-          - --max-num-seqs=16
-          - --reasoning-parser=mistral
-          - --enable-auto-tool-choice
-          - --tool-call-parser=mistral
+          - name: VLLM_ADDITIONAL_ARGS
+            value: >-
+              --enable-force-include-usage
+              --enable-prefix-caching
+              --max-model-len=262144
+              --gpu-memory-utilization=0.85
+              --language-model-only
+              --max-num-batched-tokens=16384
+              --max-num-seqs=16
+              --reasoning-parser=mistral
+              --enable-auto-tool-choice
+              --tool-call-parser=mistral
         ports:
           - containerPort: 8000
             name: http

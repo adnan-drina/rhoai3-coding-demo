@@ -30,11 +30,11 @@ argument is in `gitops/stages/040-governed-models-as-a-service/040-local-models/
 
 | Decision | Where in Git | Official section |
 |---|---|---|
-| Two private models, each an `LLMInferenceService` (`serving.kserve.io/v1alpha2`) in `internal-models` at a pinned `hf://` revision, one GPU each, with no runtime image override | `qwen38-27b-llminferenceservice.yaml`, `mistral-small4-119b-llminferenceservice.yaml` | [Deploy with llm-d][deploy] |
+| Two private models, each an `LLMInferenceService` (`serving.kserve.io/v1alpha2`) in `internal-models`, each from Red Hat's catalog ModelCar (`oci://registry.redhat.io/rhai/modelcar-*`) pinned by digest, one GPU each, with no runtime image override | `qwen38-27b-llminferenceservice.yaml`, `mistral-small4-119b-llminferenceservice.yaml` | [Deploy with llm-d][deploy] |
 | The Gateway is chosen in YAML and every ref names a listener (`sectionName`). Only the Qwen model is on the shared `api` listener; each model also has a listener of its own | same manifests; `gitops/stages/040-governed-models-as-a-service/040-gateway-governance/gateway/gateway.yaml` | [Select a Gateway in YAML][gw-yaml], [Gateway on OpenShift][gw-ocp] |
 | Models that the dashboard deploys from the registry go to the project `promoted-models`; only the Gateway listener of the same name admits it, because the dashboard's Gateway ref names no listener | `promoted-models.yaml` | [Gateway discovery][gw-disc] |
 | Authentication is set explicitly (`security.opendatahub.io/enable-auth: "true"`); the Kuadrant and Authorino TLS setup is in `040-gateway-governance` | model manifests; `gitops/stages/040-governed-models-as-a-service/040-gateway-governance/governance/` | [Enable authentication][auth], [Connectivity Link authentication][auth-rhcl] |
-| Each manifest owns `command` and the full `args` list: the TLS args are repeated and the tool-calling flags are in `args`, not in `VLLM_ADDITIONAL_ARGS` | model manifests; component README | [Configure vLLM args][vllm-args], [Configure tool calling][tools] |
+| No `command` or `args`: the platform template's launch script serves the model (names, TLS, root path, access-log filter) and appends `VLLM_ADDITIONAL_ARGS`, which holds every serving choice; JSON values are single-quoted because the script evaluates it. No speculative decoding: tool calling is not validated with it | model manifests; component README | [Configure vLLM args][vllm-args], [Configure tool calling][tools] |
 | Both models set `router.scheduler: {}`: the KServe controller creates the `InferencePool` and the endpoint picker from its default scheduler configuration (RHOAI 3.6 `kserve-config-llm-scheduler` and its default `EndpointPickerConfig` preset). Git holds no pool or picker config | model manifests | [Scheduler plugins][sched-plugins], [Scheduler upgrade][sched-upgrade] |
 | Two dashboard templates in `redhat-ods-applications` for single-node deployments; the Git models do not use them. The router template keeps an inline `EndpointPickerConfig` with the queue scorer and the max-score picker | `single-node-topology.yaml`, `single-node-router.yaml` | [Config labels][topo-labels], [Router configs][router-configs] |
 | Argo CD ignores `/spec/replicas` and the `modelregistry.opendatahub.io/*` labels on both models: people park and resume a model by its replica count, and the Stage 040 `deploy.sh` writes the registry labels | `ignoreDifferences` in `gitops/applications/040-local-models.yaml` | no product section (Argo CD); see `manage-resources`, `rhoai-model-registry` |
@@ -83,11 +83,10 @@ Paths without a directory are in `gitops/stages/040-governed-models-as-a-service
   The Git models have none, so an upgrade brings the controller's new defaults. The router
   template `single-node-queue-router` still names `inference.networking.x-k8s.io/v1alpha1`; whether a
   dashboard deployment with it starts on RHOAI 3.6 is an open check in `BACKLOG.md`.
-- What owning the full `args` list costs at an upgrade, and why the TLS args stay:
-  `gitops/stages/040-governed-models-as-a-service/040-local-models/README.md` ("How", "Runtime"). The guide
-  itself says only that `VLLM_ADDITIONAL_ARGS` merges with the system defaults ([Configure vLLM args][vllm-args])
-  and that a custom `--disable-access-log-for-endpoints` list replaces the default filter
-  ([Endpoint log filtering][log-filter]).
+- How the launch script uses `VLLM_ADDITIONAL_ARGS`: read the `main` container of
+  `v3-6-0-kserve-config-llm-template` in `redhat-ods-applications` (`oc get llminferenceserviceconfigs`). The guide
+  says `VLLM_ADDITIONAL_ARGS` merges with the system defaults ([Configure vLLM args][vllm-args]) and that a custom
+  `--disable-access-log-for-endpoints` list replaces the default filter ([Endpoint log filtering][log-filter]).
 - Any serving change on a one-GPU model rolls out with `maxSurge` and deadlocks on a full GPU
   queue; adding `spec.tracing` to a running model is such a change. Restart through the replica
   count (`docs/TROUBLESHOOTING.md#qwen-serving-change-never-finishes-rolling-out`,

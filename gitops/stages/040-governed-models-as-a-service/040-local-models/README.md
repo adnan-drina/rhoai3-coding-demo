@@ -92,26 +92,29 @@ arguments stay the same, so clients and subscriptions do not change.
 LocalQueues (8), templates (15), the `LLMInferenceService`s (16), the `MaaSModelRef`s (17). Every custom resource carries
 `SkipDryRunOnMissingResource=true` so a first sync does not fail before the CRDs exist [5].
 
-**Model artifact.** `spec.model.uri` is `hf://RedHatAI/Qwen3.8-27B-NVFP4:<40-character revision>`. The revision pin makes
-the artifact immutable. No Red Hat OCI modelcar exists for this checkpoint, so the Hugging Face URI is the source. This is
-a compatibility deployment, not a Red Hat validated model (see `BACKLOG.md`, "RHOAI 3.4 watch items").
+**Model artifact.** `spec.model.uri` is Red Hat's ModelCar for `RedHatAI/Qwen3.8-27B-NVFP4` from the Red Hat Validated
+Models catalog (`oci://registry.redhat.io/rhai/modelcar-redhatai-qwen3-8-27b-nvfp4`, tag `3.0`, validated on RHOAI 3.5.0
+and vLLM 0.24.0), pinned by digest so the artifact is immutable. The image is mounted into the pod, so no storage
+initializer downloads the weights. The catalog notes updated quantization scales against the earlier Hugging Face
+revision `2889ddee`, which the 2026-10-13 serving study and the Stage 050 qualification measured; both predate this
+artifact. `model-registry-metadata.json` names each image repository under `artifact`, which is how `deploy.sh` and
+`validate.sh` map a ModelCar to its registered model.
 
-**Runtime.** No image override: the OpenShift AI operator supplies the supported vLLM image. The manifest sets
-`command` and the full `args` list. A custom `args` list replaces the platform default list [1, chapter 8], so the
-manifest repeats the TLS arguments (`--ssl-certfile`, `--ssl-keyfile`, `--enable-ssl-refresh`). Owning the list has
-two consequences. A default argument that a later OpenShift AI release adds is not picked up until it is copied into
-the manifest, so compare the list with the platform default after an upgrade. And dropping the TLS arguments breaks
-the probes, which use HTTPS. Both are this repository's reading of the manifest, not statements of the guide.
-Non-default arguments and their reasons:
+**Runtime.** No image, `command` or `args` override. The OpenShift AI operator supplies the supported vLLM image, and the
+platform template `v3-6-0-kserve-config-llm-template` starts it: the launch script serves the model under its name and
+`publishers/internal-models/models/<name>`, adds the TLS arguments, the root path, access-log filtering and the shutdown
+timeout, then appends the `VLLM_ADDITIONAL_ARGS` environment variable of the `main` container [10]. The script evaluates
+the value, so JSON arguments are single-quoted. An OpenShift AI upgrade brings its new default arguments without a change
+here. Non-default arguments and their reasons:
 
 | Argument | Reason |
 |---|---|
 | `--max-model-len=262144`, `--kv-cache-dtype=fp8`, `--gpu-memory-utilization=0.85` | Full context window for coding agents; FP8 KV cache fits about six full-window requests on the 96 GB GPU (serving study at 0.90, `docs/OPERATIONS.md`, "Model serving study and default model (2026-10-13)"). 0.85 since RHOAI 3.6: its runtime autotunes FP4 kernels after allocating the KV cache and ran out of GPU memory at 0.90 |
-| `--speculative-config={"method":"mtp","num_speculative_tokens":3}`, `--max-num-batched-tokens=16384`, `--async-scheduling` | Measured study profile: 776 ms time to first token on 8K-token prompts with 8 agents, 302.6 output tokens/s |
+| `--max-num-batched-tokens=16384`, `--async-scheduling` | The 2026-10-13 study profile. No MTP speculative decoding: RHOAI 3.6 has not validated tool calling with speculative decoding or MTP and says to disable them for tool-calling workloads [11]; the study's 776 ms first token and 302.6 output tokens/s were measured with MTP on the earlier revision |
 | `--max-num-seqs=16` | A Stage 050 evaluation request with 16 samples decodes in one batch |
 | `--enable-prefix-caching`, `--mamba-cache-mode=align` | Prefix caching for the hybrid model; this runtime rejects mode `all` |
 | `--override-generation-config=...`, `--default-chat-template-kwargs={"enable_thinking":false}` | Qwen's recommended non-thinking sampling (temperature 0.7, top_p 0.8, top_k 20, presence_penalty 1.5) together with non-thinking mode [9]. Requests can override both |
-| `--reasoning-parser=qwen3`, `--enable-auto-tool-choice`, `--tool-call-parser=qwen3_xml` | Tool calling for coding agents. The product docs add these flags through `VLLM_ADDITIONAL_ARGS` [1, chapter 9]; this manifest puts them in the `args` list it already owns |
+| `--reasoning-parser=qwen3`, `--enable-auto-tool-choice`, `--tool-call-parser=qwen3_xml` | Tool calling for coding agents, through `VLLM_ADDITIONAL_ARGS` as the product docs show [1, chapter 9] |
 | `--language-model-only`, `--enable-force-include-usage` | Text-only serving; usage in every response so MaaS token metering works |
 
 Probes use HTTPS `/health` with a 600 s liveness delay and up to 10 minutes of readiness failures, for the model
@@ -126,8 +129,9 @@ the Kueue resource flavor places the pod on the RTX PRO 6000 node. The `kueue.x-
 `kueue.openshift.io/managed=true` on the namespace follow the documented Kueue enforcement [3]. The template adds the GPU
 toleration `nvidia.com/gpu`, the taint NVIDIA documents for dedicated GPU nodes.
 
-**Mistral Small 4.** `mistral-small4-119b` follows the same pattern: platform runtime, full `args` list with the TLS
-arguments, hardware profile `gpu-rtxpro6000`, the controller's default scheduler, `security.opendatahub.io/enable-auth`, and Git
+**Mistral Small 4.** `mistral-small4-119b` follows the same pattern: Red Hat's ModelCar
+(`modelcar-mistral-small-4-119b-2603-nvfp4`, tag `3.0`, validated on RHOAI 3.4 and vLLM 0.18.0) pinned by digest, the
+platform launch script with `VLLM_ADDITIONAL_ARGS`, hardware profile `gpu-rtxpro6000`, the controller's default scheduler, `security.opendatahub.io/enable-auth`, and Git
 `replicas: 1` delegated to operators. Its differences and why:
 
 | Setting | Reason |
@@ -135,9 +139,9 @@ arguments, hardware profile `gpu-rtxpro6000`, the controller's default scheduler
 | Gateway listener `mistral-small4` only, not `api` | Known issue RHOAIENG-93709: a second local model on the shared `api` listener hands the Qwen route this model's endpoint picker and every Qwen call through MaaS fails ([Troubleshooting](../../../../docs/TROUBLESHOOTING.md#qwen-calls-through-maas-hang-then-return-503)). Add the `api` ref once the gateway's Istio carries istio/istio#61601 |
 | `--reasoning-parser=mistral`, `--enable-auto-tool-choice`, `--tool-call-parser=mistral` | The model card's vLLM command. The chat template defaults to `reasoning_effort` `none` (non-thinking, as Qwen); clients ask for `high` per request |
 | `--max-model-len=262144`, `--max-num-seqs=16`, `--max-num-batched-tokens=16384` | Same window and batch as Qwen; the KV pool held 868,592 tokens on this GPU (2026-10-27), about three full-window requests. The checkpoint uses MLA, so the KV cache dtype stays the default |
-| `startupProbe` 180 x 10 s; 4-7 CPU, 48-56 GiB | Loading about 66 GB of weights from the node disk takes about 10 minutes; host memory for a 70.8 GB checkpoint (30 GiB in use once loaded) |
+| `startupProbe` 180 x 10 s; 4-7 CPU, 48-56 GiB | Loading about 66 GB of weights takes about 10 minutes; host memory for a 70.8 GB checkpoint (30 GiB in use once loaded). The ModelCar replaces the Hugging Face download, which the RHOAI 3.6 storage initializer could not finish (OOMKilled at its 24Gi limit) |
 
-Not a Red Hat validated model; qualification is open in `BACKLOG.md`. On a cluster with one RTX PRO 6000 node, park it with
+Qualification on this cluster is open in `BACKLOG.md`. On a cluster with one RTX PRO 6000 node, park it with
 `oc patch llminferenceservice mistral-small4-119b -n internal-models --type merge -p '{"spec":{"replicas":0}}'` (the LLMInferenceService CRD has no scale subresource, so `oc scale` fails).
 
 **Router.** Both models set `router.scheduler: {}`: the KServe controller of RHOAI 3.6 creates the `InferencePool` and
@@ -200,7 +204,9 @@ oc get maasmodelref -n internal-models
 | Serving API | llm-d deployments use `LLMInferenceService` [1] | `serving.kserve.io/v1alpha2` `LLMInferenceService` | Aligned |
 | Support status | The topology selector and Gateway discovery are Technology Preview; core MaaS governance is generally available, while external models and vLLM deployment on MaaS are Technology Preview [1][4] | Demo platform, not production | Aligned |
 | Runtime image | Platform-supplied vLLM runtime [1] | No image override | Aligned |
-| vLLM arguments | Tool-calling flags through `VLLM_ADDITIONAL_ARGS`; a custom `args` list overrides the platform default [1, chapters 8-9] | Full `command` and `args` list in the manifest | Deviation (justified: every argument is a measured serving choice; the cost is that new platform default arguments in an upgrade are not picked up) |
+| Model artifact | Validated models from the Red Hat catalog, served from their ModelCar | Red Hat ModelCars pinned by digest | Aligned |
+| Tool calling with speculative decoding | Not validated; disable speculative decoding or MTP for tool-calling workloads [11] | No speculative decoding on either model | Aligned |
+| vLLM arguments | Tool-calling flags through `VLLM_ADDITIONAL_ARGS`; a custom `args` list overrides the platform default [1, chapters 8-9] | No `command` or `args`; the serving choices in `VLLM_ADDITIONAL_ARGS` [10] | Aligned |
 | Request routing | Default profile with queue, KV-cache, prefix-cache and no-hit-LRU scorers; inline config allowed [1, chapter 10] | `scheduler: {}`: the controller's default pool and picker configuration | Aligned |
 | Authentication | Enabled by default with Connectivity Link; annotation `security.opendatahub.io/enable-auth` [1, chapter 5] | Annotation set to `"true"` | Aligned |
 | MaaS publication | Publish with a `MaaSModelRef` in the model's namespace [2] | `MaaSModelRef` `qwen3-8-27b` in `internal-models` | Aligned |
@@ -223,3 +229,5 @@ oc get maasmodelref -n internal-models
 7. Repository: `docs/OPERATIONS.md`, "Model serving study and default model (2026-10-13)".
 8. Kustomize, "Kustomize Components" (upstream). https://kubectl.docs.kubernetes.io/guides/config_management/components/
 9. Qwen3.8-27B model card, "Best Practices" (upstream). https://huggingface.co/Qwen/Qwen3.8-27B
+10. Configure vLLM runtime arguments, Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/optimize-vllm_configuration
+11. Tool calling through Distributed Inference with llm-d, Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/optimize-tool_calling_through_llmd
