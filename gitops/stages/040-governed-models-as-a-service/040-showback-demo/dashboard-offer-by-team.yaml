@@ -331,14 +331,6 @@ spec:
                 align: left
                 enableSorting: true
               - name: 'value #1'
-                header: Users
-                align: right
-                enableSorting: true
-                format:
-                  unit: decimal
-                  decimalPlaces: 0
-                  shortValues: false
-              - name: 'value #2'
                 header: Tokens (in range)
                 align: right
                 enableSorting: true
@@ -346,7 +338,7 @@ spec:
                   unit: decimal
                   decimalPlaces: 0
                   shortValues: false
-              - name: 'value #3'
+              - name: 'value #2'
                 header: Shared / month
                 align: right
                 enableSorting: true
@@ -354,7 +346,7 @@ spec:
                   unit: decimal
                   decimalPlaces: 0
                   shortValues: false
-              - name: 'value #4'
+              - name: 'value #3'
                 header: Dedicated / month
                 align: right
                 enableSorting: true
@@ -362,7 +354,7 @@ spec:
                   unit: decimal
                   decimalPlaces: 0
                   shortValues: false
-              - name: 'value #5'
+              - name: 'value #4'
                 header: External / month
                 align: right
                 enableSorting: true
@@ -370,7 +362,7 @@ spec:
                   unit: decimal
                   decimalPlaces: 0
                   shortValues: false
-              - name: 'value #6'
+              - name: 'value #5'
                 header: Total / month
                 align: right
                 enableSorting: true
@@ -383,13 +375,6 @@ spec:
               - kind: MergeSeries
                 spec: {}
           queries:
-          - kind: TimeSeriesQuery
-            spec:
-              plugin:
-                kind: PrometheusTimeSeriesQuery
-                spec:
-                  datasource: *id001
-                  query: sum by (team) (((count by (subscription) (sum by (subscription, user) (increase(authorized_hits_total{subscription=~"team-.*|personal-kube-admin", user!~"showback-[a-z]+|.*-batch-.*|system:.*"}[$__range])) > 0)) * on(subscription) group_left(team) max by (subscription, team) ((last_over_time(showback_subscription_team[60d] offset -60d) or showback_subscription_team @ end())) or label_replace((count by (subscription) (sum by (subscription, user) (increase(authorized_hits_total{subscription=~"team-.*|personal-kube-admin", user!~"showback-[a-z]+|.*-batch-.*|system:.*"}[$__range])) > 0)) unless on(subscription) max by (subscription, team) ((last_over_time(showback_subscription_team[60d] offset -60d) or showback_subscription_team @ end())), "team", "unassigned", "", "")) and on(team) max by (team) ((last_over_time(showback_team_info{team=~"$team"}[60d] offset -60d) or showback_team_info{team=~"$team"} @ end())))
           - kind: TimeSeriesQuery
             spec:
               plugin:

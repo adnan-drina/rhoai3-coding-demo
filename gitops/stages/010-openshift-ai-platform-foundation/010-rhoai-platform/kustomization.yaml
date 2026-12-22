@@ -1,4 +1,5 @@
-# Shared OpenShift AI singletons: DSCInitialization, DataScienceCluster, Auth and OdhDashboardConfig.
+# Shared OpenShift AI singletons: DSCInitialization, DataScienceCluster, Auth and OdhDashboardConfig, plus the object
+# storage of the MaaS usage-log LokiStack that the DSCInitialization turns on (usage-logs-storage/).
 # Git declares their final state; no later stage patches them.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
@@ -14,3 +15,4 @@ resources:
   - auth.yaml
   - odhdashboardconfig.yaml
   - image-registry-default-route.yaml
+  - usage-logs-storage

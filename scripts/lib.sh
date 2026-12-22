@@ -260,6 +260,7 @@ OPERATOR_POLICY='{
   "rhods-operator": ["stable-3.6", "3.6.0"], "openshift-gitops-operator": ["gitops-1.23", "1.23.0"],
   "odf-operator": ["stable-5.0", "5.0.0"], "cluster-observability-operator": ["stable", "1.5.3"],
   "opentelemetry-product": ["stable", "0.158.0-2"], "tempo-product": ["stable", "0.22.0-2"], "nfd": ["stable", "5.0.0"],
+  "loki-operator": ["stable-6.7", "6.7.2"],
   "gpu-operator-certified": ["v26.7", "26.7.1"], "kueue-operator": ["stable-v1.5", "1.5.0"],
   "rhcl-operator": ["stable-1.5", "1.5.1"],
   "agent-sandbox-operator": ["stable", "1.0.1"], "devspaces": ["stable", "3.32.0"]}'

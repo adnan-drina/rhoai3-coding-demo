@@ -1,0 +1,15 @@
+# Ref: https://docs.redhat.com/en/documentation/red_hat_openshift_logging/6.7/install-install_the_loki_operator
+# The Loki Operator must run in openshift-operators-redhat, with the cluster-monitoring label.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openshift-operators-redhat
+  labels:
+    app.kubernetes.io/part-of: rhoai3-coding-demo
+    app.kubernetes.io/name: loki-operator
+    app.kubernetes.io/component: observability
+    demo.rhoai.io/stage: "010"
+    openshift.io/cluster-monitoring: "true"
+  annotations:
+    openshift.io/display-name: "Loki Operator"
+    argocd.argoproj.io/sync-wave: "-1"

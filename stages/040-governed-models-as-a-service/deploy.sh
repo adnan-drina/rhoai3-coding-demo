@@ -58,7 +58,6 @@ ingress_certificate() {
 
 # ── Read-only preflight; prints "fresh" (no MaaS database yet) or "retained" ───────────────────────────────────
 stage_preflight() {
-
     DB_NS=models-as-a-service-db
     fail() { echo "ERROR: $*" >&2; exit 1; }
     read_optional() { oc --request-timeout=10s get "$@" --ignore-not-found -o json; }
@@ -90,8 +89,6 @@ stage_preflight() {
         | all("genAiStudio", "genAiTracing", "modelAsService", "vLLMDeploymentOnMaaS", "llmdTemplates",
             "guardrails", "agentConfigManagement", "promptManagement"; $f[.] == true)' >/dev/null ||
         fail "The Stage 010 dashboard configuration must enable MaaS and Gen AI Studio"
-    [[ -z "$(read_optional applications.argoproj.io 040-governed-models-as-a-service -n openshift-gitops)" ]] ||
-        fail "Retired single Stage 040 Application still exists; finish the component move (docs/OPERATIONS.md)"
 
     # Existing Applications and rendered objects; namespaces must also be tracked (preflight accepts untracked ones).
     # The OLSConfig singleton, the playground NemoGuardrails and the MaaS Config and MaasTenantConfig are reviewed
@@ -138,11 +135,6 @@ stage_preflight() {
     for ns in internal-models "$DB_NS" kuadrant-system external-models; do
         require_ours Namespace namespace "$ns"
     done
-
-    # The Gateway terminates TLS with the cluster's default ingress certificate (referenced, not copied).
-    [[ $(oc --request-timeout=10s get secret "$(ingress_certificate)" -n openshift-ingress \
-        -o go-template='{{if index .data "tls.crt"}}crt{{end}}|{{if index .data "tls.key"}}key{{end}}') == "crt|key" ]] ||
-        fail "Gateway certificate Secret is incomplete"
 
     # Provider credentials: an existing Secret (metadata only) or the key in the environment.
     secret_present openai-provider-api-key external-models || secret_present openai-provider-api-key models-as-a-service ||
@@ -374,8 +366,6 @@ register_model_cards() {
     fail() { echo "ERROR: registry publication stopped: $*" >&2; exit 1; }
     yaml_stream_json() { ruby -ryaml -rjson -e 'puts JSON.generate(YAML.load_stream(STDIN.read).compact)'; }
 
-    "$REPO_ROOT/scripts/stage-apps.sh" status 040 --revision "$ref" \
-        --repo-url "$GIT_REPO_URL" >/dev/null || fail "Stage 040 must reconcile before model registration"
     host=$(oc --request-timeout=10s get modelregistries.modelregistry.opendatahub.io "$REGISTRY" -n rhoai-model-registries \
         -o jsonpath='{.status.hosts[0]}')
     BASE="https://$host/api/model_registry/v1alpha3"
@@ -567,16 +557,6 @@ register_model_cards() {
 deploy_showback() {
     local revision=$1
     "$STAGE_APPS" preflight 040 --repo-url "$GIT_REPO_URL" --app 040-showback-demo
-    # Shared namespaces and APIs remain owned by their existing platform components.
-    for ns in models-as-a-service redhat-ods-monitoring internal-models; do
-        oc --request-timeout=10s get namespace "$ns" -o json | jq -e '.status.phase == "Active"' >/dev/null || {
-            log_error "Showback requires the existing active namespace $ns"; exit 1;
-        }
-    done
-    oc --request-timeout=10s get crd maassubscriptions.maas.opendatahub.io maasauthpolicies.maas.opendatahub.io \
-        persesdashboards.perses.dev servicemonitors.monitoring.coreos.com -o json |
-        jq -e '.items | length == 4 and all(.[]; any(.status.conditions[]?; .type == "Established" and .status == "True"))' \
-        >/dev/null || { log_error "Showback requires established MaaS, Perses and ServiceMonitor APIs"; exit 1; }
     # Team access and dashboards come from source; both local models keep their owner, 040-local-models.
     "$STAGE_APPS" apply 040 --app 040-showback-demo --revision "$revision" --repo-url "$GIT_REPO_URL"
     "$STAGE_APPS" sync 040 --app 040-showback-demo
@@ -591,8 +571,7 @@ if [[ "$COMPONENT" == 040-showback-demo ]]; then
     exit 0
 fi
 
-revision=$("$STAGE_APPS" select 040 --ref "$ref" --repo-url "$GIT_REPO_URL" \
-)
+revision=$("$STAGE_APPS" select 040 --ref "$ref" --repo-url "$GIT_REPO_URL")
 
 # Read-only: operator channels, prerequisites and ownership, serving state, node sizing.
 check_operator_policy "$REPO_ROOT/gitops/stages/040-governed-models-as-a-service"

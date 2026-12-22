@@ -1,0 +1,20 @@
+# stable-6.7 is the only channel and the default in the OpenShift 5.0 redhat-operators catalog; the Logging 6.7 install
+# page still names stable-6.6 in its example. The usage-log LokiStack is created by the RHOAI operator from the DSCI.
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: loki-operator
+  namespace: openshift-operators-redhat
+  labels:
+    app.kubernetes.io/part-of: rhoai3-coding-demo
+    app.kubernetes.io/name: loki-operator
+    app.kubernetes.io/component: observability
+    demo.rhoai.io/stage: "010"
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  channel: stable-6.7
+  installPlanApproval: Automatic
+  name: loki-operator
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace

@@ -2013,6 +2013,16 @@ cited_products:
       # JSON patch on the bootstrap Subscription; the operator policy repeats the channel.
       file: gitops/bootstrap/overlays/operator/patch-channel.yaml
       pattern: 'gitops-(\d+\.\d+)'
+  logging:
+    name: Red Hat OpenShift Logging
+    docs_slug: red_hat_openshift_logging
+    docs_format: task_pages
+    # Only the Loki Operator is used: it serves the MaaS usage-log LokiStack that OpenShift AI 3.6 generates.
+    docs_version: "6.7"
+    pin:
+      file: scripts/lib.sh
+      field: OPERATOR_POLICY["loki-operator"]
+      pattern: "\"loki-operator\": \\[\"stable-(\\d+\\.\\d+)\""
   keycloak:
     name: Red Hat build of Keycloak
     docs_slug: red_hat_build_of_keycloak

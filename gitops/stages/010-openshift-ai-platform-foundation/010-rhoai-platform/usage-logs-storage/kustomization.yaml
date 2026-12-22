@@ -1,0 +1,14 @@
+# Object storage for the MaaS usage-log LokiStack that the RHOAI operator creates from DSCI spec.monitoring.usageLogs:
+# an ODF bucket claim, the Loki storage Secret the DSCI names (a skeleton; Git holds no credential), and a Sync hook
+# that writes the claim's keys into it in the Loki Operator's format.
+# Ref: https://docs.redhat.com/en/documentation/red_hat_openshift_logging/6.7/install-prepare_object_storage_for_lokistack
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - obc.yaml
+  - secret.yaml
+  - serviceaccount.yaml
+  - role.yaml
+  - rolebinding.yaml
+  - route-reader.yaml
+  - job.yaml

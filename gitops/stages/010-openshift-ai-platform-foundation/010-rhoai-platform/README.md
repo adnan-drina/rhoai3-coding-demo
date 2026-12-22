@@ -3,7 +3,7 @@
 This Application owns the shared OpenShift AI singletons: the DSCInitialization `default-dsci`, the
 DataScienceCluster `default-dsc`, the `Auth` resource and the dashboard configuration `odh-dashboard-config`. It
 declares the whole platform in one place: every DSC component and every dashboard flag the demo uses, in its final
-state, the native observability stack and the group-based access. No later stage patches the DSC or the dashboard
+state, the native observability stack with the MaaS usage-log pipeline and its object storage, and the group-based access. No later stage patches the DSC or the dashboard
 configuration; a component whose prerequisite a later stage installs reports Ready once that stage has run (see
 [How](#how)).
 
@@ -11,9 +11,9 @@ configuration; a component whose prerequisite a later stage installs reports Rea
 |---|---|
 | Argo CD Application | `010-rhoai-platform` ([manifest](../../../applications/010-rhoai-platform.yaml)) |
 | Deployed by | [`stages/010-openshift-ai-platform-foundation/deploy.sh`](../../../../stages/010-openshift-ai-platform-foundation/deploy.sh) (deploy-order 2) |
-| Validated by | [`validate.sh`](../../../../stages/010-openshift-ai-platform-foundation/validate.sh) (DSCI and Auth Ready; DSC current with Dashboard, Workbenches and MLflow ready; DSC and dashboard configuration match Git; monitoring fields; `observabilityDashboard`; dashboard route); [`stages/010-openshift-ai-platform-foundation/validate.sh`](../../../../stages/010-openshift-ai-platform-foundation/validate.sh) (metrics query and one synthetic trace round trip) |
+| Validated by | [`validate.sh`](../../../../stages/010-openshift-ai-platform-foundation/validate.sh) (DSCI and Auth Ready; DSC current with Dashboard, Workbenches and MLflow ready; DSC and dashboard configuration match Git; monitoring fields; `observabilityDashboard`; MaaS usage logs (LokiStack and collector available, storage Secret filled); dashboard route); [`stages/010-openshift-ai-platform-foundation/validate.sh`](../../../../stages/010-openshift-ai-platform-foundation/validate.sh) (metrics query and one synthetic trace round trip) |
 | Sync | Automated, prune and self-heal; `CreateNamespace`, `SkipDryRunOnMissingResource`, `RespectIgnoreDifferences`; Server-Side Diff via annotation; no `ignoreDifferences`; one Kustomize patch (the cluster ingress domain) set by `deploy.sh` |
-| Depends on | `010-rhoai-operator` (CRDs and controller); `010-observability-operators` (COO, OpenTelemetry and Tempo CRDs for `spec.monitoring`) |
+| Depends on | `010-rhoai-operator` (CRDs and controller); `010-observability-operators` (COO, OpenTelemetry, Tempo and Loki CRDs for `spec.monitoring`); `010-odf` (the object bucket class for the usage logs) |
 | Used by | All later stages, whose `deploy.sh` checks the components and flags it needs: 020 (Kueue), 030 (KServe, AI Hub model registry, catalogs), 040 (AI Gateway/MaaS, OGX, Gen AI Studio), 010-mlflow (MLflow, global prompts), 050 (TrustyAI, AI pipelines, evaluation), 060 (MCP Lifecycle Operator, AgentOps); `010-access` (Auth groups) |
 
 ## Why
@@ -34,18 +34,28 @@ These singletons change together and have one owner, so they form one Applicatio
 |---|---|---|---|---|
 | Namespace | `redhat-ods-monitoring` | (cluster) | 1 | Monitoring namespace, created before the DSCI with `openshift.io/cluster-monitoring: "true"`. The operator also labels it `opendatahub.io/generated-namespace` |
 | Role, RoleBinding | `rhoai-coo-writes`; `rhoai-operator-coo-writes` | `redhat-ods-monitoring` | 2 | Grant the RHOAI service accounts (groups of `redhat-ods-applications` and `redhat-ods-operator`) the Cluster Observability Operator write verbs they need in this namespace (see How) |
-| DSCInitialization | `default-dsci` | (cluster) | 2 | Applications namespace `redhat-ods-applications`; monitoring `Managed` in `redhat-ods-monitoring`; trusted CA bundle `Managed` |
+| DSCInitialization | `default-dsci` | (cluster) | 2 | Applications namespace `redhat-ods-applications`; monitoring `Managed` in `redhat-ods-monitoring`, with MaaS usage logs (`usageLogs`); trusted CA bundle `Managed` |
 | DataScienceCluster | `default-dsc` | (cluster) | 3 | Every component in the state the demo uses (see How) |
 | Auth | `auth` | (cluster) | 4 | `adminGroups: [rhods-admins]`, `allowedGroups: [rhods-admins, rhoai-developers]` |
 | OdhDashboardConfig | `odh-dashboard-config` | `redhat-ods-applications` | 4 | Every dashboard flag the demo uses, the global prompt namespace and the Gen AI Studio custom-endpoint domain (see How) |
 | Config (`imageregistry.operator.openshift.io`) | `cluster` | (cluster) | 0 | Partial manifest: `spec.defaultRoute: true` only, `Prune=false,Delete=false`; exposes the internal registry route that Stage 050 OCI export uses |
 
-The kustomization adds `SkipDryRunOnMissingResource=true` to every object. There are no hooks.
+`usage-logs-storage/`: object storage for the MaaS usage-log LokiStack (see How):
+
+| Kind | Name | Namespace | Wave | Purpose |
+|---|---|---|---|---|
+| ObjectBucketClaim | `rhoai-usage-logs` | `redhat-ods-monitoring` | 1 | Bucket `rhoai-usage-logs` on `openshift-storage.noobaa.io`; `Prune=false,Delete=false` keeps the usage record |
+| Secret | `rhoai-usage-logs-s3` | `redhat-ods-monitoring` | 1 | Skeleton named by `usageLogs.storage.secretName`; server-side applied, `Prune=false,Delete=false`; Git holds no data |
+| ServiceAccount, Role, RoleBinding | `rhoai-usage-logs-s3` | `redhat-ods-monitoring` | 1 | The hook reads the claim's generated ConfigMap and Secret and patches only `rhoai-usage-logs-s3` |
+| Role, RoleBinding | `rhoai-usage-logs-s3-route-reader` | `openshift-storage` | 1 | `get` on Route `s3` only |
+| Job (Sync hook) | `rhoai-usage-logs-s3` | `redhat-ods-monitoring` | 5 | Writes `access_key_id`, `access_key_secret`, `bucketnames`, `endpoint` and `forcepathstyle` into the Secret |
+
+The kustomization adds `SkipDryRunOnMissingResource=true` to every object. The only hook is the usage-log storage Job.
 
 Not in Git (generated by the RHOAI operator from these CRs): the `redhat-ods-applications` and `rhods-notebooks`
 namespaces, the per-component CRs (`*.components.platform.opendatahub.io`), the `Monitoring` service
 `default-monitoring`, the `MonitoringStack`, `ThanosQuerier`, `TempoMonolithic` `data-science-tempomonolithic`,
-`OpenTelemetryCollector` `data-science-collector` and the `PersesDatasource` objects in `redhat-ods-monitoring`. The
+`OpenTelemetryCollector` `data-science-collector`, the usage-log `LokiStack` and collector and the `PersesDatasource` objects in `redhat-ods-monitoring`. The
 operator also creates the `rhods-admins` Group from the `Auth` CR. Its membership is set by `stages/010-openshift-ai-platform-foundation/deploy.sh`, not Git.
 
 ## How
@@ -64,6 +74,7 @@ field [3]:
 | `traces.sampleRatio` | `'0.1'` | Samples 10 % of traces |
 | `traces.storage.backend` / `retention` | `pv` / `2160h0m0s` | PV-backed Tempo; 90-day retention |
 | `alerting` | `{}` | Default Alertmanager settings |
+| `usageLogs.storage` | `type: s3`, `secretName: rhoai-usage-logs-s3`, `credentialMode: static` | MaaS usage logs for the Loki-based Usage and My Usage dashboards [10]; `size` (1x.extra-small) and `storageClassName` (gp3-csi, the cluster default) stay at the CRD defaults |
 
 The documentation lists the Cluster Observability Operator, Tempo Operator and Red Hat build of OpenTelemetry as
 prerequisites [3]. This component therefore depends on `010-observability-operators`. Both are applied in one batch,
@@ -162,6 +173,19 @@ holds the placeholder `apps.placeholder.example.com`. `stages/010-openshift-ai-p
 `ingresses.config.openshift.io/cluster` and passes the domain to the Application as a Kustomize patch
 (`scripts/stage-apps.sh deploy 010 --kustomize-patches`), so Git stays cluster-neutral.
 
+**MaaS usage logs.** OpenShift AI 3.6 reads MaaS usage for the **Usage** and **My Usage** dashboards and their CSV
+export from logs in Loki; this is generally available and replaces the metrics-based dashboard [10][11]. The documented
+steps are: install the Loki Operator (`010-observability-operators`), put an S3 credentials Secret in the monitoring
+namespace and name it in `spec.monitoring.usageLogs.storage` [10]. RHOAI then creates the LokiStack and its own
+usage-log collector; no ClusterLogForwarder is needed. The bucket is an ODF claim, and the Sync hook writes its keys
+in the format of the Logging 6.7 ODF procedure [12]. The endpoint is the ODF S3 Route
+(`https://s3-openshift-storage.<ingress domain>`), not the in-cluster service: the LokiStack that RHOAI generates sets
+no storage CA, and the DSCI has no field for one, so Loki could not verify the service-CA certificate of the internal
+endpoint. The Route serves the cluster's ingress certificate, which is publicly trusted on the demo clusters; with a
+self-signed ingress certificate Loki cannot write and usage logs are dropped (`BACKLOG.md`). The hook follows
+`010-sandbox-storage`: it checks the claim owns the generated inputs and that the target Secret is this component's,
+and sends the keys on stdin. The user is captured in the logs by `040-maas-platform` (`telemetry.logs.captureUser`).
+
 **Monitoring writes under Cluster Observability Operator 1.5.7.** COO 1.5.7 adds the ValidatingAdmissionPolicy
 `authorize-cr-writes.observability.openshift.io`: a create, update or delete of a COO resource (MonitoringStack,
 ServiceMonitor, Perses, PersesDashboard, PersesDatasource and others) is admitted only when the writer also holds that
@@ -186,6 +210,8 @@ pipelines ServiceMonitors read `bearerTokenFile`. The MonitoringStack sets no `n
 - DSCI phase and Ready condition.
 - The DSCI monitoring fields (`Managed`, namespace, replicas `1`, size `5Gi`, backend `pv`, ratio `0.1`).
 - `observabilityDashboard: true`.
+- MaaS usage logs: `usageLogs.storage.secretName` is `rhoai-usage-logs-s3`, the DSCI reports `LokiStackAvailable`
+  and `UsageLogsCollectorAvailable` True, and the Secret has the five Loki keys (presence only).
 - The DSC status is current, with `DashboardReady`, `WorkbenchesReady` and `MLflowOperatorReady` True. The overall
   DSC `Ready` condition is a Stage 040 check (see How).
 - The `Auth` CR is Ready at the current generation.
@@ -205,6 +231,7 @@ Check by hand:
 ```bash
 oc get dsci default-dsci -o jsonpath='{.status.phase}{"\n"}'
 oc get dsc default-dsc -o jsonpath='{range .status.conditions[*]}{.type}={.status}{"\n"}{end}'
+oc get obc rhoai-usage-logs -n redhat-ods-monitoring; oc get lokistack -n redhat-ods-monitoring
 scripts/stage-apps.sh check-delegations
 ```
 
@@ -216,6 +243,7 @@ scripts/stage-apps.sh check-delegations
 | Workbench namespace | `workbenchNamespace` sets a custom namespace [1] | `rhods-notebooks` | Aligned |
 | Observability prerequisites | COO, Tempo and OpenTelemetry operators installed first [3] | Installed by `010-observability-operators`; same batch, ordered by Argo CD retry | Aligned |
 | `spec.monitoring` fields | Example values: `5Gi`, `90d`, `replicas: 1`, `pv`, `'0.1'`, `2160h` [3] | Same values | Aligned |
+| MaaS usage logs | Loki Operator, an S3 Secret in the monitoring namespace and `spec.monitoring.usageLogs.storage` [10]; generally available in 3.6 [11]; ODF Secret keys for LokiStack [12] | Same; ODF bucket, Secret filled by a hook, endpoint on the ODF S3 Route because the generated LokiStack has no CA setting | Aligned (the Route endpoint needs a publicly trusted ingress certificate) |
 | Observability dashboard | Available automatically once metrics are enabled [3]; `observabilityDashboard` default `true` [2] | `true`, written down | Aligned |
 | Access groups | Select admin and user groups; groups must exist; `system:authenticated` allows all users [4]; groups set in the `Auth` resource [2] | `Auth` from Git with explicit groups | Aligned |
 | Usage data collection | The options table says `disableTracking: true` hides the Settings section and disables tracking [2]. "Hide the usage data collection section in the dashboard UI" describes the same flag as hiding the section only, and "Disable usage data collection by using the CLI" is a separate procedure on the ConfigMap `odh-segment-key-config` [5] | `disableTracking: false`, the default: the section stays visible and collection stays at the product default. Git holds no `odh-segment-key-config` | Aligned. The two sections disagree on what `true` does: to stop the collection, add the change from the CLI procedure [5] as a Stage 010 manifest and record it here, not the flag alone |
@@ -234,3 +262,6 @@ scripts/stage-apps.sh check-delegations
 7. Let the RHOAI operator write its own Perses dashboards, pull request 35 (Red Hat demo platform GitOps). rhpds/openclaw-on-openshift-gitops. https://github.com/rhpds/openclaw-on-openshift-gitops/pull/35
 8. Cluster Observability Operator 1.5.7 release notes. Red Hat OpenShift Cluster Observability Operator 1-latest. https://docs.redhat.com/en/documentation/red_hat_openshift_cluster_observability_operator/1-latest/whats_new-cluster_observability_operator_release_notes
 9. Grant the operator the COO write authorization, pull request 248. opendatahub-io/odh-observability. https://github.com/opendatahub-io/odh-observability/pull/248
+10. Monitor Models-as-a-Service usage with Loki-based showback dashboards, "Configure the usage logs pipeline for Models-as-a-Service showback". Red Hat OpenShift AI 3.6. https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-maas_observability#configure-loki-pipeline-maas
+11. Red Hat OpenShift AI 3.6 release notes ("Loki-based showback for Models-as-a-Service is now generally available"). https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes
+12. Preparing object storage for LokiStack, "Configure OpenShift Data Foundation storage for LokiStack". Red Hat OpenShift Logging 6.7. https://docs.redhat.com/en/documentation/red_hat_openshift_logging/6.7/install-prepare_object_storage_for_lokistack

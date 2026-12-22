@@ -19,7 +19,7 @@ The demo needs its own team subscriptions, dashboards and prices without changin
 
 The Application owns no shared Namespace, model, Gateway, operator or MaaS `Config`. Qwen and Mistral stay with `040-local-models` and GPU capacity with Stage 020. It changes no MaaS payload-processing configuration.
 
-The dashboards are the generated output of a small, uncommitted generator; edit the YAML directly for small changes. Tokens come from the MaaS counter `authorized_hits_total` (per user, subscription and model; a team is the catalog's mapping of the subscription, because the counter does not carry the subscription's cost centre), running time from the presence of vLLM metrics, prices and offer membership from the catalog, external spend from the same token counter times the catalog's external list price. Onboarding a private model to an offering is a catalog entry, not a dashboard change.
+The dashboards are the generated output of a small, uncommitted generator; edit the YAML directly for small changes. Tokens come from the MaaS counter `authorized_hits_total` (per subscription and model; the user stays out of Prometheus, per-user usage is on the product's Loki-based **Usage** dashboard; a team is the catalog's mapping of the subscription, because the counter does not carry the subscription's cost centre), running time from the presence of vLLM metrics, prices and offer membership from the catalog, external spend from the same token counter times the catalog's external list price. Onboarding a private model to an offering is a catalog entry, not a dashboard change.
 
 ## How
 

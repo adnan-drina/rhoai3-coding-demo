@@ -32,7 +32,7 @@ settings, or an operator minimum.
 | Decision | Where in Git | Official section |
 |---|---|---|
 | MaaS is enabled in the DSC and dashboard configuration that Stage 010 declares (`aigateway` and `modelsAsAService` `Managed`, `ogx` `Managed`, the MaaS and Gen AI Studio flags `true`); the Stage 040 `deploy.sh` stops unless the live values match. No hook Job enables or patches MaaS. The deprecated `kserve.modelsAsService` is not used | `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/datasciencecluster.yaml`, `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/odhdashboardconfig.yaml` | [MaaS configuration][config], [Dashboard configuration][dash] |
-| The tenant settings are declared as server-side-applied fragments of controller-owned objects: `MaasTenantConfig` `default-tenant` gets `apiTranslation.enabled: true` and `spec.telemetry` with `captureUser: true` (product default `false`) for per-user showback; `Config` `default` gets `usageMetricsDashboard: true`, the product usage dashboard. The tenant carries no payload-processing annotation, so it runs on Praxis, the RHOAI 3.6 default | `040-maas-platform/tenant-config.yaml`; `040-maas-platform/README.md` ("How") | [Enable telemetry][telemetry], [Observability dashboard][maas-dashboard] |
+| The tenant settings are declared as server-side-applied fragments of controller-owned objects: `MaasTenantConfig` `default-tenant` gets `apiTranslation.enabled: true` and `spec.telemetry` with `logs.captureUser: true` (product default `false`) for per-user showback in the Loki-based Usage and My Usage dashboards, and `metrics.captureUser: false`; `Config` `default` gets `usageMetricsDashboard: false` (legacy metrics dashboard off). The usage-log pipeline (Loki Operator, ODF bucket, DSCI `usageLogs`) is Stage 010's. The tenant carries no payload-processing annotation, so it runs on Praxis, the RHOAI 3.6 default | `040-maas-platform/tenant-config.yaml`; `040-maas-platform/README.md` ("How"); `gitops/stages/010-openshift-ai-platform-foundation/010-rhoai-platform/usage-logs-storage/` | [Enable telemetry][telemetry], [Usage logs pipeline][usage-logs] |
 | PostgreSQL runs in the cluster in a namespace of its own. The Secret `maas-db-config` is created by script, not in Git | `040-maas-database/`, `stages/040-governed-models-as-a-service/deploy.sh` | [Database secret][db] |
 | One Gateway `maas-default-gateway` with a shared API listener, one listener per local model and one for promoted models. Git holds placeholder hostnames; `deploy.sh` patches the real ones by listener index | `040-gateway-governance/gateway/gateway.yaml`, `stages/040-governed-models-as-a-service/deploy.sh` | [Gateway requirements][gw], [Configure TLS][tls] |
 | Authorino TLS is declared on the Authorino CR (TLS listener and CA mount), instead of `oc set env`. The serving-cert annotation is a server-side-applied fragment of the operator-owned Service | `040-gateway-governance/governance/authorino.yaml`, `040-gateway-governance/governance/authorino-service-tls.yaml` | [Configure TLS][tls] |
@@ -43,7 +43,7 @@ settings, or an operator minimum.
 | One `MaaSSubscription` and `MaaSAuthPolicy` pair per consumer, owned by users or ServiceAccounts, not groups. Models, limits, windows and priorities are the manifests; personal priorities sit above the service ones | `040-model-access/`; other pairs in `040-showback-demo/`, `gitops/stages/060-agent-runtime-and-agentops/060-openshell-runtime/`, `gitops/stages/070-advanced-app-platform/070-mta/` | [Subscriptions][subs], [Priority levels][prio], [Authorization policies][authz] |
 | Default MaaS tenant only (external models require it) | `040-external-models/README.md` | [Multi-tenancy][tenancy] |
 | API keys keep the product default lifetime and are minted at runtime by their owners; none is in Git | not in Git | [Manage API keys][keys], [Expiration limit][keyexp] |
-| Usage export is the dashboard Usage page; the repo adds a raw export script. The optional showback demo adds its own dashboards | `stages/040-governed-models-as-a-service/showback/export-usage.sh`, `040-showback-demo/` | [Export usage data][export] |
+| Usage export is **Export as CSV** on the Loki-based Usage and My Usage dashboards; the repo adds no export script. The optional showback demo adds its own dashboards for teams, offerings and prices | `040-showback-demo/` | [Export usage data][export] |
 
 Paths without a leading `gitops/` or `stages/` are in `gitops/stages/040-governed-models-as-a-service/`.
 
@@ -71,7 +71,7 @@ Paths without a leading `gitops/` or `stages/` are in `gitops/stages/040-governe
    oc get maassubscription,maasauthpolicy -n models-as-a-service
    oc get externalprovider,externalmodel -n external-models
    oc get maastenantconfigs default-tenant -n models-as-a-service -o jsonpath='{.spec.apiTranslation}{" "}{.spec.telemetry}{"\n"}'
-   oc get configs.maas.opendatahub.io default -o jsonpath='{.spec.usageMetricsDashboard}{"\n"}'
+   oc get dscinitialization default-dsci -o jsonpath='{.status.conditions[?(@.type=="UsageLogsCollectorAvailable")].status}{"\n"}'
    ```
 
 4. A new listener: add it at the end of `gateway.yaml`, then extend the hostname list in
@@ -117,7 +117,7 @@ Paths without a leading `gitops/` or `stages/` are in `gitops/stages/040-governe
 | Enablement and dashboard | [MaaS configuration][config], [Dashboard configuration][dash] |
 | Models | [Deploy models with MaaS][deploy], [Select Gateway using YAML][gwyaml], [External models][ext], [apiFormat values][apiformat] |
 | Access | [Subscriptions][subs], [Priority levels][prio], [Authorization policies][authz], [Manage API keys][keys], [Expiration limit][keyexp], [Multi-tenancy][tenancy] |
-| Usage | [Enable telemetry][telemetry], [Observability dashboard][maas-dashboard], [Export usage data][export] |
+| Usage | [Enable telemetry][telemetry], [Usage logs pipeline][usage-logs], [Export usage data][export] |
 | Troubleshooting | [Administration][admints], [User access][userts] |
 
 ## Related skills
@@ -140,8 +140,8 @@ Paths without a leading `gitops/` or `stages/` are in `gitops/stages/040-governe
 [keys]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-managing_admin_api_keys
 [keyexp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-managing_admin_api_keys
 [telemetry]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-maas_observability#enable-maas-telemetry
-[maas-dashboard]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-maas_observability
-[export]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-maas_observability
+[usage-logs]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-maas_observability#configure-loki-pipeline-maas
+[export]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-maas_observability#export-loki-showback-data
 [tenancy]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-set_up_maas_multi_tenancy
 [ext]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-route_inference_traffic_to_external_model_providers
 [apiformat]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-maas_external_model_reference

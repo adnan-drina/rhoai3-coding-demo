@@ -83,7 +83,7 @@ A durable demo AI platform foundation that all subsequent stages build on.
 - **OpenShift GitOps** — Argo CD (channel `gitops-1.23`) with AppProject `rhoai-demo` and annotation-based resource tracking, reconciling all platform resources from Git; `gitops-plugin` console plugin enabled for Argo CD visibility in the OpenShift web console. The full console plugin list (`consoles.operator.openshift.io/cluster` `spec.plugins`) is declared in `gitops/stages/010-openshift-ai-platform-foundation/010-console-observability/console-plugins.yaml` and kept by Argo CD self-heal; add plugins there
 - **OpenShift Data Foundation MCG** — standalone Multicloud Object Gateway (NooBaa) providing S3-compatible object storage via `ObjectBucketClaim`; its database volume uses the cluster default StorageClass
 - **Red Hat OpenShift AI 3.6** — operator on `stable-3.6`; Dashboard and Workbenches; model serving and MaaS are added by later stages
-- **Observability stack** — Cluster Observability Operator, Red Hat build of OpenTelemetry and Tempo through native RHOAI monitoring; metrics dashboards and PV-backed tracing
+- **Observability stack** — Cluster Observability Operator, Red Hat build of OpenTelemetry and Tempo through native RHOAI monitoring; metrics dashboards and PV-backed tracing; the Loki Operator and an ODF bucket for the MaaS usage logs behind the Usage and My Usage dashboards (Stage 040)
 - **Dashboard capabilities** — native metrics dashboards; AutoRAG and AutoML are disabled
 - **Platform access** — existing provider identities mapped to explicit `rhods-admins` and `rhoai-developers` groups; administrators and developers receive separate project permissions
 - **Demo storage** — native NooBaa local object storage and separate persistent PostgreSQL databases; finite capacity and single-instance databases suit the workshop rather than an HA production deployment
@@ -124,6 +124,7 @@ OpenShift GitOps provides declarative reconciliation through Argo CD. OpenShift 
 | Cluster Observability Operator | stable (reviewed CSV v1.5.3) |
 | Red Hat build of OpenTelemetry | stable |
 | Red Hat OpenShift distributed tracing platform (Tempo) | stable |
+| Loki Operator (Red Hat OpenShift Logging) | stable-6.7 |
 
 ## Open Source Projects To Know
 
@@ -135,6 +136,7 @@ OpenShift GitOps provides declarative reconciliation through Argo CD. OpenShift 
 | Perses | Observability dashboard (COO operand) |
 | OpenTelemetry | Distributed tracing and telemetry |
 | Grafana Tempo | Trace storage backend |
+| Grafana Loki | MaaS usage-log storage |
 
 ## Deploy And Validate
 
@@ -164,6 +166,8 @@ The deploy script bootstraps OpenShift GitOps, then applies five component Argo 
 | [OCP 5.0 Monitoring stack components](https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/observe-observability_monitoring_stack) | OpenShift observability component boundary |
 | [Red Hat build of OpenTelemetry 3.11](https://docs.redhat.com/en/documentation/red_hat_build_of_opentelemetry/3.11) | OpenTelemetry Operator |
 | [Red Hat OpenShift distributed tracing platform 3.11](https://docs.redhat.com/en/documentation/red_hat_openshift_distributed_tracing_platform/3.11) | Tempo Operator |
+| [RHOAI 3.6 Loki-based MaaS showback](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-maas_observability#configure-loki-pipeline-maas) | MaaS usage-logs pipeline (`spec.monitoring.usageLogs`) |
+| [Red Hat OpenShift Logging 6.7: install the Loki Operator](https://docs.redhat.com/en/documentation/red_hat_openshift_logging/6.7/install-install_the_loki_operator) | Loki Operator |
 
 ## Next Stage
 

@@ -103,6 +103,10 @@ validate_core() {
   [[ "$TEMPO_CSV" == "Succeeded" ]] && R="pass" || R="phase=${TEMPO_CSV:-not found}"
   record "Tempo Operator CSV Succeeded" "$R"
 
+  LOKI_CSV=$(csv_phase_from_subscription openshift-operators-redhat loki-operator)
+  [[ "$LOKI_CSV" == "Succeeded" ]] && R="pass" || R="phase=${LOKI_CSV:-not found}"
+  record "Loki Operator CSV Succeeded" "$R"
+
   # ── 8. DSCInitialization Ready ────────────────────────────────────────────────
   record "DSCInitialization phase and condition Ready" "$(native_ready dscinitialization default-dsci false)"
 
@@ -129,6 +133,22 @@ validate_core() {
   [[ "$OBS_TRACES_BACKEND" == "pv" && "$OBS_TRACES_RATIO" == "0.1" ]] \
     && R="pass" || R="tracesBackend=${OBS_TRACES_BACKEND:-missing} sampleRatio=${OBS_TRACES_RATIO:-missing}"
   record "RHOAI observability traces configured" "$R"
+
+  # MaaS usage logs: the operator reports the LokiStack and the usage-log collector on the DSCI; the storage Secret
+  # carries the Loki Operator keys (presence only, never a value).
+  R=$(oc get dscinitialization default-dsci -o json --insecure-skip-tls-verify=true 2>/dev/null | jq -r '
+    .spec.monitoring.usageLogs.storage.secretName as $s
+    | (.status.conditions // []) as $c
+    | [("LokiStackAvailable", "UsageLogsCollectorAvailable") as $t | ([$c[] | select(.type == $t)][0] // {})
+        | select(.status != "True") | "\($t)=\(.status // "missing") \(.reason // "")"] as $bad
+    | if $s != "rhoai-usage-logs-s3" then "usageLogs secretName=\($s // "missing")"
+      elif ($bad | length) > 0 then ($bad | join("; ")) else "pass" end' || echo "DSCI unreadable")
+  if [[ "$R" == pass ]]; then
+    oc get secret rhoai-usage-logs-s3 -n redhat-ods-monitoring -o json --insecure-skip-tls-verify=true 2>/dev/null |
+      jq -e '(.data // {}) as $d | all("access_key_id", "access_key_secret", "bucketnames", "endpoint", "forcepathstyle";
+        ($d[.] // "") != "")' >/dev/null || R="usage-log storage Secret keys missing"
+  fi
+  record "MaaS usage logs: LokiStack and usage-log collector available, storage Secret filled" "$R"
 
   OBS_DASHBOARD=$(oc get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications \
     -o jsonpath='{.spec.dashboardConfig.observabilityDashboard}' --insecure-skip-tls-verify=true 2>/dev/null || echo "")

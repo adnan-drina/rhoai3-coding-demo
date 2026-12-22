@@ -41,19 +41,22 @@ Red Hat usage data collection (product analytics) is a different thing; see
 `rhoai-dsci-dsc-configuration`.
 
 - Owner. `040-maas-platform/tenant-config.yaml` declares `spec.apiTranslation` and
-  `spec.telemetry` of the `MaasTenantConfig` `default-tenant`, and `usageMetricsDashboard` of
+  `spec.telemetry` of the `MaasTenantConfig` `default-tenant`, and `usageMetricsDashboard: false` of
   the cluster `Config` `default`, as server-side-applied fragments
   (`ServerSideApply=true,Validate=false,Prune=false,Delete=false`). `maas-controller` creates
   or adopts both objects and owns every other field; Argo CD owns only the declared ones.
   No hook Job patches them.
-- Capture fields. `captureUser: true` is the recorded deviation; it puts user
-  identities into metrics and exports. The other `capture*` values are in the
+- Capture fields. `logs.captureUser: true` is the recorded deviation; it puts user
+  identities into the usage logs (Loki) and the CSV export, not into metrics
+  (`metrics.captureUser: false`). The other `capture*` values are in the
   fragment, and `040-maas-platform/README.md` ("Telemetry choices") gives the
   reasons.
 - Change procedure. Change the fragment and the README together, then run the
   Stage 040 `deploy.sh` and `validate.sh`. The check "MaaS tenant on Praxis with
-  API translation, telemetry and the product usage dashboard" reads the declared
-  fields; that the usage counters carry the user label needs real requests.
+  API translation and usage-log telemetry; Loki usage dashboards present" reads the
+  declared fields; that a request reaches the Usage dashboard with its user needs
+  real requests. The usage-log pipeline itself is checked by the Stage 010
+  `validate.sh`.
 - Tenant naming. The "Enable telemetry" procedure of the guide (3.5) patches
   `tenants.maas.opendatahub.io`, while the same guide lists `Tenant` as
   deprecated and `MaaSTenantConfig` as the holder of the telemetry options.

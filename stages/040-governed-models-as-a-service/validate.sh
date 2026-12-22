@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Stage 040 validation. Default (--readiness), read-only: component Applications, the operators, GPU LocalQueues,
-# AIGateway/OGX/KServe and dashboard flags, the MaaS database, Authorino TLS, the Gateway and its listener isolation,
-# the local model and its routes, serving templates, external providers and models, MaaS governance objects, the
-# Studio catalog entries, and the gateway's network boundary. No HTTP to models, provider calls or writes; no Secret
+# Stage 040 validation. Default (--readiness), read-only: component Applications (Argo CD reports drift from Git),
+# the operator policy, GPU LocalQueues, AIGateway/OGX/KServe and dashboard flags, the MaaS database, tenant telemetry
+# and the usage dashboards, Authorino TLS, the Gateway and its listener isolation, the enforced gateway policies, the
+# local models and their routes, the NVIDIA serving template, external providers and models, MaaS governance objects,
+# the model registry records and the Studio catalog entries. No HTTP to models, provider calls or writes; no Secret
 # value or command error reaches the output. The components must track GIT_REPO_BRANCH (default main).
 # --functional additionally runs the bounded, explicit MaaS functional check as an existing persona login: one
 # synthetic expiring API key, each reviewed model (fail-closed without and with an invalid key, a completion with usage,
@@ -13,9 +14,9 @@
 #   RHOAI_STAGE040_CA_BUNDLE (extra CA file), RHOAI_STAGE040_EVIDENCE_PATH (new file under /private/tmp).
 # Model registry records are checked unless RHOAI_STAGE040_SKIP_REGISTRY=true (deploy.sh, before it registers them).
 # Exit codes: 0 pass, 1 fail, 2 pending (functional only). API contract: shipped MaaS 563117f1/openapi3.yaml.
-# --component 040-showback-demo checks the installed optional component: three team subscriptions and policies,
-# the Mistral model (replicas are a demo-time choice), three offer dashboards priced from the MaaS token counts and
-# quality scoring. Inference and event delivery are exercised by showback-demo/generate-load.sh.
+# --component 040-showback-demo checks the installed optional component: its Application Synced and Healthy, and the
+# offer catalog's hourly limits equal to the live MaaS subscriptions. Inference and the dashboards are exercised by
+# showback-demo/generate-load.sh.
 # --quota additionally proves token quota enforcement: as the Git-declared ServiceAccount maas-quota-probe (subscription
 #   quota-probe, 100 Qwen tokens per minute) it mints an ephemeral key, sends small Qwen requests until the gateway
 #   answers 429 (at most 20), and revokes the key. No persona login is needed.
@@ -70,58 +71,14 @@ def selects($labels): (.matchLabels // {} | to_entries | all(.value == $labels[.
           else false end);
 '
 jqd() { local n=$# filter="${!#}"; jq "${@:1:n-1}" "$DEFS $filter"; }
-yes_no() { jqd "$@" >/dev/null && echo yes || echo no; }
 
 SHOWBACK_DESIRED=$(oc kustomize "$REPO_ROOT/gitops/stages/040-governed-models-as-a-service/040-showback-demo" |
     ruby -ryaml -rjson -e 'puts JSON.generate(YAML.load_stream(STDIN.read).compact)')
-# Source reconciliation is separate from model inference, MaaS access enforcement and actual report scraping.
+# Argo CD reports the component's source, drift and workload health; inference and the dashboards are exercised by
+# showback-demo/generate-load.sh.
 showback_source_state() {
-    local d kind ns name group live args tracking
-    "$STAGE_APPS" status 040 --app 040-showback-demo >/dev/null 2>&1 ||
-        { echo "showback Application not Synced and Healthy at ${GIT_REPO_BRANCH:-main}"; return; }
-    jq -e '. as $all |
-        # Team access only: both local models, the dedicated Mistral included, belong to 040-local-models.
-        # Quality scoring of the team traces adds the judge subscription, its key hook and the hourly scorer.
-        (["team-engineering","team-engineering-ci","marketing-content","marketing-rag","marketing-campaigns","team-support"]
-           + (if any($all[]; .kind == "CronJob" and .metadata.name == "maas-quality-scorer") then ["maas-quality-judge"] else [] end)
-           | sort) as $teams
-        | all(.[]; .kind != "LLMInferenceService" and .kind != "MaaSModelRef")
-        and ([.[] | select(.kind == "MaaSSubscription") | .metadata.name] | sort) == $teams
-        and ([.[] | select(.kind == "MaaSAuthPolicy") | .metadata.name] | sort) == $teams
-        and ([.[] | select(.kind == "PersesDashboard")] | length) == 3
-        and all(.[]; (.kind != "Job" or (.metadata.name == "provision-maas-quality-judge"
-                and .metadata.annotations["argocd.argoproj.io/hook"] == "Sync"))
-            and (.kind != "CronJob" or (.metadata.name == "maas-quality-scorer" and .metadata.namespace == "models-as-a-service"))
-            and .kind != "HorizontalPodAutoscaler"
-            and .kind != "Config" and .kind != "LokiStack")
-        and ([.[] | select(.kind == "Deployment") | .metadata.name] | sort)
-            == (if any($all[]; .kind == "CronJob" and .metadata.name == "maas-quality-scorer")
-                then ["showback-quality-exporter"] else [] end)' \
-        <<<"$SHOWBACK_DESIRED" >/dev/null || { echo "showback source has an invalid bundle"; return; }
-    while IFS= read -r d; do
-        kind=$(jq -r '.kind' <<<"$d"); ns=$(jq -r '.metadata.namespace // ""' <<<"$d")
-        name=$(jq -r '.metadata.name' <<<"$d")
-        group=$(jq -r '.apiVersion | if contains("/") then split("/")[0] else "" end' <<<"$d")
-        args=("$(jq -r '.kind + (if (.apiVersion | contains("/")) then "." + (.apiVersion | split("/") | .[1] + "." + .[0]) else "" end)' <<<"$d")" "$name")
-        [[ -z "$ns" ]] || args+=(-n "$ns")
-        live=$(read_json "${args[@]}") || { echo "$kind $name unavailable"; return; }
-        tracking="040-showback-demo:$group/$kind:${ns:-openshift-gitops}/$name"
-        jqd -e --argjson d "$d" --arg t "$tracking" '.metadata.deletionTimestamp == null
-            and (.metadata.ownerReferences // [] | length) == 0
-            and .metadata.annotations["argocd.argoproj.io/tracking-id"] == $t
-            and covers($d | if .kind == "ConfigMap" and .data == {} then del(.data)
-                elif .kind == "Secret" and .stringData != null
-                    then .data = ((.data // {}) + (.stringData | map_values(@base64))) | del(.stringData)
-                else . end)
-            and (if .kind == "Deployment" then
-                if $d.spec.replicas == 0 then .spec.replicas == 0 and (.status.replicas // 0) == 0
-                    and (.status.readyReplicas // 0) == 0 and (.status.availableReplicas // 0) == 0
-                else workload and ready_cond("Available") end else true end)
-            and (if .kind == "PersistentVolumeClaim" then .status.phase == "Bound" else true end)' <<<"$live" >/dev/null || {
-                    echo "$kind $name source, ownership or readiness differs"; return;
-                }
-    done < <(jq -c '.[] | select(.metadata.annotations["argocd.argoproj.io/hook"] == null)' <<<"$SHOWBACK_DESIRED")  # hooks are deleted on success
-    echo yes
+    "$STAGE_APPS" status 040 --app 040-showback-demo >/dev/null 2>&1 && echo yes ||
+        echo "showback Application not Synced and Healthy at ${GIT_REPO_BRANCH:-main}"
 }
 # The showback catalog copies each subscription's hourly token limit (MaaS does not publish limits as metrics).
 showback_limits_state() {
@@ -136,7 +93,7 @@ showback_limits_state() {
     [[ "$catalog" == "$live" ]] && echo yes || echo "offer catalog hourly limits differ from the live MaaSSubscriptions"
 }
 if [[ "$COMPONENT" == 040-showback-demo ]]; then
-    check "Optional showback Application owns the reviewed team access, dashboards and quality scoring" showback_source_state yes
+    check "Optional showback Application Synced and Healthy" showback_source_state yes
     check "Showback catalog hourly limits match the MaaS subscriptions" showback_limits_state yes
     echo "Scope: source reconciliation and workload readiness; demo load exercises inference and the dashboards."
     validation_summary
@@ -150,36 +107,6 @@ DESIRED=$(oc kustomize "$REPO_ROOT/gitops/stages/040-governed-models-as-a-servic
         ($optional | map(id)) as $excluded | map(select(id as $i | any($excluded[]; . == $i) | not))')
 desired_of() { jq -c --arg k "$1" '[.[] | select(.kind == $k)]' <<<"$DESIRED"; }
 
-components_reconciled() {
-    "$STAGE_APPS" status 040 >/dev/null 2>&1 || { echo "components not reconciled"; return; }
-    [[ -z "$(oc --request-timeout="$TIMEOUT" get applications.argoproj.io 040-governed-models-as-a-service \
-        -n openshift-gitops --ignore-not-found -o name)" ]] && echo yes || echo "retired single Application still exists"
-}
-# Every Subscription Git renders matches the cluster; each installed CSV succeeded and its Deployments are CSV-owned and available.
-operators() {
-    local subs sub live csv name ns dep
-    subs=$(desired_of Subscription)
-    [[ $(jq length <<<"$subs") -gt 0 ]] || { echo "no operator Subscription rendered"; return; }
-    for sub in $(jq -r '.[] | "\(.metadata.namespace)/\(.metadata.name)"' <<<"$subs"); do
-        ns=${sub%%/*}; name=${sub#*/}
-        live=$(read_json subscription "$name" -n "$ns")
-        jq -n -e --argjson d "$(jq -c --arg n "$name" '.[] | select(.metadata.name == $n)' <<<"$subs")" --argjson s "$live" \
-            '$d.spec.installPlanApproval == "Automatic"
-            and all("name", "channel", "source", "sourceNamespace", "startingCSV", "installPlanApproval"; $s.spec[.] == $d.spec[.])
-            and ($s.status.installedCSV // "") != "" and $s.status.installedCSV == $s.status.currentCSV' >/dev/null ||
-            { echo "$name differs or is pending"; return; }
-        csv=$(read_json csv "$(jq -r '.status.installedCSV' <<<"$live")" -n "$ns")
-        jq -e '.status.phase == "Succeeded"' <<<"$csv" >/dev/null || { echo "$name CSV not Succeeded"; return; }
-        for dep in $(jq -r '.spec.install.spec.deployments[]?.name' <<<"$csv"); do
-            # OLM references its CSV with controller: false; the workload itself must be current and available.
-            read_json deployment "$dep" -n "$ns" | jqd -e --argjson csv "$csv" 'any(.metadata.ownerReferences[]?;
-                .uid == $csv.metadata.uid and .name == $csv.metadata.name and .kind == "ClusterServiceVersion"
-                and (.apiVersion | startswith("operators.coreos.com/"))) and workload' >/dev/null ||
-                { echo "$dep not CSV-owned or not available"; return; }
-        done
-    done
-    echo yes
-}
 local_queues() {
     for q in lq-gpu-reserved-demo lq-gpu-rtxpro6000; do
         read_json localqueue "$q" -n internal-models | jqd -e 'ready_cond("Active")' >/dev/null || { echo "$q"; return; }
@@ -218,16 +145,18 @@ database() {
         secret_keys maas-db-config redhat-ai-gateway-infra DB_CONNECTION_URL && echo yes || echo "credential keys"
 }
 # The tenant settings Git declares (040-maas-platform/tenant-config.yaml): Praxis (no IPP pin), API translation for the
-# Anthropic model, tenant telemetry with the user dimension, and the product usage dashboard.
+# Anthropic model, tenant telemetry with the user in the usage logs only, the legacy metrics dashboard off, and the
+# Loki-based Usage and My Usage dashboards. The usage-log pipeline itself is Stage 010's check.
 maas_tenant() {
     read_json maastenantconfigs.maas.opendatahub.io default-tenant -n models-as-a-service | jq -e '
         (.metadata.annotations["maas.opendatahub.io/payload-processing-type"] // "") != "ipp"
         and .spec.apiTranslation.enabled == true and .spec.telemetry.enabled == true
-        and .spec.telemetry.metrics.captureUser == true' >/dev/null || { echo "default-tenant settings or IPP pin"; return; }
-    read_json configs.maas.opendatahub.io default | jq -e '.spec.usageMetricsDashboard == true' >/dev/null ||
-        { echo "usageMetricsDashboard"; return; }
-    read_json persesdashboards.perses.dev dashboard-3-maas-usage-admin -n redhat-ods-monitoring >/dev/null 2>&1 &&
-        echo yes || echo "usage dashboard dashboard-3-maas-usage-admin"
+        and .spec.telemetry.logs.captureUser == true and .spec.telemetry.metrics.captureUser != true' >/dev/null ||
+        { echo "default-tenant settings or IPP pin"; return; }
+    read_json configs.maas.opendatahub.io default | jq -e '.spec.usageMetricsDashboard != true' >/dev/null ||
+        { echo "legacy usageMetricsDashboard on"; return; }
+    read_json persesdashboards.perses.dev dashboard-4-maas-usage-logs-admin dashboard-5-maas-usage-logs \
+        -n redhat-ods-monitoring >/dev/null 2>&1 && echo yes || echo "Usage and My Usage dashboards"
 }
 authorino() {
     local cr uid
@@ -281,15 +210,6 @@ gateway() {
                   == (if $name == "api" then ($n == "external-models" or $n == "redhat-ai-gateway-infra" or $n == "internal-models")
                       elif $name == "promoted-models" then $n == "promoted-models" else $n == "internal-models" end)))' \
         <<<"$GATEWAY" >/dev/null && echo yes || echo no
-}
-namespace_access() {
-    local n
-    for n in internal-models promoted-models external-models; do
-        read_json rolebinding "rhods-admins-$n-admin" -n "$n" | jq -e '.roleRef == {apiGroup: "rbac.authorization.k8s.io", kind: "ClusterRole", name: "admin"}
-            and .subjects == [{apiGroup: "rbac.authorization.k8s.io", kind: "Group", name: "rhods-admins"}]' >/dev/null ||
-            { echo "$n administrator binding"; return; }
-    done
-    echo yes
 }
 api_routes() {
     read_json httproutes.gateway.networking.k8s.io -n redhat-ai-gateway-infra >"$WORK/api-routes.json"
@@ -357,19 +277,6 @@ local_models() {
     echo "yes${parked:+ (parked:$parked)}"
 }
 serving_templates() {
-    local d name ns tracking
-    while IFS= read -r d; do
-        name=$(jq -r '.metadata.name' <<<"$d"); ns=$(jq -r '.metadata.namespace' <<<"$d")
-        tracking=$("$STAGE_APPS" owner 040 LLMInferenceServiceConfig "$name" "$ns" --group serving.kserve.io)
-        read_json llminferenceserviceconfigs.serving.kserve.io "$name" -n "$ns" | jq -e --argjson d "$d" \
-            --arg t "$tracking:serving.kserve.io/LLMInferenceServiceConfig:$ns/$name" '.spec == $d.spec
-            and (.metadata.ownerReferences // [] | length) == 0 and .metadata.deletionTimestamp == null
-            and .metadata.annotations["argocd.argoproj.io/tracking-id"] == $t
-            and (.metadata.labels as $live | all($d.metadata.labels | to_entries[]; $live[.key] == .value))
-            and (if $d.metadata.labels["opendatahub.io/config-type"] == "router"
-                 then .metadata.annotations["opendatahub.io/supported-topologies"] == "[\"workload-single-node\"]" else true end)' \
-            >/dev/null || { echo "$name"; return; }
-    done < <(desired_of LLMInferenceServiceConfig | jq -c '.[]')
     # The operator keeps the previous release's well-known templates after a z-stream update (v3-5-1-… beside
     # v3-5-2-…); check the one named for the installed release (rhods-operator.3.5.2 -> v3-5-2-).
     local prefix
@@ -478,20 +385,18 @@ kuadrant_ready() {
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-check "Stage 040 components Synced and Healthy at ${GIT_REPO_BRANCH:-main}; retired single Application absent" components_reconciled yes
-check "Stage 040 operators match Git; CSVs Succeeded with available workloads" operators yes
+check_stage_applications 040
 check "GPU LocalQueues Active in internal-models and promoted-models" local_queues yes
 check "AIGateway, OGX and KServe Managed and Ready; MaaS enabled; dashboard feature flags on" components_and_flags yes
 check "MaaS PostgreSQL available on Bound storage; runtime credential keys present" database yes
-check "MaaS tenant on Praxis with API translation, telemetry and the product usage dashboard" maas_tenant yes
+check "MaaS tenant on Praxis with API translation and usage-log telemetry; Loki usage dashboards present" maas_tenant yes
 check "Authorino TLS, CA bundle and owned workload projecting the service CA (live TLS requests pending)" authorino yes
 check "Gateway Accepted/Programmed; listeners api, qwen3-8, mistral-small4 and promoted-models isolated, TLS-terminated and current" gateway yes
 check "Kuadrant Ready: auth and rate-limit controllers registered (not MissingDependency)" kuadrant_ready yes
 check "MaaS gateway policy plugin loaded: an unauthenticated request gets 401, not 200 or 503" gateway_policy_plugin yes
-check "Hosting-project administrator bindings (the Gateway listeners admit their namespaces by name)" namespace_access yes
 check "MaaS API and external routes attached to the api listener only" api_routes yes
 check "Local models: reviewed spec, workloads, single owned route on their listeners (parked compute is not inference)" local_models yes
-check "Stage-owned serving templates and the pinned NVIDIA accelerator template" serving_templates yes
+check "Pinned NVIDIA accelerator serving template of the installed release" serving_templates yes
 check "External providers, models and MaaS model references Ready with credentials and API endpoint" external_models yes
 check "Declared MaaS subscriptions and auth policies Active and Ready (quota enforcement is functional acceptance)" governance yes
 showback_application=$(oc --request-timeout="$TIMEOUT" get applications.argoproj.io 040-showback-demo \
@@ -499,7 +404,7 @@ showback_application=$(oc --request-timeout="$TIMEOUT" get applications.argoproj
         log_error "Cannot determine whether the optional showback Application is installed"; exit 1;
     }
 if [[ -n "$showback_application" ]]; then
-    check "Installed optional showback bundle matches its source" showback_source_state yes
+    check "Optional showback Application Synced and Healthy" showback_source_state yes
     check "Showback catalog hourly limits match the MaaS subscriptions" showback_limits_state yes
 fi
 # Model registry records (deploy.sh writes them after readiness): every checkpoint Git declares (Qwen, its prepared

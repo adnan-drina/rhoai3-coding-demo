@@ -2,8 +2,9 @@
 # MaasTenantConfig CR"). maas-controller creates or adopts default-tenant and owns everything else on it; Argo CD
 # server-side applies only these fields. No payload-processing annotation: the tenant runs on Praxis, the 3.6 default.
 # apiTranslation lets Praxis translate OpenAI Chat Completions to Anthropic Messages: without it the Anthropic
-# ExternalModel (claude-sonnet-5-5) is not served ("External Model Setup", RHOAI 3.6 note). captureUser adds the user
-# dimension the usage dashboard groups by (demo personas only; the guide flags it for GDPR review in production).
+# ExternalModel (claude-sonnet-5-5) is not served ("External Model Setup", RHOAI 3.6 note). Per-user usage goes to the
+# usage logs (logs.captureUser), which the Loki-based Usage and My Usage dashboards read, and not to Prometheus
+# (metrics.captureUser false, the default). Demo personas only; the guide flags user capture for privacy review.
 apiVersion: maas.opendatahub.io/v1alpha1
 kind: MaasTenantConfig
 metadata:
@@ -17,14 +18,18 @@ spec:
     enabled: true
   telemetry:
     enabled: true
-    metrics:
+    logs:
       captureOrganization: true
       captureUser: true
+    metrics:
+      captureOrganization: true
+      captureUser: false
       captureGroup: false
       captureModelUsage: true
 ---
-# The product's metrics-based usage dashboard (dashboard-3-maas-usage-admin), which maas-controller applies when
-# usageMetricsDashboard is true on the cluster MaaS Config. maas-controller creates or adopts Config/default.
+# The legacy metrics-based usage dashboard stays off: on RHOAI 3.6 it is opt-in only and the Loki-based dashboards
+# replace it. Written as false, not omitted, so an earlier true is switched off. maas-controller creates or adopts
+# Config/default.
 apiVersion: maas.opendatahub.io/v1alpha1
 kind: Config
 metadata:
@@ -33,4 +38,4 @@ metadata:
     argocd.argoproj.io/sync-wave: "2"
     argocd.argoproj.io/sync-options: ServerSideApply=true,Validate=false,Prune=false,Delete=false
 spec:
-  usageMetricsDashboard: true
+  usageMetricsDashboard: false

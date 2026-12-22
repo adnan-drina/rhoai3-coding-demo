@@ -21,6 +21,15 @@ spec:
       storage:
         backend: pv
         retention: 2160h0m0s
+    # MaaS usage logs (Loki-based Usage and My Usage dashboards). The RHOAI operator creates the LokiStack and the
+    # usage-log collector; usage-logs-storage/ fills the Secret. size and storageClassName stay at the CRD defaults
+    # (1x.extra-small; gp3-csi, the cluster default class).
+    # Ref: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-maas_observability
+    usageLogs:
+      storage:
+        type: s3
+        secretName: rhoai-usage-logs-s3
+        credentialMode: static
   trustedCABundle:
     customCABundle: ''
     managementState: Managed

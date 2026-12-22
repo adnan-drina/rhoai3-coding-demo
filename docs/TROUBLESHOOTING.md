@@ -550,7 +550,7 @@ This binding grants `rhods-admins` the same hosting-project `admin` role already
 
 **Affected stage:** Stage 010 and Stage 040
 
-**Likely cause:** The RHOAI observability stack, dashboard feature flag, Kuadrant observability, or MaaS telemetry is missing; the Perses operator cannot reach the `redhat-ods-monitoring` Perses backend; or the dashboard user cannot list Perses dashboard resources. In current sandbox clusters, OLM can install the Perses operator in `openshift-operators` while the generated backend NetworkPolicy only allows the historical observability operator namespace. If the Usage tab opens but the panels are empty, the `MaasTenantConfig` might be collecting MaaS metrics without the `user` label required by the generated dashboard queries.
+**Likely cause:** The RHOAI observability stack, dashboard feature flag, Kuadrant observability, or MaaS telemetry is missing; the Perses operator cannot reach the `redhat-ods-monitoring` Perses backend; or the dashboard user cannot list Perses dashboard resources. In current sandbox clusters, OLM can install the Perses operator in `openshift-operators` while the generated backend NetworkPolicy only allows the historical observability operator namespace. If the **Usage** or **My Usage** tab opens but the panels are empty, the usage-log pipeline is not running (the DSCInitialization reports `UsageLogsCollectorAvailable` or `LokiStackAvailable` not `True`, often because the Loki storage Secret `rhoai-usage-logs-s3` is still empty or Loki cannot verify the S3 endpoint's certificate), or the `MaasTenantConfig` does not capture the user in the logs (`telemetry.logs.captureUser`).
 
 **Diagnose:**
 
@@ -562,17 +562,16 @@ oc get kuadrant kuadrant -n kuadrant-system \
   -o jsonpath='{.spec.observability.enable}{"\n"}'
 
 oc get maastenantconfig default-tenant -n models-as-a-service \
-  -o jsonpath='{.spec.telemetry.enabled}{" "}{.spec.telemetry.metrics.captureUser}{" "}{.spec.telemetry.metrics.captureModelUsage}{"\n"}'
+  -o jsonpath='{.spec.telemetry.enabled}{" "}{.spec.telemetry.logs.captureUser}{" "}{.spec.telemetry.metrics.captureModelUsage}{"\n"}'
 
-oc get configs.maas.opendatahub.io default -o jsonpath='{.spec.usageMetricsDashboard}{"\n"}'
+oc get dscinitialization default-dsci -o json | jq -r '.status.conditions[]
+  | select(.type == "LokiStackAvailable" or .type == "UsageLogsCollectorAvailable") | "\(.type) \(.status) \(.reason // "")"'
 
-oc exec -n openshift-user-workload-monitoring prometheus-user-workload-0 -c prometheus -- \
-  sh -c 'curl -sG http://localhost:9090/api/v1/query --data-urlencode query="authorized_hits{user!=\"\"}"' \
-  | jq -r '.data.result | length'
+oc get lokistack -n redhat-ods-monitoring
 
 oc get persesdashboard,persesdatasource -A
 
-oc get persesdashboard dashboard-3-maas-usage-admin -n redhat-ods-monitoring \
+oc get persesdashboard dashboard-4-maas-usage-logs-admin -n redhat-ods-monitoring \
   -o jsonpath='{.status.conditions[?(@.type=="Available")].status}{" "}{.status.conditions[?(@.type=="Available")].reason}{"\n"}'
 
 oc get persesdashboard -A -l app.opendatahub.io/modelsasservice=true \
@@ -600,7 +599,7 @@ oc auth can-i create prometheuses/k8s --subresource=api \
 **Recover:**
 
 ```bash
-# Re-sync the component that declares the tenant telemetry and the MaaS usage dashboard (usageMetricsDashboard).
+# Re-sync the component that declares the tenant telemetry (the usage-log pipeline is 010-rhoai-platform's).
 scripts/stage-apps.sh sync 040 --app 040-maas-platform --resync
 
 ts="$(date -u +%Y%m%d%H%M%S)"

@@ -42,6 +42,7 @@ Paths that do not start with `gitops/`, `scripts/` or `docs/` are relative to
 | The repo adds the trace tenant RBAC: a writer role for the generated collector service account, a reader role for the admin group only | `010-observability-operators/trace-roles/` | [View traces in external tracing platforms][traces], [Tempo tenant permissions][tempoperms] |
 | The scrape label is set only on monitors that the demo owns. No operator-managed workload is relabelled | `git grep -n 'monitoring.opendatahub.io/scrape' -- gitops/stages` | [Collect metrics from user workloads][user-workloads] |
 | The operator generates the operands in `redhat-ods-monitoring` (`MonitoringStack`, `TempoMonolithic`, `OpenTelemetryCollector`, `PersesDatasource`). They are not in Git | `gitops/AGENTS.md` ("Operator-owned state") | [Manage platform observability][chapter] |
+| MaaS usage logs are on: `spec.monitoring.usageLogs.storage` names the Secret `rhoai-usage-logs-s3`, which a Sync hook fills from an ODF bucket claim. The endpoint is the ODF S3 Route, because the LokiStack the operator generates sets no storage CA; this needs a publicly trusted ingress certificate. The Loki Operator (`stable-6.7`) is the fourth operator; no ClusterLogForwarder | `010-rhoai-platform/dsc-init.yaml`, `010-rhoai-platform/usage-logs-storage/`, `010-observability-operators/loki/` | [Usage logs pipeline][usage-logs] |
 
 ## Procedure
 
@@ -54,13 +55,13 @@ Paths that do not start with `gitops/`, `scripts/` or `docs/` are relative to
    `stages/010-openshift-ai-platform-foundation/deploy.sh`, then
    `stages/010-openshift-ai-platform-foundation/validate.sh`. It checks the
    operator CSVs and policy, the DSCI monitoring fields,
-   `observabilityDashboard`, a metrics query, the collector's
-   SubjectAccessReview, and one synthetic span read back from Tempo.
+   `observabilityDashboard`, the usage-log conditions and Secret keys, a metrics
+   query, the collector's SubjectAccessReview, and one synthetic span read back from Tempo.
 4. Read-only checks, after the OpenShift safety guard in `AGENTS.md`:
 
    ```bash
    oc get dsci default-dsci -o jsonpath='{.spec.monitoring}{"\n"}'
-   oc get monitoring,monitoringstack,tempomonolithic,opentelemetrycollector -n redhat-ods-monitoring
+   oc get monitoring,monitoringstack,tempomonolithic,opentelemetrycollector,lokistack -n redhat-ods-monitoring
    oc get clusterrole data-science-collector-tempo-trace-export
    oc get clusterrolebinding rhoai-monitoring-traces-reader -o wide
    ```
@@ -95,6 +96,7 @@ Paths that do not start with `gitops/`, `scripts/` or `docs/` are relative to
 | Dashboards | [Observe platform and model metrics][dashboards], [Dashboards overview][dash-overview], [Metrics beyond the built-in dashboards][beyond] |
 | User workloads | [Collect metrics from user workloads][user-workloads] |
 | Traces | [View traces in external tracing platforms][traces], [Tempo tenant permissions][tempoperms] |
+| MaaS usage logs | [Usage logs pipeline][usage-logs] |
 | Alerts | [Access built-in alerts][alerts] |
 | Support status | [Technology Preview features][tp] |
 
@@ -115,3 +117,4 @@ Paths that do not start with `gitops/`, `scripts/` or `docs/` are relative to
 [tempoperms]: https://docs.redhat.com/en/documentation/red_hat_openshift_distributed_tracing_platform/3.11/install-distr_tracing_tempo_configuring_permissions_tenants
 [alerts]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/observe-extending_platform_observability
 [tp]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes
+[usage-logs]: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/configure-maas_observability#configure-loki-pipeline-maas
