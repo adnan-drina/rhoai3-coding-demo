@@ -84,9 +84,10 @@ spec:
         # Ref: https://huggingface.co/Qwen/Qwen3.8-27B#best-practices
         # Hermes also pins these values per run; requests override defaults.
         # Thinking clients must explicitly select both mode and its sampling.
-        # Single-node rollout is a Deployment with maxSurge 25%. At one
-        # replica that asks for a second pod. When both GPUs are occupied,
-        # delete the previous workload pod so the update can take its GPU.
+        # gpu-memory-utilization 0.85 (0.90 on RHOAI 3.5): the 3.6 runtime runs
+        # FlashInfer FP4 GEMM autotuning at 16384 tokens after the KV cache is
+        # allocated, and at 0.90 the engine died with CUDA OOM (5.8 MB free of
+        # 102 GB, 2026-12-22). The KV pool still holds about 1.5M tokens.
         env:
           - name: PYTORCH_ALLOC_CONF
             value: expandable_segments:True
@@ -102,7 +103,7 @@ spec:
           - --mamba-cache-mode=align
           - --max-model-len=262144
           - --kv-cache-dtype=fp8
-          - --gpu-memory-utilization=0.90
+          - --gpu-memory-utilization=0.85
           - --language-model-only
           - --max-num-batched-tokens=16384
           - --max-num-seqs=16

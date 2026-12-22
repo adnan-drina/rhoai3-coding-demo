@@ -81,7 +81,8 @@ spec:
           - --disable-uvicorn-access-log
           - --enable-prefix-caching
           - --max-model-len=262144
-          - --gpu-memory-utilization=0.90
+          # 0.85, as Qwen: the 3.6 runtime's FP4 GEMM autotune needs headroom after the KV cache.
+          - --gpu-memory-utilization=0.85
           - --language-model-only
           - --max-num-batched-tokens=16384
           - --max-num-seqs=16

@@ -670,21 +670,19 @@ ogx_status_refresh() {
     echo yes
 }
 check_warn "OGX status refresh CronJob present and its last run did not fail" ogx_status_refresh yes
-# The playground guardrail toggles work on 3.5.2 only through the adapter (040-genai-studio
-# playground-guardrails-adapter.yaml): Service nemoguardrails must select the ready adapter, which reaches the managed
-# pod through nemoguardrails-server. A re-created NemoGuardrails CR restores the operator's selector until the next sync.
-guardrail_adapter() {
+# The playground finds its guardrails server through Service nemoguardrails. On RHOAI 3.6 the operator must own that
+# Service (it deploys no pod while another owner holds it) and the server accepts the playground's inline config, so
+# the 3.5 adapter no longer takes the Service over (040-genai-studio playground-guardrails-adapter.yaml).
+guardrail_service() {
     local svc
     svc=$(read_json service nemoguardrails -n demo-sandbox) || { echo "Service nemoguardrails unreadable"; return; }
-    jq -e '.spec.selector.app == "nemoguardrails-playground-adapter"' <<<"$svc" >/dev/null ||
-        { echo "Service nemoguardrails selects $(jq -r '.spec.selector.app' <<<"$svc"), not the adapter (sync 040-genai-studio)"; return; }
-    [[ $(oc --request-timeout="$TIMEOUT" get deployment nemoguardrails-playground-adapter -n demo-sandbox \
-        -o jsonpath='{.status.readyReplicas}') -ge 1 ]] 2>/dev/null || { echo "adapter not ready"; return; }
-    [[ -n $(oc --request-timeout="$TIMEOUT" get endpointslices -n demo-sandbox -l kubernetes.io/service-name=nemoguardrails-server \
+    jq -e 'any(.metadata.ownerReferences[]?; .kind == "NemoGuardrails" and .name == "nemoguardrails")' <<<"$svc" >/dev/null ||
+        { echo "Service nemoguardrails is not owned by NemoGuardrails nemoguardrails (delete it so the operator re-creates it)"; return; }
+    [[ -n $(oc --request-timeout="$TIMEOUT" get endpointslices -n demo-sandbox -l kubernetes.io/service-name=nemoguardrails \
         -o jsonpath='{.items[*].endpoints[?(@.conditions.ready==true)].addresses[0]}') ]] || { echo "managed guardrail pod not ready"; return; }
     echo yes
 }
-check "Playground guardrail checks route through the adapter to the managed NeMo Guardrails pod" guardrail_adapter yes
+check "Playground guardrail Service owned by the operator, with a ready NeMo Guardrails pod" guardrail_service yes
 check "MaaS gateway AdminNetworkPolicy boundary: needed destinations open, others blocked" gateway_boundary yes
 if [[ "$MODE" == --readiness ]]; then
     echo "Scope: native readiness only; authenticated inference, streaming, traffic and user Studio acceptance: --functional."

@@ -57,7 +57,6 @@ Application holds them because they all change with the playground experience an
 |---|---|---|---|
 | ConfigMap | `playground-guardrails-template` | `demo-sandbox` | NeMo config template: the dashboard's self-check input and output rails and policy prompts, main model engine `openai`, `base_url: ${MAAS_BASE_URL}/v1`, key from `OPENAI_API_KEY`. Wave 18 |
 | NemoGuardrails | `nemoguardrails` | `demo-sandbox` | The playground's guardrail service. Config `playground-guardrails` from ConfigMap `playground-guardrails-rendered`; env `OPENAI_API_KEY` from Secret `endpoint-api-key-gpt-6-luna-maas`. Wave 21 |
-| Service | `nemoguardrails` | `demo-sandbox` | Takes over the operator-created Service the playground backend calls: same name, port and serving certificate, selector pointed at the adapter. Wave 20 |
 | Service | `nemoguardrails-server` | `demo-sandbox` | The operator-managed guardrail pod (kube-rbac-proxy, 8443), called only by the adapter. Wave 20 |
 | ConfigMap, Deployment | `nemoguardrails-playground-adapter` | `demo-sandbox` | Demo adapter (Python stdlib in the `ose-cli` image): replaces the playground's inline `guardrails.config` with `config_id: playground-guardrails` and the Qwen 3.8 judge model, forwards with the caller's token. Waves 20/21 |
 
@@ -161,10 +160,13 @@ Hat support, which offers no supported 3.5.z workaround and advises against repl
 still returns `status: error`, "Inline guardrails configuration is not supported. Use config_id to reference a
 server-side configuration.", while the same check with `config_id: playground-guardrails` runs the rails.
 
-**Workaround: guardrail adapter.** The backend finds the server through the Service named after the NemoGuardrails
-CR (`https://nemoguardrails.demo-sandbox.svc.cluster.local:443`). The operator creates that Service only when it is
-absent and never updates it, so Git declares it with the same name, port and serving certificate but a selector on the
-`nemoguardrails-playground-adapter` pod. The adapter rewrites `POST /v1/guardrail/checks` bodies that carry an inline
+**Workaround: guardrail adapter (3.5; being retired on 3.6).** The backend finds the server through the Service named
+after the NemoGuardrails CR (`https://nemoguardrails.demo-sandbox.svc.cluster.local:443`). On 3.5 the operator created
+that Service only when absent and never updated it, so Git declared it with a selector on the
+`nemoguardrails-playground-adapter` pod. The RHOAI 3.6 operator deploys no guardrails pod while it does not own that
+Service, and a 3.6 check with an inline config is no longer refused (2026-12-22), so Git no longer declares it: the
+backend reaches the managed pod directly, and the adapter below is unused until a playground toggle is checked and its
+files are removed (`BACKLOG.md`). On 3.5 it worked as follows. The adapter rewrites `POST /v1/guardrail/checks` bodies that carry an inline
 config to `guardrails.config_id: playground-guardrails` and `model: publishers/internal-models/models/qwen3-8-27b`,
 passes every other request through, and forwards to the unmodified managed pod through `nemoguardrails-server` with
 the caller's bearer token, so kube-rbac-proxy still authorizes each call. The server's role routing runs input rails

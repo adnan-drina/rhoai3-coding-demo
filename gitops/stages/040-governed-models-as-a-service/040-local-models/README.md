@@ -106,7 +106,7 @@ Non-default arguments and their reasons:
 
 | Argument | Reason |
 |---|---|
-| `--max-model-len=262144`, `--kv-cache-dtype=fp8`, `--gpu-memory-utilization=0.90` | Full context window for coding agents; FP8 KV cache fits about six full-window requests on the 96 GB GPU (serving study, `docs/OPERATIONS.md`, "Model serving study and default model (2026-10-13)") |
+| `--max-model-len=262144`, `--kv-cache-dtype=fp8`, `--gpu-memory-utilization=0.85` | Full context window for coding agents; FP8 KV cache fits about six full-window requests on the 96 GB GPU (serving study at 0.90, `docs/OPERATIONS.md`, "Model serving study and default model (2026-10-13)"). 0.85 since RHOAI 3.6: its runtime autotunes FP4 kernels after allocating the KV cache and ran out of GPU memory at 0.90 |
 | `--speculative-config={"method":"mtp","num_speculative_tokens":3}`, `--max-num-batched-tokens=16384`, `--async-scheduling` | Measured study profile: 776 ms time to first token on 8K-token prompts with 8 agents, 302.6 output tokens/s |
 | `--max-num-seqs=16` | A Stage 050 evaluation request with 16 samples decodes in one batch |
 | `--enable-prefix-caching`, `--mamba-cache-mode=align` | Prefix caching for the hybrid model; this runtime rejects mode `all` |
