@@ -493,41 +493,6 @@ check "MaaS API and external routes attached to the api listener only" api_route
 check "Local models: reviewed spec, workloads, single owned route on their listeners (parked compute is not inference)" local_models yes
 check "Stage-owned serving templates and the pinned NVIDIA accelerator template" serving_templates yes
 check "External providers, models and MaaS model references Ready with credentials and API endpoint" external_models yes
-# The maas-gateway-boundary AdminNetworkPolicy, probed from every running gateway pod with a TCP connect (no HTTP, no
-# model call): each destination the gateway needs is open, each other probed destination blocked.
-gateway_boundary() {
-    local kapi_node pods pod expect label host port r differs=""
-    oc --request-timeout=10s get adminnetworkpolicy maas-gateway-boundary >/dev/null 2>&1 || { echo "AdminNetworkPolicy missing"; return; }
-    kapi_node=$(oc --request-timeout=10s get nodes -l node-role.kubernetes.io/control-plane -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
-    pods=$(oc --request-timeout=10s get pods -n openshift-ingress -l gateway.networking.k8s.io/gateway-name=maas-default-gateway \
-        --field-selector=status.phase=Running -o jsonpath='{.items[*].metadata.name}')
-    [[ -n "$pods" ]] || { echo "no running gateway pod to probe from"; return; }
-    for pod in $pods; do
-        while IFS='|' read -r expect label host port; do
-            if oc exec -n openshift-ingress "$pod" -c istio-proxy -- timeout 4 bash -c "</dev/tcp/$host/$port" >/dev/null 2>&1; then r=open; else r=blocked; fi
-            [[ "$r" == "$expect" ]] || differs+="$label:$port $r; "
-        done <<EOT
-open|dns (openshift-dns)|dns-default.openshift-dns.svc.cluster.local|53
-open|istiod xDS|istiod-openshift-gateway.openshift-ingress.svc.cluster.local|15012
-open|authorino|authorino-authorino-authorization.kuadrant-system.svc.cluster.local|50051
-open|limitador|limitador-limitador.kuadrant-system.svc.cluster.local|8081
-open|kuadrant wasm module|kuadrant-operator-wasm.openshift-operators.svc.cluster.local|8082
-open|payload-processing|payload-processing.openshift-ingress.svc.cluster.local|9004
-open|payload-pre-processing|payload-pre-processing.openshift-ingress.svc.cluster.local|9004
-open|external-model ExtProc|payload-processing-external-model.models-as-a-service.svc.cluster.local|9004
-open|maas-api|maas-api.redhat-ai-gateway-infra.svc.cluster.local|8443
-open|public https (api.openai.com)|api.openai.com|443
-open|public https (api.anthropic.com)|api.anthropic.com|443
-open|public https (integrate.api.nvidia.com)|integrate.api.nvidia.com|443
-blocked|kube-apiserver on node|$kapi_node|6443
-blocked|kubelet on node|$kapi_node|10250
-blocked|limitador http port (only grpc 8081 needed)|limitador-limitador.kuadrant-system.svc.cluster.local|8080
-blocked|authorino oidc port (only 50051 needed)|authorino-authorino-authorization.kuadrant-system.svc.cluster.local|5001
-blocked|public http (example.com:80)|example.com|80
-EOT
-    done
-    [[ -z "$differs" ]] && echo yes || echo "differs: $differs"
-}
 check "Declared MaaS subscriptions and auth policies Active and Ready (quota enforcement is functional acceptance)" governance yes
 showback_application=$(oc --request-timeout="$TIMEOUT" get applications.argoproj.io 040-showback-demo \
     -n openshift-gitops --ignore-not-found -o name) || {
@@ -690,7 +655,6 @@ guardrail_service() {
     echo yes
 }
 check "Playground guardrail Service owned by the operator, with a ready NeMo Guardrails pod" guardrail_service yes
-check "MaaS gateway AdminNetworkPolicy boundary: needed destinations open, others blocked" gateway_boundary yes
 if [[ "$MODE" == --readiness ]]; then
     echo "Scope: native readiness only; authenticated inference, streaming, traffic and user Studio acceptance: --functional."
     validation_summary

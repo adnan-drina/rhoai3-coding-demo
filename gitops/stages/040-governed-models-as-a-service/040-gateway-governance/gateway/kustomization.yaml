@@ -5,4 +5,3 @@ resources:
 - configmap-maas-gateway-resources.yaml
 - gateway.yaml
 - service-maas-gateway-internal.yaml
-- adminnetworkpolicy-maas-gateway.yaml

@@ -8,7 +8,7 @@ metadata:
 description: >
   Use when changing external access: the Stage 040 Gateway
   maas-default-gateway (listeners, TLS Secret, load balancer timeout, internal
-  Service, AdminNetworkPolicy), a Route manifest, the default IngressController
+  Service), a Route manifest, the default IngressController
   certificate or timeout, or when the MaaS endpoint is unreachable or cuts
   streams.
 ---
@@ -38,7 +38,7 @@ In the table, `gateway/` means
 | The gateway load balancer gets a longer idle timeout through `spec.infrastructure.annotations`. The official section documents the field; the AWS annotation is the repo's choice | `gateway/gateway.yaml` | [Gateway address assignment][gw-address] |
 | Service `maas-gateway-internal` has a fixed ClusterIP, so in-cluster clients map the public hostname to it and keep SNI and host matching. Its consumers copy the address | `gateway/service-maas-gateway-internal.yaml` | none: repo measurement, recorded in the manifest |
 | Gateway proxy resources come from the ConfigMap named by `spec.infrastructure.parametersRef` | `gateway/configmap-maas-gateway-resources.yaml` | none: the ingress book does not describe `parametersRef` |
-| The gateway pod boundary is an AdminNetworkPolicy, because NetworkPolicies cannot narrow the Ingress Operator's allow-all policy. Its egress allows reach the Praxis ExtProcs: `payload-processing` in `openshift-ingress` and the external-model ExtProc in `models-as-a-service`. Git carries no NetworkPolicy for payload processing: RHOAI 3.6 ships its own | `gateway/adminnetworkpolicy-maas-gateway.yaml` | [Admin network policy][anp] |
+| The gateway pods keep the Ingress Operator's allow-all policy `maas-default-gateway-allow`; Git adds no network policy for them, and RHOAI 3.6 ships its own for payload processing | none: product default | none |
 | Routes are edge-terminated with redirect and the default router certificate. One exception: the OpenShell gateway Route is passthrough, so TLS stays end to end | `git grep -l -E "^kind: Route$" -- gitops`; `gitops/stages/060-agent-runtime-and-agentops/060-openshell-runtime/access/route.yaml` | [Edge route][route-edge] |
 | A Route that carries long streams sets the annotation `haproxy.router.openshift.io/timeout`; the reason is a comment in each file | `git grep -n haproxy.router.openshift.io/timeout -- gitops` | [Route timeouts][route-timeout] |
 | The idle timeout of the default router's load balancer is a cluster-local step for people, not GitOps | `docs/OPERATIONS.md` ("Bootstrap") | [Classic Load Balancer timeouts on AWS][elb] |
@@ -49,9 +49,7 @@ In the table, `gateway/` means
    never from an edited manifest.
 2. For a new listener, add it in `gateway/gateway.yaml` with a placeholder hostname and
    check that the patch built in the stage `deploy.sh` covers it.
-3. For a new upstream of the gateway, add an allow rule to `maas-gateway-boundary`
-   first.
-4. Before changing the fixed ClusterIP, find its copies:
+3. Before changing the fixed ClusterIP, find its copies:
    `git grep -n maas-gateway-internal -- gitops stages`.
 5. Run `scripts/validate-stage-flow.sh`, then deploy and validate (OpenShift Safety
    Guard of root `AGENTS.md` first):
@@ -66,10 +64,6 @@ In the table, `gateway/` means
 
 ## Pitfalls
 
-- Rules of the AdminNetworkPolicy are evaluated in the order written. An allow rule
-  placed after the deny rules never matches.
-- Traffic from outside the cluster arrives from node addresses. No ingress rule of the
-  policy can name them; the operator's allow-all policy admits it.
 - A response held open and then cut: a load balancer idle timeout on the public path.
   This is why in-cluster clients use the internal Service. See
   `docs/TROUBLESHOOTING.md#maas-gateway-holds-a-response-open-until-the-client-times-out`.

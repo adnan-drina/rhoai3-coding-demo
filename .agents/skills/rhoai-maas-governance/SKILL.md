@@ -76,8 +76,7 @@ Paths without a leading `gitops/` or `stages/` are in `gitops/stages/040-governe
 
 4. A new listener: add it at the end of `gateway.yaml`, then extend the hostname list in
    `deploy.sh` and the listener checks in `validate.sh`.
-5. A new upstream namespace needs its name in the listener's `allowedRoutes` and an allow rule
-   in the AdminNetworkPolicy `maas-gateway-boundary` (`040-gateway-governance/README.md`).
+5. A new upstream namespace needs its name in the listener's `allowedRoutes`.
 
 ## Pitfalls
 
