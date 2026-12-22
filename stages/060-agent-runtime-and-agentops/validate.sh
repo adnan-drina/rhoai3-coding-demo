@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Stage 060 validation (read-only): the four component Applications, the agent console's dashboard flag and
-# read-only discovery permissions, the native MCP lifecycle operator, the two native OpenShift MCP servers, and that
-# the three agent sandboxes exist (ai-agents opencode and hermes, openshell-developer opencode).
+# Stage 060 validation (read-only): the four component Applications; the runtime's Agent Sandbox operator, PostgreSQL and
+# the gateway and dashboard of the RHOAI 3.6 installer; the agent console's dashboard flag and read-only discovery
+# permissions; the native MCP lifecycle operator and the two native OpenShift MCP servers. The workspaces opencode and
+# hermes are gateway objects that deploy.sh reads back; reading them here would need a gateway credential.
 # Full-stage acceptance (persona handshake, agent lifecycle) is pending by design, so a complete run exits 2 at best;
 # --component checks one component and exits 0 when it passes. --static checks only the repository render.
-# Usage: stages/060-agent-runtime-and-agentops/validate.sh [--static | --component 060-agent-console|mcp-lifecycle|060-agent-tools]
+# Usage: stages/060-agent-runtime-and-agentops/validate.sh [--static | --component 060-openshell-runtime|060-agent-console|mcp-lifecycle|060-agent-tools]
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -31,23 +32,39 @@ reconciled() {
     and $st.operationState.phase == "Succeeded" and $st.operationState.syncResult.source.path == $s.source.path'
 }
 
-# ── 060-agent-console: AgentOps flag; personas discover only their own workspace, read-only ──────────────────
+# ── 060-openshell-runtime: the operator, the database and the installer's two Helm releases in ai-agents ──────
+NS=ai-agents
+rolled_out() { read_json deployment "$1" -n "$2" | yes_no '(.spec.replicas // 1) as $n | .status as $s | $n > 0 and $s.observedGeneration == .metadata.generation
+  and all("replicas", "updatedReplicas", "readyReplicas", "availableReplicas"; ($s[.] // 0) == $n)'; }
+validate_runtime() {
+  local sub csv
+  record "060-openshell-runtime reconciled from this repository" "$(reconciled 060-openshell-runtime)"
+  sub=$(read_json subscription agent-sandbox-operator -n agent-sandbox-system)
+  csv=$(read_json csv "$(jq -r '.status.installedCSV // "none"' <<<"${sub:-null}")" -n agent-sandbox-system)
+  record "Agent Sandbox operator on the stable channel, current CSV Succeeded" "$(yes_no --argjson c "${csv:-null}" \
+    '.spec.channel == "stable" and .status.installedCSV == .status.currentCSV and $c.status.phase == "Succeeded"' <<<"${sub:-null}")"
+  record "Sandbox API served (agents.x-k8s.io)" "$(read_json crd sandboxes.agents.x-k8s.io | yes_no 'any(.status.conditions[]?; .type == "Established" and .status == "True")')"
+  record "OpenShell PostgreSQL ready" "$(read_json statefulset openshell-db -n "$NS" | yes_no '.status.readyReplicas == 1')"
+  record "Installer state present (openshell-installer)" "$(read_json configmap openshell-installer -n "$NS" | yes_no '(.data["gateway-host"] // "") != ""')"
+  record "Gateway Deployment openshell rolled out" "$(rolled_out openshell "$NS")"
+  record "Dashboard Deployment openshell-dashboard rolled out" "$(rolled_out openshell-dashboard "$NS")"
+}
+
+# ── 060-agent-console: AgentOps flag; ai-developer discovers agents in ai-agents read-only ──────────────────
 validate_console() {
   record "060-agent-console reconciled from this repository" "$(reconciled 060-agent-console)"
   record "Dashboard AgentOps enabled" "$(read_json odhdashboardconfig odh-dashboard-config -n redhat-ods-applications |
     yes_no '.spec.dashboardConfig.agentOps == true')"
   can() { oc --request-timeout=10s auth can-i "$1" "$2" -n "$3" --as="$4" 2>/dev/null || true; }
   discovery() {
-    local user=$1 own=$2 foreign=$3 resource verb
+    local user=$1 ns=$2 resource verb
     for resource in sandboxes.agents.x-k8s.io services; do
-      for verb in get list; do [[ $(can "$verb" "$resource" "$own" "$user") == yes ]] || { echo "cannot $verb $resource in $own"; return; }; done
+      for verb in get list; do [[ $(can "$verb" "$resource" "$ns" "$user") == yes ]] || { echo "cannot $verb $resource in $ns"; return; }; done
     done
-    for verb in create delete; do [[ $(can "$verb" sandboxes.agents.x-k8s.io "$own" "$user") == no ]] || { echo "may $verb sandboxes"; return; }; done
-    [[ $(can list sandboxes.agents.x-k8s.io "$foreign" "$user") == no ]] || { echo "may list sandboxes in $foreign"; return; }
+    for verb in create delete; do [[ $(can "$verb" sandboxes.agents.x-k8s.io "$ns" "$user") == no ]] || { echo "may $verb sandboxes"; return; }; done
     echo yes
   }
-  check "ai-admin discovers openshell-admin read-only, not openshell-developer" "discovery ai-admin openshell-admin openshell-developer" yes
-  check "ai-developer discovers openshell-developer read-only, not openshell-admin" "discovery ai-developer openshell-developer openshell-admin" yes
+  check "ai-developer discovers agents in ai-agents read-only" "discovery ai-developer ai-agents" yes
 }
 
 # ── mcp-lifecycle: the native MCP Lifecycle Operator (DataScienceCluster), its API and its current workload ──────────────────────
@@ -166,20 +183,9 @@ case "$COMPONENT" in
   "")
     log_step "Stage 060 component Applications"
     check_stage_applications 060
-    validate_console; validate_mcp_lifecycle; validate_agent_tools
-    # The agent sandboxes are created by the opt-in sandboxes/create.sh (persona sessions), never by deploy.sh; a
-    # missing one is a pending provisioning step, so name the command that creates it.
-    log_step "Agent sandboxes (sandboxes/create.sh)"
-    for sandbox in ai-agents/opencode ai-agents/hermes openshell-developer/opencode; do
-      ns=${sandbox%/*} name=${sandbox#*/}
-      if oc --request-timeout=10s get sandboxes.agents.x-k8s.io "$name" -n "$ns" -o name >/dev/null 2>&1; then
-        record "Agent sandbox $sandbox exists" pass
-      else
-        owner=""; [[ "$ns" == openshell-developer ]] && owner=" --owner ai-developer"
-        record_warn "Agent sandbox $sandbox exists" "pending: sandboxes/create.sh $name$owner --revision SHA --apply"
-      fi
-    done
+    validate_runtime; validate_console; validate_mcp_lifecycle; validate_agent_tools
     record_warn "Full-stage acceptance" "persona handshake and agent lifecycle remain pending by design" ;;
+  060-openshell-runtime) validate_runtime ;;
   060-agent-console) validate_console ;;
   mcp-lifecycle) validate_mcp_lifecycle ;;
   060-agent-tools) validate_mcp_lifecycle; validate_agent_tools ;;

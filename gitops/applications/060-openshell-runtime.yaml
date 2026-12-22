@@ -37,35 +37,6 @@
           "maxDuration": "3m"
         }
       }
-    },
-    "ignoreDifferences": [
-      {
-        "group": "",
-        "kind": "Secret",
-        "name": "openshell-credentials",
-        "namespace": "openshell",
-        "jsonPointers": [
-          "/data"
-        ]
-      },
-      {
-        "group": "",
-        "kind": "ConfigMap",
-        "name": "openshell-identity",
-        "namespace": "openshell",
-        "jsonPointers": [
-          "/data"
-        ]
-      },
-      {
-        "group": "",
-        "kind": "ConfigMap",
-        "name": "openshell-runtime-ready",
-        "namespace": "openshell",
-        "jsonPointers": [
-          "/data"
-        ]
-      }
-    ]
+    }
   }
 }

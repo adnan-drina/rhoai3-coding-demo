@@ -1,0 +1,21 @@
+# The one OpenShell project: the gateway, its dashboard, their PostgreSQL database and every sandbox. The workspaces
+# (opencode, hermes) are gateway objects, not projects. The installer label marks this new, empty namespace as created
+# for the OpenShell installer, so its reruns reuse the gateway key material without --adopt-existing (upstream installer
+# README, "Set up PostgreSQL for development").
+# Ref: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-openshell_deployment_topology
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ai-agents
+  labels:
+    opendatahub.io/dashboard: "true"
+    openshell.ai/installer: odh-dashboard
+    app.kubernetes.io/part-of: rhoai3-coding-demo
+    app.kubernetes.io/name: openshell
+    app.kubernetes.io/component: agent-runtime
+    app.kubernetes.io/managed-by: argocd
+  annotations:
+    openshift.io/display-name: AI Agents
+    openshift.io/description: OpenShell gateway, dashboard and sandboxes for standalone AI agents.
+    argocd.argoproj.io/sync-wave: "-30"
+    argocd.argoproj.io/sync-options: Delete=false,Prune=false

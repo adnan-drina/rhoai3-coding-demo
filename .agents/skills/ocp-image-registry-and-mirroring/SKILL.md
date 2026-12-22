@@ -39,9 +39,9 @@ The build steps for people are in
 | Stage 070 refuses to deploy unless the registry is Managed, Available and on persistent storage | `stages/070-advanced-app-platform/deploy.sh` | [Setting up and configuring the registry][setup] |
 | Stage 060 runtime images are binary Docker builds, started by hand by a task script, never by a trigger. The script builds the commit the runtime Application is Synced at | `rt/images/buildconfig.yaml`, `rt/hermes-images/buildconfig.yaml`, `stages/060-agent-runtime-and-agentops/images/build-opencode.sh`, `stages/060-agent-runtime-and-agentops/images/build-hermes.sh` | [Binary (local) source][binary], [Basic build operations][basic-ops] |
 | Each BuildConfig sets its own `completionDeadlineSeconds`, or none; the reason is a comment in the file | the two `buildconfig.yaml` files | [Understanding BuildConfigs][buildconfigs] |
-| A Stage 060 output tag is a handle, not a pin: the sandbox templates pin the digest that the build printed | `stages/060-agent-runtime-and-agentops/sandboxes/opencode/template.json`, `stages/060-agent-runtime-and-agentops/sandboxes/hermes/template.json` | [Managing build output][output] |
+| A Stage 060 output tag is a handle, not a pin: a sandbox uses the digest that the build printed. No sandbox definition is in Git until provisioning on the RHOAI 3.6 gateway is qualified (`BACKLOG.md`) | `stages/060-agent-runtime-and-agentops/images/README.md` | [Managing build output][output] |
 | The Stage 060 ImageStreams carry `Delete=false,Prune=false`, so a sync never removes a built image | `rt/images/imagestream.yaml`, `rt/hermes-images/imagestream.yaml` | [Managing image streams][imagestreams] |
-| A pull is granted per stream: `get` on `imagestreams/layers` with one `resourceNames` entry, bound to the sandbox ServiceAccount | `rt/images/image-pull-role.yaml`, `rt/hermes-images/image-pull-role.yaml` | [Accessing the registry][access] |
+| Stage 060 has no image pull Role: the sandboxes run in `ai-agents`, the project of the ImageStreams, where the project's own service accounts may pull | `rt/project/namespace.yaml` | [Accessing the registry][access] |
 | Stage 070 application images are built by Tekton into the internal registry of their project, not by a BuildConfig | `gitops/stages/070-advanced-app-platform/070-pipelines/project-pipeline/imagestream.yaml` | [Managing image streams][imagestreams] |
 
 ## Procedure
@@ -58,7 +58,7 @@ The build steps for people are in
    stages/060-agent-runtime-and-agentops/images/build-opencode.sh   # or build-hermes.sh
    ```
 
-   Put the printed digest into the sandbox template in a reviewed change.
+   Use the printed digest wherever a sandbox runs the image.
 3. Validate with the stage that owns the object: `./stages/050-model-evaluation/validate.sh`
    or `./stages/060-agent-runtime-and-agentops/validate.sh`.
 
@@ -66,8 +66,8 @@ The build steps for people are in
 
 - A binary build has no source to rebuild from. A sync, or `oc start-build` without
   `--from-dir`, does not reproduce the image.
-- A new Stage 060 build does not change a running sandbox. Only a template change that
-  uses the new digest does.
+- A new Stage 060 build does not change a running sandbox. Only a sandbox created with
+  the new digest uses it.
 - The pusher token of Stage 050 is long-lived. Rotation is in the OCI export README.
 - Do not grant a privileged SCC to make a Docker build pass
   ([Securing builds by strategy][securing]).

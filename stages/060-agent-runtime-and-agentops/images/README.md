@@ -1,9 +1,9 @@
 # Agent runtime images
 
-The OpenCode and Hermes sandboxes run images built in the cluster by the two binary BuildConfigs that
+The OpenCode and Hermes agent images are built in the cluster by the two binary BuildConfigs that
 `060-openshell-runtime` owns in `ai-agents` (`images/` and `hermes-images/` in its GitOps folder). Builds are started by
-hand, never by triggers. The sandbox templates (`../sandboxes/*/template.json`) pin the resulting digests; a new build
-does not change a running sandbox until a reviewed template change uses its digest.
+hand, never by triggers. A sandbox uses the digest a build prints; a new build does not change a running sandbox.
+Sandbox provisioning on the RHOAI 3.6 gateway is not qualified yet (`BACKLOG.md`).
 
 | Script | When to run |
 |---|---|

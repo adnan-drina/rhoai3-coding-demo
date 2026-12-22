@@ -29,43 +29,24 @@ flowchart LR
 
 ## Demo
 
-The preferred demo runs the OpenCode terminal UI inside the developer's own OpenShell sandbox, driven from a laptop
-terminal. The developer gets the same coding agent as in Dev Spaces, while the platform enforces what it may touch:
-its files, its network and its model credential.
+The demo shows the OpenShell gateway of RHOAI 3.6 hosting two agents in one project, **AI Agents** (`ai-agents`):
+workspace `opencode` for the developer's OpenCode agent and workspace `hermes` for the administrator's Hermes agent.
 
-**One-time setup (platform team).** Deploy `060-openshell-runtime`, then follow
-[sandboxes/README.md](sandboxes/README.md#developer-access): sign `ai-developer` in with `sandboxes/login.sh` and create the
-sandbox with `sandboxes/create.sh opencode --owner ai-developer --apply`. The sandbox `opencode` in workspace
-`openshell-developer` persists across demos; its MaaS key lasts 30 days.
+**One-time setup (platform team).** Run `deploy.sh`. It installs the gateway and its dashboard with the documented
+installer and creates both workspaces with their members. Agent sandboxes are not created by the script yet:
+sandbox provisioning on the RHOAI 3.6 gateway is open in [BACKLOG.md](../../BACKLOG.md).
 
-**Run the demo (laptop terminal, as `ai-developer`).** Use the pinned CLI and the developer's profile:
+**Run the demo.**
 
-```bash
-export XDG_CONFIG_HOME=~/.config/rhoai3-openshell-ai-developer OPENSHELL_GATEWAY_INSECURE=true RUST_LOG=error
-alias os='~/.local/share/rhoai3-demo/openshell-v0.1.3/bin/openshell --gateway openshell --workspace openshell-developer'
-```
-
-1. Show the sandbox: `os sandbox list` lists `opencode` as `Ready`. The same sandbox appears in the OpenShift AI
-   dashboard under **AI hub → Agents** for `ai-developer`.
-2. Bring code in: `os sandbox upload opencode ./my-project /sandbox/workspace`.
-3. Start OpenCode in the sandbox:
-
-   ```bash
-   os sandbox exec opencode --tty --workdir /sandbox/workspace/my-project -- opencode
-   ```
-
-   The terminal UI runs on the cluster, inside the sandbox. Ask it to change the code; it uses Qwen3.8 through MaaS.
-4. Take the result back: `os sandbox download opencode /sandbox/workspace/my-project ./my-project-out`.
-
-**What to point out.** Open a shell next to the agent (`os sandbox exec opencode --tty -- bash`) and show:
-
-- `echo $MAAS_API_KEY` prints a placeholder (`openshell:resolve:env:…`): the gateway holds the real key and injects it
-  only into OpenCode's model calls.
-- `curl https://github.com` is refused: egress is denied by default, and only the OpenCode binary may reach MaaS.
-- `touch /etc/x` is refused: the agent writes only under `/sandbox`.
-- Model usage is metered on the developer's own subscription, `opencode-developer-qwen38`.
-
-Quit OpenCode with `ctrl+c`; the sandbox keeps running. `os sandbox stop opencode` stops it and keeps its files.
+1. Open the OpenShell dashboard (`https://dashboard-ai-agents.<apps-domain>`) and sign in with OpenShift as
+   `ai-developer`. The workspace `opencode` is listed; `hermes` is not, because `ai-developer` is not a member.
+   Sign in as `ai-admin` to see both: the administrator role spans every workspace.
+2. Connect the CLI as the developer, following the documented procedure [Connect the OpenShell CLI to a
+   gateway](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-connect_the_openshell_cli_to_a_gateway):
+   gateway `https://gateway-ai-agents.<apps-domain>:443`, issuer `https://<keycloak-host>/realms/openshell`, client
+   `openshell-cli-ai-agents`, audience `openshell-api-ai-agents`, and the gateway CA from Secret
+   `ai-agents/openshell-client-tls`. Then `openshell sandbox list --workspace opencode`.
+3. Show the same sandboxes in the OpenShift AI dashboard under **AI hub → Agents**.
 
 ## What This Stage Adds
 
@@ -84,9 +65,9 @@ The stage is four Argo CD Applications. Each component folder has a README with 
 | Application | Purpose | Component README |
 |---|---|---|
 | `060-openshell-identity` | `openshell` realm in Red Hat build of Keycloak; the OIDC issuer the OpenShell gateway trusts | [openshell-identity](../../gitops/stages/060-agent-runtime-and-agentops/060-openshell-identity/README.md) |
-| `060-openshell-runtime` | Agent Sandbox operator, authenticated OpenShell gateway, workspace projects and agent images | [openshell-runtime](../../gitops/stages/060-agent-runtime-and-agentops/060-openshell-runtime/README.md) |
+| `060-openshell-runtime` | Agent Sandbox operator, the AI Agents project with the gateway's PostgreSQL, agent images and MaaS subscriptions; `deploy.sh` adds the OpenShell gateway and dashboard with the RHOAI 3.6 installer | [openshell-runtime](../../gitops/stages/060-agent-runtime-and-agentops/060-openshell-runtime/README.md) |
 | `060-agent-tools` | OpenShift MCP Server 0.4 as read-only and read-write native MCPServers | [agent-tools](../../gitops/stages/060-agent-runtime-and-agentops/060-agent-tools/README.md) |
-| `060-agent-console` | AgentOps view in the OpenShift AI dashboard, read-only per persona | [agent-console](../../gitops/stages/060-agent-runtime-and-agentops/060-agent-console/README.md) |
+| `060-agent-console` | AgentOps view in the OpenShift AI dashboard, read-only for developers | [agent-console](../../gitops/stages/060-agent-runtime-and-agentops/060-agent-console/README.md) |
 
 ## What To Notice And Why It Matters
 
@@ -94,13 +75,19 @@ A policy written in a prompt is different from a denied operation enforced by th
 
 Agent discovery does not host an agent, and aggregate model usage does not reveal every tool or planning step. Keep those responsibilities distinct when assessing safety and task success.
 
-The OpenShell control plane stays in `openshell`. The **AI Agents** project (`ai-agents`) is a separate, administrator-managed hosting boundary, mapped one-to-one to the native `ai-agents` workspace. Its OpenShift project administrators are `rhods-admins`; only the verified `ai-admin` identity receives native workspace administration. `deploy.sh` also creates the native `openshell-developer` workspace with `ai-developer` as its only (user) member, for the developer's own OpenCode sandbox; the `openshell-admin` and `openshell-developer` projects give each persona read-only discovery of its own workspace. OpenCode and Hermes run there with separate retained state and dedicated Qwen3.8-only subscriptions.
+The gateway, its dashboard, its database and every sandbox share one project, **AI Agents** (`ai-agents`). Its
+OpenShift project administrators are `rhods-admins`; developers get read-only discovery of its sandboxes. Inside the
+gateway, the workspaces `opencode` and `hermes` separate the two agents: `ai-developer` is a user member of `opencode`,
+and `ai-admin` holds the OpenShell administrator role and is an administrator member of `hermes`. Each agent owner has
+a dedicated Qwen3.8-only MaaS subscription.
 
 ## How Red Hat And Open Source Make It Work
 
-OpenShift supplies the execution and identity platform. NVIDIA OpenShell supplies sandbox controls and policy interfaces, while OpenCode and Hermes supply the agent workflows. Existing Models-as-a-Service governs inference, and existing MLflow retains explicitly instrumented evidence.
+OpenShift supplies the execution and identity platform. OpenShell supplies sandbox controls and policy interfaces, while OpenCode and Hermes supply the agent workflows. Existing Models-as-a-Service governs inference, and existing MLflow retains explicitly instrumented evidence.
 
-RHOAI 3.5 Agent Catalog and OpenShell integration are Developer Preview. The deployed gateway runs a pinned upstream OpenShell development build (0.1.3-dev, the merge commit of upstream PR 4150), not a tagged release; that choice does not make the project integration a production-supported RHOAI feature. Broader semantic guardrails, red-team campaigns and VM isolation are separate extensions.
+OpenShell is a Technology Preview in RHOAI 3.6. It is installed by the release-matched installer as two Helm releases
+with Red Hat images; the RHOAI operator does not manage it. The Agent Catalog and the AgentOps dashboard view are
+Developer Preview. Broader semantic guardrails, red-team campaigns and VM isolation are separate extensions.
 
 ## Trust Boundaries
 
@@ -118,7 +105,9 @@ OpenShell controls sandbox execution and access. OpenCode and Hermes run the dev
 
 ## Deploy And Validate
 
-`deploy.sh` deploys the four components in order: `060-openshell-identity`, `060-openshell-runtime` (including the native `ai-agents` and `openshell-developer` workspaces, which runs the pinned OpenShell CLI from `~/.local/share/rhoai3-demo/openshell-<cliRelease>/bin/openshell` or `RHOAI_STAGE060_OPENSHELL_CLI`), `060-agent-console` and `060-agent-tools`; `deploy.sh --component NAME` deploys one of them. It takes an optional `--revision REF` (default `GIT_REPO_BRANCH`, then `main`), checks that the stage source in your checkout matches that branch, runs each component's read-only preflight, applies its Application tracking the branch, starts a hook-strategy sync and waits, through `scripts/stage-apps.sh`. The four components sync manually by design (`gitops/AGENTS.md`): after a push they show OutOfSync until `deploy.sh` syncs them. `validate.sh` reports full-stage acceptance as pending by design; `validate.sh --component NAME` checks the console, the MCP Lifecycle Operator (`mcp-lifecycle`) or the agent tools (which includes the `mcp-lifecycle` checks) alone.
+`deploy.sh` deploys the four components in order: `060-openshell-identity`, `060-openshell-runtime` (then the
+OpenShell installer and the workspaces `opencode` and `hermes`; this step needs `helm` 3.17.3 or later, `uv`, `kubectl`
+and the OpenShell CLI 0.1.3 on `PATH`, see the [runtime README](../../gitops/stages/060-agent-runtime-and-agentops/060-openshell-runtime/README.md#how)), `060-agent-console` and `060-agent-tools`; `deploy.sh --component NAME` deploys one of them. It takes an optional `--revision REF` (default `GIT_REPO_BRANCH`, then `main`), checks that the stage source in your checkout matches that branch, runs each component's read-only preflight, applies its Application tracking the branch, starts a sync and waits, through `scripts/stage-apps.sh`. The four components sync manually by design (`gitops/AGENTS.md`): after a push they show OutOfSync until `deploy.sh` syncs them. `validate.sh` reports full-stage acceptance as pending by design; `validate.sh --component NAME` checks the runtime, the console, the MCP Lifecycle Operator (`mcp-lifecycle`) or the agent tools (which includes the `mcp-lifecycle` checks) alone.
 
 The native MCP Lifecycle Operator is the RHOAI component `mcplifecycleoperator`, which the Stage 010 DataScienceCluster declares `Managed`; it exposes the native MCPServer API through the RHOAI operator. `deploy.sh --component 060-agent-tools` waits for it, and `bash ./stages/060-agent-runtime-and-agentops/validate.sh --component mcp-lifecycle` checks it alone. The MCP Catalog is Developer Preview; the lifecycle operator is Technology Preview.
 
@@ -126,19 +115,25 @@ The catalog's **OpenShift MCP Server 0.4** uses a pinned Red Hat image and a pro
 
 For a protected Gen AI Studio connection, the native workflow is **Playground → MCP**, enter your own session access token, choose **Authorize**, then **View tools**. No shared token is stored in the Registry or server configuration. Use the **OpenShift-MCP** entry (no token needed) or **OpenShift-MCP-ReadWrite** (your token) in project **AI Coding Sandbox** (`demo-sandbox`); the legacy **OpenShift-MCP** entry was retired on 2026-10-09. Enter your own OpenShift token, not a model MaaS key.
 
-The owner-only client and selected-task MLflow tracing milestone completed on 2026-10-09: with the runtime at `07a29a29…` (tags `stage060-client-traces-20261009` and `stage060-client-traces-k8s-pin-20261009`), `owner-client.py --check` and `--trace` passed for both agents, creating experiment `agent-runtime-traces` (id 3, workspace `ai-agents`) with one verified trace per agent. The full-stage validator still reports pending by design. `deploy.sh` and `validate.sh` cover the platform components. The agent sandboxes and their qualification are task scripts: [sandboxes/](sandboxes/README.md) (`create.sh` provisions or checks the OpenCode or Hermes sandbox; `qualify.sh` runs the host, inference, OpenCode, Hermes and owner-client suites, the last as `qualify.sh client --check`) and [images/](images/README.md) (`build-opencode.sh`, `build-hermes.sh`). The selected-task MLflow tracing mode of the former owner client (`--trace`, MLflow Python SDK) was not restored; it is in git history at `82092e01`.
+On 2026-10-09, on the earlier NVIDIA development build of OpenShell, both agents passed owner-client access and
+selected-task MLflow tracing (experiment `agent-runtime-traces`, workspace `ai-agents`). That build, its sandbox task
+scripts and their qualification were replaced by the RHOAI 3.6 installer; they remain in git history. The agent images
+are built by [images/](images/README.md) (`build-opencode.sh`, `build-hermes.sh`).
 
 The catalog server is registered with native version **0.4.0** (catalog version **0.4**) and deployed with 13 read-only core/config tools. A second native MCPServer, `openshift-mcp-server-rw`, serves the same catalog image with `read_only = false` for callers who need to create, update, scale or delete resources; it keeps caller-token passthrough, the Secret denial and the HTTPS edge boundary, is published to Studio as **OpenShift-MCP-ReadWrite**, and every action is bounded by the caller's own RBAC. As `ai-admin` (the hosting project grants `admin` to the group `rhods-admins`), browse it under **AI hub → MCP servers → Registry** or **Deployments** in **MCP servers**. `ai-developer` (group `rhoai-developers`) has no access to this hosting project; developer Studio consumption uses the direct HTTPS endpoint with the developer's own session token and workload-project permissions. The read-write HTTPS endpoint requires your OpenShift token; the read-only endpoint is in-cluster and token-less. Direct Studio publication uses the documented global discovery ConfigMap and per-session authorization. MCP Gateway aggregation and governance remain separately blocked; this direct connection does not use MaaS API keys or model quotas.
 
-For console discovery only, deploy the separate `060-agent-console` component with `bash ./stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-console`, then run `bash ./stages/060-agent-runtime-and-agentops/validate.sh --component 060-agent-console`. Stage 010 declares the Developer Preview AgentOps view (`agentOps: true`); this component permits each persona to read Services and Sandboxes in its own workspace. Launch and lifecycle remain in the authenticated OpenShell CLI. The generic console creation wizard is not qualified and receives no Sandbox creation permission from this component.
+For console discovery only, deploy the separate `060-agent-console` component with `bash ./stages/060-agent-runtime-and-agentops/deploy.sh --component 060-agent-console`, then run `bash ./stages/060-agent-runtime-and-agentops/validate.sh --component 060-agent-console`. Stage 010 declares the Developer Preview AgentOps view (`agentOps: true`); this component permits `rhoai-developers` to read Services and Sandboxes in `ai-agents`. Launch and lifecycle remain in the OpenShell dashboard and CLI. The generic console creation wizard is not qualified and receives no Sandbox creation permission from this component.
 
-The authenticated control plane and native sandbox controller are available. A workspace owner can start an OpenCode sandbox with no model provider, reach its HTTP and event-stream endpoints through the authenticated gateway, and stop, restart and delete it; file, interface-binding and network-egress attempts outside the policy are denied, and another owner's workspace is refused. The persistent OpenCode slice uses a dedicated Qwen3.8-only MaaS subscription, protected provider credentials and an independently authenticated loopback service. OpenCode passed a bounded coding-tool task with governed model streaming, application cancellation, stop/start persistence and negative access checks. Hermes also passed a real coding-tool task, governed streaming, protected API authentication, active-run cancellation and retained session history after restart. Its native approvals apply to commands flagged by Hermes; they do not require approval for every shell command. Separate no-model checks also passed for denied filesystem access, metadata/internet connections and disallowed request methods/paths. The owner confirmed both OpenCode and Hermes Ready/Sandboxed under **AI hub → Agents → Deployments → AI Agents** as `ai-admin`. Reviewed owner-client access and selected-call MLflow tracing passed on 2026-10-09 (above).
+Qualification of agent sandboxes on the RHOAI 3.6 gateway (OpenCode and Hermes with governed model access, policy
+denials, persistence) is open; see [BACKLOG.md](../../BACKLOG.md). The results recorded for the earlier development build
+do not carry over.
 
 ## References
 
 - [Red Hat: kernel-level agent security](https://www.redhat.com/en/blog/beyond-container-boundaries-kernel-level-agent-security-red-hat-openshift-ai-35)
-- [RHOAI 3.6 Developer Preview features](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes)
-- [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell)
+- [RHOAI 3.6 release notes](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/whats_new-red_hat_openshift_ai_3_6_release_notes)
+- [RHOAI 3.6: Installing OpenShell](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-openshell_installing-openshell)
+- [RHOAI 3.6: Run agents with OpenShell](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-run_agents_with_openshell)
 - [OpenCode server](https://opencode.ai/docs/server/)
 - [Hermes agent API](https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server)
 

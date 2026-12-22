@@ -262,7 +262,7 @@ OPERATOR_POLICY='{
   "opentelemetry-product": ["stable", "0.158.0-2"], "tempo-product": ["stable", "0.22.0-2"], "nfd": ["stable", "5.0.0"],
   "gpu-operator-certified": ["v26.7", "26.7.1"], "kueue-operator": ["stable-v1.5", "1.5.0"],
   "rhcl-operator": ["stable-1.5", "1.5.1"],
-  "agent-sandbox-operator": ["preview-0.9", "0.9.0"], "devspaces": ["stable", "3.32.0"]}'
+  "agent-sandbox-operator": ["stable", "1.0.1"], "devspaces": ["stable", "3.32.0"]}'
 POLICY_JQ='def ver: [capture("^(?<a>[0-9]+)\\.(?<b>[0-9]+)\\.(?<c>[0-9]+)(-(?<d>[0-9]+)|-rhodf)?$")]
         | if length == 0 then error("Unsupported operator version shape") else .[0] | [.a, .b, .c, (.d // "0")] | map(tonumber) end;
     def compatible($p; $pkg; $v): if $p[$pkg] == null then error("Operator baseline is deferred/unqualified: \($pkg)")

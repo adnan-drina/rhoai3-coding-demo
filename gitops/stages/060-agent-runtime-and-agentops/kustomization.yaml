@@ -1,6 +1,6 @@
 # Stage 060 desired state: the union of its Applications (gitops/applications/060-*.yaml), one folder each.
-# Each Application is deployed by its own script (demo.rhoai.io/deploy-script); openshell-runtime/chart/ is the
-# rendered OpenShell chart with its reviewed patches (render.sh).
+# Each Application is deployed by its own script (demo.rhoai.io/deploy-script). The OpenShell gateway and dashboard are
+# Helm releases of the documented RHOAI 3.6 installer that deploy.sh runs; they are not in Git.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

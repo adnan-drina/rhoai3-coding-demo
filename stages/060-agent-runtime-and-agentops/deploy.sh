@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # Stage 060: the four component Applications, each deployed by this script tracking GIT_REPO_BRANCH (default main) after
 # its own read-only preflight (060 components sync manually by design, gitops/AGENTS.md):
-#   060-openshell-identity  Keycloak realm import, then the OpenShift broker, clients and the two curated personas
-#   060-openshell-runtime   the agent sandbox operator and OpenShell gateway, its retained key and issuer, the
-#                           startup barrier, and the ai-agents workspace with ai-admin as its administrator
+#   060-openshell-identity  Keycloak realm import, then the OpenShift broker, the four OpenShell clients of the RHOAI 3.6
+#                           OIDC procedure and the two curated personas (ai-admin administrator, ai-developer user)
+#   060-openshell-runtime   the Agent Sandbox operator, the ai-agents project and its PostgreSQL, then the documented RHOAI
+#                           3.6 OpenShell installer (gateway and dashboard Helm releases) and the workspaces opencode
+#                           (ai-developer as user) and hermes
 #   060-agent-console       dashboard AgentOps visibility and read-only discovery roles
 #   060-agent-tools         the two native OpenShift MCP servers, registered in the MLflow MCP registry before they
 #                           deploy and activated once they run (Gen AI Studio publishing is Stage 040's)
-# Credentials stay in memory: they reach curl and oc through stdin or a --config pipe, never arguments or output.
-# The ai-agents workspace step runs the OpenShell CLI pinned in source-pins.json: RHOAI_STAGE060_OPENSHELL_CLI, or by
-# default ~/.local/share/rhoai3-demo/openshell-<cliRelease>/bin/openshell; its checksum must match cliBinarySha256.
+# Credentials stay in memory, pipes and owner-only temporary files that the installer and the CLI read; they never
+# appear in arguments or output. The runtime step needs the documented workstation tools on PATH: helm (3.17.3 or later),
+# uv, kubectl, openssl, curl and the release-matched OpenShell CLI (installer.json cliVersion).
 # Usage: stages/060-agent-runtime-and-agentops/deploy.sh [--revision REF] [--component NAME]
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -88,17 +90,26 @@ realm() { kc GET "/admin/realms/openshell$1" "${2:-}"; }
 MARKER=rhoai3-coding-demo BROKER=openshell-broker
 
 # ── 060-openshell-identity ────────────────────────────────────────────────────
+# One gateway in project ai-agents. The client IDs follow the RHOAI 3.6 OIDC procedure for that namespace: the gateway
+# API client (the access-token audience), the confidential dashboard client and the public CLI client. openshell-bootstrap
+# is this script's confidential service-account client: it holds the administrator role and manages the workspaces
+# through the CLI's client-credentials mode. Secrets of the dashboard and bootstrap clients live in keycloak/openshell-auth.
+NS=ai-agents
+API_CLIENT="openshell-api-$NS" DASHBOARD_CLIENT="openshell-dashboard-$NS" CLI_CLIENT="openshell-cli-$NS" BOOTSTRAP_CLIENT=openshell-bootstrap
+ADMIN_ROLE=openshell-admin USER_ROLE=openshell-user
+CLIENTS="$API_CLIENT $DASHBOARD_CLIENT $CLI_CLIENT $BOOTSTRAP_CLIENT"
+dashboard_url() { echo "https://dashboard-$NS.$(oc --request-timeout=15s get ingresses.config.openshift.io cluster -o jsonpath='{.spec.domain}')"; }
 # Read-only: everything the setup would touch is absent or carries this demo's marker and exact credentials.
 identity_preflight() {
-  local name uid users user id seed runtime oauth bootstrap_clients="[]" broker="" exists_realm
+  local name uid users user id seed runtime oauth confidential="{}" broker="" exists_realm
   exists_realm=$(realm "" optional)
   if [[ -n "$exists_realm" ]]; then
     jq -e --arg m "$MARKER" '.attributes["openshell-managed"] == $m' <<<"$exists_realm" >/dev/null || fail "Foreign openshell realm"
-    realm /roles/default-roles-openshell/composites | jq -e 'all(.[]; .name != "openshell-platform-admin")' >/dev/null || fail "Administrative default role"
-    for name in openshell-cli openshell-bootstrap; do
+    realm /roles/default-roles-openshell/composites | jq -e --arg a "$ADMIN_ROLE" 'all(.[]; .name != $a)' >/dev/null || fail "Administrative default role"
+    for name in $CLIENTS; do
       users=$(realm "/clients?clientId=$name")
       jq -e --arg m "$MARKER" 'length <= 1 and all(.[]; .attributes["openshell-managed"] == $m)' <<<"$users" >/dev/null || fail "Foreign client $name"
-      [[ "$name" == openshell-bootstrap ]] && bootstrap_clients=$users
+      [[ "$name" == "$BOOTSTRAP_CLIENT" || "$name" == "$DASHBOARD_CLIENT" ]] && confidential=$(jq -c --arg n "$name" --argjson u "$users" '.[$n] = $u' <<<"$confidential")
     done
     broker=$(realm /identity-provider/instances/openshift-v4 optional)
     [[ -z "$broker" ]] || jq -e --arg b "$BROKER" --arg m "$MARKER" '.providerId == "openshift-v4" and .config.clientId == $b
@@ -112,7 +123,8 @@ identity_preflight() {
         fail "Foreign user $name"
       id=$(jq -r '.[0].id' <<<"$users")
       [[ $(realm "/users/$id/groups" | jq length) == 0 ]] || fail "Unexpected group role grants for $name"
-      realm "/users/$id/role-mappings/realm/composite" | jq -e 'all(.[]; .name != "openshell-platform-admin")' >/dev/null || fail "Composite admin grant for $name"
+      [[ "$name" == ai-admin ]] || realm "/users/$id/role-mappings/realm/composite" | jq -e --arg a "$ADMIN_ROLE" 'all(.[]; .name != $a)' >/dev/null ||
+        fail "Administrative grant for $name"
       [[ $(realm "/users/$id/credentials" | jq length) == 0 ]] || fail "Unexpected local credentials for $name"
       realm "/users/$id/federated-identity" | jq -e --arg u "$uid" --arg n "$name" '. == [] or . == [{identityProvider: "openshift-v4", userId: $u, userName: $n}]' \
         >/dev/null || fail "Foreign broker identity for $name"
@@ -130,25 +142,27 @@ identity_preflight() {
     get secret openshell-auth -n keycloak | jq -e --argjson seed "${seed:-null}" '.metadata as $m
       | $m.deletionTimestamp == null and ($m.ownerReferences // [] | length) == 0 and $m.labels["app.kubernetes.io/managed-by"] == "openshell-identity"
       and $seed != null and $m.annotations["demo.rhoai.io/realm-import-uid"] == $seed.metadata.uid
-      and (.data | keys) == ["bootstrap-client-secret", "broker-client-secret"] and all(.data[]; (@base64d | length) >= 32)' >/dev/null ||
-      fail "Foreign or invalid openshell-auth credentials"
+      and ((.data | keys) - ["dashboard-client-secret"]) == ["bootstrap-client-secret", "broker-client-secret"] and all(.data[]; (@base64d | length) >= 32)' \
+      >/dev/null || fail "Foreign or invalid openshell-auth credentials"
     if [[ -n "$oauth" ]]; then
       jq -n -e --slurpfile s <(get secret openshell-auth -n keycloak) --slurpfile o <(get oauthclient "$BROKER") \
         '$o[0].secret == ($s[0].data["broker-client-secret"] | @base64d) and $o[0].metadata.annotations["demo.rhoai.io/realm-import-uid"]
           == $s[0].metadata.annotations["demo.rhoai.io/realm-import-uid"]' >/dev/null || fail "Partial or mismatched OAuth credentials"
     fi
-    if [[ $(jq length <<<"$bootstrap_clients") == 1 ]]; then
-      jq -n -e --slurpfile s <(get secret openshell-auth -n keycloak) --slurpfile c <(realm "/clients/$(jq -r '.[0].id' <<<"$bootstrap_clients")/client-secret") \
-        '$c[0].value == ($s[0].data["bootstrap-client-secret"] | @base64d)' >/dev/null || fail "Bootstrap credential rotation refused"
-    fi
+    for name in "$BOOTSTRAP_CLIENT" "$DASHBOARD_CLIENT"; do
+      [[ $(jq --arg n "$name" '.[$n] | length' <<<"$confidential") == 1 ]] || continue
+      jq -n -e --slurpfile s <(get secret openshell-auth -n keycloak) --arg key "$([[ $name == "$BOOTSTRAP_CLIENT" ]] && echo bootstrap || echo dashboard)-client-secret" \
+        --slurpfile c <(realm "/clients/$(jq -r --arg n "$name" '.[$n][0].id' <<<"$confidential")/client-secret") \
+        '$c[0].value == ($s[0].data[$key] | @base64d)' >/dev/null || fail "Client credential rotation refused ($name)"
+    done
   else
-    [[ -z "$oauth" && -z "$broker" && $(jq length <<<"$bootstrap_clients") == 0 ]] || fail "Partial credential-bearing identity state; rotation refused"
+    [[ -z "$oauth" && -z "$broker" && $(jq '[.[] | length] | add // 0' <<<"$confidential") == 0 ]] || fail "Partial credential-bearing identity state; rotation refused"
   fi
   log_success "Identity preflight: no foreign or partial identity state"
 }
 # Configure the broker, clients and curated personas; idempotent and never rotates credentials.
 identity_setup() {
-  local candidate status import_uid profile missing name uid users id old client found cid roles bootstrap ra
+  local candidate status import_uid profile missing name uid users id old client found roles bootstrap ra dashboard
   # A native offline realm import can leave the master administrator's composite cache stale (upstream #45966):
   # one supported cache refresh, only after this demo's exact import completed.
   candidate=$(realm "")
@@ -192,13 +206,20 @@ identity_setup() {
   if [[ -n "$(oc --request-timeout=15s get secret openshell-auth -n keycloak --ignore-not-found -o name)" ]]; then
     get secret openshell-auth -n keycloak | jq -e --arg uid "$import_uid" '.metadata.annotations["demo.rhoai.io/realm-import-uid"] == $uid' >/dev/null ||
       fail "openshell-auth belongs to another realm import"
+    # An identity from before the RHOAI 3.6 installer has no dashboard client yet: add only its credential.
+    get secret openshell-auth -n keycloak | jq -e '.data | has("dashboard-client-secret")' >/dev/null ||
+      get secret openshell-auth -n keycloak | DASHBOARD_SECRET=$(openssl rand -base64 48 | tr '+/' '-_' | tr -d '=\n') jq -c '[{op: "test", path: "/metadata/resourceVersion", value: .metadata.resourceVersion},
+        {op: "add", path: "/data/dashboard-client-secret", value: ($ENV.DASHBOARD_SECRET | @base64)}]' |
+      oc --request-timeout=15s patch secret openshell-auth -n keycloak --type=json --patch-file=/dev/stdin >/dev/null || fail "Could not add the dashboard credential"
   else
     [[ -z "$(get oauthclient "$BROKER")" ]] || fail "Partial foreign credential state"
     BROKER_SECRET=$(openssl rand -base64 48 | tr '+/' '-_' | tr -d '=\n') BOOTSTRAP_SECRET=$(openssl rand -base64 48 | tr '+/' '-_' | tr -d '=\n') \
+      DASHBOARD_SECRET=$(openssl rand -base64 48 | tr '+/' '-_' | tr -d '=\n') \
       jq -n --arg uid "$import_uid" '{apiVersion: "v1", kind: "Secret", type: "Opaque",
         metadata: {name: "openshell-auth", namespace: "keycloak", labels: {"app.kubernetes.io/managed-by": "openshell-identity", "demo.rhoai.io/stage": "060"},
           annotations: {"demo.rhoai.io/realm-import-uid": $uid}},
-        stringData: {"broker-client-secret": $ENV.BROKER_SECRET, "bootstrap-client-secret": $ENV.BOOTSTRAP_SECRET}}' |
+        stringData: {"broker-client-secret": $ENV.BROKER_SECRET, "bootstrap-client-secret": $ENV.BOOTSTRAP_SECRET,
+          "dashboard-client-secret": $ENV.DASHBOARD_SECRET}}' |
       oc --request-timeout=15s create -f - >/dev/null || fail "Could not create openshell-auth"
   fi
   # The OpenShift OAuthClient for the broker: create with the stored secret, or patch only its non-secret fields.
@@ -228,38 +249,53 @@ identity_setup() {
     firstBrokerLoginFlowAlias: "openshell-prelinked-only", config: {baseUrl: $server, clientId: $b,
       clientSecret: (.data["broker-client-secret"] | @base64d), defaultScope: "user:info", syncMode: "IMPORT", "openshell-managed": $m}}' |
     if [[ -n "$old" ]]; then realm_write PUT /identity-provider/instances/openshift-v4; else realm_write POST /identity-provider/instances; fi
-  roles=$(jq -n --argjson u "$(realm /roles/openshell-user)" --argjson a "$(realm /roles/openshell-platform-admin)" '{"openshell-user": $u, "openshell-platform-admin": $a}')
-  # Clients: the public CLI (PKCE, device grant) and the confidential bootstrap service account, each scoped to one role.
-  for client in openshell-cli openshell-bootstrap; do
+  # The realm import is create-only: a realm imported before the RHOAI 3.6 role names gets the administrator role here.
+  [[ -n "$(realm "/roles/$ADMIN_ROLE" optional)" ]] || jq -n -c --arg a "$ADMIN_ROLE" '{name: $a}' | realm_write POST /roles
+  roles=$(jq -n --argjson u "$(realm "/roles/$USER_ROLE")" --argjson a "$(realm "/roles/$ADMIN_ROLE")" '{user: $u, admin: $a}')
+  # Clients as the RHOAI 3.6 Keycloak procedure registers them: the API client (no flows, the audience only), the dashboard
+  # (confidential, standard flow, PKCE S256, the dashboard callback) and the CLI (public, standard flow, PKCE S256, loopback
+  # redirect). The dashboard, CLI and bootstrap access tokens carry the API client ID as audience.
+  dashboard=$(dashboard_url)
+  for client in $CLIENTS; do
     found=$(realm "/clients?clientId=$client")
     jq -e --arg m "$MARKER" 'length <= 1 and all(.[]; .attributes["openshell-managed"] == $m)' <<<"$found" >/dev/null || fail "Foreign client $client"
-    get secret openshell-auth -n keycloak | jq -c --arg c "$client" --arg m "$MARKER" '{enabled: true, protocol: "openid-connect", fullScopeAllowed: false,
-      protocolMappers: [{name: "openshell-resource-audience", protocol: "openid-connect", protocolMapper: "oidc-audience-mapper", consentRequired: false,
-        config: {"included.client.audience": "openshell-gateway", "id.token.claim": "false", "access.token.claim": "true", "introspection.token.claim": "true"}}]}
-      + if $c == "openshell-cli" then {clientId: $c, publicClient: true, standardFlowEnabled: true, directAccessGrantsEnabled: false,
-          redirectUris: ["http://127.0.0.1/*"], attributes: {"pkce.code.challenge.method": "S256", "oauth2.device.authorization.grant.enabled": "true", "openshell-managed": $m}}
-        else {clientId: $c, publicClient: false, standardFlowEnabled: false, directAccessGrantsEnabled: false, serviceAccountsEnabled: true,
-          secret: (.data["bootstrap-client-secret"] | @base64d), attributes: {"openshell-managed": $m}} end' |
+    get secret openshell-auth -n keycloak | jq -c --arg c "$client" --arg m "$MARKER" --arg api "$API_CLIENT" --arg dash "$DASHBOARD_CLIENT" \
+      --arg cli "$CLI_CLIENT" --arg url "$dashboard" '{clientId: $c, enabled: true, protocol: "openid-connect", fullScopeAllowed: true,
+        directAccessGrantsEnabled: false, implicitFlowEnabled: false}
+      + (if $c == $api then {} else {protocolMappers: [{name: "openshell-gateway-audience", protocol: "openid-connect", protocolMapper: "oidc-audience-mapper",
+          consentRequired: false, config: {"included.client.audience": $api, "id.token.claim": "false", "access.token.claim": "true",
+            "introspection.token.claim": "true"}}]} end)
+      + if $c == $api then {publicClient: true, standardFlowEnabled: false, serviceAccountsEnabled: false,
+          attributes: {"oauth2.device.authorization.grant.enabled": "false", "openshell-managed": $m}}
+        elif $c == $dash then {publicClient: false, standardFlowEnabled: true, serviceAccountsEnabled: false, secret: (.data["dashboard-client-secret"] | @base64d),
+          rootUrl: $url, baseUrl: $url, redirectUris: ["\($url)/oauth2/callback"], webOrigins: [$url],
+          attributes: {"pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "\($url)/*", "oauth2.device.authorization.grant.enabled": "false",
+            "openshell-managed": $m}}
+        elif $c == $cli then {publicClient: true, standardFlowEnabled: true, serviceAccountsEnabled: false, redirectUris: ["http://127.0.0.1/*"],
+          attributes: {"pkce.code.challenge.method": "S256", "oauth2.device.authorization.grant.enabled": "false", "openshell-managed": $m}}
+        else {publicClient: false, standardFlowEnabled: false, serviceAccountsEnabled: true, secret: (.data["bootstrap-client-secret"] | @base64d),
+          attributes: {"openshell-managed": $m}} end' |
       if [[ $(jq length <<<"$found") == 1 ]]; then realm_write PUT "/clients/$(jq -r '.[0].id' <<<"$found")"; else realm_write POST /clients; fi
-    cid=$(realm "/clients?clientId=$client" | jq -r '.[0].id')
-    jq -c --arg c "$client" '[if $c == "openshell-cli" then .["openshell-user"] else .["openshell-platform-admin"] end]' <<<"$roles" |
-      realm_write POST "/clients/$cid/scope-mappings/realm"
-    [[ "$client" == openshell-bootstrap ]] && bootstrap=$(realm "/clients/$cid/service-account-user" | jq -r '.id')
+    [[ "$client" == "$BOOTSTRAP_CLIENT" ]] && bootstrap=$(realm "/clients/$(realm "/clients?clientId=$client" | jq -r '.[0].id')/service-account-user" | jq -r '.id')
   done
-  jq -c '[.["openshell-platform-admin"]]' <<<"$roles" | realm_write POST "/users/$bootstrap/role-mappings/realm"
-  # Curated personas: pre-linked to their OpenShift identities, no local credentials, the user role only.
+  jq -c '[.admin]' <<<"$roles" | realm_write POST "/users/$bootstrap/role-mappings/realm"
+  # Curated personas: pre-linked to their OpenShift identities, no local credentials. ai-admin holds the administrator
+  # role, ai-developer the user role. The dashboard requires a verified email address; the personas get a reserved
+  # example.com address (demo values, no mail is sent).
   for name in ai-admin ai-developer; do
     uid=$(oc --request-timeout=15s get user "$name" -o jsonpath='{.metadata.uid}')
     [[ -n "$uid" ]] || fail "OpenShift user $name has not logged in yet"
     users=$(realm "/users?username=$name&exact=true")
     if [[ $(jq length <<<"$users") == 0 ]]; then
-      jq -n -c --arg n "$name" --arg m "$MARKER" --arg u "$uid" '{username: $n, enabled: true, emailVerified: false,
+      jq -n -c --arg n "$name" --arg m "$MARKER" --arg u "$uid" '{username: $n, enabled: true, email: "\($n)@example.com", emailVerified: true,
         attributes: {"openshell-managed": [$m], "openshift-uid": [$u]}}' | realm_write POST /users
       users=$(realm "/users?username=$name&exact=true")
     fi
     jq -e --arg m "$MARKER" --arg u "$uid" 'length == 1 and .[0].attributes["openshell-managed"] == [$m] and .[0].attributes["openshift-uid"] == [$u]' \
       <<<"$users" >/dev/null || fail "Foreign or ambiguous user $name"
     id=$(jq -r '.[0].id' <<<"$users")
+    jq -e --arg n "$name" '.[0].email == "\($n)@example.com" and .[0].emailVerified == true' <<<"$users" >/dev/null ||
+      jq -c --arg n "$name" '.[0] | .email = "\($n)@example.com" | .emailVerified = true' <<<"$users" | realm_write PUT "/users/$id"
     LINK=$(jq -n -c --arg u "$uid" --arg n "$name" '{identityProvider: "openshift-v4", userId: $u, userName: $n}')
     case "$(realm "/users/$id/federated-identity" | jq -r --argjson l "$LINK" 'if . == [] then "none" elif . == [$l] then "linked" else "foreign" end')" in
       none) realm_write POST "/users/$id/federated-identity/openshift-v4" <<<"$LINK" ;;
@@ -268,17 +304,21 @@ identity_setup() {
     esac
     [[ $(realm "/users/$id/credentials" | jq length) == 0 ]] || fail "Password/credential enrollment is not permitted for $name"
     [[ $(realm "/users/$id/groups" | jq length) == 0 ]] || fail "Unexpected group role grants for $name"
-    realm "/users/$id/role-mappings/realm/composite" | jq -e 'all(.[]; .name != "openshell-platform-admin")' >/dev/null || fail "Administrative grant for $name"
-    jq -c '[.["openshell-user"]]' <<<"$roles" | realm_write POST "/users/$id/role-mappings/realm"
+    if [[ "$name" == ai-admin ]]; then
+      jq -c '[.admin]' <<<"$roles" | realm_write POST "/users/$id/role-mappings/realm"
+    else
+      realm "/users/$id/role-mappings/realm/composite" | jq -e --arg a "$ADMIN_ROLE" 'all(.[]; .name != $a)' >/dev/null || fail "Administrative grant for $name"
+      jq -c '[.user]' <<<"$roles" | realm_write POST "/users/$id/role-mappings/realm"
+    fi
   done
-  # Broker-only realm: personas are pre-linked to immutable OpenShift identities and never use profile attributes, so
-  # the default user profile's required email and names must not stop their first login with an update-profile form.
+  # Broker-only realm: personas are pre-linked to immutable OpenShift identities, so the default user profile's required
+  # names must not stop their first login with an update-profile form.
   ra=$(realm /authentication/required-actions/VERIFY_PROFILE)
   if jq -e '.enabled != false' <<<"$ra" >/dev/null; then
     jq -c '.enabled = false | .defaultAction = false' <<<"$ra" | realm_write PUT /authentication/required-actions/VERIFY_PROFILE
   fi
   realm /authentication/required-actions/VERIFY_PROFILE | jq -e '.enabled == false' >/dev/null || fail "Verify Profile required action still enabled"
-  log_success "Identity: realm openshell, broker scope user:info, personas ai-admin and ai-developer with role openshell-user; unknown broker logins denied; no profile prompt"
+  log_success "Identity: realm openshell, clients $CLIENTS, ai-admin $ADMIN_ROLE and ai-developer $USER_ROLE; unknown broker logins denied"
 }
 realm_write() { kc "$1" "/admin/realms/openshell$2" >/dev/null; }
 
@@ -293,198 +333,128 @@ deploy_identity() {
 }
 
 # ── 060-openshell-runtime ─────────────────────────────────────────────────────
+# Argo CD owns the Agent Sandbox operator, the ai-agents project, its PostgreSQL, the agent images and the MaaS
+# subscriptions. The gateway and the dashboard are the two Helm releases of the documented RHOAI 3.6 installer, pinned
+# with checksums in installer.json; the RHOAI operator does not manage them.
+# Ref: https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/install-openshell_installing-openshell
 RUNTIME_PATH="$GITOPS/060-openshell-runtime"
-# tracked KIND NAME NAMESPACE: exists, tracked exactly by 060-openshell-runtime, unowned; prints the object.
-tracked() {
-  local obj
-  obj=$(get "$1" "$2" -n "$3")
-  jq -e --arg ns "$3" '.metadata as $m | (if (.apiVersion | contains("/")) then (.apiVersion | split("/")[0]) else "" end) as $g
-    | ($m.annotations["argocd.argoproj.io/tracking-id"] // "") == "060-openshell-runtime:\($g)/\(.kind):\($m.namespace // "openshift-gitops")/\($m.name)"
-    and ($m.ownerReferences // [] | length) == 0 and $m.deletionTimestamp == null' <<<"$obj" >/dev/null || fail "Foreign runtime object $1/$2"
-  echo "$obj"
-}
-# patch_data KIND NAME NAMESPACE: merge the JSON object on stdin into .data, guarded by uid and resourceVersion.
-# Values stay in memory and pipes (a Secret's data included).
-patch_data() {
-  local add obj
-  add=$(cat)
-  obj=$(get "$1" "$2" -n "$3")
-  jq -n -e --slurpfile o <(printf '%s' "$obj") --slurpfile a <(printf '%s' "$add") '(($o[0].data // {}) + $a[0]) == ($o[0].data // {})' >/dev/null && return 0
-  jq -n -c --slurpfile o <(printf '%s' "$obj") --slurpfile a <(printf '%s' "$add") '$o[0] as $x | [{op: "test", path: "/metadata/uid", value: $x.metadata.uid},
-    {op: "test", path: "/metadata/resourceVersion", value: $x.metadata.resourceVersion}, {op: "add", path: "/data", value: (($x.data // {}) + $a[0])}]' |
-    oc --request-timeout=15s patch "$1" "$2" -n "$3" --type=json --patch-file=/dev/stdin >/dev/null || fail "Could not update $1/$2"
-}
-# Initialize the retained key-encryption key and the issuer (prepare), then release the startup barrier once the
-# native controller is qualified (full).
-runtime_setup() {
-  local issuer csv installed sub commit
-  get applications.argoproj.io 060-openshell-runtime -n openshift-gitops | jq -e --arg rev "$REVISION" --arg repo "$GIT_REPO_URL" --arg path "$RUNTIME_PATH" '
-    {repoURL: $repo, targetRevision: $rev, path: $path} as $src | .spec as $s | .status.operationState as $op
-    | ($s.source == $src) and $s.project == "rhoai-demo" and (.metadata.ownerReferences // [] | length) == 0 and .metadata.deletionTimestamp == null
-    and ($op.phase == "Running" or $op.phase == "Succeeded") and ($op.syncResult.revision | test("^[0-9a-f]{40}$"))
-    and $op.syncResult.source.repoURL == $repo and $op.syncResult.source.path == $path
-    and ($s.syncPolicy.syncOptions | index("RespectIgnoreDifferences=true")) != null
-    and all(["Secret", "openshell-credentials", ["/data/key-encryption-key"]], ["ConfigMap", "openshell-identity", ["/data/issuer"]],
-        ["ConfigMap", "openshell-runtime-ready", ["/data/controller-ready", "/data/source-revision", "/data/controller-csv-uid"]];
-      . as [$k, $n, $p] | any($s.ignoreDifferences[]?; (.group // "") == "" and .kind == $k and .name == $n and .namespace == "openshell"
-        and (.jsonPointers == $p or .jsonPointers == ["/data"])))' >/dev/null ||
-    fail "060-openshell-runtime has no operation of this source, or a runtime field delegation is missing"
-  tracked namespace openshell openshell >/dev/null
-  tracked configmap openshell-identity openshell >/dev/null
-  tracked configmap openshell-runtime-ready openshell >/dev/null
-  tracked secret openshell-credentials openshell >/dev/null
-  # The retained key decodes to 32 bytes; a new one is generated only when no runtime storage exists yet.
-  if get secret openshell-credentials -n openshell | jq -e '(.data // {})["key-encryption-key"] // "" | . != ""' >/dev/null; then
-    [[ $(oc --request-timeout=15s get secret openshell-credentials -n openshell -o jsonpath='{.data.key-encryption-key}' | base64 -d | base64 -d | wc -c | tr -d ' ') == 32 ]] ||
-      fail "Invalid retained encryption key"
+PINS="$REPO_ROOT/$RUNTIME_PATH/installer.json"
+DB_SECRET=openshell-db-credentials
+# The database credentials: reuse this script's own Secret, or create one before the database first starts.
+db_credentials() {
+  local uri_jq deadline=$((SECONDS + 300))
+  uri_jq='def uri($u; $p; $d): "postgresql://\($u | @uri):\($p | @uri)@openshell-db.ai-agents.svc.cluster.local:5432/\($d | @uri)?sslmode=disable";'
+  until [[ $(oc --request-timeout=10s get namespace "$NS" -o jsonpath='{.status.phase}' 2>/dev/null) == Active ]]; do
+    (( SECONDS < deadline )) || fail "Namespace $NS did not become Active"
+    sleep 5
+  done
+  if [[ -n "$(oc --request-timeout=15s get secret "$DB_SECRET" -n "$NS" --ignore-not-found -o name)" ]]; then
+    get secret "$DB_SECRET" -n "$NS" | jq -e "$uri_jq"'.metadata as $m | (.data | map_values(@base64d)) as $d
+      | ($m.ownerReferences // [] | length) == 0 and $m.deletionTimestamp == null and ($m.annotations["argocd.argoproj.io/tracking-id"] // "") == ""
+      and ($d["database-password"] // "") != "" and $d["database-uri"] == uri($d["database-user"]; $d["database-password"]; $d["database-name"])' >/dev/null ||
+      fail "$DB_SECRET is foreign or its URI does not match the demo database; no values changed"
   else
-    # Not get(): --ignore-not-found prints nothing for an empty list, which would read as retained storage.
-    [[ $(oc --request-timeout=15s get pvc -n openshell -o json | jq '.items | length') == 0 ]] ||
-      fail "Missing key with retained storage; rotation refused"
-    KEY=$(openssl rand 32 | base64 | tr -d '\n' | base64 | tr -d '\n') jq -n -c '{"key-encryption-key": $ENV.KEY}' |
-      patch_data secret openshell-credentials openshell
+    [[ -z "$(oc --request-timeout=15s get pvc data-openshell-db-0 -n "$NS" --ignore-not-found -o name)" ]] ||
+      fail "Existing OpenShell database storage lacks its Secret; restore the original credentials"
+    PASSWORD=$(openssl rand -hex 24) jq -n --arg ns "$NS" --arg name "$DB_SECRET" "$uri_jq"'{apiVersion: "v1", kind: "Secret", type: "Opaque",
+      metadata: {name: $name, namespace: $ns, labels: {"app.kubernetes.io/part-of": "rhoai3-coding-demo", "app.kubernetes.io/name": $name,
+        "app.kubernetes.io/component": "database", "demo.rhoai.io/stage": "060"}},
+      stringData: {"database-user": "openshell", "database-password": $ENV.PASSWORD, "database-name": "openshell",
+        "database-uri": uri("openshell"; $ENV.PASSWORD; "openshell")}}' | oc --request-timeout=15s create -f - >/dev/null || fail "Could not create $DB_SECRET"
+    log_info "OpenShell database credentials created"
   fi
+}
+# The documented installer, run from a private temporary directory: the pinned files are verified against
+# installer.json, and the release example configuration gets only this cluster's values. Secret values reach the
+# installer as owner-only files, as its configuration requires.
+install_openshell() {
+  local dir="$W/installer" src commit file issuer helm_version
+  for tool in helm uv kubectl openssl curl base64; do command -v "$tool" >/dev/null || fail "The OpenShell installer needs $tool on PATH"; done
+  helm_version=$(helm version --template '{{.Version}}' | sed 's/^v//')
+  [[ "$(printf '%s\n%s\n' "$(jq -r '.helmMinimum' "$PINS")" "$helm_version" | sort -V | head -1)" == "$(jq -r '.helmMinimum' "$PINS")" ]] ||
+    fail "helm $helm_version is older than $(jq -r '.helmMinimum' "$PINS")"
+  mkdir -m 700 "$dir"
+  src=$(jq -r '.source | sub("^https://github.com/"; "https://raw.githubusercontent.com/")' "$PINS") commit=$(jq -r '.commit' "$PINS")
+  while IFS= read -r file; do
+    curl -fsSL --max-time 60 "$src/$commit/$file" -o "$dir/$(basename "$file")" || fail "Could not download $file"
+    [[ $(shasum -a 256 "$dir/$(basename "$file")" | cut -d' ' -f1) == $(jq -r --arg f "$file" '.files[$f]' "$PINS") ]] || fail "Checksum mismatch for $file"
+  done < <(jq -r '.files | keys[]' "$PINS")
   keycloak_base
   issuer="$KC_BASE/realms/openshell"
-  curl -s --max-time 15 "$issuer/.well-known/openid-configuration" | jq -e --arg i "$issuer" '.issuer == $i and (.jwks_uri | startswith($i + "/"))' >/dev/null ||
-    fail "Issuer discovery mismatch"
-  jq -n -c --arg i "$issuer" '{issuer: $i}' | patch_data configmap openshell-identity openshell
-  [[ "${1:-}" == --prepare-only ]] && { log_info "Runtime issuer and retained key initialized; controller gate remains closed"; return; }
-  sub=$(tracked subscription agent-sandbox-operator agent-sandbox-system)
-  jq -e '.spec.installPlanApproval == "Automatic" and .spec.source == "redhat-operators" and .spec.channel == "preview-0.9"
-    and .status.installedCSV == .status.currentCSV' <<<"$sub" >/dev/null || fail "Agent sandbox Subscription differs"
-  installed=$(jq -r '.status.installedCSV' <<<"$sub")
-  csv=$(get csv "$installed" -n agent-sandbox-system)
-  jq -e '.status.phase == "Succeeded" and (.spec.version | split(".")[:2]) == ["0", "9"] and (.spec.install.spec.deployments | length) > 0' <<<"$csv" >/dev/null ||
-    fail "Agent sandbox CSV is not a Succeeded 0.9 release"
-  while IFS= read -r declared; do
-    get deployment "$(jq -r '.name' <<<"$declared")" -n agent-sandbox-system | jq -e --argjson d "$declared" --arg uid "$(jq -r '.metadata.uid' <<<"$csv")" '
-      (.spec.replicas // 1) as $n | .status as $s
-      | any(.metadata.ownerReferences[]?; .uid == $uid and .kind == "ClusterServiceVersion" and (.apiVersion | startswith("operators.coreos.com/")))
-      and $n >= 1 and $s.observedGeneration == .metadata.generation
-      and all("replicas", "updatedReplicas", "availableReplicas", "readyReplicas"; $s[.] == $n)
-      and ([.spec.template.spec.containers[] | {name, image}]) as $live
-      | all($d.spec.template.spec.containers[]; (.image | contains("@sha256:")) and ({name, image} | IN($live[])))' >/dev/null ||
-      fail "Native controller rollout incomplete or its image differs"
-  done < <(jq -c '.spec.install.spec.deployments[]' <<<"$csv")
-  get crd sandboxes.agents.x-k8s.io | jq -e 'any(.status.conditions[]?; .type == "Established" and .status == "True")
-    and any(.spec.versions[]; .served and (.name == "v1alpha1" or .name == "v1beta1"))' >/dev/null || fail "Sandbox API is not served"
-  # The commit of the runtime's sync operation; its init hook releases only for that same operation's commit.
-  commit=$(get applications.argoproj.io 060-openshell-runtime -n openshift-gitops | jq -r '.status.operationState.syncResult.revision')
-  jq -n -c --arg rev "$commit" --arg uid "$(jq -r '.metadata.uid' <<<"$csv")" '{"controller-ready": "true", "source-revision": $rev, "controller-csv-uid": $uid}' |
-    patch_data configmap openshell-runtime-ready openshell
-  log_success "Native Automatic CSV, controller and Sandbox API qualified; startup barrier released"
-}
-# Port-forward a Service; prints the local port.
-forward() {
-  local log="$W/forward-$2.log" port
-  oc port-forward -n "$1" "service/$2" ":$3" --address=127.0.0.1 >"$log" 2>&1 &
-  echo "$!" >>"$W/pids"; disown "$!" 2>/dev/null || true
-  for _ in $(seq 1 75); do
-    port=$(sed -n 's/^Forwarding from 127.0.0.1:\([0-9]*\) .*/\1/p' "$log" | head -1)
-    [[ -n "$port" ]] && { echo "$port"; return 0; }
-    sleep 0.2
+  curl -s --max-time 15 "$issuer/.well-known/openid-configuration" | jq -e --arg i "$issuer" '.issuer == $i' >/dev/null || fail "Issuer discovery mismatch"
+  (umask 077
+    oc --request-timeout=15s get secret "$DB_SECRET" -n "$NS" -o json | jq -j '.data["database-uri"] | @base64d' >"$dir/gateway-db-uri.txt"
+    oc --request-timeout=15s get secret openshell-auth -n keycloak -o json | jq -j '.data["dashboard-client-secret"] | @base64d' >"$dir/dashboard-client-secret.txt"
+    oc --request-timeout=15s get configmap default-ingress-cert -n openshift-config-managed -o jsonpath='{.data.ca-bundle\.crt}' >"$dir/ingress-ca.crt"
+    jq --arg ns "$NS" --arg i "$issuer" --arg dash "$DASHBOARD_CLIENT" --arg api "$API_CLIENT" --arg cli "$CLI_CLIENT" \
+      '.namespace = $ns | .oidc.issuer = $i | .oidc.client_id = $dash | .oidc.audience = $api | .oidc.cli_client_id = $cli' \
+      "$dir/$(basename "$(jq -r '.config' "$PINS")")" >"$dir/config.json")
+  [[ -s "$dir/gateway-db-uri.txt" && -s "$dir/dashboard-client-secret.txt" && -s "$dir/ingress-ca.crt" ]] || fail "Installer inputs are incomplete"
+  (cd "$dir" && uv run --no-project --python 3.12 --script install.py --config config.json --namespace "$NS") || fail "The OpenShell installer failed"
+  rm -f "$dir/gateway-db-uri.txt" "$dir/dashboard-client-secret.txt"
+  for name in openshell openshell-dashboard; do
+    oc --request-timeout=15s rollout status "deployment/$name" -n "$NS" --timeout=300s >/dev/null || fail "Deployment $name did not roll out"
   done
-  fail "Port-forward to $2 unavailable"
+  log_success "OpenShell gateway and dashboard installed in $NS (installer $commit)"
 }
-# The native gateway workspaces and their only member, through the pinned native CLI and a private temporary profile
-# holding the bootstrap token (removed on exit): ai-agents with ai-admin as administrator, and openshell-developer with
-# ai-developer as user (the developer's own OpenCode sandbox). No sandbox, provider or model changes.
-ai_agents_setup() {
-  local pins="$REPO_ROOT/$RUNTIME_PATH/chart/source-pins.json" cli issuer user uid id token port home dir labels
-  cli=${RHOAI_STAGE060_OPENSHELL_CLI:-$HOME/.local/share/rhoai3-demo/openshell-$(jq -r '.cliRelease' "$pins")/bin/openshell}
-  [[ -f "$cli" && $(shasum -a 256 "$cli" | cut -d' ' -f1) == $(jq -r '.cliBinarySha256' "$pins") ]] ||
-    fail "Install the pinned OpenShell CLI at $cli or set RHOAI_STAGE060_OPENSHELL_CLI (chart/source-pins.json cliBinarySha256)"
-  get applications.argoproj.io 060-openshell-runtime -n openshift-gitops | jq -e --arg rev "$REVISION" '.spec.source.targetRevision == $rev
-    and .status.sync.status == "Synced" and .status.health.status == "Healthy" and .operation == null' >/dev/null ||
-    fail "Runtime Application is not Synced and Healthy at $REVISION"
-  get namespace ai-agents | jq -e '.metadata.labels["rhoai3.redhat.com/openshell-workspace"] == "true" and .metadata.labels["opendatahub.io/dashboard"] == "true"
-    and .metadata.deletionTimestamp == null' >/dev/null || fail "GitOps workspace namespace is not admitted"
-  get namespace openshell-developer | jq -e '.metadata.labels["rhoai3.redhat.com/openshell-workspace"] == "true" and .metadata.deletionTimestamp == null' \
-    >/dev/null || fail "GitOps developer workspace namespace is not admitted"
-  for ns in ai-agents openshell-developer; do
-    get rolebinding openshell-sandbox -n "$ns" | jq -e '.roleRef == {apiGroup: "rbac.authorization.k8s.io", kind: "Role", name: "openshell-sandbox"}
-      and .subjects == [{kind: "ServiceAccount", name: "openshell", namespace: "openshell"}]' >/dev/null || fail "Native gateway workspace binding differs in $ns"
-  done
-  issuer=$(oc --request-timeout=15s get configmap openshell-identity -n openshell -o jsonpath='{.data.issuer}')
-  [[ "$issuer" == https://*/realms/openshell ]] || fail "Unexpected native issuer"
-  keycloak_base; kc_login
-  token=$(get secret openshell-auth -n keycloak | jq -j '"grant_type=client_credentials&client_id=openshell-bootstrap&client_secret=\(.data["bootstrap-client-secret"] | @base64d | @uri)"' |
-    curl -s --max-time 15 --data-binary @- "$issuer/protocol/openid-connect/token" | jq -r '.access_token // empty')
-  [[ -n "$token" ]] || fail "Bootstrap token request failed"
-  CLAIMS=$(cut -d. -f2 <<<"$token" | tr '_-' '/+' | awk '{ while (length($0) % 4) $0 = $0 "="; print }' | base64 -d)
-  jq -e --arg i "$issuer" '.iss == $i and (.realm_access.roles | index("openshell-platform-admin")) != null' <<<"$CLAIMS" >/dev/null ||
-    fail "Native bootstrap is not platform administrator"
-  port=$(forward openshell openshell 8080)
-  home="$W/cli-home" dir="$W/cli-home/openshell/gateways/openshell"
-  mkdir -p "$dir/mtls" && chmod 700 "$home"
-  echo openshell >"$home/openshell/active_gateway"
-  jq -n -c --arg i "$issuer" --argjson p "$port" '{name: "openshell", gateway_endpoint: "https://127.0.0.1:\($p)", is_remote: true, gateway_port: $p,
-    auth_mode: "oidc", oidc_issuer: $i, oidc_client_id: "openshell-bootstrap", oidc_audience: "openshell-gateway"}' >"$dir/metadata.json"
-  oc --request-timeout=15s get secret openshell-server-tls -n openshell -o jsonpath='{.data.ca\.crt}' | base64 -d >"$dir/mtls/ca.crt"
-  (umask 077; TOKEN=$token jq -n -c --arg i "$issuer" --argjson exp "$(jq '.exp' <<<"$CLAIMS")" \
-    '{access_token: $ENV.TOKEN, expires_at: $exp, issuer: $i, client_id: "openshell-bootstrap"}' >"$dir/oidc_token.json")
-  ocli() { XDG_CONFIG_HOME="$home" "$cli" --gateway openshell "$@" 2>/dev/null || fail "Bounded native workspace operation failed (errors suppressed)"; }
-  listed() { ocli "$@" -o json | jq -e -c 'if (.next_page_token // "") != "" then error("more than one page") else . end' ||
-    fail "Native workspace inventory exceeds one page; no partial reconciliation"; }
-  LABELS='{"app.kubernetes.io/managed-by":"openshell-runtime","app.kubernetes.io/part-of":"rhoai3-coding-demo"}'
-  # native_workspace WORKSPACE PERSONA ROLE: the workspace exists with our labels and PERSONA is its only member.
-  native_workspace() {
-    local ws=$1 persona=$2 role=$3
-    user=$(realm "/users?username=$persona&exact=true")
-    uid=$(oc --request-timeout=15s get user "$persona" -o jsonpath='{.metadata.uid}')
-    jq -e --arg m "$MARKER" --arg u "$uid" 'length == 1 and .[0].enabled and .[0].attributes["openshell-managed"] == [$m] and .[0].attributes["openshift-uid"] == [$u]' \
-      <<<"$user" >/dev/null || fail "Managed $persona identity is absent, ambiguous or mapped differently"
-    id=$(jq -r '.[0].id' <<<"$user")
-    realm "/users/$id/federated-identity" | jq -e --arg u "$uid" --arg n "$persona" '. == [{identityProvider: "openshift-v4", userId: $u, userName: $n}]' >/dev/null ||
-      fail "Native broker identity mapping differs for $persona"
-    case "$(listed workspace list | jq -r --arg w "$ws" --argjson l "$LABELS" '[.workspaces[] | select(.name == $w)]
-        | if length == 0 then "absent" elif length == 1 and .[0].labels == $l and .[0].status == "Active" then "ours" else "foreign" end')" in
-      absent) ocli workspace create --name "$ws" --label app.kubernetes.io/managed-by=openshell-runtime --label app.kubernetes.io/part-of=rhoai3-coding-demo >/dev/null ;;
+# The two workspaces (gateway objects in the one gateway, not projects), through the release-matched CLI and the
+# bootstrap client's client-credentials login in a private temporary profile: opencode with ai-developer as user, and
+# hermes with ai-admin as administrator. No sandbox, provider or model changes.
+workspaces_setup() {
+  local cli=${RHOAI_STAGE060_OPENSHELL_CLI:-openshell} home="$W/cli" host secret
+  command -v "$cli" >/dev/null && "$cli" --version 2>/dev/null | grep -Fq "$(jq -r '.cliVersion' "$PINS")" ||
+    fail "Install OpenShell CLI $(jq -r '.cliVersion' "$PINS") on PATH or set RHOAI_STAGE060_OPENSHELL_CLI"
+  host=$(oc --request-timeout=15s get configmap openshell-installer -n "$NS" -o jsonpath='{.data.gateway-host}')
+  [[ -n "$host" ]] || fail "Installer state has no gateway host"
+  mkdir -p -m 700 "$home/openshell/gateways/$NS/mtls"
+  (umask 077
+    oc --request-timeout=15s get secret openshell-client-tls -n "$NS" -o jsonpath='{.data.ca\.crt}' | base64 -d >"$home/openshell/gateways/$NS/mtls/ca.crt"
+    oc --request-timeout=15s get configmap default-ingress-cert -n openshift-config-managed -o jsonpath='{.data.ca-bundle\.crt}' >"$home/ingress-ca.crt")
+  secret=$(oc --request-timeout=15s get secret openshell-auth -n keycloak -o json | jq -r '.data["bootstrap-client-secret"] | @base64d')
+  ocli() { XDG_CONFIG_HOME="$home" SSL_CERT_FILE="$home/ingress-ca.crt" OPENSHELL_OIDC_CLIENT_SECRET="$secret" "$cli" "$@" 2>/dev/null; }
+  ocli gateway add --name "$NS" --oidc-issuer "$KC_BASE/realms/openshell" --oidc-client-id "$BOOTSTRAP_CLIENT" --oidc-audience "$API_CLIENT" \
+    "https://$host:443" >/dev/null || fail "Could not register the gateway in the private CLI profile"
+  listed() { ocli --gateway "$NS" "$@" -o json | jq -e -c 'if (.next_page_token // "") != "" then error("more than one page") else . end' ||
+    fail "Workspace inventory failed or exceeds one page (errors suppressed)"; }
+  # workspace NAME PERSONA ROLE: the workspace exists with this demo's labels and PERSONA is a member with ROLE.
+  workspace() {
+    local ws=$1 persona=$2 role=$3 id
+    id=$(realm "/users?username=$persona&exact=true" | jq -r --arg m "$MARKER" 'if length == 1 and .[0].attributes["openshell-managed"] == [$m] then .[0].id else "" end')
+    [[ -n "$id" ]] || fail "Managed identity $persona is absent"
+    case "$(listed workspace list | jq -r --arg w "$ws" '[.workspaces[]? | select(.name == $w)]
+        | if length == 0 then "absent" elif .[0].labels["app.kubernetes.io/part-of"] == "rhoai3-coding-demo" then "ours" else "foreign" end')" in
+      absent) ocli --gateway "$NS" workspace create --name "$ws" --label app.kubernetes.io/part-of=rhoai3-coding-demo --label "demo.rhoai.io/agent=$ws" >/dev/null ||
+        fail "Could not create workspace $ws" ;;
       ours) ;;
-      *) fail "Foreign, ambiguous or inactive $ws workspace; takeover refused" ;;
+      *) fail "Foreign workspace $ws; takeover refused" ;;
     esac
-    case "$(listed workspace member list --workspace "$ws" | jq -r --arg id "$id" --arg r "$role" '.members
-        | if length == 0 then "none" elif length == 1 and .[0].subject == $id and .[0].role == $r then "ours" else "foreign" end')" in
-      none) ocli workspace member add --workspace "$ws" --subject "$id" --role "$role" >/dev/null ;;
+    case "$(listed workspace member list --workspace "$ws" | jq -r --arg id "$id" --arg r "$role" '[.members[]? | select(.subject == $id)]
+        | if length == 0 then "none" elif .[0].role == $r then "ours" else "different" end')" in
+      none) ocli --gateway "$NS" workspace member add --workspace "$ws" --subject "$id" --role "$role" >/dev/null || fail "Could not add $persona to $ws" ;;
       ours) ;;
-      *) fail "Unexpected native membership in $ws; rewriting refused" ;;
+      *) fail "$persona has another role in workspace $ws; rewriting refused" ;;
     esac
-    listed workspace member list --workspace "$ws" | jq -e --arg id "$id" --arg r "$role" '.members | length == 1 and .[0].subject == $id and .[0].role == $r' >/dev/null ||
-      fail "Native membership readback differs in $ws"
   }
-  native_workspace ai-agents ai-admin admin
-  native_workspace openshell-developer ai-developer user
+  keycloak_base; kc_login
+  workspace opencode ai-developer user
+  workspace hermes ai-admin admin
   rm -rf "$home"
-  log_success "Workspaces ai-agents (ai-admin, admin) and openshell-developer (ai-developer, user) (configuration only; no agent or inference)"
+  log_success "Workspaces opencode (ai-developer, user) and hermes (ai-admin, admin) in gateway $NS"
 }
 
 deploy_runtime() {
-  local deadline previous started
-  check_operator_policy "$REPO_ROOT/$RUNTIME_PATH/chart/controller"
+  check_operator_policy "$REPO_ROOT/$RUNTIME_PATH/operator"
+  [[ -n "$(oc --request-timeout=15s get secret openshell-auth -n keycloak --ignore-not-found -o name)" ]] ||
+    fail "Deploy 060-openshell-identity first (the dashboard and bootstrap clients)"
   idle 060-openshell-runtime
   "$STAGE_APPS" preflight 060 --repo-url "$GIT_REPO_URL" --app 060-openshell-runtime
   "$STAGE_APPS" apply 060 --app 060-openshell-runtime --revision "$REVISION" --repo-url "$GIT_REPO_URL"
-  previous=$(get applications.argoproj.io 060-openshell-runtime -n openshift-gitops | jq -r '.status.operationState.startedAt // ""')
-  started=$("$STAGE_APPS" sync 060 --app 060-openshell-runtime)
-  deadline=$((SECONDS + 180))
-  until oc --request-timeout=10s get secret/openshell-credentials configmap/openshell-identity configmap/openshell-runtime-ready -n openshell >/dev/null 2>&1; do
-    (( SECONDS < deadline )) || fail "Runtime prerequisite creation timed out"
-    sleep 5
-  done
-  # The sync request precedes status population; wait for the operation just started (none when already Synced).
-  deadline=$((SECONDS + 60))
-  until [[ -z "$started" ]] || get applications.argoproj.io 060-openshell-runtime -n openshift-gitops | jq -e --arg prev "$previous" '
-      .status.operationState as $o | $o.startedAt != $prev
-      and ($o.phase == "Running" or $o.phase == "Succeeded") and $o.syncResult.source == .spec.source' >/dev/null; do
-    (( SECONDS < deadline )) || fail "The runtime sync operation did not start within 60 s"
-    sleep 3
-  done
-  runtime_setup --prepare-only
-  check_operator_policy "$REPO_ROOT/$RUNTIME_PATH/chart/controller" --wait 900
-  runtime_setup
-  "$STAGE_APPS" wait 060 --app 060-openshell-runtime --revision "$REVISION" --repo-url "$GIT_REPO_URL" --timeout 600
-  ai_agents_setup
+  "$STAGE_APPS" sync 060 --app 060-openshell-runtime
+  db_credentials
+  "$STAGE_APPS" wait 060 --app 060-openshell-runtime --revision "$REVISION" --repo-url "$GIT_REPO_URL" --timeout 900
+  check_operator_policy "$REPO_ROOT/$RUNTIME_PATH/operator" --wait 900
+  install_openshell
+  workspaces_setup
 }
 
 # ── 060-agent-console ─────────────────────────────────────────────────────────
@@ -496,9 +466,7 @@ deploy_console() {
     fail "Native Sandbox CRD is not established"
   get odhdashboardconfig odh-dashboard-config -n redhat-ods-applications | jq -e '.spec.dashboardConfig.agentOps == true' >/dev/null ||
     fail "The dashboard AgentOps view must be on (Stage 010 declares it)"
-  for ns in openshell-admin openshell-developer; do
-    [[ -n "$(get namespace "$ns")" ]] || fail "Workspace namespace $ns is missing"
-  done
+  [[ -n "$(get namespace "$NS")" ]] || fail "Project $NS is missing"
   "$STAGE_APPS" preflight 060 --repo-url "$GIT_REPO_URL" --app 060-agent-console
   reconcile 060-agent-console 300
   "$SCRIPT_DIR/validate.sh" --component 060-agent-console

@@ -3199,15 +3199,15 @@ oc patch gateway maas-default-gateway -n openshift-ingress --type json \
   -p '[{"op":"test","path":"/spec/listeners/1/name","value":"qwen3-6"},{"op":"remove","path":"/spec/listeners/1"}]'
 ```
 
-## OpenShell Runtime Redeploy Refuses: Credential Key Missing Or Delegation Mismatch
+## OpenShell Installer Refuses: Existing Installer State Or Key Material
 
 **Affected stage:** Stage 060 `060-openshell-runtime`
 
-**Symptom:** The `openshell-runtime-prerequisites` hook fails (`index of untyped nil` on `key-encryption-key`, or `Runtime prerequisites did not qualify`), or `stages/060-agent-runtime-and-agentops/deploy.sh` stops with `Missing key with retained storage; rotation refused` or `Missing narrow runtime field delegation`.
+**Symptom:** `stages/060-agent-runtime-and-agentops/deploy.sh --component 060-openshell-runtime` stops with `The OpenShell installer failed`, and the installer output says that namespace `ai-agents` already contains installer state or gateway key material that it did not create.
 
-**Likely cause:** `openshell/openshell-credentials` lost its `key-encryption-key` while PVC `openshell-data-openshell-0` still holds data encrypted with it, so the script correctly refuses to generate a new key. Separately, `a769444a` widened the Application's delegation to `/data` before `c26d900c` taught `stages/060-agent-runtime-and-agentops/deploy.sh` to accept it.
+**Likely cause:** the namespace lost its label `openshell.ai/installer: odh-dashboard`, or ConfigMap `openshell-installer` was deleted while the gateway Secrets (`openshell-server-tls`, `openshell-client-tls`, `openshell-jwt-keys`, `openshell-credential-storage-key-encryption-key`) remained. The installer then cannot prove that the key material is its own.
 
-**Recover:** Do not rotate. The running gateway was started with the key (a required `secretKeyRef`), so its container runtime spec still carries it; restore it into the Secret without printing it (`tmp/stage060-restore-runtime-key.sh` reads `crictl inspect` `info.runtimeSpec.process.env` through `oc debug node/...` and patches only an empty, unchanged Secret). Writing key material is an operator action. Then run the runtime procedure; on a cluster installed before the Automatic-approval change, let the sync update the `agent-sandbox-operator` Subscription before `check_operator_policy` runs, and finish `stages/060-agent-runtime-and-agentops/deploy.sh` within the hook's 300-second window.
+**Recover:** Sync `060-openshell-runtime` so the namespace label returns. If the state ConfigMap is gone but the Secrets are from this installation, run the installer once by hand with `--adopt-existing` (see the upstream installer README linked from the runtime README). Do not delete `openshell-credential-storage-key-encryption-key` while the database holds data: the chart would generate a new key that cannot decrypt the stored provider credentials.
 
 ## Stage 070 internal-registry build refuses
 

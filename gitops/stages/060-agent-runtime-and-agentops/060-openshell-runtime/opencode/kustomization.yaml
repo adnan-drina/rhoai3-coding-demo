@@ -3,4 +3,3 @@ kind: Kustomization
 resources:
 - subscription.yaml
 - developer-subscription.yaml
-- configuration.yaml
