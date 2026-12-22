@@ -107,7 +107,7 @@ Kubernetes.
 `stages/050-model-evaluation/validate.sh` checks: the EvalHub PostgreSQL StatefulSet current and ready, its Bound PVC and Secret
 keys; the `EvalHub` CR `Ready` with `tenancy: multi`, PostgreSQL and default connection pool; one current operator-owned
 `evalhub` Deployment; `MLFLOW_TRACKING_URI` from `evalhub-mlflow-connection` equal to the MLflow address; the database
-Secret mount; the MLflow CA, projected token (at most one hour) and workspace `evalhub`, with TLS verification on; the
+Secret mount; the operator's MLflow CA bundle `evalhub-mlflow-ca-bundle` (RHOAI 3.6) holding the service CA, projected token (at most one hour) and workspace `evalhub`, with TLS verification on; the
 EvalHub ServiceAccount may write MLflow experiments in `evalhub` and create Jobs in `evaluated-models`; the curated prompt
 namespace label and dashboard settings. `stages/050-model-evaluation/validate.sh` performs authenticated, read-only API discovery.
 

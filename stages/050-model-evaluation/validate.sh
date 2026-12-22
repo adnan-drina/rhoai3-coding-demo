@@ -201,18 +201,21 @@ record "EvalHub tracks the ready MLflow address" "$(jq -n -e --argjson d "$HUB_D
 record "EvalHub database Secret mounted read-only" "$(yes_no '.spec.template.spec as $p
   | [$p.volumes[]? | select(.secret.secretName == "evalhub-db-credentials" and any(.secret.items[]?; .key == "db-url" and .path == "db-url")) | .name] as $v
   | any($p.containers[]?; .name == "evalhub" and any(.volumeMounts[]?; (.name | IN($v[])) and .mountPath == "/etc/evalhub/secrets" and .readOnly == true))' <<<"$HUB_DEPLOYMENT")"
-record "EvalHub mounts the MLflow service CA and a short-lived projected token" "$(jq -n -e --argjson d "$HUB_DEPLOYMENT" \
-  --argjson ca "$(read_json configmap evalhub-service-ca -n evalhub)" '$d.spec.template.spec as $p
+# RHOAI 3.6: the operator mounts its own MLflow CA bundle (evalhub-mlflow-ca-bundle), which must hold the service CA.
+# A base64 line of the service CA certificate; the operator's bundle must contain it.
+SERVICE_CA_LINE=$(read_json configmap evalhub-service-ca -n evalhub | jq -r '.data["service-ca.crt"] // ""' | sed -n 2p)
+record "EvalHub mounts an MLflow CA bundle with the service CA and a short-lived projected token" "$(jq -n -e --argjson d "$HUB_DEPLOYMENT" \
+  --arg caline "$SERVICE_CA_LINE" --argjson bundle "$(read_json configmap evalhub-mlflow-ca-bundle -n evalhub)" '$d.spec.template.spec as $p
   | ([$p.containers[]?.env[]?] | map({key: .name, value: (.value // "")}) | from_entries) as $env
   | [$p.containers[]?.volumeMounts[]?] as $mounts
-  | $env.MLFLOW_CA_CERT_PATH == "/etc/evalhub/ca/service-ca.crt" and $env.MLFLOW_TOKEN_PATH == "/var/run/secrets/mlflow/token"
+  | $env.MLFLOW_CA_CERT_PATH == "/etc/evalhub/mlflow-ca/ca-bundle.crt" and $env.MLFLOW_TOKEN_PATH == "/var/run/secrets/mlflow/token"
   and $env.MLFLOW_WORKSPACE == "evalhub" and (($env.MLFLOW_INSECURE_SKIP_VERIFY // "false") | ascii_downcase) != "true"
-  and any($p.volumes[]?; .name == "service-ca" and .configMap.name == "evalhub-service-ca")
+  and any($p.volumes[]?; .name == "mlflow-ca-bundle" and .configMap.name == "evalhub-mlflow-ca-bundle")
   and any($p.volumes[]?; .name == "mlflow-token" and any(.projected.sources[]?; .serviceAccountToken.path == "token"
       and (.serviceAccountToken.expirationSeconds // 0) > 0 and .serviceAccountToken.expirationSeconds <= 3600))
-  and any($mounts[]; .name == "service-ca" and .mountPath == "/etc/evalhub/ca")
+  and any($mounts[]; .name == "mlflow-ca-bundle" and .mountPath == "/etc/evalhub/mlflow-ca")
   and any($mounts[]; .name == "mlflow-token" and .mountPath == "/var/run/secrets/mlflow")
-  and ($ca.data["service-ca.crt"] // "") != ""' >/dev/null && echo yes || echo no)"
+  and $caline != "" and ($bundle.data["ca-bundle.crt"] // "" | contains($caline))' >/dev/null && echo yes || echo no)"
 TENANT_LABEL=evalhub.trustyai.opendatahub.io/tenant
 tenant_only() {
   local ns
