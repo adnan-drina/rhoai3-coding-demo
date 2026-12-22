@@ -3,9 +3,11 @@ kind: Authorino
 metadata:
   name: authorino
   namespace: kuadrant-system
+  # Connectivity Link 1.5 kuadrant-operator server-side applies this Authorino and resets these labels to its own
+  # values on every reconcile; Git keeps them (part-of through the kustomization) so the two do not fight.
   labels:
-    app.kubernetes.io/name: authorino
-    app.kubernetes.io/component: authorization
+    app.kubernetes.io/name: kuadrant
+    app.kubernetes.io/component: kuadrant
   annotations:
     argocd.argoproj.io/sync-wave: "10"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true

@@ -26,7 +26,7 @@ Gateway, TLS and governance instances form one Application because MaaS authenti
 | Namespace | `kuadrant-system` | (cluster) | Kuadrant instance namespace, Pod Security `restricted` audit/warn (wave 1) |
 | Kuadrant | `kuadrant` | `kuadrant-system` | Connectivity Link instance [2] with `spec.observability.enable: true` (wave 9). The operator creates `Limitador` and the Authorino wiring |
 | ConfigMap | `authorino-service-ca` | `kuadrant-system` | Empty ConfigMap with `service.beta.openshift.io/inject-cabundle: "true"`; the service CA operator writes `service-ca.crt` (wave 9) |
-| Authorino | `authorino` | `kuadrant-system` | Cluster-wide, 1 replica, TLS listener with `certSecretRef: authorino-server-cert`, OIDC server TLS off, service CA mounted at `/etc/pki/tls/certs/openshift-service-ca.crt` (wave 10) |
+| Authorino | `authorino` | `kuadrant-system` | Cluster-wide, 1 replica, TLS listener with `certSecretRef: authorino-server-cert`, OIDC server TLS off, service CA mounted at `/etc/pki/tls/certs/openshift-service-ca.crt` (wave 10). Labels `app.kubernetes.io/name`, `component` and `part-of` carry `kuadrant`, the values the Connectivity Link 1.5 kuadrant-operator applies on every reconcile |
 | Service (fragment) | `authorino-authorino-authorization` | `kuadrant-system` | Server-side-applied fragment that carries only the annotation `service.beta.openshift.io/serving-cert-secret-name: authorino-server-cert`; the Authorino operator owns the rest of the Service. Wave 11, `ServerSideApply=true,Validate=false,Prune=false,Delete=false` |
 
 ### `gateway/`: the MaaS Gateway

@@ -10,3 +10,15 @@ labels:
 resources:
   - governance
   - gateway
+
+# Connectivity Link 1.5 kuadrant-operator labels the Authorino it reconciles app.kubernetes.io/part-of=kuadrant; keep
+# its value, not the demo label, or the Application never stays Synced.
+replacements:
+  - sourceValue: kuadrant
+    targets:
+      - select:
+          group: operator.authorino.kuadrant.io
+          kind: Authorino
+          name: authorino
+        fieldPaths:
+          - metadata.labels.app\.kubernetes\.io/part-of
